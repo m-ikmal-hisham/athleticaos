@@ -72,8 +72,11 @@ public class ProgressionServiceImpl implements ProgressionService {
         }
 
         // Check for explicit progression (new model)
-        if (match.getNextMatchIdForWinner() != null) {
-            progressWinnerExplicitly(match, winner);
+        if (hasExplicitLink) {
+            tournamentRepository.findByIdForUpdate(match.getTournament().getId());
+            if (match.getNextMatchIdForWinner() != null) {
+                progressWinnerExplicitly(match, winner);
+            }
 
             // Handle loser explicit progression if configured
             Team loser = determineLoser(match);
@@ -83,7 +86,12 @@ public class ProgressionServiceImpl implements ProgressionService {
             return;
         }
 
-        // Fallback to implicit stage-based progression (legacy support)
+        // Category brackets require explicit feeders; stage order is not a bracket path.
+        if (effectiveCategoryId(match) != null) {
+            log.warn("Progression skipped without explicit category link: matchId={}", matchId);
+            return;
+        }
+        // Only unambiguous uncategorised legacy rounds may infer progression.
         if (match.getTournament() != null && match.getTournament().getId() != null) {
             tournamentRepository.findByIdForUpdate(match.getTournament().getId());
         }
@@ -291,7 +299,7 @@ public class ProgressionServiceImpl implements ProgressionService {
         }
 
         // Find placement stage
-        TournamentStage placementStage = findPlacementStage(completedMatch.getTournament().getId(), placementStageType);
+        TournamentStage placementStage = findPlacementStage(currentStage, placementStageType);
         if (placementStage == null) {
             log.warn("Placement stage {} not found for tournament", placementStageType);
             return;
@@ -302,7 +310,7 @@ public class ProgressionServiceImpl implements ProgressionService {
         Match targetMatch = findOrCreatePlacementMatch(completedMatch, placementStage, placementMatches, loser);
 
         // Assign loser to match
-        assignLoserToMatch(targetMatch, loser, completedMatch);
+        if (validTarget(completedMatch, targetMatch)) assignLoserToMatch(targetMatch, loser, completedMatch);
     }
 
     private TournamentStageType determinePlacementStageType(TournamentStageType currentStageType) {
@@ -313,13 +321,14 @@ public class ProgressionServiceImpl implements ProgressionService {
         };
     }
 
-    private TournamentStage findPlacementStage(UUID tournamentId, TournamentStageType stageType) {
-        List<TournamentStage> allStages = stageRepository.findByTournamentIdOrderByDisplayOrderAsc(tournamentId);
+    private TournamentStage findPlacementStage(TournamentStage currentStage, TournamentStageType stageType) {
+        List<TournamentStage> allStages = stageRepository.findByTournamentIdOrderByDisplayOrderAsc(currentStage.getTournament().getId());
 
-        return allStages.stream()
-                .filter(stage -> stage.getStageType() == stageType)
-                .findFirst()
-                .orElse(null);
+        List<TournamentStage> candidates = allStages.stream()
+                .filter(stage -> stage.getStageType() == stageType && sameCategory(currentStage, stage))
+                .filter(stage -> stage.getDisplayOrder() != null && currentStage.getDisplayOrder() != null
+                        && stage.getDisplayOrder() > currentStage.getDisplayOrder()).toList();
+        return candidates.size() == 1 ? candidates.get(0) : null;
     }
 
     @SuppressWarnings("null")
@@ -380,12 +389,52 @@ public class ProgressionServiceImpl implements ProgressionService {
         List<TournamentStage> allStages = stageRepository.findByTournamentIdOrderByDisplayOrderAsc(
                 currentStage.getTournament().getId());
 
-        // Find stages with higher display order that are knockout stages
-        return allStages.stream()
-                .filter(stage -> stage.getIsKnockoutStage())
-                .filter(stage -> stage.getDisplayOrder() > currentStage.getDisplayOrder())
-                .min(Comparator.comparing(stage -> stage.getDisplayOrder()))
-                .orElse(null);
+        TournamentStageType nextType = currentStage.getStageType() == null ? null : switch (currentStage.getStageType()) {
+            case ROUND_OF_16 -> TournamentStageType.QUARTER_FINAL;
+            case QUARTER_FINAL -> TournamentStageType.SEMI_FINAL;
+            case SEMI_FINAL -> TournamentStageType.FINAL;
+            default -> null;
+        };
+        if (nextType == null || currentStage.getDisplayOrder() == null) return null;
+        List<TournamentStage> candidates = allStages.stream()
+                .filter(stage -> Boolean.TRUE.equals(stage.getIsKnockoutStage()))
+                .filter(stage -> stage.getStageType() == nextType && sameCategory(currentStage, stage))
+                .filter(stage -> stage.getDisplayOrder() != null
+                        && stage.getDisplayOrder() > currentStage.getDisplayOrder()).toList();
+        return candidates.size() == 1 ? candidates.get(0) : null;
+    }
+
+    private UUID effectiveCategoryId(Match match) {
+        if (match.getCategory() != null) return match.getCategory().getId();
+        return match.getStage() != null && match.getStage().getCategory() != null
+                ? match.getStage().getCategory().getId() : null;
+    }
+
+    private boolean sameCategory(TournamentStage first, TournamentStage second) {
+        return Objects.equals(first.getCategory() == null ? null : first.getCategory().getId(),
+                second.getCategory() == null ? null : second.getCategory().getId());
+    }
+
+    private boolean consistentCategory(Match match) {
+        return match.getCategory() == null || match.getStage() == null || match.getStage().getCategory() == null
+                || Objects.equals(match.getCategory().getId(), match.getStage().getCategory().getId());
+    }
+
+    private boolean validTarget(Match source, Match target) {
+        boolean valid = !target.isDeleted() && !Objects.equals(source.getId(), target.getId())
+                && source.getTournament() != null && target.getTournament() != null
+                && Objects.equals(source.getTournament().getId(), target.getTournament().getId())
+                && Objects.equals(effectiveCategoryId(source), effectiveCategoryId(target))
+                && consistentCategory(source) && consistentCategory(target)
+                && target.getStatus() == MatchStatus.SCHEDULED;
+        if (!valid) log.warn("Progression target rejected: sourceId={}, targetId={}", source.getId(), target.getId());
+        return valid;
+    }
+
+    private List<Match> orderedMatches(UUID stageId) {
+        return matchRepository.findByStageId(stageId).stream().filter(match -> !match.isDeleted())
+                .sorted(Comparator.comparing(Match::getMatchCode, Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(Match::getId)).toList();
     }
 
     @Transactional
@@ -394,13 +443,13 @@ public class ProgressionServiceImpl implements ProgressionService {
                 winner.getName(), completedMatch.getStage().getName(), nextStage.getName());
 
         // Find or create match in next stage for this winner
-        List<Match> nextStageMatches = matchRepository.findByStageId(nextStage.getId());
+        List<Match> nextStageMatches = orderedMatches(nextStage.getId());
 
         // Determine which position in the next stage this winner should occupy
         Match targetMatch = findOrCreateNextStageMatch(completedMatch, nextStage, nextStageMatches);
 
         // Assign winner to appropriate position in next match
-        assignWinnerToMatch(targetMatch, winner, completedMatch);
+        if (validTarget(completedMatch, targetMatch)) assignWinnerToMatch(targetMatch, winner, completedMatch);
     }
 
     @SuppressWarnings("null")
@@ -410,7 +459,7 @@ public class ProgressionServiceImpl implements ProgressionService {
         // For a standard knockout bracket: QF1 & QF2 winners → SF1, QF3 & QF4 winners →
         // SF2
 
-        List<Match> currentStageMatches = matchRepository.findByStageId(completedMatch.getStage().getId());
+        List<Match> currentStageMatches = orderedMatches(completedMatch.getStage().getId());
         int matchIndex = currentStageMatches.indexOf(completedMatch);
         int nextStageMatchIndex = matchIndex / 2; // Two matches feed into one
 
@@ -450,7 +499,7 @@ public class ProgressionServiceImpl implements ProgressionService {
 
     private void assignWinnerToMatch(Match targetMatch, Team winner, Match completedMatch) {
         // Determine if winner should be home or away based on bracket position
-        List<Match> currentStageMatches = matchRepository.findByStageId(completedMatch.getStage().getId());
+        List<Match> currentStageMatches = orderedMatches(completedMatch.getStage().getId());
         int matchIndex = currentStageMatches.indexOf(completedMatch);
 
         if (matchIndex % 2 == 0) {
@@ -479,6 +528,7 @@ public class ProgressionServiceImpl implements ProgressionService {
                 winner.getName(), nextMatchId, slot);
 
         matchRepository.findById(nextMatchId).ifPresent(nextMatch -> {
+            if (!validTarget(completedMatch, nextMatch)) return;
             boolean updated = false;
 
             if ("HOME".equalsIgnoreCase(slot)) {
@@ -514,6 +564,7 @@ public class ProgressionServiceImpl implements ProgressionService {
                 loser.getName(), nextMatchId, slot);
 
         matchRepository.findById(nextMatchId).ifPresent(nextMatch -> {
+            if (!validTarget(completedMatch, nextMatch)) return;
             boolean updated = false;
 
             if ("HOME".equalsIgnoreCase(slot)) {
