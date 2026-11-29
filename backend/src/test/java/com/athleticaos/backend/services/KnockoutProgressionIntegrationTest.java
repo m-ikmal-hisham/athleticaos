@@ -574,4 +574,95 @@ public class KnockoutProgressionIntegrationTest {
         var fixedSeedingResult = bracketService.progressPoolsToKnockout(tournament.getId());
         assertThat(fixedSeedingResult.getUnresolvedSlots()).isEmpty();
     }
+
+    @Autowired
+    private ProgressionService progressionService;
+
+    @Test
+    void categoryFinalCannotLeakIntoAnotherCategoryOrCreateExtraMatch() { checkCategoryRouting("implicit-final"); }
+
+    @Test
+    void categorySemiWithoutLinkDoesNotGuessNextStage() { checkCategoryRouting("implicit-semi"); }
+
+    @Test
+    void explicitWinnerCannotCrossCategory() { checkCategoryRouting("cross-category"); }
+
+    @Test
+    void explicitWinnerCannotCrossTournament() { checkCategoryRouting("cross-tournament"); }
+
+    @Test
+    void explicitWinnerCannotPopulateDeletedMatch() { checkCategoryRouting("deleted"); }
+
+    @Test
+    void explicitWinnerCannotChangeStartedMatch() { checkCategoryRouting("started"); }
+
+    @Test
+    void loserOnlyLinkIsHonouredWithoutImplicitWinnerProgression() { checkCategoryRouting("loser-only"); }
+
+    @Test
+    void validCategoryWinnerProgressesIdempotently() { checkCategoryRouting("valid"); }
+
+    @Test
+    void mismatchedMatchAndStageCategoriesCannotProgress() { checkCategoryRouting("inconsistent"); }
+
+    @Test
+    void uncategorisedLegacyFinalStopsBeforeLaterFinal() { checkCategoryRouting("legacy-final"); }
+
+    @Test
+    void uncategorisedLegacySemiStillFeedsItsFinal() { checkCategoryRouting("legacy-semi"); }
+
+    private void checkCategoryRouting(String scenario) {
+        new TransactionTemplate(transactionManager).executeWithoutResult(tx -> {
+            Tournament tournament = createTournament("Synthetic Routing Cup", "routing-cup");
+            TournamentCategory first = categoryRepository.saveAndFlush(TournamentCategory.builder()
+                    .tournament(tournament).name("Under 12").build());
+            TournamentCategory second = categoryRepository.saveAndFlush(TournamentCategory.builder()
+                    .tournament(tournament).name("Under 16").build());
+            boolean legacy = scenario.startsWith("legacy");
+            TournamentStage sourceStage = stageRepository.saveAndFlush(TournamentStage.builder()
+                    .tournament(tournament).category(legacy ? null : first).name("Cup Final")
+                    .stageType((scenario.equals("implicit-semi") || scenario.equals("legacy-semi")) ? TournamentStageType.SEMI_FINAL : TournamentStageType.FINAL)
+                    .isKnockoutStage(true).displayOrder(10).build());
+            Tournament targetTournament = scenario.equals("cross-tournament")
+                    ? createTournament("Synthetic Other Cup", "other-routing-cup") : tournament;
+            boolean otherCategory = scenario.equals("cross-category") || scenario.equals("implicit-final");
+            TournamentStage targetStage = stageRepository.saveAndFlush(TournamentStage.builder()
+                    .tournament(targetTournament).category(legacy ? null : (otherCategory ? second : first)).name("Plate Final")
+                    .stageType(TournamentStageType.FINAL).isKnockoutStage(true).displayOrder(11).build());
+            Team home = createTeam("Synthetic Red", "RED", "red-" + UUID.randomUUID());
+            Team away = createTeam("Synthetic Blue", "BLU", "blue-" + UUID.randomUUID());
+            Match target = matchRepository.saveAndFlush(Match.builder().tournament(targetTournament)
+                    .stage(targetStage).category(legacy ? null : (otherCategory ? second : first)).matchCode("ROUTE-TARGET")
+                    .matchDate(LocalDate.now()).kickOffTime(LocalTime.of(15, 0)).venue("Synthetic Pitch")
+                    .matchNumber(2).status(scenario.equals("started") ? MatchStatus.ONGOING : MatchStatus.SCHEDULED)
+                    .deleted(scenario.equals("deleted")).build());
+            Match source = Match.builder().tournament(tournament).stage(sourceStage)
+                    .category(legacy ? null : (scenario.equals("inconsistent") ? second : first))
+                    .matchCode("ROUTE-SOURCE").matchDate(LocalDate.now()).kickOffTime(LocalTime.of(14, 0))
+                    .venue("Synthetic Pitch").matchNumber(1).homeTeam(home).awayTeam(away)
+                    .homeScore(7).awayScore(0).winnerTeam(home).status(MatchStatus.COMPLETED).build();
+            if (scenario.equals("loser-only")) {
+                source.setNextMatchIdForLoser(target.getId()); source.setLoserSlot("AWAY");
+            } else if (!scenario.startsWith("implicit") && !legacy) {
+                source.setNextMatchIdForWinner(target.getId()); source.setWinnerSlot("HOME");
+            }
+            source = matchRepository.saveAndFlush(source);
+            long beforeCount = matchRepository.count();
+            progressionService.processMatchCompletion(source.getId());
+            progressionService.processMatchCompletion(source.getId());
+            entityManager.flush(); entityManager.clear();
+            Match actual = matchRepository.findById(target.getId()).orElseThrow();
+            if (scenario.equals("valid") || scenario.equals("legacy-semi")) {
+                assertThat(actual.getHomeTeam().getId()).isEqualTo(home.getId());
+                assertThat(actual.getAwayTeam()).isNull();
+            } else if (scenario.equals("loser-only")) {
+                assertThat(actual.getAwayTeam().getId()).isEqualTo(away.getId());
+                assertThat(actual.getHomeTeam()).isNull();
+            } else {
+                assertThat(actual.getHomeTeam()).isNull(); assertThat(actual.getAwayTeam()).isNull();
+            }
+            assertThat(matchRepository.count()).isEqualTo(beforeCount);
+            assertThat(matchRepository.findById(source.getId()).orElseThrow().getHomeScore()).isEqualTo(7);
+        });
+    }
 }
