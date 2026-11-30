@@ -1,0 +1,196 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Staging-only nightly EC2/RDS stop. No automatic start, production permissions or deletions.",
+  "Parameters": {
+    "ScheduleState": {
+      "Type": "String",
+      "Default": "ENABLED",
+      "AllowedValues": [
+        "ENABLED",
+        "DISABLED"
+      ]
+    }
+  },
+  "Resources": {
+    "LogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/athleticaos-staging-nightly-stop",
+        "RetentionInDays": 14
+      }
+    },
+    "StopRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "StagingStopOnly",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "ec2:DescribeInstances",
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "ec2:StopInstances",
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:ec2:ap-southeast-5:${AWS::AccountId}:instance/i-0723625b6c7ca52bf"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "rds:DescribeDBInstances",
+                    "rds:StopDBInstance"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:rds:ap-southeast-5:${AWS::AccountId}:db:athleticaos-staging-db"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:logs:ap-southeast-5:${AWS::AccountId}:log-group:/aws/lambda/athleticaos-staging-nightly-stop:*"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "StopFunction": {
+      "Type": "AWS::Lambda::Function",
+      "DependsOn": "LogGroup",
+      "Properties": {
+        "FunctionName": "athleticaos-staging-nightly-stop",
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Timeout": 60,
+        "MemorySize": 128,
+        "Role": {
+          "Fn::GetAtt": [
+            "StopRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "\"\"\"Staging-only nightly stop. No credentials or application configuration are read.\"\"\"\nimport json\nimport os\n\nimport boto3\n\nREGION = \"ap-southeast-5\"\nINSTANCE = \"i-0723625b6c7ca52bf\"\nDATABASE = \"athleticaos-staging-db\"\n\n\ndef handler(event, context):\n    if os.environ.get(\"AWS_REGION\") != REGION:\n        raise ValueError(\"Unexpected region; staging stop refused\")\n    dry_run = event.get(\"dry_run\", True)\n    if not isinstance(dry_run, bool):\n        raise ValueError(\"dry_run must be a boolean\")\n    ec2 = boto3.client(\"ec2\", region_name=REGION)\n    rds = boto3.client(\"rds\", region_name=REGION)\n    result = {\"dry_run\": dry_run}\n    errors = []\n    # Try both independently, so a transient failure cannot leave the other running.\n    try:\n        reservations = ec2.describe_instances(InstanceIds=[INSTANCE])[\"Reservations\"]\n        instances = [i for r in reservations for i in r[\"Instances\"]]\n        if len(instances) != 1 or instances[0][\"InstanceId\"] != INSTANCE:\n            raise ValueError(\"Unexpected staging EC2 response\")\n        state = instances[0][\"State\"][\"Name\"]\n        result[\"ec2_state\"] = state\n        if state == \"running\" and not dry_run:\n            ec2.stop_instances(InstanceIds=[INSTANCE])\n        result[\"ec2_stop_requested\"] = state == \"running\" and not dry_run\n        if state not in (\"running\", \"stopped\", \"stopping\"):\n            errors.append(\"ec2:transitional-state\")\n    except Exception as exc:\n        errors.append(\"ec2:\" + type(exc).__name__)\n    try:\n        databases = rds.describe_db_instances(DBInstanceIdentifier=DATABASE)[\"DBInstances\"]\n        if len(databases) != 1 or databases[0][\"DBInstanceIdentifier\"] != DATABASE:\n            raise ValueError(\"Unexpected staging RDS response\")\n        state = databases[0][\"DBInstanceStatus\"]\n        result[\"rds_state\"] = state\n        if state == \"available\" and not dry_run:\n            rds.stop_db_instance(DBInstanceIdentifier=DATABASE)\n        result[\"rds_stop_requested\"] = state == \"available\" and not dry_run\n        if state not in (\"available\", \"stopped\", \"stopping\"):\n            errors.append(\"rds:transitional-state\")\n    except Exception as exc:\n        errors.append(\"rds:\" + type(exc).__name__)\n    print(json.dumps(result))\n    if errors:\n        # Sanitised summary: never log AWS exception bodies or application secrets.\n        raise RuntimeError(\"Staging stop incomplete: \" + \",\".join(errors))\n    return result\n"
+        }
+      }
+    },
+    "AsyncRetries": {
+      "Type": "AWS::Lambda::EventInvokeConfig",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "StopFunction"
+        },
+        "Qualifier": "$LATEST",
+        "MaximumRetryAttempts": 2,
+        "MaximumEventAgeInSeconds": 3600
+      }
+    },
+    "InvokeRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "scheduler.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "InvokeStagingStopOnly",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "lambda:InvokeFunction",
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "StopFunction",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "NightlyStop": {
+      "Type": "AWS::Scheduler::Schedule",
+      "Properties": {
+        "Name": "athleticaos-staging-nightly-stop",
+        "Description": "Owner-selected manual start; nightly staging-only shutdown at23:00 MYT",
+        "ScheduleExpression": "cron(0 23 * * ? *)",
+        "ScheduleExpressionTimezone": "Asia/Kuala_Lumpur",
+        "FlexibleTimeWindow": {
+          "Mode": "OFF"
+        },
+        "State": {
+          "Ref": "ScheduleState"
+        },
+        "Target": {
+          "Arn": {
+            "Fn::GetAtt": [
+              "StopFunction",
+              "Arn"
+            ]
+          },
+          "RoleArn": {
+            "Fn::GetAtt": [
+              "InvokeRole",
+              "Arn"
+            ]
+          },
+          "Input": "{\"dry_run\": false}",
+          "RetryPolicy": {
+            "MaximumEventAgeInSeconds": 3600,
+            "MaximumRetryAttempts": 2
+          }
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "FunctionName": {
+      "Value": {
+        "Ref": "StopFunction"
+      }
+    },
+    "ScheduleName": {
+      "Value": {
+        "Ref": "NightlyStop"
+      }
+    }
+  }
+}
