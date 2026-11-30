@@ -110,6 +110,12 @@
     "title": "Something went wrong",
     "description": "We couldn't load this content. Please try again."
   },
+  "upload": {
+    "logoHint": "PNG or JPG (max 5 MB, optimised automatically for public pages)",
+    "logoInvalidType": "Please upload a PNG or JPG logo image",
+    "logoTooLarge": "Logo image must be 5 MB or smaller",
+    "logoUploadFailed": "Failed to upload logo image"
+  },
   "level": {
     "NATIONAL": "National",
     "STATE": "State",

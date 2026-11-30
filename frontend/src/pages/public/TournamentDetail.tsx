@@ -387,7 +387,8 @@ export default function TournamentDetail() {
                                 <LogoImage
                                     src={tournament.logoUrl || tournament.organiserBranding?.logoUrl}
                                     name={tournament.name}
-                                    size="xl"
+                                    size={112}
+                                    priority
                                     className="w-20 h-20 md:w-28 md:h-28 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)]"
                                 />
                             </div>

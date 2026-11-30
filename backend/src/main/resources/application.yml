@@ -54,6 +54,25 @@ app:
     invite-ttl-hours: 72
     reset-ttl-minutes: 60
     allowed-recipients: ${ACCOUNT_MAIL_ALLOWED_RECIPIENTS:}
+  uploads:
+    dir: ${UPLOADS_DIR:uploads}
+  images:
+    # Phase 1 default is ephemeral per-container (/app/image-cache) outside the /app/uploads mount:
+    # - Zero AWS/deploy mount changes required and zero risk of historical cross-deploy disk bloat.
+    # - Cold-cache regeneration after a deploy is bounded by max-concurrent-transforms (2).
+    # - Optional persistent mode (owner-configured): set IMAGE_DERIVATIVE_CACHE_DIR=/app/uploads/.derivatives
+    #   (hardened legacy /uploads/** and /api/v1/uploads/** both reject dotfiles/subdirectories).
+    derivative-cache-dir: ${IMAGE_DERIVATIVE_CACHE_DIR:image-cache}
+    # Explicitly configured own API origins whose /api/v1/uploads or /uploads URLs may be treated as local.
+    own-origins: ${PUBLIC_IMAGE_OWN_ORIGINS:}
+    max-source-bytes: 10485760
+    max-logo-upload-bytes: 5242880
+    max-dimension: 4096
+    max-pixels: 16000000
+    max-concurrent-transforms: 2
+    max-waiting-transforms: 16
+    transform-acquire-timeout-ms: 5000
+    cache-control: "public, max-age=86400, must-revalidate"
 
 
 server:

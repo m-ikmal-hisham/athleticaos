@@ -209,6 +209,7 @@ export const CreateTournament = () => {
                                 <ImageUpload
                                     value={watch('logoUrl')}
                                     onChange={(url) => setValue('logoUrl', url)}
+                                    purpose="logo"
                                 />
                             </div>
 
