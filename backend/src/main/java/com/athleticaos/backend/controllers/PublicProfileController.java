@@ -47,6 +47,16 @@ public class PublicProfileController {
     private final com.athleticaos.backend.repositories.PlayerRepository playerRepository;
     private final com.athleticaos.backend.repositories.OrganisationRepository organisationRepository;
 
+    private com.athleticaos.backend.services.PublicLogoUrlResolver publicLogoUrlResolver =
+            new com.athleticaos.backend.services.PublicLogoUrlResolver();
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setPublicLogoUrlResolver(com.athleticaos.backend.services.PublicLogoUrlResolver resolver) {
+        if (resolver != null) {
+            this.publicLogoUrlResolver = resolver;
+        }
+    }
+
     private static final int DEFAULT_PAGE_SIZE = 24;
     private static final int MAX_PAGE_SIZE = 100;
 
@@ -155,7 +165,13 @@ public class PublicProfileController {
                     .name(t.getName())
                     .shortName(t.getShortName())
                     .slug(t.getSlug())
-                    .logoUrl(com.athleticaos.backend.utils.URLUtils.makeAbsolute(t.getLogoUrl()))
+                    .logoUrl(PublicOrganisationController.isTeamPublic(t)
+                            ? publicLogoUrlResolver.resolveTeamOrOrg(
+                                    t.getId(),
+                                    t.getLogoUrl(),
+                                    t.getOrganisation() != null ? t.getOrganisation().getId() : null,
+                                    t.getOrganisation() != null ? t.getOrganisation().getLogoUrl() : null)
+                            : com.athleticaos.backend.utils.URLUtils.makeAbsolute(t.getLogoUrl()))
                     .category(t.getCategory())
                     .ageGroup(t.getAgeGroup())
                     .division(t.getDivision())
@@ -437,13 +453,30 @@ public class PublicProfileController {
 
             PublicOrganisationRef orgRef = null;
             List<PublicOrganisationRef> affiliation = List.of();
+            com.athleticaos.backend.entities.Organisation publicOrg = null;
             if (team.getOrganisationId() != null) {
                 var orgOpt = organisationRepository.findByIdWithParentOrg(team.getOrganisationId());
                 if (orgOpt.isPresent() && PublicOrganisationController.isOrganisationPublic(orgOpt.get())) {
-                    orgRef = PublicOrganisationController.toRef(orgOpt.get());
-                    affiliation = PublicOrganisationController.buildParentChain(orgOpt.get(),
-                            PublicOrganisationController.loadPublicOrgsById(organisationRepository));
+                    publicOrg = orgOpt.get();
+                    orgRef = PublicOrganisationController.toRef(publicOrg, publicLogoUrlResolver);
+                    affiliation = PublicOrganisationController.buildParentChain(publicOrg,
+                            PublicOrganisationController.loadPublicOrgsById(organisationRepository),
+                            publicLogoUrlResolver);
                 }
+            }
+
+            // TeamResponse.logoUrl falls back to organisation.logoUrl when team has no own logo.
+            // Resolve against the actual entity so the token matches DB classification.
+            String resolvedTeamLogoUrl = com.athleticaos.backend.utils.URLUtils.makeAbsolute(team.getLogoUrl());
+            if (publicOrg != null && (team.getStatus() == null || !"inactive".equalsIgnoreCase(team.getStatus()))) {
+                String rawTeamLogo = teamRepository.findById(team.getId())
+                        .map(Team::getLogoUrl)
+                        .orElse(null);
+                resolvedTeamLogoUrl = publicLogoUrlResolver.resolveTeamOrOrg(
+                        team.getId(),
+                        rawTeamLogo,
+                        publicOrg.getId(),
+                        publicOrg.getLogoUrl());
             }
 
             PublicTeamDetailResponse response = PublicTeamDetailResponse.builder()
@@ -451,7 +484,7 @@ public class PublicProfileController {
                     .name(team.getName())
                     .shortName(team.getShortName())
                     .slug(team.getSlug())
-                    .logoUrl(com.athleticaos.backend.utils.URLUtils.makeAbsolute(team.getLogoUrl()))
+                    .logoUrl(resolvedTeamLogoUrl)
                     .category(team.getCategory())
                     .ageGroup(team.getAgeGroup())
                     .division(team.getDivision())

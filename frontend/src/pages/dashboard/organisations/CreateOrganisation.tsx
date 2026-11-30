@@ -9,7 +9,7 @@ import { AddressInputs, AddressData } from '@/components/AddressInputs';
 import { UploadSimple, ArrowLeft } from '@phosphor-icons/react';
 import { fetchOrganisations, createOrganisation, Organisation, OrganisationLevel } from '@/api/organisations.api';
 
-import { uploadFile } from '@/api/upload.api';
+import { uploadLogoFile } from '@/api/upload.api';
 import { getImageUrl } from '@/utils/image';
 import { showToast } from '@/lib/customToast';
 
@@ -100,7 +100,7 @@ export const CreateOrganisation = () => {
             // Upload logo if selected
             if (logoFile) {
                 try {
-                    finalLogoUrl = await uploadFile(logoFile);
+                    finalLogoUrl = await uploadLogoFile(logoFile);
                 } catch (uploadErr) {
                     console.error('Failed to upload logo', uploadErr);
                     showToast.error('Failed to upload logo image');

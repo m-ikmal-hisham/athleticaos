@@ -23,6 +23,9 @@ public interface TeamRepository extends JpaRepository<Team, UUID>,
 
     long countByStatusAndOrganisation_IdIn(String status, java.util.Collection<UUID> orgIds);
 
+    @org.springframework.data.jpa.repository.Query("SELECT t FROM Team t LEFT JOIN FETCH t.organisation WHERE t.id = :id")
+    Optional<Team> findByIdWithOrganisation(@org.springframework.data.repository.query.Param("id") UUID id);
+
     @org.springframework.data.jpa.repository.Query("SELECT t FROM Team t LEFT JOIN FETCH t.organisation WHERE t.status IS NULL OR LOWER(t.status) != 'inactive'")
     java.util.List<Team> findAllActiveWithOrganisation();
 

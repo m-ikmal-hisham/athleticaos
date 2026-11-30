@@ -11,6 +11,9 @@ import com.athleticaos.backend.repositories.OrganisationRepository;
 import com.athleticaos.backend.repositories.PlayerTeamRepository;
 import com.athleticaos.backend.repositories.TeamRepository;
 import com.athleticaos.backend.repositories.TournamentRepository;
+import com.athleticaos.backend.services.PublicLogoAssetToken;
+import com.athleticaos.backend.services.PublicLogoClassificationService;
+import com.athleticaos.backend.services.PublicLogoUrlResolver;
 import com.athleticaos.backend.utils.URLUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +33,15 @@ public class PublicOrganisationController {
     private final TeamRepository teamRepository;
     private final PlayerTeamRepository playerTeamRepository;
     private final TournamentRepository tournamentRepository;
+
+    private PublicLogoUrlResolver publicLogoUrlResolver = new PublicLogoUrlResolver();
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setPublicLogoUrlResolver(PublicLogoUrlResolver resolver) {
+        if (resolver != null) {
+            this.publicLogoUrlResolver = resolver;
+        }
+    }
 
     /**
      * Reusable public organisation rule:
@@ -69,6 +81,13 @@ public class PublicOrganisationController {
      * open-in-view off there is no session to load it here.
      */
     public static List<PublicOrganisationRef> buildParentChain(Organisation startOrg, Map<UUID, Organisation> publicOrgsById) {
+        return buildParentChain(startOrg, publicOrgsById, null);
+    }
+
+    public static List<PublicOrganisationRef> buildParentChain(
+            Organisation startOrg,
+            Map<UUID, Organisation> publicOrgsById,
+            PublicLogoUrlResolver logoUrlResolver) {
         List<PublicOrganisationRef> chain = new ArrayList<>();
         if (startOrg == null) {
             return chain;
@@ -90,7 +109,7 @@ public class PublicOrganisationController {
                 // Cycle detected
                 break;
             }
-            chain.add(toRef(curr));
+            chain.add(toRef(curr, logoUrlResolver));
             parentId = parentIdOf(curr);
             depth++;
         }
@@ -111,15 +130,22 @@ public class PublicOrganisationController {
     }
 
     public static PublicOrganisationRef toRef(Organisation org) {
+        return toRef(org, null);
+    }
+
+    public static PublicOrganisationRef toRef(Organisation org, PublicLogoUrlResolver logoUrlResolver) {
         if (org == null) {
             return null;
         }
+        String resolvedLogo = logoUrlResolver != null
+                ? logoUrlResolver.resolve(PublicLogoAssetToken.EntityType.ORGANISATION, org.getId(), org.getLogoUrl())
+                : URLUtils.makeAbsolute(org.getLogoUrl());
         return PublicOrganisationRef.builder()
                 .id(org.getId())
                 .slug(org.getSlug())
                 .name(org.getName())
                 .level(org.getOrgLevel())
-                .logoUrl(URLUtils.makeAbsolute(org.getLogoUrl()))
+                .logoUrl(resolvedLogo)
                 .primaryColor(org.getPrimaryColor())
                 .secondaryColor(org.getSecondaryColor())
                 .build();
@@ -188,7 +214,7 @@ public class PublicOrganisationController {
                             .name(org.getName())
                             .level(org.getOrgLevel())
                             .state(org.getState())
-                            .logoUrl(URLUtils.makeAbsolute(org.getLogoUrl()))
+                            .logoUrl(publicLogoUrlResolver.resolve(PublicLogoAssetToken.EntityType.ORGANISATION, org.getId(), org.getLogoUrl()))
                             .primaryColor(org.getPrimaryColor())
                             .secondaryColor(org.getSecondaryColor())
                             .parentId(parentId)
@@ -210,7 +236,11 @@ public class PublicOrganisationController {
                         .ageGroup(t.getAgeGroup())
                         .division(t.getDivision())
                         .playerCount(playerCountByTeam.getOrDefault(t.getId(), 0))
-                        .logoUrl(URLUtils.makeAbsolute(t.getLogoUrl()))
+                        .logoUrl(publicLogoUrlResolver.resolveTeamOrOrg(
+                                t.getId(),
+                                t.getLogoUrl(),
+                                t.getOrganisation() != null ? t.getOrganisation().getId() : null,
+                                t.getOrganisation() != null ? t.getOrganisation().getLogoUrl() : null))
                         .build())
                 .sorted(Comparator.comparing(PublicOrganisationTreeResponse.TeamNode::getName, String.CASE_INSENSITIVE_ORDER))
                 .collect(Collectors.toList());
@@ -234,7 +264,7 @@ public class PublicOrganisationController {
         Map<UUID, Organisation> publicOrgMap = loadPublicOrgsById(organisationRepository);
 
         // 1. Parent chain (nearest first)
-        List<PublicOrganisationRef> parentChain = buildParentChain(org, publicOrgMap);
+        List<PublicOrganisationRef> parentChain = buildParentChain(org, publicOrgMap, publicLogoUrlResolver);
 
         // 2. Direct public children
         List<Organisation> directChildren = publicOrgMap.values().stream()
@@ -269,7 +299,7 @@ public class PublicOrganisationController {
                         .slug(c.getSlug())
                         .name(c.getName())
                         .level(c.getOrgLevel())
-                        .logoUrl(URLUtils.makeAbsolute(c.getLogoUrl()))
+                        .logoUrl(publicLogoUrlResolver.resolve(PublicLogoAssetToken.EntityType.ORGANISATION, c.getId(), c.getLogoUrl()))
                         .primaryColor(c.getPrimaryColor())
                         .secondaryColor(c.getSecondaryColor())
                         .teamCount(teamCountByOrg.getOrDefault(c.getId(), 0))
@@ -310,7 +340,7 @@ public class PublicOrganisationController {
                         .ageGroup(t.getAgeGroup())
                         .division(t.getDivision())
                         .playerCount(directPlayerCounts.getOrDefault(t.getId(), 0))
-                        .logoUrl(URLUtils.makeAbsolute(t.getLogoUrl()))
+                        .logoUrl(publicLogoUrlResolver.resolveTeamOrOrg(t.getId(), t.getLogoUrl(), org.getId(), org.getLogoUrl()))
                         .build())
                 .collect(Collectors.toList());
 
@@ -324,7 +354,9 @@ public class PublicOrganisationController {
                         .status(t.getStatus() != null ? t.getStatus().name() : null)
                         .startDate(t.getStartDate())
                         .endDate(t.getEndDate())
-                        .logoUrl(URLUtils.makeAbsolute(t.getLogoUrl()))
+                        .logoUrl(PublicLogoClassificationService.isTournamentPublicForLogo(t)
+                                ? publicLogoUrlResolver.resolve(PublicLogoAssetToken.EntityType.TOURNAMENT, t.getId(), t.getLogoUrl())
+                                : URLUtils.makeAbsolute(t.getLogoUrl()))
                         .build())
                 .collect(Collectors.toList());
 
@@ -361,7 +393,7 @@ public class PublicOrganisationController {
                 .name(org.getName())
                 .level(org.getOrgLevel())
                 .state(org.getState())
-                .logoUrl(URLUtils.makeAbsolute(org.getLogoUrl()))
+                .logoUrl(publicLogoUrlResolver.resolve(PublicLogoAssetToken.EntityType.ORGANISATION, org.getId(), org.getLogoUrl()))
                 .coverImageUrl(URLUtils.makeAbsolute(org.getCoverImageUrl()))
                 .primaryColor(org.getPrimaryColor())
                 .secondaryColor(org.getSecondaryColor())

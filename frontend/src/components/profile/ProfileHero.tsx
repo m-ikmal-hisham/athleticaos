@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { JerseyHoops } from './JerseyHoops';
 import { pickOrgColours, rgba, readableOn } from './colours';
+import { resolvePublicLogoUrl } from '@/utils/publicLogo';
 
 export interface ProfileHeroStat {
     label: string;
@@ -123,8 +124,13 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                                 >
                                     {avatar ? (
                                         <img
-                                            src={avatar}
+                                            src={resolvePublicLogoUrl(avatar, isPublic ? 112 : 80)}
                                             alt={title}
+                                            width={isPublic ? 112 : 80}
+                                            height={isPublic ? 112 : 80}
+                                            loading="eager"
+                                            decoding="async"
+                                            fetchPriority="high"
                                             className="w-full h-full object-contain"
                                             onError={(e) => {
                                                 (e.target as HTMLImageElement).style.display = 'none';
@@ -149,8 +155,13 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                                 >
                                     {avatar ? (
                                         <img
-                                            src={avatar}
+                                            src={resolvePublicLogoUrl(avatar, isPublic ? 112 : 80)}
                                             alt={title}
+                                            width={isPublic ? 112 : 80}
+                                            height={isPublic ? 112 : 80}
+                                            loading="eager"
+                                            decoding="async"
+                                            fetchPriority="high"
                                             className="w-full h-full object-contain rounded-full"
                                             onError={(e) => {
                                                 (e.target as HTMLImageElement).style.display = 'none';
