@@ -77,7 +77,10 @@ app:
 
 server:
   port: 8080
-  forward-headers-strategy: framework
+  # Tomcat RemoteIpValve: X-Forwarded-For is honoured only when the direct peer is an internal
+  # proxy (Tomcat default internal-proxies: loopback, 10/8, 172.16/12, 192.168/16, ...), i.e. our
+  # nginx on the EC2 host. A client-sent X-Forwarded-For from any other peer is ignored.
+  forward-headers-strategy: native
   compression:
     enabled: true
     mime-types: application/json,text/plain,text/css,application/javascript
