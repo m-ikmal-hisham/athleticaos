@@ -18,6 +18,10 @@ logs/
 uploads/
 **/uploads/
 
+# Generated public-logo derivatives (regenerated on demand; IMAGE_DERIVATIVE_CACHE_DIR default)
+image-cache/
+**/image-cache/
+
 
 # Python
 .venv/
