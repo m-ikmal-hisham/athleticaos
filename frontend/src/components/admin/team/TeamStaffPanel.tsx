@@ -210,7 +210,7 @@ export const TeamStaffPanel: React.FC<TeamStaffPanelProps> = ({ teamId, organisa
                                         <button 
                                             type="button" 
                                             onClick={() => setIsRegistering(true)}
-                                            className="text-primary hover:underline text-[10px]"
+                                            className="text-brand-text hover:underline text-[10px]"
                                         >
                                             + Register New Person
                                         </button>
@@ -248,7 +248,7 @@ export const TeamStaffPanel: React.FC<TeamStaffPanelProps> = ({ teamId, organisa
                                         id="staff-wr-certified"
                                         checked={newStaff.isWorldRugbyCertified}
                                         onChange={e => setNewStaff({...newStaff, isWorldRugbyCertified: e.target.checked})}
-                                        className="rounded border-gray-300 text-primary focus:ring-primary"
+                                        className="rounded border-gray-300 text-brand-text focus:ring-primary"
                                     />
                                     <label htmlFor="staff-wr-certified" className="text-xs font-medium cursor-pointer">
                                         World Rugby Certified

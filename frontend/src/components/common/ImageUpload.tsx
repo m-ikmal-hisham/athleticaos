@@ -129,7 +129,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
                 ) : (
                     <div className="flex h-full flex-col items-center justify-center p-4 text-center">
                         {isUploading ? (
-                            <CircleNotch className="h-8 w-8 animate-spin text-primary" />
+                            <CircleNotch className="h-8 w-8 animate-spin text-brand-text" />
                         ) : (
                             <>
                                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-800 mb-3">

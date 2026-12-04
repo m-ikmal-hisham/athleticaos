@@ -73,6 +73,8 @@ export default {
 
                 // Brand Colors (AthleticaOS Rugby) - Remapped to palette
                 primary: {
+                    DEFAULT: 'rgb(var(--brand) / <alpha-value>)',
+                    foreground: '#FFFFFF',
                     50: '#EEF3FB',
                     100: '#D9E4F5',
                     200: '#B3C8EA',

@@ -35,7 +35,7 @@ export const CompetitionOversight = () => {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted-foreground">Active Tournaments</CardTitle>
-                        <ChartBar className="w-5 h-5 text-primary" />
+                        <ChartBar className="w-5 h-5 text-brand-text" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-3xl font-bold">{healthData.length}</div>

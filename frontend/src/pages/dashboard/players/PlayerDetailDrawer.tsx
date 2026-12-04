@@ -279,7 +279,7 @@ export const PlayerDetailDrawer = ({ playerId, isOpen, onClose }: PlayerDetailDr
                                         key={tab}
                                         onClick={() => setActiveTab(tab.toLowerCase())}
                                         className={`px-4 py-2 text-sm font-medium transition-colors relative ${activeTab === tab.toLowerCase()
-                                            ? 'text-primary'
+                                            ? 'text-brand-text'
                                             : 'text-muted-foreground hover:text-foreground'
                                             }`}
                                     >
@@ -299,7 +299,7 @@ export const PlayerDetailDrawer = ({ playerId, isOpen, onClose }: PlayerDetailDr
                                             {/* Overview: Career Summary Cards */}
                                             <div className="stats-grid">
                                                 <div className="stat-card">
-                                                    <Target className="w-5 h-5 text-primary" />
+                                                    <Target className="w-5 h-5 text-brand-text" />
                                                     <div>
                                                         <p className="text-2xl font-bold text-foreground">
                                                             {stats.matchesPlayed}
@@ -308,7 +308,7 @@ export const PlayerDetailDrawer = ({ playerId, isOpen, onClose }: PlayerDetailDr
                                                     </div>
                                                 </div>
                                                 <div className="stat-card">
-                                                    <TrendUp className="w-5 h-5 text-primary" />
+                                                    <TrendUp className="w-5 h-5 text-brand-text" />
                                                     <div>
                                                         <p className="text-2xl font-bold text-foreground">
                                                             {stats.totalPoints}
@@ -317,7 +317,7 @@ export const PlayerDetailDrawer = ({ playerId, isOpen, onClose }: PlayerDetailDr
                                                     </div>
                                                 </div>
                                                 <div className="stat-card">
-                                                    <Medal className="w-5 h-5 text-primary" />
+                                                    <Medal className="w-5 h-5 text-brand-text" />
                                                     <div>
                                                         <p className="text-2xl font-bold text-foreground">
                                                             {stats.tries}
@@ -336,7 +336,7 @@ export const PlayerDetailDrawer = ({ playerId, isOpen, onClose }: PlayerDetailDr
                                                             variant="ghost"
                                                             size="sm"
                                                             onClick={() => setActiveTab('matches')}
-                                                            className="text-xs text-primary hover:text-primary/80 p-0 h-auto"
+                                                            className="text-xs text-brand-text hover:text-brand-text/80 p-0 h-auto"
                                                         >
                                                             View All
                                                         </Button>
