@@ -109,7 +109,7 @@ export default function BrandingSettings() {
     };
 
     if (loading) {
-        return <div className="flex justify-center p-12"><Spinner className="w-8 h-8 animate-spin text-primary" /></div>;
+        return <div className="flex justify-center p-12"><Spinner className="w-8 h-8 animate-spin text-brand-text" /></div>;
     }
 
     if (!org) {

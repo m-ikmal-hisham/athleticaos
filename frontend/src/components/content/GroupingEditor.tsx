@@ -316,7 +316,7 @@ export function GroupingEditor({ teams, stages, categoryId, onAssign, readonly =
                                             ) : (
                                                 <>
                                                     <h3
-                                                        className="font-semibold text-sm cursor-pointer hover:text-primary transition-colors"
+                                                        className="font-semibold text-sm cursor-pointer hover:text-brand-text transition-colors"
                                                         onClick={() => handleStartRenaming(stage.id, stage.name)}
                                                         title="Click to rename"
                                                     >
@@ -341,7 +341,7 @@ export function GroupingEditor({ teams, stages, categoryId, onAssign, readonly =
                                         <DroppableContainer id={stage.name} className="space-y-1.5 h-full min-h-[100px]">
                                             {poolTeams.map((team) => (
                                                 <div key={team.id} className="relative group">
-                                                    <div className="absolute -left-1 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground/40 group-hover:text-primary/40 transition-colors">
+                                                    <div className="absolute -left-1 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground/40 group-hover:text-brand-text/40 transition-colors">
                                                         #{team.poolSlot || '?'}
                                                     </div>
                                                     <div className="pl-4">
@@ -476,7 +476,7 @@ function TeamItem({
             {!disabled && !isOverlay && onToggleSelection && (
                 <button
                     onClick={(e) => { e.stopPropagation(); onToggleSelection(); }}
-                    className="p-1 text-muted-foreground hover:text-primary transition-colors"
+                    className="p-1 text-muted-foreground hover:text-brand-text transition-colors"
                 >
                     {isSelected ? (
                         <CheckSquare className="w-5 h-5 text-navy dark:text-navy-tint" weight="fill" />

@@ -187,7 +187,7 @@ export const AppLayout = () => {
                                     )}
                                 </div>
                                 <div className={clsx("flex flex-col overflow-hidden transition-all duration-300", isCollapsed ? "w-0 opacity-0" : "w-auto opacity-100")}>
-                                    <span className="font-bold text-lg text-foreground tracking-tight leading-none group-hover:text-primary transition-colors whitespace-nowrap">
+                                    <span className="font-bold text-lg text-foreground tracking-tight leading-none group-hover:text-brand-text transition-colors whitespace-nowrap">
                                         {PRODUCT_NAME}
                                     </span>
                                     <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mt-1 whitespace-nowrap">

@@ -368,7 +368,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                     <div className="space-y-4">
                         <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-border/60 space-y-2">
                             <div className="flex items-center gap-2 text-sm font-semibold">
-                                <Clock className="w-5 h-5 text-primary" />
+                                <Clock className="w-5 h-5 text-brand-text" />
                                 <span>{t('match:tieBreak.startExtraTime', { minutes: configuredMinutes })}</span>
                             </div>
                             <p className="text-xs text-muted-foreground">
@@ -402,7 +402,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                     <div className="space-y-4">
                         <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-border/60 space-y-3">
                             <div className="flex items-center gap-2 text-sm font-semibold">
-                                <Flag className="w-5 h-5 text-primary" />
+                                <Flag className="w-5 h-5 text-brand-text" />
                                 <span>{t('match:tieBreak.dropKicksTitle')}</span>
                             </div>
                             <p className="text-xs text-muted-foreground">
@@ -460,7 +460,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                     <div className="space-y-4">
                         <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-border/60 space-y-3">
                             <div className="flex items-center gap-2 text-sm font-semibold">
-                                <Coin className="w-5 h-5 text-primary" />
+                                <Coin className="w-5 h-5 text-brand-text" />
                                 <span>{t('match:tieBreak.coinTossTitle')}</span>
                             </div>
                             <p className="text-xs text-muted-foreground">

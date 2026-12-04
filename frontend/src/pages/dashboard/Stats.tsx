@@ -278,7 +278,7 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                 <GlassCard className="h-full flex flex-col p-0 overflow-hidden">
                     <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-primary/10 rounded-lg text-primary">
+                            <div className="p-2 bg-primary/10 rounded-lg text-brand-text">
                                 <Trophy className="w-5 h-5" />
                             </div>
                             <h3 className="font-bold text-lg text-foreground">Top Point Scorers</h3>
@@ -314,7 +314,7 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                                             <td className="px-6 py-3.5 font-medium text-muted-foreground group-hover:text-foreground transition-colors">
                                                 {idx + 1}
                                             </td>
-                                            <td className="px-6 py-3.5 font-medium text-foreground group-hover:text-primary transition-colors">
+                                            <td className="px-6 py-3.5 font-medium text-foreground group-hover:text-brand-text transition-colors">
                                                 {player.firstName} {player.lastName}
                                             </td>
                                             <td className="px-6 py-3.5 text-muted-foreground text-xs">
@@ -329,7 +329,7 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                                             <td className="px-6 py-3.5 text-right text-orange-500 font-medium">
                                                 {player.penalties}
                                             </td>
-                                            <td className="px-6 py-3.5 text-right text-primary font-bold">
+                                            <td className="px-6 py-3.5 text-right text-brand-text font-bold">
                                                 {player.totalPoints}
                                             </td>
                                         </tr>
@@ -398,7 +398,7 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                                             <td className="px-6 py-3.5 font-medium text-muted-foreground group-hover:text-foreground transition-colors">
                                                 {idx + 1}
                                             </td>
-                                            <td className="px-6 py-3.5 font-medium text-foreground group-hover:text-primary transition-colors">
+                                            <td className="px-6 py-3.5 font-medium text-foreground group-hover:text-brand-text transition-colors">
                                                 {player.firstName} {player.lastName}
                                             </td>
                                             <td className="px-6 py-3.5 text-muted-foreground text-xs">

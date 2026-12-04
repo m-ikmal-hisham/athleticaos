@@ -148,7 +148,7 @@ export const PossibleDuplicateDialog: React.FC<PossibleDuplicateDialogProps> = (
                                             </div>
                                             <div className="flex items-center gap-1.5 text-xs">
                                                 <IdentificationCard className="w-4 h-4 text-muted-foreground" />
-                                                <span className={match.registrationNo ? 'font-mono text-primary font-semibold' : 'text-muted-foreground italic'}>
+                                                <span className={match.registrationNo ? 'font-mono text-brand-text font-semibold' : 'text-muted-foreground italic'}>
                                                     {match.registrationNo || 'None (Legacy)'}
                                                 </span>
                                             </div>

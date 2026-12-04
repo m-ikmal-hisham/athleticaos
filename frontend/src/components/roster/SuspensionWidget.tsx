@@ -82,7 +82,7 @@ export function SuspensionWidget({ tournamentId }: SuspensionWidgetProps) {
                                                 <span>{suspension.reason.split(' in match')[0]} in match </span>
                                                 <a
                                                     href={`/dashboard/matches/${suspension.matchId}`}
-                                                    className="text-primary hover:underline font-medium"
+                                                    className="text-brand-text hover:underline font-medium"
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                 >

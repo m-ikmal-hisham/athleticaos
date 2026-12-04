@@ -379,7 +379,7 @@ export function TournamentMatches({ tournamentId, tournamentSlug, canManage = fa
             <div className="space-y-4">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <CalendarBlank className="w-6 h-6 text-primary" />
+                    <CalendarBlank className="w-6 h-6 text-brand-text" />
                     Matches ({matches.length})
                 </h3>
 
@@ -611,7 +611,7 @@ export function TournamentMatches({ tournamentId, tournamentSlug, canManage = fa
                                             {groups.map(group => (
                                                 <div key={group.venueName} className="space-y-3">
                                                     <div className="flex items-center gap-2 px-1 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                                        <MapPin className="w-4 h-4 text-primary" />
+                                                        <MapPin className="w-4 h-4 text-brand-text" />
                                                         <span>{group.venueName}</span>
                                                         <span className="text-xs font-normal text-slate-400">({group.matches.length})</span>
                                                     </div>

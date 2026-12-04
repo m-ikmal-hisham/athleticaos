@@ -401,7 +401,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, readonly =
                                     <input
                                         type="checkbox"
                                         id="includePlacementStages"
-                                        className="rounded border-gray-300 bg-background text-primary focus:ring-primary"
+                                        className="rounded border-gray-300 bg-background text-brand-text focus:ring-primary"
                                         checked={config.includePlacementStages || false}
                                         onChange={(e) => setConfig({ ...config, includePlacementStages: e.target.checked })}
                                     />
@@ -469,7 +469,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, readonly =
                                     <input
                                         type="checkbox"
                                         id="isOneWayMatch"
-                                        className="rounded border-gray-300 bg-background text-primary focus:ring-primary"
+                                        className="rounded border-gray-300 bg-background text-brand-text focus:ring-primary"
                                         checked={config.isOneWayMatch || false}
                                         onChange={(e) => setConfig({ ...config, isOneWayMatch: e.target.checked })}
                                     />
@@ -551,7 +551,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, readonly =
                                 <input
                                     type="checkbox"
                                     id="bonusPointsEnabled"
-                                    className="rounded border-gray-300 bg-background text-primary focus:ring-primary"
+                                    className="rounded border-gray-300 bg-background text-brand-text focus:ring-primary"
                                     checked={config.bonusPointsEnabled || false}
                                     onChange={(e) => setConfig({ ...config, bonusPointsEnabled: e.target.checked })}
                                 />
@@ -737,20 +737,20 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, readonly =
 
                     <div className="flex items-center justify-between bg-primary/5 p-4 rounded-lg border border-primary/10">
                         <div className="space-y-1">
-                            <h4 className="font-semibold text-primary">Finalize & Generate Matches</h4>
+                            <h4 className="font-semibold text-brand-text">Finalize & Generate Matches</h4>
                             <p className="text-sm text-muted-foreground">Once teams are assigned, generate the match schedule.</p>
                             <div className="flex items-center space-x-2 pt-1">
                                 <input
                                     type="checkbox"
                                     id="useExistingGroups"
-                                    className="rounded border-gray-300 bg-background text-primary focus:ring-primary"
+                                    className="rounded border-gray-300 bg-background text-brand-text focus:ring-primary"
                                     checked={useExistingGroups}
                                     onChange={(e) => setUseExistingGroups(e.target.checked)}
                                 />
                                 <label htmlFor="useExistingGroups" className="text-xs cursor-pointer select-none flex items-center gap-1.5">
                                     Preserve manual pool assignments
                                     <Tooltip content="If checked, the match generator will respect the current team positions in pools. If unchecked, teams may be reshuffled." position="top">
-                                        <Question className="w-4 h-4 text-muted-foreground hover:text-primary transition-colors cursor-help" />
+                                        <Question className="w-4 h-4 text-muted-foreground hover:text-brand-text transition-colors cursor-help" />
                                     </Tooltip>
                                 </label>
                             </div>
