@@ -118,7 +118,7 @@ export default function TournamentRosters({ tournamentId: propTournamentId }: To
     return (
         <div className="space-y-6 w-full max-w-full overflow-hidden">
             <Card>
-                <div className="card-header-row mb-4">
+                <div className="flex items-center justify-between gap-2 px-5 py-4 border-b border-line-subtle mb-4">
                     <div>
                         <h2>Tournament Rosters</h2>
                         <p className="text-muted-foreground">Manage team rosters and player eligibility</p>

@@ -315,7 +315,7 @@ export const OrganisationModal = ({ isOpen, mode, initialData, initialParentId, 
                                         if (e.target.checked) setTeamIds([...teamIds, team.id]);
                                         else setTeamIds(teamIds.filter(id => id !== team.id));
                                     }}
-                                    className="rounded border-white/20 bg-black/20"
+                                    className="rounded border-white/20 bg-black/20 accent-navy dark:accent-navy-tint"
                                 />
                                 {team.name} ({team.division})
                             </label>

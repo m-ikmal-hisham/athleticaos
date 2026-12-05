@@ -412,7 +412,7 @@ export const BulkPasteRosterModal: React.FC<BulkPasteRosterModalProps> = ({
                                                                         updated[rIdx] = { ...updated[rIdx], confirmPossibleDuplicate: e.target.checked };
                                                                         setRows(updated);
                                                                     }}
-                                                                    className="rounded border-amber-500 text-amber-500 focus:ring-amber-500 h-3 w-3"
+                                                                    className="rounded border-amber-500 text-amber-500 focus:ring-amber-500 h-3 w-3 accent-navy dark:accent-navy-tint"
                                                                 />
                                                                 Override
                                                             </label>

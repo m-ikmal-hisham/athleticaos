@@ -228,7 +228,7 @@ export const RecordVerificationPanel: React.FC<RecordVerificationPanelProps> = (
                                 setAttested(e.target.checked);
                                 if (errorMessage) setErrorMessage('');
                             }}
-                            className="mt-1 rounded border-border text-primary-600 focus:ring-primary-500"
+                            className="mt-1 rounded border-border text-primary-600 focus:ring-primary-500 accent-navy dark:accent-navy-tint"
                         />
                         <label htmlFor="record_attest_checkbox" className="text-xs text-foreground cursor-pointer select-none">
                             I confirm that I have verified this person's record details (name, date of birth, gender) against the physical document or pre-registration source.

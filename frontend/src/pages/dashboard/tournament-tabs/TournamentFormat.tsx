@@ -401,7 +401,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, readonly =
                                     <input
                                         type="checkbox"
                                         id="includePlacementStages"
-                                        className="rounded border-gray-300 bg-background text-brand-text focus:ring-primary"
+                                        className="rounded border-gray-300 bg-background text-brand-text focus:ring-primary accent-navy dark:accent-navy-tint"
                                         checked={config.includePlacementStages || false}
                                         onChange={(e) => setConfig({ ...config, includePlacementStages: e.target.checked })}
                                     />
@@ -469,7 +469,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, readonly =
                                     <input
                                         type="checkbox"
                                         id="isOneWayMatch"
-                                        className="rounded border-gray-300 bg-background text-brand-text focus:ring-primary"
+                                        className="rounded border-gray-300 bg-background text-brand-text focus:ring-primary accent-navy dark:accent-navy-tint"
                                         checked={config.isOneWayMatch || false}
                                         onChange={(e) => setConfig({ ...config, isOneWayMatch: e.target.checked })}
                                     />
@@ -551,7 +551,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, readonly =
                                 <input
                                     type="checkbox"
                                     id="bonusPointsEnabled"
-                                    className="rounded border-gray-300 bg-background text-brand-text focus:ring-primary"
+                                    className="rounded border-gray-300 bg-background text-brand-text focus:ring-primary accent-navy dark:accent-navy-tint"
                                     checked={config.bonusPointsEnabled || false}
                                     onChange={(e) => setConfig({ ...config, bonusPointsEnabled: e.target.checked })}
                                 />
@@ -743,7 +743,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, readonly =
                                 <input
                                     type="checkbox"
                                     id="useExistingGroups"
-                                    className="rounded border-gray-300 bg-background text-brand-text focus:ring-primary"
+                                    className="rounded border-gray-300 bg-background text-brand-text focus:ring-primary accent-navy dark:accent-navy-tint"
                                     checked={useExistingGroups}
                                     onChange={(e) => setUseExistingGroups(e.target.checked)}
                                 />
