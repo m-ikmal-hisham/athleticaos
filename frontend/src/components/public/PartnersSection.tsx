@@ -54,7 +54,7 @@ export const PartnersSection = ({
                         partner={partner}
                         location="match-footer-compact"
                     >
-                        <PartnerLogo partner={partner} maxHeight={40} />
+                        <PartnerLogo partner={partner} maxHeight={96} />
                     </TrackedPartner>
                 ))}
             </div>
@@ -80,7 +80,7 @@ export const PartnersSection = ({
                         className="w-full sm:w-80"
                     >
                         <div className="bg-white dark:bg-deep-navy border border-black/10 dark:border-white/12 rounded-[14px] p-4 sm:p-6 flex flex-col items-center justify-center gap-3 text-center">
-                            <PartnerLogo partner={partner} maxHeight={112} />
+                            <PartnerLogo partner={partner} maxHeight={160} />
                             <span className="text-xs text-black/70 dark:text-white/70">
                                 {partner.role}
                             </span>

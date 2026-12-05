@@ -18,10 +18,13 @@ import { showToast } from '@/lib/customToast';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { useTranslation } from 'react-i18next';
 import { useSpotlightTournament } from '@/hooks/useSpotlightTournament';
+import { formatKickOff } from '@/utils/formatters';
+import { formatCalendarDate, getDateLocale } from '@/utils/malaysiaDate';
+import { formatMatchLabel } from '@/utils/matchLabel';
 
 export const Matches = () => {
     const navigate = useNavigate();
-    const { i18n } = useTranslation();
+    const { t: tMatch, i18n } = useTranslation('match');
     const t = i18n.getFixedT('en', 'admin');
     const { tournaments } = useSpotlightTournament({ isAdmin: true });
     const { matches, loadingList, filters, setFilters, loadMatches, deleteMatch, deleteMatches } = useMatchesStore();
@@ -333,12 +336,19 @@ export const Matches = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {displayedMatches.map((m) => {
                             const isSelected = selectedIds.has(m.id);
+                            const matchLabel = (m.stage || m.phase || m.matchNumber || m.matchCode)
+                                ? formatMatchLabel(m, { t: tMatch })
+                                : null;
+                            const formattedDate = formatCalendarDate(m.matchDate, 'd MMM', { locale: getDateLocale(i18n.language) }) || '—';
+                            const formattedTime = formatKickOff(m.kickOffTime, i18n.language);
                             return (
                                 <GlassCard
                                     key={m.id}
                                     className={clsx(
-                                        "group relative flex flex-col transition-all duration-300 cursor-pointer overflow-hidden border-white/10",
-                                        isSelected ? "bg-primary-500/10 border-primary-500/50 ring-1 ring-primary-500/50" : "hover:bg-white/5 hover:-translate-y-1 hover:shadow-glass-lg"
+                                        "group relative flex flex-col transition-all duration-300 cursor-pointer overflow-hidden border-line-subtle",
+                                        isSelected
+                                            ? "bg-navy/10 dark:bg-navy-tint/10 border-navy/50 dark:border-navy-tint/50 ring-1 ring-navy/50 dark:ring-navy-tint/50"
+                                            : "hover:bg-surface-sunken hover:-translate-y-1 hover:shadow-glass"
                                     )}
                                     onClick={(e) => {
                                         if (isSelectionMode) {
@@ -354,7 +364,9 @@ export const Matches = () => {
                                             <div
                                                 className={clsx(
                                                     "w-5 h-5 rounded border flex items-center justify-center transition-colors",
-                                                    isSelected ? "bg-primary-500 border-primary-500" : "bg-black/40 border-white/30 hover:border-white/60"
+                                                    isSelected
+                                                        ? "bg-navy border-navy"
+                                                        : "bg-surface-sunken border-line-strong hover:border-navy dark:hover:border-navy-tint"
                                                 )}
                                                 onClick={(e) => toggleSelection(m.id, e)}
                                             >
@@ -364,30 +376,49 @@ export const Matches = () => {
                                     )}
 
                                     {/* Status Indicator Bar */}
-                                    <div className={`h-1 w-full ${m.status === 'ONGOING' ? 'bg-navy animate-pulse' :
-                                        m.status === 'COMPLETED' ? 'bg-green-500' :
-                                            m.status === 'CANCELLED' ? 'bg-red-500' : 'bg-primary-500/50'
-                                        }`} />
+                                    <div className={clsx('h-1 w-full',
+                                        m.status === 'ONGOING' ? 'bg-navy animate-pulse' :
+                                            m.status === 'COMPLETED' ? 'bg-green-500' :
+                                                m.status === 'CANCELLED' ? 'bg-red-500' : 'bg-line-subtle'
+                                    )} />
 
                                     <div className="p-5 flex flex-col h-full">
-                                        {/* Header: Date & Status */}
-                                        <div className="flex justify-between items-start mb-6">
-                                            <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                                                <Calendar className="w-4 h-4" />
-                                                <span>{new Date(m.matchDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
-                                                <span className="w-1 h-1 rounded-full bg-white/20" />
-                                                <Clock className="w-4 h-4" />
-                                                <span>{m.kickOffTime}</span>
+                                        {/* Header: Date, Time, Label & Status */}
+                                        <div className="flex justify-between items-start gap-2 mb-6">
+                                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-muted-foreground min-w-0">
+                                                <span className="inline-flex items-center gap-1">
+                                                    <Calendar className="w-4 h-4 shrink-0" />
+                                                    <span>{formattedDate}</span>
+                                                </span>
+                                                {formattedTime && (
+                                                    <>
+                                                        <span className="w-1 h-1 rounded-full bg-line-strong shrink-0" />
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <Clock className="w-4 h-4 shrink-0" />
+                                                            <span>{formattedTime}</span>
+                                                        </span>
+                                                    </>
+                                                )}
+                                                {matchLabel && (
+                                                    <>
+                                                        <span className="w-1 h-1 rounded-full bg-line-strong shrink-0" />
+                                                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-content-secondary">
+                                                            {matchLabel}
+                                                        </span>
+                                                    </>
+                                                )}
                                             </div>
-                                            <Badge variant={getStatusVariant(m.status) as any} className="text-[10px] px-1.5 h-5 uppercase tracking-wider">
+                                            <Badge variant={getStatusVariant(m.status) as any} className="text-[10px] px-1.5 h-5 uppercase tracking-wider shrink-0">
                                                 {m.status === 'ONGOING' ? 'LIVE' : m.status}
                                             </Badge>
                                         </div>
 
                                         {/* Teams & Score */}
                                         <div className="flex-1 flex items-center justify-between gap-4 mb-6">
-                                            <div className="flex-1 text-center">
-                                                <div className="font-bold text-lg leading-tight truncate px-1" title={m.homeTeamName}>{m.homeTeamName}</div>
+                                            <div className="flex-1 min-w-0 text-center">
+                                                <div className="font-bold text-base sm:text-lg leading-tight line-clamp-2 px-1 text-content-primary" title={m.homeTeamName}>
+                                                    {m.homeTeamShortName?.trim() || m.homeTeamName}
+                                                </div>
                                             </div>
 
                                             <div className="flex flex-col items-center shrink-0 min-w-[60px]">
@@ -395,20 +426,22 @@ export const Matches = () => {
                                                     <span className="text-xl font-bold text-muted-foreground/40 font-mono">VS</span>
                                                 ) : (
                                                     <div className="flex items-center gap-2 text-2xl font-bold font-mono tracking-tight">
-                                                        <span className={(m.homeScore ?? 0) > (m.awayScore ?? 0) ? 'text-primary-400' : ''}>{m.homeScore ?? 0}</span>
+                                                        <span className={(m.homeScore ?? 0) > (m.awayScore ?? 0) ? 'text-brand-text' : ''}>{m.homeScore ?? 0}</span>
                                                         <span className="text-muted-foreground/30">-</span>
-                                                        <span className={(m.awayScore ?? 0) > (m.homeScore ?? 0) ? 'text-primary-400' : ''}>{m.awayScore ?? 0}</span>
+                                                        <span className={(m.awayScore ?? 0) > (m.homeScore ?? 0) ? 'text-brand-text' : ''}>{m.awayScore ?? 0}</span>
                                                     </div>
                                                 )}
                                             </div>
 
-                                            <div className="flex-1 text-center">
-                                                <div className="font-bold text-lg leading-tight truncate px-1" title={m.awayTeamName}>{m.awayTeamName}</div>
+                                            <div className="flex-1 min-w-0 text-center">
+                                                <div className="font-bold text-base sm:text-lg leading-tight line-clamp-2 px-1 text-content-primary" title={m.awayTeamName}>
+                                                    {m.awayTeamShortName?.trim() || m.awayTeamName}
+                                                </div>
                                             </div>
                                         </div>
 
                                         {/* Footer: Venue & Action */}
-                                        <div className="flex items-center justify-between pt-4 border-t border-white/5 mt-auto">
+                                        <div className="flex items-center justify-between pt-4 border-t border-line-subtle mt-auto">
                                             <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate max-w-[70%]">
                                                 <MapPin className="w-4 h-4 shrink-0" />
                                                 <span className="truncate">{m.venue || 'Venue TBA'}</span>
@@ -419,7 +452,7 @@ export const Matches = () => {
                                                 {isAdmin && m.status === 'SCHEDULED' && (
                                                     <Button
                                                         size="sm"
-                                                        className="h-7 px-2.5 text-xs bg-primary-500/10 hover:bg-primary-500 hover:text-white text-primary-500 border-0"
+                                                        className="h-7 px-2.5 text-xs"
                                                         onClick={(e) => handleStartMatch(m.id, e)}
                                                     >
                                                         <Play className="w-3 h-3 mr-1.5" weight="bold" />
@@ -430,7 +463,7 @@ export const Matches = () => {
                                                     <Button
                                                         size="sm"
                                                         variant="ghost"
-                                                        className="h-9 w-9 p-0 rounded-full hover:bg-white/10"
+                                                        className="h-9 w-9 p-0 rounded-full hover:bg-surface-sunken"
                                                         onClick={(e) => handleEdit(m.id, e)}
                                                     >
                                                         <PencilSimple className="w-5 h-5" />

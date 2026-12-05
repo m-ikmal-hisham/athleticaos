@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { PublicMatchSummary, PublicPlacementRoundRobin, PlacementStandingRow } from '../../../api/public.api';
 import { Trophy, CaretRight } from '@phosphor-icons/react';
 import { formatPoolPositionPlaceholder } from '@/utils/formatters';
+import { formatMatchLabel } from '@/utils/matchLabel';
 import { groupMatchesIntoBrackets } from '@/utils/bracketUtils';
 import { formatOfficialRole } from '@/utils/rugbyPositions';
 import { formatCalendarDate, getDateLocale, formatKickOff } from '@/utils/malaysiaDate';
@@ -107,7 +108,7 @@ export function PublicTournamentBracket({ matches, placementRoundRobins = [] }: 
                                                     {/* Match Code & Date Header */}
                                                     <div className="flex justify-between items-center mb-2.5 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                                                         <span className="bg-slate-200/60 dark:bg-slate-700/60 px-2 py-0.5 rounded-md font-mono text-slate-700 dark:text-slate-300">
-                                                            {match.code && match.code.length < 12 ? match.code : t('tournament:bracket.match')}
+                                                            {formatMatchLabel(match, { t })}
                                                         </span>
                                                         {match.decidedBy ? (
                                                             <span className="text-blue-600 dark:text-blue-400 font-bold">

@@ -98,6 +98,7 @@
     "impactHint": "Impak mengira mata yang bolos semasa pemain berada di sin bin."
   },
   "card": {
+    "match": "Perlawanan",
     "versus": "lwn",
     "details": "Butiran perlawanan",
     "venue": "Tempat"
