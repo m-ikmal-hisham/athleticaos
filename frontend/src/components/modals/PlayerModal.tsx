@@ -421,7 +421,7 @@ export function PlayerModal({ isOpen, mode, initialPlayer, onClose, onSubmit }: 
                     <button
                         type="button"
                         onClick={() => setShowTeamAssignment(!showTeamAssignment)}
-                        className="text-sm text-brand-text hover:text-primary-glow font-medium transition-colors"
+                        className="text-sm text-brand-text hover:text-brand-text/80 font-medium transition-colors"
                     >
                         {showTeamAssignment ? "Hide Team Assignment" : (mode === 'create' ? "Assign Team Now" : "Assign to Team")}
                     </button>

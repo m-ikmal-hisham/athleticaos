@@ -246,7 +246,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                                     type="checkbox"
                                     checked={formData.isPlayer}
                                     onChange={(e) => setFormData({ ...formData, isPlayer: e.target.checked })}
-                                    className="w-4 h-4 rounded border-gray-300 text-navy dark:text-navy-tint focus:ring-navy cursor-pointer"
+                                    className="w-4 h-4 rounded border-gray-300 text-navy dark:text-navy-tint focus:ring-navy cursor-pointer accent-navy dark:accent-navy-tint"
                                 />
                                 <span className="text-sm font-medium group-hover:text-foreground text-muted">Register as Player</span>
                             </label>
@@ -255,7 +255,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                                     type="checkbox"
                                     checked={formData.isOfficial}
                                     onChange={(e) => setFormData({ ...formData, isOfficial: e.target.checked })}
-                                    className="w-4 h-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500 cursor-pointer"
+                                    className="w-4 h-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500 cursor-pointer accent-navy dark:accent-navy-tint"
                                 />
                                 <span className="text-sm font-medium group-hover:text-foreground text-muted">Register as Official</span>
                             </label>
@@ -264,7 +264,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                                     type="checkbox"
                                     checked={formData.isStaff}
                                     onChange={(e) => setFormData({ ...formData, isStaff: e.target.checked })}
-                                    className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                                    className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-navy dark:accent-navy-tint"
                                 />
                                 <span className="text-sm font-medium group-hover:text-foreground text-muted">Register as Staff</span>
                             </label>

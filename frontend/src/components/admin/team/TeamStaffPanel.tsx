@@ -248,7 +248,7 @@ export const TeamStaffPanel: React.FC<TeamStaffPanelProps> = ({ teamId, organisa
                                         id="staff-wr-certified"
                                         checked={newStaff.isWorldRugbyCertified}
                                         onChange={e => setNewStaff({...newStaff, isWorldRugbyCertified: e.target.checked})}
-                                        className="rounded border-gray-300 text-brand-text focus:ring-primary"
+                                        className="rounded border-gray-300 text-brand-text focus:ring-primary accent-navy dark:accent-navy-tint"
                                     />
                                     <label htmlFor="staff-wr-certified" className="text-xs font-medium cursor-pointer">
                                         World Rugby Certified

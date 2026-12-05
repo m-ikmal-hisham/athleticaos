@@ -786,7 +786,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                                 checked={playoffAvailable && newBracketPlayoff}
                                 onChange={(e) => setNewBracketPlayoff(e.target.checked)}
                                 disabled={!playoffAvailable}
-                                className="mt-0.5"
+                                className="mt-0.5 accent-navy dark:accent-navy-tint"
                             />
                             <span className="text-sm">
                                 Include placement playoff

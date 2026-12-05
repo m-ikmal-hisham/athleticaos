@@ -246,7 +246,7 @@ export function TournamentTeams({ tournamentId, canManage = false }: TournamentT
                         type="checkbox"
                         checked={filteredTeams.length > 0 && selectedRegisteredTeamIds.size === filteredTeams.length}
                         onChange={handleSelectAllRegisteredTeams}
-                        className="rounded border-slate-300 text-navy dark:text-navy-tint focus:ring-navy"
+                        className="rounded border-slate-300 text-navy dark:text-navy-tint focus:ring-navy accent-navy dark:accent-navy-tint"
                         aria-label="Select all teams"
                     />
                     <span className="text-sm text-slate-600 dark:text-slate-400">
@@ -278,7 +278,7 @@ export function TournamentTeams({ tournamentId, canManage = false }: TournamentT
                                         type="checkbox"
                                         checked={selectedRegisteredTeamIds.has(team.id)}
                                         onChange={() => handleToggleRegisteredTeamSelection(team.id)}
-                                        className="rounded border-slate-300 text-navy dark:text-navy-tint focus:ring-navy"
+                                        className="rounded border-slate-300 text-navy dark:text-navy-tint focus:ring-navy accent-navy dark:accent-navy-tint"
                                         onClick={(e) => e.stopPropagation()}
                                         aria-label={`Select team ${team.name}`}
                                     />
