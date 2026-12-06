@@ -206,11 +206,13 @@ export const CreateTournament = () => {
 
                             <div className="col-span-1 md:col-span-2">
                                 <label className="block text-sm font-medium text-muted-foreground mb-1">Tournament Logo</label>
-                                <ImageUpload
-                                    value={watch('logoUrl')}
-                                    onChange={(url) => setValue('logoUrl', url)}
-                                    purpose="logo"
-                                />
+                                <div className="w-[200px] max-w-full">
+                                    <ImageUpload
+                                        value={watch('logoUrl')}
+                                        onChange={(url) => setValue('logoUrl', url)}
+                                        purpose="logo"
+                                    />
+                                </div>
                             </div>
 
                             <div className="col-span-1 md:col-span-2">
