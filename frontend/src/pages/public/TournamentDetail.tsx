@@ -111,6 +111,7 @@ type TabId = 'fixtures' | 'results' | 'standings' | 'bracket' | 'stats' | 'teams
 interface TabDef {
     id: TabId;
     label: string;
+    mobileLabel?: string;
     icon: Icon;
     count: number | null;
 }
@@ -294,7 +295,7 @@ export default function TournamentDetail() {
     const hasBracketContent = hasKnockoutMatches || placementRoundRobins.length > 0;
 
     const tabs: TabDef[] = [
-        { id: 'fixtures', label: t('tournament:detail.fixtures'), icon: Calendar, count: fixturesMatches.length },
+        { id: 'fixtures', label: t('tournament:detail.fixtures'), mobileLabel: t('tournament:detail.fixturesShort'), icon: Calendar, count: fixturesMatches.length },
         { id: 'results', label: t('tournament:detail.results'), icon: Trophy, count: resultsMatches.length },
         { id: 'stats', label: t('tournament:detail.stats'), icon: Star, count: null },
         ...(showPoolTab ? [{ id: 'standings' as const, label: t('tournament:detail.standings'), icon: Table, count: null }] : []),
@@ -469,7 +470,7 @@ export default function TournamentDetail() {
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
                             aria-current={isActive ? 'page' : undefined}
-                            className={`flex-1 min-w-[4.5rem] min-h-[44px] flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap transition-colors ${isActive ? 'bg-navy text-white' : 'text-black/72 dark:text-white/72 hover:bg-black/4 dark:hover:bg-white/6'}`}
+                            className={`flex-[1_0_auto] min-w-[4.5rem] min-h-[44px] flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap transition-colors ${isActive ? 'bg-navy text-white' : 'text-black/72 dark:text-white/72 hover:bg-black/4 dark:hover:bg-white/6'}`}
                         >
                             <span className="relative">
                                 <tab.icon className="w-5 h-5" weight={isActive ? 'fill' : 'duotone'} />
@@ -479,7 +480,7 @@ export default function TournamentDetail() {
                                     </span>
                                 )}
                             </span>
-                            {tab.label}
+                            {tab.mobileLabel ?? tab.label}
                         </button>
                     );
                 })}

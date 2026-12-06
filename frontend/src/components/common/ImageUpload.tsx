@@ -95,9 +95,9 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
     const getAspectRatioClass = () => {
         switch (aspectRatio) {
-            case 'video': return 'aspect-video';
-            case 'banner': return 'aspect-[3/1]';
-            case 'square': default: return 'aspect-square';
+            case 'video': return 'w-full min-w-0 min-h-[200px] aspect-video';
+            case 'banner': return 'w-full min-w-0 min-h-[200px] aspect-[3/1]';
+            case 'square': default: return 'min-h-[200px] aspect-square';
         }
     };
 
@@ -105,7 +105,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
         <div className={`space-y-2 ${className}`}>
             {label && <label className="text-sm font-medium text-slate-700 dark:text-slate-200">{label}</label>}
 
-            <div className={`relative overflow-hidden rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[200px] ${getAspectRatioClass()}`}>
+            <div className={`relative overflow-hidden rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 ${getAspectRatioClass()}`}>
                 {value ? (
                     <>
                         <img
