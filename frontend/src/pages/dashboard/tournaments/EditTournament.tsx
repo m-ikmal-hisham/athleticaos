@@ -366,7 +366,7 @@ export const EditTournament = () => {
 
                             <div className="col-span-1 md:col-span-2">
                                 <label className="block text-sm font-medium text-muted-foreground mb-1">Tournament Logo</label>
-                                <div className="w-32">
+                                <div className="w-[200px] max-w-full">
                                     <ImageUpload
                                         value={watch('logoUrl') || undefined}
                                         onChange={(url) => setValue('logoUrl', url)}
