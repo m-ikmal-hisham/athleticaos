@@ -10,7 +10,7 @@ export const livestreamLinksSchema = z
     .max(10, 'At most 10 livestream links')
     .superRefine((links, ctx) => {
         if (links.some(link => link.url.trim() && !/^https?:\/\/\S+$/i.test(link.url.trim()))) {
-            ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Each link must be a full web address starting with https://' });
+            ctx.addIssue({ code: 'custom', message: 'Each link must be a full web address starting with https://' });
         }
     })
     .optional();
