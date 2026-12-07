@@ -227,7 +227,7 @@ export function PlayerModal({ isOpen, mode, initialPlayer, onClose, onSubmit }: 
 
                 {/* Personal Information */}
                 <div className="space-y-4">
-                    <h3 className="text-sm font-semibold text-primary uppercase tracking-wider border-b border-white/10 pb-2">
+                    <h3 className="text-sm font-semibold text-brand-text uppercase tracking-wider border-b border-white/10 pb-2">
                         Personal Information
                     </h3>
 
@@ -279,7 +279,7 @@ export function PlayerModal({ isOpen, mode, initialPlayer, onClose, onSubmit }: 
                         <div className="space-y-1.5">
                             <label className="text-sm font-medium text-muted">
                                 Date of Birth *
-                                {dob && <span className="ml-2 text-primary text-xs font-normal">({calculateAge(dob)} yrs)</span>}
+                                {dob && <span className="ml-2 text-brand-text text-xs font-normal">({calculateAge(dob)} yrs)</span>}
                             </label>
                             <input
                                 type="date"
@@ -321,7 +321,7 @@ export function PlayerModal({ isOpen, mode, initialPlayer, onClose, onSubmit }: 
 
                 {/* Structured Address */}
                 <div className="space-y-4 pt-4 border-t border-white/10">
-                    <h3 className="text-sm font-semibold text-primary uppercase tracking-wider">
+                    <h3 className="text-sm font-semibold text-brand-text uppercase tracking-wider">
                         Address Details
                     </h3>
 
@@ -347,7 +347,7 @@ export function PlayerModal({ isOpen, mode, initialPlayer, onClose, onSubmit }: 
 
                 {/* Rugby Profile */}
                 <div className="space-y-4 pt-4 border-t border-white/10">
-                    <h3 className="text-sm font-semibold text-primary uppercase tracking-wider">
+                    <h3 className="text-sm font-semibold text-brand-text uppercase tracking-wider">
                         Rugby Profile
                     </h3>
 
@@ -421,7 +421,7 @@ export function PlayerModal({ isOpen, mode, initialPlayer, onClose, onSubmit }: 
                     <button
                         type="button"
                         onClick={() => setShowTeamAssignment(!showTeamAssignment)}
-                        className="text-sm text-primary hover:text-primary-glow font-medium transition-colors"
+                        className="text-sm text-brand-text hover:text-brand-text/80 font-medium transition-colors"
                     >
                         {showTeamAssignment ? "Hide Team Assignment" : (mode === 'create' ? "Assign Team Now" : "Assign to Team")}
                     </button>

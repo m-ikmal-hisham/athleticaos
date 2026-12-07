@@ -7,13 +7,18 @@ import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
+import com.athleticaos.backend.utils.CookieUtils;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.MalformedJwtException;
+import io.jsonwebtoken.security.SignatureException;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -23,6 +28,7 @@ import java.util.HashSet;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -37,7 +43,6 @@ class JwtAuthenticationFilterTest {
     @Mock private UserDetailsService userDetailsService;
     @Mock private FilterChain filterChain;
 
-    @InjectMocks
     private JwtAuthenticationFilter filter;
 
     private MockHttpServletRequest request;
@@ -46,6 +51,10 @@ class JwtAuthenticationFilterTest {
     @BeforeEach
     void setUp() {
         SecurityContextHolder.clearContext();
+        CookieUtils cookieUtils = new CookieUtils();
+        ReflectionTestUtils.setField(cookieUtils, "isCookieSecure", true);
+        ReflectionTestUtils.setField(cookieUtils, "sameSitePolicy", "Lax");
+        filter = new JwtAuthenticationFilter(jwtService, userDetailsService, cookieUtils);
         request = new MockHttpServletRequest();
         request.addHeader("Authorization", "Bearer " + TOKEN);
         response = new MockHttpServletResponse();
@@ -149,6 +158,133 @@ class JwtAuthenticationFilterTest {
         filter.doFilterInternal(request, response, filterChain);
 
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
+        verify(filterChain).doFilter(request, response);
+    }
+
+    // ==================== invalid tokens are "signed out", never a 500 ====================
+
+    private MockHttpServletRequest cookieRequest() {
+        MockHttpServletRequest cookieRequest = new MockHttpServletRequest();
+        cookieRequest.setCookies(new jakarta.servlet.http.Cookie(CookieUtils.COOKIE_NAME, TOKEN));
+        return cookieRequest;
+    }
+
+    private void assertCookieCleared() {
+        String setCookie = response.getHeader("Set-Cookie");
+        assertThat(setCookie).isNotNull();
+        assertThat(setCookie).startsWith(CookieUtils.COOKIE_NAME + "=;");
+        assertThat(setCookie).contains("Max-Age=0").contains("Path=/").contains("Secure")
+                .contains("HttpOnly").contains("SameSite=Lax");
+        assertThat(setCookie).doesNotContain(TOKEN);
+    }
+
+    private void runWithCookie(RuntimeException parseFailure) throws ServletException, IOException {
+        request = cookieRequest();
+        when(jwtService.extractUsername(TOKEN)).thenThrow(parseFailure);
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        assertCookieCleared();
+        verify(filterChain).doFilter(request, response);
+    }
+
+    @Test
+    void expiredCookieTokenIsIgnoredAndCookieCleared() throws ServletException, IOException {
+        runWithCookie(new ExpiredJwtException(null, null, "expired"));
+    }
+
+    @Test
+    void malformedCookieTokenIsIgnoredAndCookieCleared() throws ServletException, IOException {
+        runWithCookie(new MalformedJwtException("malformed"));
+    }
+
+    @Test
+    void wrongSignatureCookieTokenIsIgnoredAndCookieCleared() throws ServletException, IOException {
+        runWithCookie(new SignatureException("bad signature"));
+    }
+
+    @Test
+    void emptyCookieTokenIsIgnoredAndCookieCleared() throws ServletException, IOException {
+        runWithCookie(new IllegalArgumentException("empty"));
+    }
+
+    @Test
+    void cookieTokenForDeletedUserIsIgnoredAndCookieCleared() throws ServletException, IOException {
+        request = cookieRequest();
+        when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
+        when(userDetailsService.loadUserByUsername(EMAIL)).thenThrow(new UsernameNotFoundException("gone"));
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        assertCookieCleared();
+        verify(filterChain).doFilter(request, response);
+    }
+
+    @Test
+    void refusedCookieTokenClearsCookie() throws ServletException, IOException {
+        request = cookieRequest();
+        AthleticaUserDetails details = disabledUserDetails();
+        when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
+        when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(details);
+        when(jwtService.isTokenValid(TOKEN, details)).thenReturn(true);
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        assertCookieCleared();
+        verify(filterChain).doFilter(request, response);
+    }
+
+    @Test
+    void expiredBearerTokenIsIgnoredWithoutSetCookie() throws ServletException, IOException {
+        when(jwtService.extractUsername(TOKEN)).thenThrow(new ExpiredJwtException(null, null, "expired"));
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        assertThat(response.getHeader("Set-Cookie")).isNull();
+        verify(filterChain).doFilter(request, response);
+    }
+
+    @Test
+    void refusedBearerTokenDoesNotSetCookie() throws ServletException, IOException {
+        AthleticaUserDetails details = activeUserDetails(false, null);
+        when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
+        when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(details);
+        when(jwtService.isTokenValid(TOKEN, details)).thenReturn(false);
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        assertThat(response.getHeader("Set-Cookie")).isNull();
+        verify(filterChain).doFilter(request, response);
+    }
+
+    @Test
+    void validCookieTokenAuthenticatesWithoutSetCookie() throws ServletException, IOException {
+        request = cookieRequest();
+        AthleticaUserDetails details = activeUserDetails(false, null);
+        when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
+        when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(details);
+        when(jwtService.isTokenValid(TOKEN, details)).thenReturn(true);
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication().getName()).isEqualTo(EMAIL);
+        assertThat(response.getHeader("Set-Cookie")).isNull();
+        verify(filterChain).doFilter(request, response);
+    }
+
+    @Test
+    void noTokenSkipsJwtProcessing() throws ServletException, IOException {
+        request = new MockHttpServletRequest();
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        verify(jwtService, never()).extractUsername(org.mockito.ArgumentMatchers.anyString());
+        assertThat(response.getHeader("Set-Cookie")).isNull();
         verify(filterChain).doFilter(request, response);
     }
 }

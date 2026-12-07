@@ -38,6 +38,15 @@ public class PublicTournamentController {
     private final com.athleticaos.backend.services.MatchLineupService matchLineupService;
     private final com.athleticaos.backend.mappers.PublicMatchMapper publicMatchMapper;
 
+    private com.athleticaos.backend.services.PublicLogoUrlResolver publicLogoUrlResolver = new com.athleticaos.backend.services.PublicLogoUrlResolver();
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setPublicLogoUrlResolver(com.athleticaos.backend.services.PublicLogoUrlResolver resolver) {
+        if (resolver != null) {
+            this.publicLogoUrlResolver = resolver;
+        }
+    }
+
     @GetMapping("/tournaments")
     public ResponseEntity<List<PublicTournamentSummaryResponse>> getPublicTournaments(
             @RequestParam(required = false) String seasonId,
@@ -46,9 +55,11 @@ public class PublicTournamentController {
         // For MVP, fetching all published and filtering in memory if needed
         // In a real app, we'd pass filters to the service/repository
         List<TournamentResponse> tournaments = tournamentService.getPublishedTournaments();
+        java.util.Map<UUID, com.athleticaos.backend.entities.Organisation> orgsById = batchLoadOrganisations(
+                tournaments);
 
         List<PublicTournamentSummaryResponse> response = tournaments.stream()
-                .map(this::mapToPublicSummary)
+                .map(t -> mapToPublicSummary(t, orgsById))
                 .collect(Collectors.toList());
 
         return PublicHttpCache.ok(response);
@@ -57,9 +68,11 @@ public class PublicTournamentController {
     @GetMapping("/tournaments/featured")
     public ResponseEntity<List<PublicTournamentSummaryResponse>> getFeaturedTournaments() {
         List<TournamentResponse> tournaments = tournamentService.getFeaturedTournaments();
+        java.util.Map<UUID, com.athleticaos.backend.entities.Organisation> orgsById = batchLoadOrganisations(
+                tournaments);
 
         List<PublicTournamentSummaryResponse> response = tournaments.stream()
-                .map(this::mapToPublicSummary)
+                .map(t -> mapToPublicSummary(t, orgsById))
                 .collect(Collectors.toList());
 
         return PublicHttpCache.ok(response);
@@ -104,48 +117,58 @@ public class PublicTournamentController {
             }
 
             // Fetch officials for the tournament
-            List<com.athleticaos.backend.entities.MatchOfficial> allOfficials = matchOfficialRepository.findByTournamentIdWithDetails(tournament.getId());
-            java.util.Map<UUID, List<com.athleticaos.backend.dtos.official.MatchOfficialDTO>> officialsByMatch = allOfficials.stream()
-                .collect(Collectors.groupingBy(
-                    mo -> mo.getMatch().getId(),
-                    Collectors.mapping(mo -> {
-                        String name = "Unknown";
-                        if (mo.getOfficial() != null) {
-                            if (mo.getOfficial().getPerson() != null) {
-                                name = mo.getOfficial().getPerson().getFirstName() + " " + mo.getOfficial().getPerson().getLastName();
-                            } else if (mo.getOfficial().getUser() != null) {
-                                name = mo.getOfficial().getUser().getFirstName() + " " + mo.getOfficial().getUser().getLastName();
-                            }
-                        }
-                        return com.athleticaos.backend.dtos.official.MatchOfficialDTO.builder()
-                            .id(mo.getId())
-                            .officialName(name)
-                            .assignedRole(mo.getAssignedRole())
-                            .officialRoleName(mo.getOfficialRole() != null ? mo.getOfficialRole().getName() : null)
-                            .isConfirmed(mo.isConfirmed())
-                            .build();
-                    }, Collectors.toList())
-                ));
+            List<com.athleticaos.backend.entities.MatchOfficial> allOfficials = matchOfficialRepository
+                    .findByTournamentIdWithDetails(tournament.getId());
+            java.util.Map<UUID, List<com.athleticaos.backend.dtos.official.MatchOfficialDTO>> officialsByMatch = allOfficials
+                    .stream()
+                    .collect(Collectors.groupingBy(
+                            mo -> mo.getMatch().getId(),
+                            Collectors.mapping(mo -> {
+                                String name = "Unknown";
+                                if (mo.getOfficial() != null) {
+                                    if (mo.getOfficial().getPerson() != null) {
+                                        name = mo.getOfficial().getPerson().getFirstName() + " "
+                                                + mo.getOfficial().getPerson().getLastName();
+                                    } else if (mo.getOfficial().getUser() != null) {
+                                        name = mo.getOfficial().getUser().getFirstName() + " "
+                                                + mo.getOfficial().getUser().getLastName();
+                                    }
+                                }
+                                return com.athleticaos.backend.dtos.official.MatchOfficialDTO.builder()
+                                        .id(mo.getId())
+                                        .officialName(name)
+                                        .assignedRole(mo.getAssignedRole())
+                                        .officialRoleName(
+                                                mo.getOfficialRole() != null ? mo.getOfficialRole().getName() : null)
+                                        .isConfirmed(mo.isConfirmed())
+                                        .build();
+                            }, Collectors.toList())));
 
             // Batch-load stage display orders to avoid N+1 queries
             java.util.Map<UUID, com.athleticaos.backend.entities.TournamentStage> stageMap = new java.util.HashMap<>();
             java.util.Set<UUID> stageIds = matches.stream()
-                .filter(m -> m.getStage() != null && m.getStage().getId() != null)
-                .map(m -> {
-                    try { return UUID.fromString(m.getStage().getId()); }
-                    catch (Exception e) { return null; }
-                })
-                .filter(java.util.Objects::nonNull)
-                .collect(Collectors.toSet());
+                    .filter(m -> m.getStage() != null && m.getStage().getId() != null)
+                    .map(m -> {
+                        try {
+                            return UUID.fromString(m.getStage().getId());
+                        } catch (Exception e) {
+                            return null;
+                        }
+                    })
+                    .filter(java.util.Objects::nonNull)
+                    .collect(Collectors.toSet());
             if (!stageIds.isEmpty()) {
                 stageRepository.findAllById(stageIds).forEach(s -> stageMap.put(s.getId(), s));
             }
 
+            java.util.Map<UUID, String> publicTeamLogos = loadPublicTeamLogosForTournament(tournament.getId());
+
             List<PublicMatchSummaryResponse> response = matches.stream()
                     .map(m -> {
-                         PublicMatchSummaryResponse summary = mapToPublicMatchSummary(m, stageMap);
-                         summary.setOfficials(officialsByMatch.getOrDefault(m.getId(), List.of()));
-                         return summary;
+                        PublicMatchSummaryResponse summary = publicMatchMapper.mapToPublicMatchSummary(m, stageMap,
+                                publicTeamLogos);
+                        summary.setOfficials(officialsByMatch.getOrDefault(m.getId(), List.of()));
+                        return summary;
                     })
                     .collect(Collectors.toList());
 
@@ -207,10 +230,10 @@ public class PublicTournamentController {
             UUID homeTeamId = match.getHomeTeamId();
             UUID awayTeamId = match.getAwayTeamId();
 
-            List<com.athleticaos.backend.dtos.roster.MatchLineupEntryDTO> homeEntries =
-                    matchLineupService.getLineup(matchId, homeTeamId);
-            List<com.athleticaos.backend.dtos.roster.MatchLineupEntryDTO> awayEntries =
-                    matchLineupService.getLineup(matchId, awayTeamId);
+            List<com.athleticaos.backend.dtos.roster.MatchLineupEntryDTO> homeEntries = matchLineupService
+                    .getLineup(matchId, homeTeamId);
+            List<com.athleticaos.backend.dtos.roster.MatchLineupEntryDTO> awayEntries = matchLineupService
+                    .getLineup(matchId, awayTeamId);
 
             PublicMatchLineupsResponse response = PublicMatchLineupsResponse.builder()
                     .homeTeamName(match.getHomeTeamName())
@@ -279,6 +302,14 @@ public class PublicTournamentController {
                         .filter(s -> categoryId.equals(s.getCategoryId()))
                         .collect(Collectors.toList());
             }
+            java.util.Map<UUID, String> publicTeamLogos = loadPublicTeamLogosForTournament(tournament.getId());
+            if (!publicTeamLogos.isEmpty()) {
+                for (StandingsResponse entry : standings) {
+                    if (entry.getTeamId() != null && publicTeamLogos.containsKey(entry.getTeamId())) {
+                        entry.setTeamLogoUrl(publicTeamLogos.get(entry.getTeamId()));
+                    }
+                }
+            }
             return PublicHttpCache.ok(standings);
         } catch (EntityNotFoundException e) {
             return ResponseEntity.notFound().build();
@@ -295,8 +326,20 @@ public class PublicTournamentController {
                 return ResponseEntity.notFound().build();
             }
 
-            List<com.athleticaos.backend.dtos.tournament.PublicPlacementRoundRobinResponse> roundRobins =
-                    standingsService.getPlacementRoundRobins(tournament.getId(), categoryId);
+            List<com.athleticaos.backend.dtos.tournament.PublicPlacementRoundRobinResponse> roundRobins = standingsService
+                    .getPlacementRoundRobins(tournament.getId(), categoryId);
+            java.util.Map<UUID, String> publicTeamLogos = loadPublicTeamLogosForTournament(tournament.getId());
+            if (!publicTeamLogos.isEmpty()) {
+                for (var rr : roundRobins) {
+                    if (rr.getTable() != null) {
+                        for (var entry : rr.getTable()) {
+                            if (entry.getTeamId() != null && publicTeamLogos.containsKey(entry.getTeamId())) {
+                                entry.setTeamLogoUrl(publicTeamLogos.get(entry.getTeamId()));
+                            }
+                        }
+                    }
+                }
+            }
             return PublicHttpCache.ok(roundRobins);
         } catch (EntityNotFoundException e) {
             return ResponseEntity.notFound().build();
@@ -336,7 +379,17 @@ public class PublicTournamentController {
 
     // Mappers
 
-    private PublicTournamentSummaryResponse mapToPublicSummary(TournamentResponse t) {
+    private PublicTournamentSummaryResponse mapToPublicSummary(
+            TournamentResponse t,
+            java.util.Map<UUID, com.athleticaos.backend.entities.Organisation> orgsById) {
+        boolean logoPublicEligible = t.isPublished() && !"Draft".equalsIgnoreCase(t.getStatus());
+        String resolvedLogo = logoPublicEligible
+                ? publicLogoUrlResolver.resolve(
+                        com.athleticaos.backend.services.PublicLogoAssetToken.EntityType.TOURNAMENT,
+                        t.getId(),
+                        t.getLogoUrl())
+                : com.athleticaos.backend.utils.URLUtils.makeAbsolute(t.getLogoUrl());
+
         return PublicTournamentSummaryResponse.builder()
                 .id(t.getId())
                 .name(t.getName())
@@ -349,14 +402,59 @@ public class PublicTournamentController {
                 .isLive("Ongoing".equalsIgnoreCase(t.getStatus()))
                 .isCompleted("Completed".equalsIgnoreCase(t.getStatus()))
                 .organiserName("Organiser")
-                .organiserBranding(getOrganiserBranding(t.getOrganiserOrgId()))
+                .organiserBranding(buildOrganiserBranding(
+                        t.getOrganiserOrgId() != null ? orgsById.get(t.getOrganiserOrgId()) : null))
                 .competitionType(t.getCompetitionType())
-                .logoUrl(com.athleticaos.backend.utils.URLUtils.makeAbsolute(t.getLogoUrl()))
+                .logoUrl(resolvedLogo)
                 .bannerUrl(com.athleticaos.backend.utils.URLUtils.makeAbsolute(t.getBannerUrl()))
                 .livestreamUrl(t.getLivestreamUrl())
                 .livestreamLinks(t.getLivestreamLinks())
                 .featured(t.isFeatured())
                 .build();
+    }
+
+    private java.util.Map<UUID, com.athleticaos.backend.entities.Organisation> batchLoadOrganisations(
+            List<TournamentResponse> tournaments) {
+        java.util.Set<UUID> orgIds = tournaments.stream()
+                .map(TournamentResponse::getOrganiserOrgId)
+                .filter(java.util.Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (orgIds.isEmpty()) {
+            return java.util.Map.of();
+        }
+        java.util.Map<UUID, com.athleticaos.backend.entities.Organisation> map = new java.util.HashMap<>();
+        organisationRepository.findAllById(orgIds).forEach(org -> map.put(org.getId(), org));
+        return map;
+    }
+
+    private java.util.Map<UUID, String> loadPublicTeamLogosForTournament(UUID tournamentId) {
+        if (tournamentId == null || tournamentTeamRepository == null) {
+            return java.util.Map.of();
+        }
+        java.util.Map<UUID, String> result = new java.util.HashMap<>();
+        var ttList = tournamentTeamRepository.findByTournamentIdWithTeamAndOrganisation(tournamentId);
+        if (ttList == null) {
+            return result;
+        }
+        for (var tt : ttList) {
+            if (tt == null || tt.getTeam() == null || tt.getTeam().getId() == null) {
+                continue;
+            }
+            var team = tt.getTeam();
+            if (!PublicOrganisationController.isTeamPublic(team)) {
+                continue;
+            }
+            var org = team.getOrganisation();
+            String resolved = publicLogoUrlResolver.resolveTeamOrOrg(
+                    team.getId(),
+                    team.getLogoUrl(),
+                    org != null ? org.getId() : null,
+                    org != null ? org.getLogoUrl() : null);
+            if (resolved != null) {
+                result.put(team.getId(), resolved);
+            }
+        }
+        return result;
     }
 
     private PublicTournamentDetailResponse mapToPublicDetail(TournamentResponse t) {
@@ -365,33 +463,42 @@ public class PublicTournamentController {
         List<PublicTeamSummary> teams = tournamentTeamRepository.findByTournamentIdWithTeamAndOrganisation(t.getId())
                 .stream()
                 .filter(tt -> tt.getTeam() != null) // Filter out broken references
-                .map(tt -> PublicTeamSummary.builder()
-                        .id(tt.getTeam().getId())
-                        .name(tt.getTeam().getName())
-                        .slug(tt.getTeam().getSlug())
-                        .shortName(tt.getTeam().getShortName())
-                        .logoUrl(com.athleticaos.backend.utils.URLUtils.makeAbsolute(
-                                tt.getTeam().getLogoUrl() != null && !tt.getTeam().getLogoUrl().isBlank()
-                                        ? tt.getTeam().getLogoUrl()
-                                        : (tt.getTeam().getOrganisation() != null ? tt.getTeam().getOrganisation().getLogoUrl() : null)))
-                        .categoryId(tt.getCategory() != null ? tt.getCategory().getId() : null)
-                        .categoryName(tt.getCategory() != null ? tt.getCategory().getName() : null)
-                        .build())
+                .map(tt -> {
+                    var team = tt.getTeam();
+                    var org = team.getOrganisation();
+                    String resolvedTeamLogo = PublicOrganisationController.isTeamPublic(team)
+                            ? publicLogoUrlResolver.resolveTeamOrOrg(
+                                    team.getId(),
+                                    team.getLogoUrl(),
+                                    org != null ? org.getId() : null,
+                                    org != null ? org.getLogoUrl() : null)
+                            : com.athleticaos.backend.utils.URLUtils.makeAbsolute(
+                                    team.getLogoUrl() != null && !team.getLogoUrl().isBlank()
+                                            ? team.getLogoUrl()
+                                            : (org != null ? org.getLogoUrl() : null));
+                    return PublicTeamSummary.builder()
+                            .id(team.getId())
+                            .name(team.getName())
+                            .slug(team.getSlug())
+                            .shortName(team.getShortName())
+                            .logoUrl(resolvedTeamLogo)
+                            .categoryId(tt.getCategory() != null ? tt.getCategory().getId() : null)
+                            .categoryName(tt.getCategory() != null ? tt.getCategory().getName() : null)
+                            .build();
+                })
                 .collect(Collectors.toList());
 
-        // Fetch organiser name
-        String organiserName = "Organiser";
+        // Fetch organiser name & branding in one lookup
+        com.athleticaos.backend.entities.Organisation organiserOrg = null;
         if (t.getOrganiserOrgId() != null) {
             try {
-                @SuppressWarnings("null")
-                String name = organisationRepository.findById(t.getOrganiserOrgId())
-                        .map(com.athleticaos.backend.entities.Organisation::getName)
-                        .orElse("Organiser");
-                organiserName = name;
+                organiserOrg = organisationRepository.findById(t.getOrganiserOrgId()).orElse(null);
             } catch (Exception e) {
                 // Fallback to default
             }
         }
+        String organiserName = organiserOrg != null && organiserOrg.getName() != null ? organiserOrg.getName()
+                : "Organiser";
 
         // Fetch categories
         List<PublicCategorySummary> categories = categoryService.getCategoriesByTournament(t.getId()).stream()
@@ -401,6 +508,13 @@ public class PublicTournamentController {
                         .description(c.getDescription())
                         .build())
                 .collect(Collectors.toList());
+
+        String resolvedTournamentLogo = (t.isPublished() && !"Draft".equalsIgnoreCase(t.getStatus()))
+                ? publicLogoUrlResolver.resolve(
+                        com.athleticaos.backend.services.PublicLogoAssetToken.EntityType.TOURNAMENT,
+                        t.getId(),
+                        t.getLogoUrl())
+                : com.athleticaos.backend.utils.URLUtils.makeAbsolute(t.getLogoUrl());
 
         return PublicTournamentDetailResponse.builder()
                 .id(t.getId())
@@ -414,12 +528,12 @@ public class PublicTournamentController {
                 .isLive("Ongoing".equalsIgnoreCase(t.getStatus()))
                 .isCompleted("Completed".equalsIgnoreCase(t.getStatus()))
                 .organiserName(organiserName)
-                .organiserBranding(getOrganiserBranding(t.getOrganiserOrgId()))
+                .organiserBranding(buildOrganiserBranding(organiserOrg))
                 .competitionType(t.getCompetitionType())
                 .teams(teams)
                 .categories(categories)
                 .stages(List.of()) // Stages can be populated if TournamentStage is used
-                .logoUrl(com.athleticaos.backend.utils.URLUtils.makeAbsolute(t.getLogoUrl()))
+                .logoUrl(resolvedTournamentLogo)
                 .bannerUrl(com.athleticaos.backend.utils.URLUtils.makeAbsolute(t.getBannerUrl()))
                 .livestreamUrl(t.getLivestreamUrl())
                 .livestreamLinks(t.getLivestreamLinks())
@@ -430,14 +544,27 @@ public class PublicTournamentController {
         if (organiserId == null)
             return null;
         return organisationRepository.findById(organiserId)
-                .map(org -> PublicOrganisationBranding.builder()
-                        .primaryColor(org.getPrimaryColor())
-                        .secondaryColor(org.getSecondaryColor())
-                        .accentColor(org.getAccentColor())
-                        .logoUrl(com.athleticaos.backend.utils.URLUtils.makeAbsolute(org.getLogoUrl()))
-                        .coverImageUrl(com.athleticaos.backend.utils.URLUtils.makeAbsolute(org.getCoverImageUrl()))
-                        .build())
+                .map(this::buildOrganiserBranding)
                 .orElse(null);
+    }
+
+    private PublicOrganisationBranding buildOrganiserBranding(com.athleticaos.backend.entities.Organisation org) {
+        if (org == null) {
+            return null;
+        }
+        String resolvedOrgLogo = PublicOrganisationController.isOrganisationPublic(org)
+                ? publicLogoUrlResolver.resolve(
+                        com.athleticaos.backend.services.PublicLogoAssetToken.EntityType.ORGANISATION,
+                        org.getId(),
+                        org.getLogoUrl())
+                : com.athleticaos.backend.utils.URLUtils.makeAbsolute(org.getLogoUrl());
+        return PublicOrganisationBranding.builder()
+                .primaryColor(org.getPrimaryColor())
+                .secondaryColor(org.getSecondaryColor())
+                .accentColor(org.getAccentColor())
+                .logoUrl(resolvedOrgLogo)
+                .coverImageUrl(com.athleticaos.backend.utils.URLUtils.makeAbsolute(org.getCoverImageUrl()))
+                .build();
     }
 
     private PublicMatchSummaryResponse mapToPublicMatchSummary(
@@ -479,7 +606,8 @@ public class PublicTournamentController {
         boolean multipleVenues = false;
         java.util.List<com.athleticaos.backend.entities.LivestreamLink> livestreams = java.util.List.of();
         if (m.getLivestreamUrl() != null && !m.getLivestreamUrl().isBlank()) {
-            livestreams = java.util.List.of(new com.athleticaos.backend.entities.LivestreamLink(null, m.getLivestreamUrl()));
+            livestreams = java.util.List
+                    .of(new com.athleticaos.backend.entities.LivestreamLink(null, m.getLivestreamUrl()));
         }
         if (tournamentId != null) {
             TournamentResponse t = tournamentService.getTournamentById(tournamentId);
@@ -487,10 +615,19 @@ public class PublicTournamentController {
             if (livestreams.isEmpty() && t.getLivestreamLinks() != null) {
                 livestreams = t.getLivestreamLinks();
             }
-            // One scalar query. Loading and mapping every match of the tournament just to count its
+            // One scalar query. Loading and mapping every match of the tournament just to
+            // count its
             // venues would put a 200-row read on the busiest public page.
             multipleVenues = matchRepository.countDistinctVenuesByTournamentId(tournamentId) > 1;
         }
+
+        java.util.Map<UUID, String> publicTeamLogos = loadPublicTeamLogosForTournament(tournamentId);
+        String resolvedHomeLogo = (m.getHomeTeamId() != null && publicTeamLogos.containsKey(m.getHomeTeamId()))
+                ? publicTeamLogos.get(m.getHomeTeamId())
+                : com.athleticaos.backend.utils.URLUtils.makeAbsolute(m.getHomeTeamLogoUrl());
+        String resolvedAwayLogo = (m.getAwayTeamId() != null && publicTeamLogos.containsKey(m.getAwayTeamId()))
+                ? publicTeamLogos.get(m.getAwayTeamId())
+                : com.athleticaos.backend.utils.URLUtils.makeAbsolute(m.getAwayTeamLogoUrl());
 
         return PublicMatchDetailResponse.builder()
                 .matchNumber(m.getMatchNumber())
@@ -499,13 +636,14 @@ public class PublicTournamentController {
                 .code(m.getMatchCode())
                 .homeTeamName(m.getHomeTeamName())
                 .awayTeamName(m.getAwayTeamName())
-                .homeTeamLogoUrl(com.athleticaos.backend.utils.URLUtils.makeAbsolute(m.getHomeTeamLogoUrl()))
-                .awayTeamLogoUrl(com.athleticaos.backend.utils.URLUtils.makeAbsolute(m.getAwayTeamLogoUrl()))
+                .homeTeamLogoUrl(resolvedHomeLogo)
+                .awayTeamLogoUrl(resolvedAwayLogo)
                 .homeTeamShortName(m.getHomeTeamShortName())
                 .awayTeamShortName(m.getAwayTeamShortName())
                 .homeScore(m.getHomeScore())
                 .awayScore(m.getAwayScore())
-                // How a level knockout was decided, so the match page can say "win on drop kicks" etc.
+                // How a level knockout was decided, so the match page can say "win on drop
+                // kicks" etc.
                 .homeTeamId(m.getHomeTeamId())
                 .awayTeamId(m.getAwayTeamId())
                 .winnerTeamId(m.getWinnerTeamId())
@@ -514,24 +652,27 @@ public class PublicTournamentController {
                 .dropKicksAway(m.getDropKicksAway())
                 .matchDate(m.getMatchDate())
                 .officials(matchOfficialRepository.findByMatchId(m.getId()).stream()
-                    .map(mo -> {
-                        String name = "Unknown";
-                        if (mo.getOfficial() != null) {
-                            if (mo.getOfficial().getPerson() != null) {
-                                name = mo.getOfficial().getPerson().getFirstName() + " " + mo.getOfficial().getPerson().getLastName();
-                            } else if (mo.getOfficial().getUser() != null) {
-                                name = mo.getOfficial().getUser().getFirstName() + " " + mo.getOfficial().getUser().getLastName();
+                        .map(mo -> {
+                            String name = "Unknown";
+                            if (mo.getOfficial() != null) {
+                                if (mo.getOfficial().getPerson() != null) {
+                                    name = mo.getOfficial().getPerson().getFirstName() + " "
+                                            + mo.getOfficial().getPerson().getLastName();
+                                } else if (mo.getOfficial().getUser() != null) {
+                                    name = mo.getOfficial().getUser().getFirstName() + " "
+                                            + mo.getOfficial().getUser().getLastName();
+                                }
                             }
-                        }
-                        return com.athleticaos.backend.dtos.official.MatchOfficialDTO.builder()
-                            .id(mo.getId())
-                            .officialName(name)
-                            .assignedRole(mo.getAssignedRole())
-                            .officialRoleName(mo.getOfficialRole() != null ? mo.getOfficialRole().getName() : null)
-                            .isConfirmed(mo.isConfirmed())
-                            .build();
-                    })
-                    .collect(Collectors.toList()))
+                            return com.athleticaos.backend.dtos.official.MatchOfficialDTO.builder()
+                                    .id(mo.getId())
+                                    .officialName(name)
+                                    .assignedRole(mo.getAssignedRole())
+                                    .officialRoleName(
+                                            mo.getOfficialRole() != null ? mo.getOfficialRole().getName() : null)
+                                    .isConfirmed(mo.isConfirmed())
+                                    .build();
+                        })
+                        .collect(Collectors.toList()))
                 .matchTime(m.getKickOffTime())
                 .matchTime(m.getKickOffTime())
                 .venue(m.getVenue())

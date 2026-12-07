@@ -12,7 +12,7 @@ const OrgNode = ({ node }: { node: OrganisationTreeNode }) => {
         <div className="flex flex-col items-center">
             <div className="flex flex-col items-center p-3 border rounded-lg bg-card shadow-sm min-w-[140px] z-10 relative">
                 <div className="mb-2">
-                    {node.orgLevel === 'COUNTRY' && <Buildings className="w-6 h-6 text-primary" />}
+                    {node.orgLevel === 'COUNTRY' && <Buildings className="w-6 h-6 text-brand-text" />}
                     {node.orgLevel === 'STATE' && <MapPin className="w-6 h-6 text-navy dark:text-navy-tint" />}
                     {node.orgLevel === 'CLUB' && <UsersThree className="w-6 h-6 text-navy dark:text-navy-tint" />}
                     {node.orgLevel === 'DISTRICT' && <MapPin className="w-6 h-6 text-navy dark:text-navy-tint" />}

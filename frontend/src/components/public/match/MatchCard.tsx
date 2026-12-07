@@ -6,6 +6,7 @@ import { PublicMatchSummary } from '@/api/public.api';
 import { GlassCard } from '@/components/GlassCard';
 import { LogoImage } from '@/components/public/LogoImage';
 import { formatKickOff, formatTeamShortName } from '@/utils/formatters';
+import { formatMatchLabel } from '@/utils/matchLabel';
 import { MatchStatusBadge } from './MatchStatusBadge';
 
 export interface MatchCardProps {
@@ -162,9 +163,9 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
                         )}
                     </div>
 
-                    {match.code && (
+                    {(match.stage || match.stageType || match.matchNumber || match.code) && (
                         <span className="hidden sm:inline text-[11px] font-mono font-semibold text-content-tertiary shrink-0 uppercase">
-                            {match.code}
+                            {formatMatchLabel(match, { t })}
                         </span>
                     )}
                 </div>

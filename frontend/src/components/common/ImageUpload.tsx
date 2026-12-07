@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
 import { Upload, X, Image as ImageIcon, CircleNotch } from '@phosphor-icons/react';
 import { showToast } from '@/lib/customToast';
@@ -11,7 +12,11 @@ interface ImageUploadProps {
     placeholder?: string;
     aspectRatio?: 'square' | 'video' | 'banner';
     label?: string;
+    /** Use 'logo' for public team/organisation/tournament logos (PNG/JPEG only, bounded server validation). */
+    purpose?: 'default' | 'logo';
 }
+
+const ALLOWED_LOGO_TYPES = new Set(['image/png', 'image/jpeg']);
 
 export const ImageUpload: React.FC<ImageUploadProps> = ({
     value,
@@ -20,23 +25,31 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
     placeholder = 'Upload image',
     aspectRatio = 'square',
     label,
+    purpose = 'default',
 }) => {
+    const { t } = useTranslation('common');
     const [isUploading, setIsUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const isLogo = purpose === 'logo';
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
         // Validate file type
-        if (!file.type.startsWith('image/')) {
+        if (isLogo) {
+            if (!ALLOWED_LOGO_TYPES.has(file.type)) {
+                showToast.error(t('upload.logoInvalidType'));
+                return;
+            }
+        } else if (!file.type.startsWith('image/')) {
             showToast.error('Please upload an image file');
             return;
         }
 
-        // Validate file size (e.g., 5MB)
+        // Validate file size (5MB)
         if (file.size > 5 * 1024 * 1024) {
-            showToast.error('Image size should be less than 5MB');
+            showToast.error(isLogo ? t('upload.logoTooLarge') : 'Image size should be less than 5MB');
             return;
         }
 
@@ -45,7 +58,8 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
         formData.append('file', file);
 
         try {
-            const response = await axios.post('/uploads', formData, {
+            const endpoint = isLogo ? '/uploads/logo' : '/uploads';
+            const response = await axios.post(endpoint, formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
                 },
@@ -56,7 +70,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
             showToast.success('Image uploaded successfully');
         } catch (error) {
             console.error('Upload failed', error);
-            showToast.error('Failed to upload image');
+            showToast.error(isLogo ? t('upload.logoUploadFailed') : 'Failed to upload image');
         } finally {
             setIsUploading(false);
             // Reset input
@@ -81,9 +95,9 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
     const getAspectRatioClass = () => {
         switch (aspectRatio) {
-            case 'video': return 'aspect-video';
-            case 'banner': return 'aspect-[3/1]';
-            case 'square': default: return 'aspect-square';
+            case 'video': return 'w-full min-w-0 min-h-[200px] aspect-video';
+            case 'banner': return 'w-full min-w-0 min-h-[200px] aspect-[3/1]';
+            case 'square': default: return 'min-h-[200px] aspect-square';
         }
     };
 
@@ -91,7 +105,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
         <div className={`space-y-2 ${className}`}>
             {label && <label className="text-sm font-medium text-slate-700 dark:text-slate-200">{label}</label>}
 
-            <div className={`relative overflow-hidden rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[200px] ${getAspectRatioClass()}`}>
+            <div className={`relative overflow-hidden rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 ${getAspectRatioClass()}`}>
                 {value ? (
                     <>
                         <img
@@ -115,7 +129,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
                 ) : (
                     <div className="flex h-full flex-col items-center justify-center p-4 text-center">
                         {isUploading ? (
-                            <CircleNotch className="h-8 w-8 animate-spin text-primary" />
+                            <CircleNotch className="h-8 w-8 animate-spin text-brand-text" />
                         ) : (
                             <>
                                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-800 mb-3">
@@ -126,7 +140,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
                                         {placeholder}
                                     </p>
                                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                                        SVG, PNG, JPG or GIF (max 5MB)
+                                        {isLogo ? t('upload.logoHint') : 'SVG, PNG, JPG or GIF (max 5MB)'}
                                     </p>
                                 </div>
                                 <Button
@@ -148,7 +162,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
             <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept={isLogo ? 'image/png,image/jpeg' : 'image/*'}
                 className="hidden"
                 onChange={handleFileChange}
                 title="Upload image file"

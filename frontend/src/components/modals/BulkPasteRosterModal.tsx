@@ -330,13 +330,13 @@ export const BulkPasteRosterModal: React.FC<BulkPasteRosterModalProps> = ({
                         suppressContentEditableWarning
                         className="border-2 border-dashed border-white/10 hover:border-primary/50 bg-white/5 rounded-xl p-12 text-center cursor-pointer transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/40 min-h-[220px] flex flex-col justify-center items-center gap-4 group"
                     >
-                        <Clipboard className="w-12 h-12 text-muted-foreground group-hover:text-primary transition-colors" />
+                        <Clipboard className="w-12 h-12 text-muted-foreground group-hover:text-brand-text transition-colors" />
                         <div>
                             <p className="text-foreground font-semibold text-lg">Click here and Paste (Cmd+V / Ctrl+V)</p>
                             <p className="text-muted-foreground text-sm mt-1 max-w-md">
                                 Copy columns from Excel/Google Sheets in this order:
                             </p>
-                            <div className="text-[10px] text-primary/70 bg-primary-500/10 border border-primary-500/20 px-3 py-1.5 rounded-lg mt-3 font-mono font-medium tracking-wide">
+                            <div className="text-[10px] text-brand-text/70 bg-primary-500/10 border border-primary-500/20 px-3 py-1.5 rounded-lg mt-3 font-mono font-medium tracking-wide">
                                 First Name | Last Name | Gender (MALE/FEMALE) | DOB (YYYY-MM-DD) | Nationality | Email | State | Medical Notes
                             </div>
                         </div>
@@ -412,7 +412,7 @@ export const BulkPasteRosterModal: React.FC<BulkPasteRosterModalProps> = ({
                                                                         updated[rIdx] = { ...updated[rIdx], confirmPossibleDuplicate: e.target.checked };
                                                                         setRows(updated);
                                                                     }}
-                                                                    className="rounded border-amber-500 text-amber-500 focus:ring-amber-500 h-3 w-3"
+                                                                    className="rounded border-amber-500 text-amber-500 focus:ring-amber-500 h-3 w-3 accent-navy dark:accent-navy-tint"
                                                                 />
                                                                 Override
                                                             </label>

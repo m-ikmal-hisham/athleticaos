@@ -121,6 +121,7 @@ export const CreateTeam = () => {
                                     value={logoUrl}
                                     onChange={setLogoUrl}
                                     label="Team Logo"
+                                    purpose="logo"
                                     className="w-32"
                                 />
                             </div>

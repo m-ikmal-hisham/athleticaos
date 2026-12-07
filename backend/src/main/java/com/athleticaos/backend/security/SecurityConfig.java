@@ -40,7 +40,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(request -> {
                     var corsConfig = new org.springframework.web.cors.CorsConfiguration();
                     corsConfig.setAllowedOrigins(allowedOrigins);
-                    corsConfig.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+                    corsConfig.setAllowedMethods(java.util.List.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
                     corsConfig.setAllowedHeaders(java.util.List.of("*"));
                     corsConfig.setExposedHeaders(java.util.List.of("Content-Disposition"));
                     corsConfig.setAllowCredentials(true);
@@ -79,7 +79,9 @@ public class SecurityConfig {
                         .cacheControl(cache -> cache.disable())
                         .addHeaderWriter(new org.springframework.security.web.header.writers.DelegatingRequestMatcherHeaderWriter(
                                 new org.springframework.security.web.util.matcher.NegatedRequestMatcher(
-                                        new org.springframework.security.web.util.matcher.AntPathRequestMatcher("/api/public/**", "GET")),
+                                        new org.springframework.security.web.util.matcher.OrRequestMatcher(
+                                                new org.springframework.security.web.util.matcher.AntPathRequestMatcher("/api/public/**", "GET"),
+                                                new org.springframework.security.web.util.matcher.AntPathRequestMatcher("/api/public/images/logos/**", "HEAD"))),
                                 new org.springframework.security.web.header.writers.CacheControlHeadersWriter())))
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

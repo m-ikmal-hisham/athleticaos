@@ -72,7 +72,7 @@ export const ConnectUserModal: React.FC<ConnectUserModalProps> = ({ isOpen, onCl
                 <div className="space-y-3">
                     <p className="text-sm font-semibold flex items-center gap-2">
                         Available Users in Organisation
-                        {users.length > 0 && <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full text-[10px]">{users.length}</span>}
+                        {users.length > 0 && <span className="bg-primary/10 text-brand-text px-2 py-0.5 rounded-full text-[10px]">{users.length}</span>}
                     </p>
                     
                     {loading ? (
@@ -88,7 +88,7 @@ export const ConnectUserModal: React.FC<ConnectUserModalProps> = ({ isOpen, onCl
                             {users.map(u => (
                                 <div key={u.id} className="group flex items-center justify-between p-3 border rounded-xl hover:bg-accent/50 hover:border-accent transition-all">
                                     <div className="flex gap-3 items-center">
-                                        <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                                        <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 group-hover:bg-primary/10 group-hover:text-brand-text transition-colors">
                                             <UserCircle className="w-6 h-6" />
                                         </div>
                                         <div>

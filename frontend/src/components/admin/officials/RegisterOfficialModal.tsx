@@ -203,7 +203,7 @@ export const RegisterOfficialModal: React.FC<RegisterOfficialModalProps> = ({ is
                             id="official-wr-certified"
                             checked={formData.isWorldRugbyCertified}
                             onChange={e => setFormData({...formData, isWorldRugbyCertified: e.target.checked})}
-                            className="rounded border-gray-300 text-primary focus:ring-primary"
+                            className="rounded border-gray-300 text-brand-text focus:ring-primary accent-navy dark:accent-navy-tint"
                         />
                         <label htmlFor="official-wr-certified" className="text-sm font-medium cursor-pointer">
                             World Rugby Certified

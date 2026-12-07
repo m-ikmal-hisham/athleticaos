@@ -217,7 +217,7 @@ export const EditPersonModal: React.FC<EditPersonModalProps> = ({ isOpen, onClos
                                 type="checkbox"
                                 checked={formData.isPlayer}
                                 onChange={(e) => setFormData({ ...formData, isPlayer: e.target.checked })}
-                                className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer accent-navy dark:accent-navy-tint"
                             />
                             <span className="text-sm font-medium group-hover:text-foreground text-muted">Player</span>
                         </label>
@@ -226,7 +226,7 @@ export const EditPersonModal: React.FC<EditPersonModalProps> = ({ isOpen, onClos
                                 type="checkbox"
                                 checked={formData.isOfficial}
                                 onChange={(e) => setFormData({ ...formData, isOfficial: e.target.checked })}
-                                className="w-4 h-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500 cursor-pointer"
+                                className="w-4 h-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500 cursor-pointer accent-navy dark:accent-navy-tint"
                             />
                             <span className="text-sm font-medium group-hover:text-foreground text-muted">Official</span>
                         </label>
@@ -235,7 +235,7 @@ export const EditPersonModal: React.FC<EditPersonModalProps> = ({ isOpen, onClos
                                 type="checkbox"
                                 checked={formData.isStaff}
                                 onChange={(e) => setFormData({ ...formData, isStaff: e.target.checked })}
-                                className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                                className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-navy dark:accent-navy-tint"
                             />
                             <span className="text-sm font-medium group-hover:text-foreground text-muted">Staff</span>
                         </label>

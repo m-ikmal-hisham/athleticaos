@@ -2,6 +2,7 @@ package com.athleticaos.backend.services;
 
 import com.athleticaos.backend.dtos.tournament.TournamentResponse;
 import com.athleticaos.backend.entities.Organisation;
+import com.athleticaos.backend.entities.Season;
 import com.athleticaos.backend.entities.Tournament;
 import com.athleticaos.backend.enums.TournamentStatus;
 import com.athleticaos.backend.repositories.MatchRepository;
@@ -24,6 +25,7 @@ import org.springframework.http.HttpStatus;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -528,5 +530,103 @@ class TournamentServiceTest {
                 () -> tournamentService.deleteEmptyStage(tournamentId, stageId));
         assertTrue(ex.getMessage().contains("Stage not found for this tournament"));
         verify(tournamentStageRepository, never()).delete(any());
+    }
+
+    // --- Season auto-create (findOrCreateSeason via updateTournament seasonName) ---
+
+    private Tournament tournamentFor(Organisation org) {
+        return Tournament.builder()
+                .id(UUID.randomUUID())
+                .name("Season Test Tournament")
+                .organiserOrg(org)
+                .deleted(false)
+                .categories(Collections.emptyList())
+                .build();
+    }
+
+    private com.athleticaos.backend.dtos.tournament.TournamentUpdateRequest seasonNameRequest(String seasonName) {
+        com.athleticaos.backend.dtos.tournament.TournamentUpdateRequest request = new com.athleticaos.backend.dtos.tournament.TournamentUpdateRequest();
+        request.setSeasonName(seasonName);
+        return request;
+    }
+
+    @Test
+    void seasonName_reusesExistingActiveSeasonOfSameOrganiser() {
+        Organisation org = Organisation.builder().id(UUID.randomUUID()).name("Org A").build();
+        Tournament tournament = tournamentFor(org);
+        Season existing = Season.builder().id(UUID.randomUUID()).name("2026").code("2026").organiser(org).build();
+
+        when(tournamentRepository.findById(tournament.getId())).thenReturn(Optional.of(tournament));
+        when(tournamentRepository.save(any(Tournament.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(seasonRepository.findActiveByOrganiserIdAndNameIgnoreCase(org.getId(), "2026")).thenReturn(List.of(existing));
+
+        tournamentService.updateTournament(tournament.getId(), seasonNameRequest("  2026 "), null);
+
+        assertSame(existing, tournament.getSeason());
+        verify(seasonRepository, never()).save(any(Season.class));
+        verify(seasonRepository, never()).existsByCode(any());
+        verify(seasonRepository, never()).findAll();
+    }
+
+    @Test
+    void seasonName_createsNewSeason_whenNoActiveMatch_egOnlyDeletedSeasonWithSameName() {
+        // The repository query excludes deleted seasons, so a deleted "2026" yields no match here.
+        Organisation org = Organisation.builder().id(UUID.randomUUID()).name("Org A").build();
+        Tournament tournament = tournamentFor(org);
+
+        when(tournamentRepository.findById(tournament.getId())).thenReturn(Optional.of(tournament));
+        when(tournamentRepository.save(any(Tournament.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(seasonRepository.findActiveByOrganiserIdAndNameIgnoreCase(org.getId(), "2026")).thenReturn(Collections.emptyList());
+        when(seasonRepository.existsByCode("2026")).thenReturn(false);
+        when(seasonRepository.save(any(Season.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        tournamentService.updateTournament(tournament.getId(), seasonNameRequest("2026"), null);
+
+        ArgumentCaptor<Season> captor = ArgumentCaptor.forClass(Season.class);
+        verify(seasonRepository).save(captor.capture());
+        Season created = captor.getValue();
+        assertEquals("2026", created.getName());
+        assertEquals("2026", created.getCode());
+        assertSame(org, created.getOrganiser());
+        assertSame(created, tournament.getSeason());
+        verify(seasonRepository, never()).findAll();
+    }
+
+    @Test
+    void seasonName_addsSuffixOnlyWhenCodeTakenByNonMatchingSeason() {
+        Organisation org = Organisation.builder().id(UUID.randomUUID()).name("Org B").build();
+        Tournament tournament = tournamentFor(org);
+
+        when(tournamentRepository.findById(tournament.getId())).thenReturn(Optional.of(tournament));
+        when(tournamentRepository.save(any(Tournament.class))).thenAnswer(inv -> inv.getArgument(0));
+        // Code "2026" is held by another organiser's season, which does not match this organiser
+        when(seasonRepository.findActiveByOrganiserIdAndNameIgnoreCase(org.getId(), "2026")).thenReturn(Collections.emptyList());
+        when(seasonRepository.existsByCode(any())).thenAnswer(inv -> "2026".equals(inv.getArgument(0)));
+        when(seasonRepository.save(any(Season.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        tournamentService.updateTournament(tournament.getId(), seasonNameRequest("2026"), null);
+
+        ArgumentCaptor<Season> captor = ArgumentCaptor.forClass(Season.class);
+        verify(seasonRepository).save(captor.capture());
+        assertEquals("2026", captor.getValue().getName());
+        assertTrue(captor.getValue().getCode().matches("2026-[0-9a-f]{6}"), captor.getValue().getCode());
+        verify(seasonRepository, never()).findAll();
+    }
+
+    @Test
+    void seasonName_nullOrganiser_doesNotThrowAndNeverMatchesExisting() {
+        Tournament tournament = tournamentFor(null);
+
+        when(tournamentRepository.findById(tournament.getId())).thenReturn(Optional.of(tournament));
+        when(tournamentRepository.save(any(Tournament.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(seasonRepository.existsByCode("2026")).thenReturn(false);
+        when(seasonRepository.save(any(Season.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertDoesNotThrow(() -> tournamentService.updateTournament(tournament.getId(), seasonNameRequest("2026"), null));
+
+        verify(seasonRepository, never()).findActiveByOrganiserIdAndNameIgnoreCase(any(), any());
+        verify(seasonRepository, never()).findAll();
+        assertNotNull(tournament.getSeason());
+        assertNull(tournament.getSeason().getOrganiser());
     }
 }

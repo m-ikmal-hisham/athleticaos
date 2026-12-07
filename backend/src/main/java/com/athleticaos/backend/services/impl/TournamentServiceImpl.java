@@ -921,24 +921,27 @@ public class TournamentServiceImpl implements TournamentService {
 
     @SuppressWarnings("null")
     private com.athleticaos.backend.entities.Season findOrCreateSeason(String seasonName, Organisation org) {
-        // Find existing season by name and organiser
-        java.util.Optional<com.athleticaos.backend.entities.Season> existing = seasonRepository.findAll().stream()
-                .filter(s -> s.getOrganiser().getId().equals(org.getId()) && s.getName().equalsIgnoreCase(seasonName))
-                .findFirst();
+        String trimmedName = seasonName.trim();
 
-        if (existing.isPresent()) {
-            return existing.get();
+        // Reuse the oldest active season of the same organiser with the same name (case/space-insensitive).
+        // Seasons without an organiser never match; seasons of other organisers stay separate.
+        if (org != null && org.getId() != null) {
+            List<com.athleticaos.backend.entities.Season> existing = seasonRepository
+                    .findActiveByOrganiserIdAndNameIgnoreCase(org.getId(), trimmedName);
+            if (!existing.isEmpty()) {
+                return existing.get(0);
+            }
         }
 
-        // logical slug generation
-        String code = seasonName.toLowerCase().replaceAll("[^a-z0-9]", "-");
+        // logical slug generation; suffix only when the code is already taken
+        String code = trimmedName.toLowerCase().replaceAll("[^a-z0-9]", "-");
         String uniqueCode = code;
-        if (seasonRepository.findAll().stream().anyMatch(s -> s.getCode().equals(code))) {
+        while (seasonRepository.existsByCode(uniqueCode)) {
             uniqueCode = code + "-" + UUID.randomUUID().toString().substring(0, 6);
         }
 
         return seasonRepository.save(com.athleticaos.backend.entities.Season.builder()
-                .name(seasonName)
+                .name(trimmedName)
                 .code(uniqueCode)
                 .organiser(org)
                 .status(com.athleticaos.backend.enums.SeasonStatus.PLANNED)

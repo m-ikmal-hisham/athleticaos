@@ -350,6 +350,8 @@ public class GlobalExceptionHandler {
                 errorCode,
                 request != null ? request.getRequestURI() : null,
                 LocalDateTime.now());
-        return new ResponseEntity<>(error, status);
+        return ResponseEntity.status(status)
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(error);
     }
 }

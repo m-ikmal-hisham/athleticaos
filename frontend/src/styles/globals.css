@@ -524,6 +524,12 @@
     transform: translate3d(0, 0, 0);
   }
 
+  /* Admin only: Phosphor duotone second layer in navy (body class set by AppLayout) */
+  body.admin-shell svg path[opacity="0.2"] {
+    fill: rgb(var(--brand-text));
+    opacity: 0.3;
+  }
+
   /* Single Glass Material (§4) */
   .glass {
     background: var(--glass-bg);

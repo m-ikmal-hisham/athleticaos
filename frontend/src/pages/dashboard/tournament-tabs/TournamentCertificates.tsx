@@ -430,7 +430,7 @@ export function TournamentCertificates({ tournamentId }: TournamentCertificatesP
                                     setShowVerification(e.target.checked);
                                     setDirty(true);
                                 }}
-                                className="mt-1 h-4 w-4 rounded border-slate-300 text-navy focus:ring-navy"
+                                className="mt-1 h-4 w-4 rounded border-slate-300 text-navy focus:ring-navy accent-navy dark:accent-navy-tint"
                             />
                             <div>
                                 <span className="text-sm font-medium text-foreground block">

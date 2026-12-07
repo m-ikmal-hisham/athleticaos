@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/theme-utils';
-import { getImageUrl } from '@/utils/image';
+import { resolvePublicLogoUrl } from '@/utils/publicLogo';
 
 export interface LogoImageProps {
     src?: string | null;
@@ -11,6 +11,8 @@ export interface LogoImageProps {
     imgClassName?: string;
     fallbackClassName?: string;
     icon?: React.ReactNode;
+    /** Set true only for above-the-fold hero logos to load eagerly with high fetch priority. */
+    priority?: boolean;
 }
 
 const SIZE_CLASSES: Record<string, string> = {
@@ -56,6 +58,7 @@ export function LogoImage({
     imgClassName = 'w-full h-full object-contain',
     fallbackClassName,
     icon,
+    priority = false,
 }: LogoImageProps) {
     const [hasError, setHasError] = useState(false);
 
@@ -64,13 +67,13 @@ export function LogoImage({
         setHasError(false);
     }, [src]);
 
-    const resolvedSrc = src ? getImageUrl(src) : '';
     const initials = getInitials(name);
     const sizeClass = typeof size === 'string' ? SIZE_CLASSES[size] || '' : '';
     const resolvedDimension =
         typeof size === 'number'
             ? size
             : (typeof size === 'string' && SIZE_DIMENSIONS[size]) || DEFAULT_DIMENSION;
+    const resolvedSrc = src ? resolvePublicLogoUrl(src, resolvedDimension) : '';
 
     if (!resolvedSrc || hasError) {
         return (
@@ -97,7 +100,8 @@ export function LogoImage({
             decoding="async"
             className={cn(imgClassName, sizeClass, className)}
             onError={() => setHasError(true)}
-            loading="lazy"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : undefined}
         />
     );
 }

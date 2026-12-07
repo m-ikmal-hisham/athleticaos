@@ -33,17 +33,17 @@ export function SuspensionWidget({ tournamentId }: SuspensionWidgetProps) {
     if (loading) {
         return (
             <GlassCard>
-                <div className="card-header-row">
+                <div className="flex items-center justify-between gap-2 px-5 py-4 border-b border-line-subtle">
                     <h3 className="text-lg font-semibold">Suspensions</h3>
                 </div>
-                <div className="p-4 text-center text-slate-500">Loading...</div>
+                <div className="px-5 py-4 text-center text-slate-500">Loading...</div>
             </GlassCard>
         );
     }
 
     return (
         <GlassCard>
-            <div className="card-header-row">
+            <div className="flex items-center justify-between gap-2 px-5 py-4 border-b border-line-subtle">
                 <div className="flex items-center gap-2">
                     <ShieldWarning className="w-5 h-5 text-crimson dark:text-crimson-tint" />
                     <h3 className="text-lg font-semibold">Suspensions</h3>
@@ -59,7 +59,7 @@ export function SuspensionWidget({ tournamentId }: SuspensionWidgetProps) {
             ) : (
                 <div className="divide-y divide-slate-200 dark:divide-slate-800 max-h-[400px] overflow-y-auto">
                     {suspensions.map((suspension) => (
-                        <div key={suspension.id} className="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                        <div key={suspension.id} className="px-5 py-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                             <div className="flex items-start justify-between">
                                 <div className="flex-1">
                                     <div className="flex items-center gap-2">
@@ -82,7 +82,7 @@ export function SuspensionWidget({ tournamentId }: SuspensionWidgetProps) {
                                                 <span>{suspension.reason.split(' in match')[0]} in match </span>
                                                 <a
                                                     href={`/dashboard/matches/${suspension.matchId}`}
-                                                    className="text-primary hover:underline font-medium"
+                                                    className="text-brand-text hover:underline font-medium"
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                 >

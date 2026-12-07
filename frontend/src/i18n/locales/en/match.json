@@ -98,6 +98,7 @@
     "impactHint": "Impact tracks points lost while players were in the sin bin."
   },
   "card": {
+    "match": "Match",
     "versus": "vs",
     "details": "Match details",
     "venue": "Venue"

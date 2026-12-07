@@ -340,14 +340,14 @@ export default function TeamDetail() {
                             <CardContent>
                                 <div className="grid grid-cols-2 gap-4 mb-6">
                                     <div className="stat-card">
-                                        <Target className="w-5 h-5 text-primary" />
+                                        <Target className="w-5 h-5 text-brand-text" />
                                         <div>
                                             <p className="text-2xl font-bold text-foreground">{stats.matchesPlayed}</p>
                                             <p className="text-sm text-muted-foreground">Played</p>
                                         </div>
                                     </div>
                                     <div className="stat-card">
-                                        <Trophy className="w-5 h-5 text-primary" />
+                                        <Trophy className="w-5 h-5 text-brand-text" />
                                         <div>
                                             <p className="text-2xl font-bold text-foreground">{stats.wins}</p>
                                             <p className="text-sm text-muted-foreground">Wins</p>
