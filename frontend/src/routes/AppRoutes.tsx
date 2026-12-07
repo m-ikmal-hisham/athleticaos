@@ -580,15 +580,4 @@ export const router = createBrowserRouter([
         path: '*',
         element: <NotFoundPage />,
     },
-], {
-    future: {
-
-        // @ts-expect-error React Router v6 future flag types
-        v7_startTransition: true,
-        v7_relativeSplatPath: true,
-        v7_fetcherPersist: true,
-        v7_normalizeFormMethod: true,
-        v7_partialHydration: true,
-        v7_skipActionErrorRevalidation: true,
-    }
-});
+]);
