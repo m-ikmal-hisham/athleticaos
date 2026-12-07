@@ -43,7 +43,7 @@ export const CreateSeason = () => {
         watch,
         control,
         formState: { errors }
-    } = useForm<SeasonFormData>({
+    } = useForm<z.input<typeof seasonSchema>, unknown, SeasonFormData>({
         resolver: zodResolver(seasonSchema),
         defaultValues: {
             level: SeasonLevel.NATIONAL,
