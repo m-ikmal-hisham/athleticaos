@@ -49,7 +49,7 @@ const contactSchema = z.object({
         'TOURNAMENT_SUPPORT',
         'PRIVACY_REQUEST',
     ], {
-        errorMap: () => ({ message: 'Please select a subject' }),
+        error: 'Please select a subject',
     }),
     message: z
         .string()
