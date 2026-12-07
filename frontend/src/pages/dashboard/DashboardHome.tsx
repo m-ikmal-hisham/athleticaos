@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Users, UsersThree, Buildings, Trophy, Calendar, ChartLineUp } from '@phosphor-icons/react';
 import { GlassCard } from '@/components/GlassCard';
@@ -11,7 +11,6 @@ import { useMatchesStore } from '@/store/matches.store';
 import { fetchDashboardStats, DashboardStats } from '@/api/dashboard.api';
 import { PublicTournamentSummary } from '@/api/public.api';
 import { getTournament } from '@/api/tournaments.api';
-import { RecentActivityWidget } from '@/components/RecentActivityWidget';
 import { BentoGrid, BentoItem } from '@/components/dashboard/BentoGrid';
 import { TrendChart } from '@/components/dashboard/TrendChart';
 import { FeaturedTournamentCard } from '@/components/dashboard/FeaturedTournamentCard';
@@ -55,6 +54,11 @@ interface PlayerStats {
     redCards: number;
     recentMatches: Array<{ minutesPlayed: string }>;
 }
+
+const KPI_CARD_CLASS =
+    'h-full flex flex-col justify-between p-6 transition-all duration-300 cursor-pointer group [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-glass [@media(hover:hover)]:hover:border-navy/40 dark:[@media(hover:hover)]:hover:border-navy-tint/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint';
+const KPI_ICON_CHIP_CLASS =
+    'w-10 h-10 rounded-full flex items-center justify-center bg-navy/10 dark:bg-navy-tint/15 text-brand-text [@media(hover:hover)]:group-hover:bg-navy [@media(hover:hover)]:group-hover:text-white transition-colors duration-300';
 
 export const DashboardHome = () => {
     const { user } = useAuthStore();
@@ -191,20 +195,12 @@ export const DashboardHome = () => {
     }, [user, activeTournamentId]);
 
 
-    // Determine scope for Recent Activity
-    const isSuperAdmin = user?.roles?.includes('ROLE_SUPER_ADMIN');
-    const isOrgAdmin = user?.roles?.includes('ROLE_ORG_ADMIN') || user?.roles?.includes('ROLE_CLUB_ADMIN');
-
-    let activityScope: 'global' | 'org' | 'user' = 'user';
-    let activityEntityId = user?.id;
-
-    if (isSuperAdmin) {
-        activityScope = 'global';
-        activityEntityId = undefined;
-    } else if (isOrgAdmin && user?.organisationId) {
-        activityScope = 'org';
-        activityEntityId = user.organisationId;
-    }
+    const handleCardKeyDown = (event: KeyboardEvent<HTMLDivElement>, path: string) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            navigate(path);
+        }
+    };
 
     // Animated Counters
     const playersCount = useCountUp(globalStats?.totalPlayers || 0);
@@ -233,11 +229,14 @@ export const DashboardHome = () => {
                 {/* 1. Global KPI: Active Players */}
                 <BentoItem colSpan={1} rowSpan={1}>
                     <GlassCard
-                        className="h-full flex flex-col justify-between p-6 hover:bg-white/5 transition-all duration-300 cursor-pointer group hover:-translate-y-1 hover:shadow-glass-lg hover:border-navy"
+                        className={KPI_CARD_CLASS}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => navigate('/dashboard/players')}
+                        onKeyDown={(e) => handleCardKeyDown(e, '/dashboard/players')}
                     >
                         <div className="flex justify-between items-start">
-                            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-blue-500/10 text-navy dark:text-navy-tint group-hover:bg-deep-navy dark:hover:bg-[#1F5BB3] group-hover:text-white transition-colors duration-300">
+                            <div className={KPI_ICON_CHIP_CLASS}>
                                 <Users className="w-5 h-5" />
                             </div>
                             {globalStats && <TrendBadge value={globalStats.playerTrend} />}
@@ -252,11 +251,14 @@ export const DashboardHome = () => {
                 {/* 2. Global KPI: Active Tournaments */}
                 <BentoItem colSpan={1} rowSpan={1}>
                     <GlassCard
-                        className="h-full flex flex-col justify-between p-6 hover:bg-white/5 transition-all duration-300 cursor-pointer group hover:-translate-y-1 hover:shadow-glass-lg hover:border-amber-500"
+                        className={KPI_CARD_CLASS}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => navigate('/dashboard/tournaments')}
+                        onKeyDown={(e) => handleCardKeyDown(e, '/dashboard/tournaments')}
                     >
                         <div className="flex justify-between items-start">
-                            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-amber-500/10 text-amber-500 group-hover:bg-amber-500 group-hover:text-white transition-colors duration-300">
+                            <div className={KPI_ICON_CHIP_CLASS}>
                                 <Trophy className="w-5 h-5" />
                             </div>
                         </div>
@@ -268,7 +270,7 @@ export const DashboardHome = () => {
                 </BentoItem>
 
                 {/* 3. Featured Tournament Context Card (Takes 2x1) */}
-                <BentoItem colSpan={2} rowSpan={1} className={!activeTournamentId ? "opacity-60 grayscale transition-all duration-500 hover:grayscale-0 hover:opacity-100" : ""}>
+                <BentoItem colSpan={2} rowSpan={1} className={activeTournamentId ? "md:col-span-2" : "md:col-span-2 opacity-60 grayscale transition-all duration-500 [@media(hover:hover)]:hover:grayscale-0 [@media(hover:hover)]:hover:opacity-100"}>
                     <FeaturedTournamentCard
                         tournament={activeTournamentDetails}
                         loading={activeTournamentId ? !activeTournamentDetails : false}
@@ -276,8 +278,8 @@ export const DashboardHome = () => {
                 </BentoItem>
 
                 {/* 4. Match Activity Chart (2x2) - Only shows if tournament selected */}
-                <BentoItem colSpan={2} rowSpan={2} className="relative group">
-                    <GlassCard className="h-full p-0 overflow-hidden flex flex-col hover:border-primary-500 transition-colors duration-500">
+                <BentoItem colSpan={2} rowSpan={2} className="relative group md:col-span-2">
+                    <GlassCard className="h-full p-0 overflow-hidden flex flex-col [@media(hover:hover)]:hover:border-navy/40 dark:[@media(hover:hover)]:hover:border-navy-tint/40 transition-colors duration-500">
                         <div className="p-6 pb-2 flex items-center justify-between">
                             <div>
                                 <h3 className="font-semibold text-foreground flex items-center gap-2">
@@ -348,16 +350,19 @@ export const DashboardHome = () => {
 
                 <BentoItem colSpan={1} rowSpan={1}>
                     <GlassCard
-                        className="h-full flex flex-col justify-between p-6 hover:bg-white/5 transition-all duration-300 cursor-pointer group hover:-translate-y-1 hover:shadow-glass-lg hover:border-purple-500"
+                        className={KPI_CARD_CLASS}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => navigate('/dashboard/matches')}
+                        onKeyDown={(e) => handleCardKeyDown(e, '/dashboard/matches')}
                     >
                         <div className="flex justify-between items-start">
-                            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-purple-500/10 text-purple-500 group-hover:bg-purple-500 group-hover:text-white transition-colors duration-300">
+                            <div className={KPI_ICON_CHIP_CLASS}>
                                 <Calendar className="w-5 h-5" />
                             </div>
                             {activeTournamentId && tournamentSummary && (
                                 <div className="flex flex-col items-end gap-1">
-                                    <span className="text-[10px] font-bold text-purple-500 bg-purple-500/10 px-2 py-0.5 rounded-full uppercase tracking-wider border border-purple-500/20">
+                                    <span className="text-[10px] font-bold text-content-secondary bg-surface-sunken px-2 py-0.5 rounded-full uppercase tracking-wider border border-line-subtle">
                                         {tournamentSummary.totalMatches - tournamentSummary.completedMatches} Scheduled
                                     </span>
                                     {tournamentSummary.completedMatches > 0 && (
@@ -384,17 +389,20 @@ export const DashboardHome = () => {
                 {/* 6. Discipline / Stats KPI */}
                 <BentoItem colSpan={1} rowSpan={1}>
                     <GlassCard
-                        className="h-full flex flex-col justify-between p-6 group hover:bg-white/5 transition-all duration-300 cursor-pointer hover:-translate-y-1 hover:shadow-glass-lg hover:border-red-500"
+                        className={KPI_CARD_CLASS}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => navigate('/dashboard/stats')}
+                        onKeyDown={(e) => handleCardKeyDown(e, '/dashboard/stats')}
                     >
                         <div className="flex justify-between items-start">
-                            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-red-500/10 text-red-500 group-hover:bg-red-500 group-hover:text-white transition-colors duration-300">
+                            <div className={KPI_ICON_CHIP_CLASS}>
                                 <UsersThree className="w-5 h-5" />
                             </div>
                             {tournamentSummary && (
                                 <div className="flex gap-1 text-[10px] font-bold uppercase tracking-wider">
-                                    <span className="bg-yellow-500/20 text-yellow-600 px-1.5 py-0.5 rounded border border-yellow-500/20">{tournamentSummary.totalYellowCards} YC</span>
-                                    <span className="bg-red-500/20 text-red-600 px-1.5 py-0.5 rounded border border-red-500/20">{tournamentSummary.totalRedCards} RC</span>
+                                    <span className="bg-amber-500/20 text-amber-600 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-500/20">{tournamentSummary.totalYellowCards} YC</span>
+                                    <span className="bg-red-500/20 text-red-600 dark:text-red-400 px-1.5 py-0.5 rounded border border-red-500/20">{tournamentSummary.totalRedCards} RC</span>
                                 </div>
                             )}
                         </div>
@@ -409,14 +417,17 @@ export const DashboardHome = () => {
                     </GlassCard>
                 </BentoItem>
 
-                {/* 7. Recent Activity (2x2) */}
-                <BentoItem colSpan={1} rowSpan={1}>
+                {/* 7. Global KPI: Organisations */}
+                <BentoItem colSpan={2} rowSpan={1} className="md:col-span-2">
                     <GlassCard
-                        className="h-full flex flex-col justify-between p-6 hover:bg-white/5 transition-all duration-300 cursor-pointer group hover:-translate-y-1 hover:shadow-glass-lg hover:border-orange-500"
+                        className={KPI_CARD_CLASS}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => navigate('/dashboard/organisations')}
+                        onKeyDown={(e) => handleCardKeyDown(e, '/dashboard/organisations')}
                     >
                         <div className="flex justify-between items-start">
-                            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-orange-500/10 text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-colors duration-300">
+                            <div className={KPI_ICON_CHIP_CLASS}>
                                 <Buildings className="w-5 h-5" />
                             </div>
                             {globalStats && <TrendBadge value={globalStats.organisationTrend} />}
@@ -426,16 +437,6 @@ export const DashboardHome = () => {
                             <div className="text-sm text-muted-foreground font-medium mt-1">Organisations</div>
                         </div>
                     </GlassCard>
-                </BentoItem>
-
-                {/* 8. Extra Space / Fallback */}
-                <BentoItem colSpan={2} rowSpan={1} className="lg:col-span-1 lg:row-span-1">
-                    <RecentActivityWidget
-                        scope={activityScope}
-                        entityId={activityEntityId}
-                        limit={5}
-                        title="Recent Updates"
-                    />
                 </BentoItem>
 
             </BentoGrid>

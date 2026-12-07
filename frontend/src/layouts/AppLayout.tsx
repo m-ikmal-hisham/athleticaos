@@ -81,6 +81,12 @@ export const AppLayout = () => {
         checkTokenValidity();
     }, [checkTokenValidity]);
 
+    // Scope admin-only styles to body so portalled modals are included
+    useEffect(() => {
+        document.body.classList.add('admin-shell');
+        return () => document.body.classList.remove('admin-shell');
+    }, []);
+
     // Initialize Branding
     useEffect(() => {
         const initBranding = async () => {
@@ -162,8 +168,20 @@ export const AppLayout = () => {
                     )}
                 >
                     <div className="backdrop-blur-nav relative flex flex-col h-full bg-white/40 dark:bg-black/40 overflow-hidden border border-white/20 dark:border-white/10 shadow-2xl rounded-[24px]">
+                        {/* Toggle Button */}
+                        <button
+                            onClick={() => { setUserToggledSidebar(true); setIsCollapsed(!isCollapsed); }}
+                            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                            className={clsx(
+                                "flex w-6 h-6 bg-white dark:bg-deep-navy rounded-full shadow-sm items-center justify-center text-xs border border-black/10 dark:border-white/12 z-50 text-black/72 dark:text-white/72 hover:text-black dark:hover:text-white hover:bg-black/4 dark:hover:bg-white/6 transition-all duration-150 mb-2",
+                                isCollapsed ? "relative mx-auto mt-4" : "absolute top-8 right-5"
+                            )}
+                        >
+                            {isCollapsed ? <CaretRight className="w-4 h-4" /> : <CaretLeft className="w-4 h-4" />}
+                        </button>
+
                         {/* Logo & Header */}
-                        <div className={clsx("flex items-center p-6 pb-2 transition-all duration-300", isCollapsed ? "justify-center px-0" : "justify-between pr-12")}>
+                        <div className={clsx("flex items-center transition-all duration-300", isCollapsed ? "justify-center px-0 pt-3 pb-3" : "p-6 pb-2 justify-between pr-12")}>
                             <Link to="/dashboard" title={SITE_NAME} aria-label={`${SITE_NAME} Manager`} className={clsx("flex items-center group min-w-0", isCollapsed ? "gap-0" : "gap-3")}>
                                 <div className="relative shrink-0">
                                     {brandLogoUrl ? (
@@ -187,7 +205,7 @@ export const AppLayout = () => {
                                     )}
                                 </div>
                                 <div className={clsx("flex flex-col overflow-hidden transition-all duration-300", isCollapsed ? "w-0 opacity-0" : "w-auto opacity-100")}>
-                                    <span className="font-bold text-lg text-foreground tracking-tight leading-none group-hover:text-primary transition-colors whitespace-nowrap">
+                                    <span className="font-bold text-lg text-foreground tracking-tight leading-none group-hover:text-brand-text transition-colors whitespace-nowrap">
                                         {PRODUCT_NAME}
                                     </span>
                                     <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mt-1 whitespace-nowrap">
@@ -196,18 +214,6 @@ export const AppLayout = () => {
                                 </div>
                             </Link>
                         </div>
-
-                        {/* Toggle Button */}
-                        <button
-                            onClick={() => { setUserToggledSidebar(true); setIsCollapsed(!isCollapsed); }}
-                            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                            className={clsx(
-                                "flex w-6 h-6 bg-white dark:bg-deep-navy rounded-full shadow-sm items-center justify-center text-xs border border-black/10 dark:border-white/12 z-50 text-black/72 dark:text-white/72 hover:text-black dark:hover:text-white hover:bg-black/4 dark:hover:bg-white/6 transition-all duration-150 mb-2",
-                                isCollapsed ? "relative mx-auto" : "absolute top-8 right-5"
-                            )}
-                        >
-                            {isCollapsed ? <CaretRight className="w-4 h-4" /> : <CaretLeft className="w-4 h-4" />}
-                        </button>
 
                         {/* Tournament Chip (Desktop Only) */}
                         <div className={clsx("px-3 mb-2", isCollapsed && "px-2")}>

@@ -56,7 +56,7 @@ export const RosterList = ({
                                 type="checkbox"
                                 checked={isAllSelected}
                                 onChange={handleSelectAllChange}
-                                className="rounded border-border bg-background text-primary focus:ring-primary/30 cursor-pointer"
+                                className="rounded border-border bg-background text-brand-text focus:ring-primary/30 cursor-pointer accent-navy dark:accent-navy-tint"
                             />
                         </th>
                     )}
@@ -98,7 +98,7 @@ export const RosterList = ({
                                         type="checkbox"
                                         checked={isSelected}
                                         onChange={(e) => handleRowSelectChange(stringId, e.target.checked)}
-                                        className="rounded border-border bg-background text-primary focus:ring-primary/30 cursor-pointer"
+                                        className="rounded border-border bg-background text-brand-text focus:ring-primary/30 cursor-pointer accent-navy dark:accent-navy-tint"
                                     />
                                 </td>
                             )}

@@ -573,7 +573,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                 title into two lines and ran past the card on phones. */}
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-2 shrink-0">
-                    <Trophy className="w-5 h-5 text-primary" />
+                    <Trophy className="w-5 h-5 text-brand-text" />
                     <h3 className="text-base md:text-lg font-bold text-white uppercase tracking-wider whitespace-nowrap">Knockout Brackets</h3>
                 </div>
                 <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">
@@ -786,7 +786,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                                 checked={playoffAvailable && newBracketPlayoff}
                                 onChange={(e) => setNewBracketPlayoff(e.target.checked)}
                                 disabled={!playoffAvailable}
-                                className="mt-0.5"
+                                className="mt-0.5 accent-navy dark:accent-navy-tint"
                             />
                             <span className="text-sm">
                                 Include placement playoff
@@ -952,7 +952,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                         <div className="flex gap-4 md:gap-8 min-w-max pb-2">
                             {bracket.rounds.map((round, roundIdx) => (
                                 <div key={round.id || round.name} className="w-64 md:w-72 shrink-0 flex flex-col">
-                                    <div className="text-xs font-black uppercase tracking-wider text-primary mb-4 text-center pb-2 border-b border-white/10 flex items-center justify-center gap-1.5">
+                                    <div className="text-xs font-black uppercase tracking-wider text-brand-text mb-4 text-center pb-2 border-b border-white/10 flex items-center justify-center gap-1.5">
                                         <span>{round.name}</span>
                                         {roundIdx < bracket.rounds.length - 1 && (
                                             <CaretRight className="w-4 h-4 opacity-50" />
@@ -1135,7 +1135,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                             {/* Slots Management */}
                             <div>
                                 <div className="flex items-center justify-between mb-3">
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-primary">
+                                    <h4 className="text-xs font-black uppercase tracking-wider text-brand-text">
                                         {t('bracket.slotSources')} ({slots.length})
                                     </h4>
                                     {hasPlayedMatches && (
@@ -1213,7 +1213,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
 
                             {/* Fixtures / Matches */}
                             <div>
-                                <h4 className="text-xs font-black uppercase tracking-wider text-primary mb-3">
+                                <h4 className="text-xs font-black uppercase tracking-wider text-brand-text mb-3">
                                     {t('bracket.fixtures')} ({stageMatches.length})
                                 </h4>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1344,7 +1344,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                     </div>
 
                     <div className="space-y-3 pt-2 border-t border-white/10">
-                        <Label className="text-xs uppercase font-bold text-primary tracking-wider">
+                        <Label className="text-xs uppercase font-bold text-brand-text tracking-wider">
                             {t('bracket.slotSources')}
                         </Label>
                         {newPlacementSlots.slice(0, newPlacementTeamCount).map((slot, idx) => (

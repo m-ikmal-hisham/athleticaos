@@ -12,6 +12,7 @@ import { WatchLiveLinks } from '@/components/public/WatchLiveLinks';
 import { LogoImage } from '@/components/public/LogoImage';
 import { formatOfficialRole } from '@/utils/rugbyPositions';
 import { formatEnum, formatTeamShortName } from '@/utils/formatters';
+import { formatMatchLabel } from '@/utils/matchLabel';
 import { formatCalendarDate, getDateLocale, formatKickOff } from '@/utils/malaysiaDate';
 import { matchText } from './typography';
 import { enumLabel } from '@/utils/enumLabel';
@@ -116,24 +117,19 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
 
     // withVenue: the phone footer already lists the venue on its own line, so it passes false.
     const formatMatchCode = (code?: string, withVenue = true) => {
-        if (match.matchNumber) {
-            const matchStr = t('match:hero.match', { number: match.matchNumber });
-            if (withVenue && match.hasMultipleVenues && match.venue?.trim()) {
-                return `${matchStr} · ${match.venue.trim()}`;
-            }
-            return matchStr;
+        if (!match.matchNumber && !code) return null;
+        const matchStr = formatMatchLabel(
+            {
+                stageType: match.stage ? undefined : match.stageType,
+                matchNumber: match.matchNumber,
+                code,
+            },
+            { t, includeStage: !match.stage }
+        );
+        if (withVenue && match.hasMultipleVenues && match.venue?.trim()) {
+            return `${matchStr} · ${match.venue.trim()}`;
         }
-        if (!code) return null;
-        if (code.length < 10) return code;
-        const matchNumber = code.match(/-M(\d+)$/);
-        if (matchNumber) {
-            const matchStr = t('match:hero.match', { number: matchNumber[1] });
-            if (withVenue && match.hasMultipleVenues && match.venue?.trim()) {
-                return `${matchStr} · ${match.venue.trim()}`;
-            }
-            return matchStr;
-        }
-        return null;
+        return matchStr;
     };
 
     return (
@@ -176,7 +172,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                         </div>
 
                         {/* Match Code / Round Badge */}
-                        {(match.stage || match.code) && (
+                        {(match.stage || match.matchNumber || match.code) && (
                             <div className={`hidden md:flex min-w-0 px-3 py-1.5 rounded-full bg-slate-100/50 dark:bg-white/5 border border-slate-200/50 dark:border-white/5 backdrop-blur-sm ${matchText.chip} normal-case tracking-normal font-medium text-slate-500 dark:text-slate-400`}>
                                 <span className="truncate">
                                 {[
@@ -229,6 +225,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                                 src={match.homeTeamLogoUrl}
                                 name={match.homeTeamName}
                                 size="xl"
+                                priority
                                 className="w-full h-full object-contain filter drop-shadow-lg"
                             />
                         </div>
@@ -276,6 +273,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                                 src={match.awayTeamLogoUrl}
                                 name={match.awayTeamName}
                                 size="xl"
+                                priority
                                 className="w-full h-full object-contain filter drop-shadow-lg"
                             />
                         </div>
@@ -343,7 +341,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                 <div className="relative flex items-center justify-between gap-2 pt-3 md:pt-4 border-t border-slate-200/50 dark:border-white/5">
                     <div className={`w-full md:w-auto flex flex-col md:flex-row md:flex-wrap items-center justify-center md:justify-start gap-y-1 md:gap-x-6 text-center md:text-left px-12 md:px-0 ${matchText.body} font-medium text-slate-500 dark:text-slate-400 min-w-0`}>
                         {/* Stage and match number: in the top row on desktop, here on phones */}
-                        {(match.stage || match.code) && (
+                        {(match.stage || match.matchNumber || match.code) && (
                             <div className="md:hidden font-semibold text-slate-600 dark:text-slate-300">
                                 {[
                                     match.stage ? enumLabel(t, 'stage', match.stage) : null,

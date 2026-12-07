@@ -110,6 +110,12 @@
     "title": "Ralat berlaku",
     "description": "Kami tidak dapat memuatkan kandungan ini. Sila cuba lagi."
   },
+  "upload": {
+    "logoHint": "PNG atau JPG (maksimum 5 MB, dioptimumkan secara automatik untuk halaman awam)",
+    "logoInvalidType": "Sila muat naik imej logo berformat PNG atau JPG",
+    "logoTooLarge": "Saiz imej logo mestilah 5 MB atau lebih kecil",
+    "logoUploadFailed": "Gagal memuat naik imej logo"
+  },
   "level": {
     "NATIONAL": "Kebangsaan",
     "STATE": "Negeri",

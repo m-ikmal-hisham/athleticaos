@@ -30,14 +30,9 @@ export default function Stats() {
     const { activeTournamentId, setActiveTournamentId } = useUIStore();
     const [tournaments, setTournaments] = useState<Tournament[]>([]);
 
-    // Local state for the dropdown / search
-    const [localTournamentId, setLocalTournamentId] = useState<string>('');
-
     useEffect(() => {
         if (activeTournamentId) {
-            setLocalTournamentId(activeTournamentId);
-
-            if (activeTournamentId !== selectedTournamentId || !summary) {
+            if (activeTournamentId !== selectedTournamentId || (!summary && !loading)) {
                 setSelectedTournamentId(activeTournamentId);
                 loadStatsForTournament(activeTournamentId);
             }
@@ -59,16 +54,11 @@ export default function Stats() {
         loadTournaments();
     }, []);
 
-    const handleSearch = () => {
-        if (localTournamentId) {
-            setSelectedTournamentId(localTournamentId); // Update stats store
-            setActiveTournamentId(localTournamentId);   // Update global UI store (sidebar pill)
-            loadStatsForTournament(localTournamentId);  // Trigger data fetch
-        }
-    };
-
     const handleSelectTournament = (t: Tournament) => {
-        setLocalTournamentId(t.id);
+        if (t.id === selectedTournamentId) return;
+        setSelectedTournamentId(t.id); // Update stats store
+        setActiveTournamentId(t.id);   // Update global UI store (sidebar pill)
+        loadStatsForTournament(t.id);  // Trigger data fetch
     };
 
     return (
@@ -85,7 +75,7 @@ export default function Stats() {
                     <div className="flex-1 md:w-72">
                         <SearchableSelect
                             options={tournaments.map(t => ({ value: t.id, label: t.name }))}
-                            value={localTournamentId}
+                            value={selectedTournamentId ?? ''}
                             onChange={(val) => {
                                 const t = tournaments.find(tour => tour.id === val);
                                 if (t) {
@@ -96,14 +86,6 @@ export default function Stats() {
                             className="w-full"
                         />
                     </div>
-
-                    <button
-                        onClick={handleSearch}
-                        disabled={loading || !localTournamentId || localTournamentId === selectedTournamentId}
-                        className="bg-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-lg shadow-primary/20 h-[46px]"
-                    >
-                        Search
-                    </button>
                 </div>
             </div>
 
@@ -278,7 +260,7 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                 <GlassCard className="h-full flex flex-col p-0 overflow-hidden">
                     <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-primary/10 rounded-lg text-primary">
+                            <div className="p-2 bg-primary/10 rounded-lg text-brand-text">
                                 <Trophy className="w-5 h-5" />
                             </div>
                             <h3 className="font-bold text-lg text-foreground">Top Point Scorers</h3>
@@ -314,7 +296,7 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                                             <td className="px-6 py-3.5 font-medium text-muted-foreground group-hover:text-foreground transition-colors">
                                                 {idx + 1}
                                             </td>
-                                            <td className="px-6 py-3.5 font-medium text-foreground group-hover:text-primary transition-colors">
+                                            <td className="px-6 py-3.5 font-medium text-foreground group-hover:text-brand-text transition-colors">
                                                 {player.firstName} {player.lastName}
                                             </td>
                                             <td className="px-6 py-3.5 text-muted-foreground text-xs">
@@ -329,7 +311,7 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                                             <td className="px-6 py-3.5 text-right text-orange-500 font-medium">
                                                 {player.penalties}
                                             </td>
-                                            <td className="px-6 py-3.5 text-right text-primary font-bold">
+                                            <td className="px-6 py-3.5 text-right text-brand-text font-bold">
                                                 {player.totalPoints}
                                             </td>
                                         </tr>
@@ -398,7 +380,7 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                                             <td className="px-6 py-3.5 font-medium text-muted-foreground group-hover:text-foreground transition-colors">
                                                 {idx + 1}
                                             </td>
-                                            <td className="px-6 py-3.5 font-medium text-foreground group-hover:text-primary transition-colors">
+                                            <td className="px-6 py-3.5 font-medium text-foreground group-hover:text-brand-text transition-colors">
                                                 {player.firstName} {player.lastName}
                                             </td>
                                             <td className="px-6 py-3.5 text-muted-foreground text-xs">

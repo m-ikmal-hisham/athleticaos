@@ -33,7 +33,7 @@ export const PartnerLogo = ({ partner, maxHeight = 40, className = '' }: Partner
             loading="lazy"
             onError={() => setHasError(true)}
             style={{ maxHeight: styleHeight }}
-            className={`w-auto object-contain ${className}`}
+            className={`w-auto max-w-full object-contain ${className}`}
         />
     );
 

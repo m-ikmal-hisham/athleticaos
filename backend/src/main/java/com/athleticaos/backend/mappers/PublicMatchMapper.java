@@ -5,7 +5,11 @@ import com.athleticaos.backend.dtos.public_api.PublicMatchFeedItemResponse;
 import com.athleticaos.backend.dtos.public_api.PublicMatchSummaryResponse;
 import com.athleticaos.backend.entities.Match;
 import com.athleticaos.backend.entities.TournamentStage;
+import com.athleticaos.backend.services.PublicLogoAssetToken;
+import com.athleticaos.backend.services.PublicLogoClassificationService;
+import com.athleticaos.backend.services.PublicLogoUrlResolver;
 import com.athleticaos.backend.utils.URLUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -14,6 +18,21 @@ import java.util.UUID;
 @Component
 public class PublicMatchMapper {
 
+    private final PublicLogoUrlResolver publicLogoUrlResolver;
+
+    public PublicMatchMapper() {
+        this(new PublicLogoUrlResolver());
+    }
+
+    public PublicMatchMapper(PublicLogoUrlResolver publicLogoUrlResolver) {
+        this.publicLogoUrlResolver = publicLogoUrlResolver != null ? publicLogoUrlResolver : new PublicLogoUrlResolver();
+    }
+
+    @Autowired
+    public PublicMatchMapper(org.springframework.beans.factory.ObjectProvider<PublicLogoUrlResolver> resolverProvider) {
+        this.publicLogoUrlResolver = resolverProvider.getIfAvailable(PublicLogoUrlResolver::new);
+    }
+
     /**
      * Maps a MatchResponse to PublicMatchSummaryResponse for tournament-specific endpoints.
      * Retains exact backwards compatibility byte-for-byte with existing responses.
@@ -21,6 +40,13 @@ public class PublicMatchMapper {
     public PublicMatchSummaryResponse mapToPublicMatchSummary(
             MatchResponse m,
             Map<UUID, TournamentStage> stageMap) {
+        return mapToPublicMatchSummary(m, stageMap, Map.of());
+    }
+
+    public PublicMatchSummaryResponse mapToPublicMatchSummary(
+            MatchResponse m,
+            Map<UUID, TournamentStage> stageMap,
+            Map<UUID, String> publicTeamLogoById) {
         String stageName = m.getPhase(); // Default to phase (legacy)
         Integer stageDisplayOrder = null;
         UUID stageIdVal = null;
@@ -40,13 +66,20 @@ public class PublicMatchMapper {
             }
         }
 
+        String homeLogoUrl = (m.getHomeTeamId() != null && publicTeamLogoById != null && publicTeamLogoById.containsKey(m.getHomeTeamId()))
+                ? publicTeamLogoById.get(m.getHomeTeamId())
+                : URLUtils.makeAbsolute(m.getHomeTeamLogoUrl());
+        String awayLogoUrl = (m.getAwayTeamId() != null && publicTeamLogoById != null && publicTeamLogoById.containsKey(m.getAwayTeamId()))
+                ? publicTeamLogoById.get(m.getAwayTeamId())
+                : URLUtils.makeAbsolute(m.getAwayTeamLogoUrl());
+
         return PublicMatchSummaryResponse.builder()
                 .id(m.getId())
                 .code(m.getMatchCode())
                 .homeTeamName(m.getHomeTeamName())
                 .awayTeamName(m.getAwayTeamName())
-                .homeTeamLogoUrl(URLUtils.makeAbsolute(m.getHomeTeamLogoUrl()))
-                .awayTeamLogoUrl(URLUtils.makeAbsolute(m.getAwayTeamLogoUrl()))
+                .homeTeamLogoUrl(homeLogoUrl)
+                .awayTeamLogoUrl(awayLogoUrl)
                 .homeTeamShortName(m.getHomeTeamShortName())
                 .awayTeamShortName(m.getAwayTeamShortName())
                 .homeScore(m.getHomeScore())
@@ -86,10 +119,12 @@ public class PublicMatchMapper {
             homeTeamName = m.getHomeTeam().getName();
             homeTeamSlug = m.getHomeTeam().getSlug();
             homeTeamShortName = m.getHomeTeam().getShortName();
-            homeTeamLogo = m.getHomeTeam().getLogoUrl();
-            if (homeTeamLogo == null && m.getHomeTeam().getOrganisation() != null) {
-                homeTeamLogo = m.getHomeTeam().getOrganisation().getLogoUrl();
-            }
+            var homeOrg = m.getHomeTeam().getOrganisation();
+            homeTeamLogo = publicLogoUrlResolver.resolveTeamOrOrg(
+                    m.getHomeTeam().getId(),
+                    m.getHomeTeam().getLogoUrl(),
+                    homeOrg != null ? homeOrg.getId() : null,
+                    homeOrg != null ? homeOrg.getLogoUrl() : null);
         } else {
             homeTeamName = m.getHomeTeamPlaceholder() != null && !m.getHomeTeamPlaceholder().isBlank()
                     ? m.getHomeTeamPlaceholder()
@@ -104,10 +139,12 @@ public class PublicMatchMapper {
             awayTeamName = m.getAwayTeam().getName();
             awayTeamSlug = m.getAwayTeam().getSlug();
             awayTeamShortName = m.getAwayTeam().getShortName();
-            awayTeamLogo = m.getAwayTeam().getLogoUrl();
-            if (awayTeamLogo == null && m.getAwayTeam().getOrganisation() != null) {
-                awayTeamLogo = m.getAwayTeam().getOrganisation().getLogoUrl();
-            }
+            var awayOrg = m.getAwayTeam().getOrganisation();
+            awayTeamLogo = publicLogoUrlResolver.resolveTeamOrOrg(
+                    m.getAwayTeam().getId(),
+                    m.getAwayTeam().getLogoUrl(),
+                    awayOrg != null ? awayOrg.getId() : null,
+                    awayOrg != null ? awayOrg.getLogoUrl() : null);
         } else {
             awayTeamName = m.getAwayTeamPlaceholder() != null && !m.getAwayTeamPlaceholder().isBlank()
                     ? m.getAwayTeamPlaceholder()
@@ -138,7 +175,12 @@ public class PublicMatchMapper {
             tournamentId = m.getTournament().getId();
             tournamentName = m.getTournament().getName();
             tournamentSlug = m.getTournament().getSlug();
-            tournamentLogoUrl = URLUtils.makeAbsolute(m.getTournament().getLogoUrl());
+            tournamentLogoUrl = PublicLogoClassificationService.isTournamentPublicForLogo(m.getTournament())
+                    ? publicLogoUrlResolver.resolve(
+                            PublicLogoAssetToken.EntityType.TOURNAMENT,
+                            m.getTournament().getId(),
+                            m.getTournament().getLogoUrl())
+                    : URLUtils.makeAbsolute(m.getTournament().getLogoUrl());
             if (m.getTournament().getStatus() != null) {
                 tournamentStatus = m.getTournament().getStatus().name();
             }
@@ -152,8 +194,8 @@ public class PublicMatchMapper {
                 .code(m.getMatchCode())
                 .homeTeamName(homeTeamName)
                 .awayTeamName(awayTeamName)
-                .homeTeamLogoUrl(URLUtils.makeAbsolute(homeTeamLogo))
-                .awayTeamLogoUrl(URLUtils.makeAbsolute(awayTeamLogo))
+                .homeTeamLogoUrl(homeTeamLogo)
+                .awayTeamLogoUrl(awayTeamLogo)
                 .homeTeamShortName(homeTeamShortName)
                 .awayTeamShortName(awayTeamShortName)
                 .homeScore(m.getHomeScore())

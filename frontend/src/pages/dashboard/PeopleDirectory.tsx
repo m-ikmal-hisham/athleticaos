@@ -143,16 +143,16 @@ const PeopleDirectory: React.FC = () => {
                     className={`cursor-pointer transition-all hover:shadow-md h-full ${filter === 'ALL' ? 'ring-2 ring-primary-500 border-primary-500 bg-primary-50/50' : 'hover:bg-accent/50'}`}
                     onClick={() => setFilter('ALL')}
                 >
-                    <CardContent className="p-6 flex flex-col h-full justify-between">
+                    <CardContent className="p-4 flex flex-col h-full justify-between">
                         <div className="flex items-center justify-between mb-2">
-                            <div className="p-2 bg-indigo-100 rounded-lg text-indigo-600 dark:bg-indigo-900/30">
-                                <UsersThree className="w-6 h-6" />
+                            <div className="p-1.5 bg-indigo-100 rounded-lg text-indigo-600 dark:bg-indigo-900/30">
+                                <UsersThree className="w-5 h-5" />
                             </div>
                             <TrendBadge value={stats.total.trend} />
                         </div>
                         <div>
-                            <span className="text-4xl font-display font-bold">{stats.total.count}</span>
-                            <p className="text-sm font-medium text-muted mt-1">Total People</p>
+                            <span className="text-3xl font-display font-bold">{stats.total.count}</span>
+                            <p className="text-xs font-medium text-muted mt-1">Total People</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -161,16 +161,16 @@ const PeopleDirectory: React.FC = () => {
                     className={`cursor-pointer transition-all hover:shadow-md h-full ${filter === 'PLAYERS' ? 'ring-2 ring-navy border-navy bg-blue-50/50' : 'hover:bg-accent/50'}`}
                     onClick={() => setFilter('PLAYERS')}
                 >
-                    <CardContent className="p-6 flex flex-col h-full justify-between">
+                    <CardContent className="p-4 flex flex-col h-full justify-between">
                         <div className="flex items-center justify-between mb-2">
-                            <div className="p-2 bg-blue-100 rounded-lg text-navy dark:text-navy-tint dark:bg-blue-900/30">
-                                <UserCircle className="w-6 h-6" />
+                            <div className="p-1.5 bg-blue-100 rounded-lg text-navy dark:text-navy-tint dark:bg-blue-900/30">
+                                <UserCircle className="w-5 h-5" />
                             </div>
                             <TrendBadge value={stats.players.trend} />
                         </div>
                         <div>
-                            <span className="text-4xl font-display font-bold">{stats.players.count}</span>
-                            <p className="text-sm font-medium text-muted mt-1">Players</p>
+                            <span className="text-3xl font-display font-bold">{stats.players.count}</span>
+                            <p className="text-xs font-medium text-muted mt-1">Players</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -179,16 +179,16 @@ const PeopleDirectory: React.FC = () => {
                     className={`cursor-pointer transition-all hover:shadow-md h-full ${filter === 'STAFF' ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50/50' : 'hover:bg-accent/50'}`}
                     onClick={() => setFilter('STAFF')}
                 >
-                    <CardContent className="p-6 flex flex-col h-full justify-between">
+                    <CardContent className="p-4 flex flex-col h-full justify-between">
                         <div className="flex items-center justify-between mb-2">
-                            <div className="p-2 bg-emerald-100 rounded-lg text-emerald-600 dark:bg-emerald-900/30">
-                                <IdentificationCard className="w-6 h-6" />
+                            <div className="p-1.5 bg-emerald-100 rounded-lg text-emerald-600 dark:bg-emerald-900/30">
+                                <IdentificationCard className="w-5 h-5" />
                             </div>
                             <TrendBadge value={stats.staff.trend} />
                         </div>
                         <div>
-                            <span className="text-4xl font-display font-bold">{stats.staff.count}</span>
-                            <p className="text-sm font-medium text-muted mt-1">Management & Staff</p>
+                            <span className="text-3xl font-display font-bold">{stats.staff.count}</span>
+                            <p className="text-xs font-medium text-muted mt-1">Management & Staff</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -197,16 +197,16 @@ const PeopleDirectory: React.FC = () => {
                     className={`cursor-pointer transition-all hover:shadow-md h-full ${filter === 'OFFICIALS' ? 'ring-2 ring-amber-500 border-amber-500 bg-amber-50/50' : 'hover:bg-accent/50'}`}
                     onClick={() => setFilter('OFFICIALS')}
                 >
-                    <CardContent className="p-6 flex flex-col h-full justify-between">
+                    <CardContent className="p-4 flex flex-col h-full justify-between">
                         <div className="flex items-center justify-between mb-2">
-                            <div className="p-2 bg-amber-100 rounded-lg text-amber-600 dark:bg-amber-900/30">
-                                <Gavel className="w-6 h-6" />
+                            <div className="p-1.5 bg-amber-100 rounded-lg text-amber-600 dark:bg-amber-900/30">
+                                <Gavel className="w-5 h-5" />
                             </div>
                             <TrendBadge value={stats.officials.trend} />
                         </div>
                         <div>
-                            <span className="text-4xl font-display font-bold">{stats.officials.count}</span>
-                            <p className="text-sm font-medium text-muted mt-1">Match Officials</p>
+                            <span className="text-3xl font-display font-bold">{stats.officials.count}</span>
+                            <p className="text-xs font-medium text-muted mt-1">Match Officials</p>
                         </div>
                     </CardContent>
                 </Card>

@@ -189,6 +189,7 @@ export const TournamentModal = ({ isOpen, onClose, onSuccess, tournament }: Tour
                         <ImageUpload
                             value={watch('logoUrl')}
                             onChange={(url) => setValue('logoUrl', url)}
+                            purpose="logo"
                         />
                     </div>
                 </div>

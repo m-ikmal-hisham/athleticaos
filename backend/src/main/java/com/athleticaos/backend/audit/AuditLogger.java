@@ -632,15 +632,8 @@ public class AuditLogger {
         // ==================== HELPER METHODS ====================
 
         private String getIpAddress(HttpServletRequest request) {
-                if (request == null) {
-                        return null;
-                }
-
-                String ipAddress = request.getHeader("X-Forwarded-For");
-                if (ipAddress == null || ipAddress.isEmpty()) {
-                        ipAddress = request.getRemoteAddr();
-                }
-                return ipAddress;
+                // Never read X-Forwarded-For here: ClientIpUtils is the single source of the client IP
+                return com.athleticaos.backend.utils.ClientIpUtils.getClientIp(request);
         }
 
         private String getUserAgent(HttpServletRequest request) {
