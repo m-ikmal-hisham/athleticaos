@@ -35,5 +35,6 @@ public class ContactRequest {
     @Size(min = 10, max = 4000, message = "Message must be between 10 and 4000 characters")
     private String message;
 
+    @Size(max = 200)
     private String website;
 }

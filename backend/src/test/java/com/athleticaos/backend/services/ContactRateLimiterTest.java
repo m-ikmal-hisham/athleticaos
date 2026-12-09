@@ -86,6 +86,40 @@ class ContactRateLimiterTest {
         assertThat(rateLimiter.isRateLimited(null)).isFalse();
     }
 
+    @Test
+    @DisplayName("evictExpired removes expired keys and keeps active ones")
+    void evictExpiredRemovesExpiredKeys() {
+        assertThat(rateLimiter.tryAcquire("10.0.0.1")).isTrue();
+        clock.advance(Duration.ofMinutes(40));
+        assertThat(rateLimiter.tryAcquire("10.0.0.2")).isTrue();
+
+        clock.advance(Duration.ofMinutes(25)); // 10.0.0.1 is 65m old (expired); 10.0.0.2 is 25m old (active)
+        rateLimiter.evictExpired();
+
+        assertThat(rateLimiter.cacheSize()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Cap evicts expired entries first, then oldest active entry")
+    void capIsRespected() {
+        ContactRateLimiter capped = new ContactRateLimiter(clock, 3);
+
+        capped.tryAcquire("10.0.0.1");
+        clock.advance(Duration.ofMinutes(40));
+        capped.tryAcquire("10.0.0.2");
+        clock.advance(Duration.ofMinutes(1));
+        capped.tryAcquire("10.0.0.3");
+        clock.advance(Duration.ofMinutes(20)); // .1 is 61m old (expired)
+
+        capped.tryAcquire("10.0.0.4");
+        assertThat(capped.cacheSize()).isEqualTo(3);
+
+        // All 3 (.2, .3, .4) are active -> adding .5 evicts oldest (.2) and respects cap
+        clock.advance(Duration.ofSeconds(10));
+        capped.tryAcquire("10.0.0.5");
+        assertThat(capped.cacheSize()).isEqualTo(3);
+    }
+
     private static class MutableClock extends Clock {
         private Instant instant;
         private final ZoneId zoneId = ZoneId.of("UTC");

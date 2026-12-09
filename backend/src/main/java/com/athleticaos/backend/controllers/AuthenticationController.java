@@ -58,15 +58,14 @@ public class AuthenticationController {
     public ResponseEntity<?> login(@RequestBody @Valid LoginRequest request,
                                    jakarta.servlet.http.HttpServletRequest httpRequest) {
         String clientIp = ClientIpUtils.getClientIp(httpRequest);
+        String email = request.getEmail();
 
-        // Check if IP is locked out due to too many failed attempts
-        if (loginAttemptService.isBlocked(clientIp)) {
-            long remainingMinutes = loginAttemptService.getRemainingLockoutMinutes(clientIp);
-            return ResponseEntity.status(423) // 423 Locked
-                    .body(java.util.Map.of(
-                            "message", "Too many failed login attempts. Please try again in " + remainingMinutes + " minute(s).",
-                            "remainingMinutes", remainingMinutes
-                    ));
+        // Check if IP or email is locked out due to too many failed attempts
+        if (loginAttemptService.isBlocked(clientIp) || loginAttemptService.isEmailBlocked(email)) {
+            long remainingMinutes = Math.max(
+                    loginAttemptService.getRemainingLockoutMinutes(clientIp),
+                    loginAttemptService.getEmailRemainingLockoutMinutes(email));
+            return lockedLoginResponse(remainingMinutes);
         }
 
         try {
@@ -76,8 +75,9 @@ public class AuthenticationController {
                 throw new IllegalStateException("Authentication failed: No token generated");
             }
 
-            // Login succeeded — reset attempt counter
+            // Login succeeded — reset both IP and email attempt counters
             loginAttemptService.recordSuccess(clientIp);
+            loginAttemptService.recordEmailSuccess(email);
 
             org.springframework.http.ResponseCookie cookie = cookieUtils.createSessionCookie(token);
             return ResponseEntity.ok()
@@ -90,21 +90,28 @@ public class AuthenticationController {
                             "code", "PASSWORD_CHANGE_REQUIRED",
                             "message", "You must set a new password before continuing."));
         } catch (Exception e) {
-            // Login failed — record the failure
+            // Login failed — record the failure against both IP and normalised email (if non-blank)
             loginAttemptService.recordFailure(clientIp);
+            loginAttemptService.recordEmailFailure(email);
 
-            if (loginAttemptService.isBlocked(clientIp)) {
-                long remainingMinutes = loginAttemptService.getRemainingLockoutMinutes(clientIp);
-                return ResponseEntity.status(423)
-                        .body(java.util.Map.of(
-                                "message", "Account locked due to too many failed attempts. Try again in " + remainingMinutes + " minute(s).",
-                                "remainingMinutes", remainingMinutes
-                        ));
+            if (loginAttemptService.isBlocked(clientIp) || loginAttemptService.isEmailBlocked(email)) {
+                long remainingMinutes = Math.max(
+                        loginAttemptService.getRemainingLockoutMinutes(clientIp),
+                        loginAttemptService.getEmailRemainingLockoutMinutes(email));
+                return lockedLoginResponse(remainingMinutes);
             }
 
             return ResponseEntity.status(401)
                     .body(java.util.Map.of("message", "Invalid email or password"));
         }
+    }
+
+    private ResponseEntity<?> lockedLoginResponse(long remainingMinutes) {
+        return ResponseEntity.status(423)
+                .body(java.util.Map.of(
+                        "message", "Too many failed sign-in attempts. Please try again in " + remainingMinutes + " minute(s).",
+                        "remainingMinutes", remainingMinutes
+                ));
     }
 
     /**
