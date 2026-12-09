@@ -100,4 +100,41 @@ class AccountRateLimiterTest {
         clock.advance(Duration.ofMinutes(61));
         assertThat(rateLimiter.tryAcquireResendInvite(userId)).isTrue();
     }
+
+    @Test
+    @DisplayName("evictExpired removes expired keys across all caches and keeps active ones")
+    void evictExpiredRemovesExpiredKeysFromAllCaches() {
+        UUID oldUser = UUID.randomUUID();
+        UUID freshUser = UUID.randomUUID();
+
+        assertThat(rateLimiter.tryAcquireForgotPassword("old@example.com", "10.0.0.1")).isTrue();
+        assertThat(rateLimiter.tryAcquireResendInvite(oldUser)).isTrue();
+
+        clock.advance(Duration.ofMinutes(40));
+        assertThat(rateLimiter.tryAcquireForgotPassword("fresh@example.com", "10.0.0.2")).isTrue();
+        assertThat(rateLimiter.tryAcquireResendInvite(freshUser)).isTrue();
+
+        clock.advance(Duration.ofMinutes(25)); // old entries are 65m old; fresh are 25m old
+        rateLimiter.evictExpired();
+
+        assertThat(rateLimiter.emailCacheSize()).isEqualTo(1);
+        assertThat(rateLimiter.ipCacheSize()).isEqualTo(1);
+        assertThat(rateLimiter.resendUserCacheSize()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Cap evicts expired entries first, then oldest active entry")
+    void capIsRespected() {
+        AccountRateLimiter capped = new AccountRateLimiter(clock, 3);
+
+        for (int i = 1; i <= 4; i++) {
+            capped.tryAcquireForgotPassword("user" + i + "@example.com", "10.0.0." + i);
+            capped.tryAcquireResendInvite(UUID.randomUUID());
+            clock.advance(Duration.ofSeconds(1));
+        }
+
+        assertThat(capped.emailCacheSize()).isEqualTo(3);
+        assertThat(capped.ipCacheSize()).isEqualTo(3);
+        assertThat(capped.resendUserCacheSize()).isEqualTo(3);
+    }
 }
