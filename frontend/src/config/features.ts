@@ -5,6 +5,7 @@ export type FeatureKey =
     | 'analytics'
     | 'operations'
     | 'animatedBackground'
+    | 'adminParticles'
     | 'guidedTours'
     | 'publicTour'
     | 'visitorAnalytics';

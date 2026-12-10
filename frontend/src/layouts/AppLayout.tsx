@@ -17,6 +17,7 @@ import { AdminSidebar } from '@/components/admin/AdminSidebar';
 import { AdminQuickSearch } from '@/components/admin/AdminQuickSearch';
 import { AdminTabBar } from '@/components/admin/AdminTabBar';
 import { AdminBrandBackground } from '@/components/admin/AdminBrandBackground';
+import { AdminParticlesLayer } from '@/components/admin/AdminParticlesLayer';
 import { TournamentSwitcher } from '@/components/admin/TournamentSwitcher';
 import { ScrollToTopOnNavigate } from '@/components/common/ScrollToTopOnNavigate';
 import { isFeatureEnabled } from '@/config/features';
@@ -223,6 +224,7 @@ export const AppLayout = () => {
                 style={{ '--admin-bottom-chrome': bottomChrome } as React.CSSProperties}
             >
             <AdminBrandBackground />
+            <AdminParticlesLayer checkBusyRoutes />
             <EnvironmentRibbon />
             {/* New visits open at the top; Back/Forward restore the position saved for that
                 history entry. Same-page search-param changes opt out via preventScrollReset. */}
