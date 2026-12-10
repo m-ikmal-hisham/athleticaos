@@ -1,0 +1,118 @@
+{
+  "controls": {
+    "back": "Kembali",
+    "next": "Seterusnya",
+    "finish": "Selesai",
+    "skip": "Langkau panduan",
+    "progress": "{{current}} daripada {{total}}",
+    "close": "Tutup panduan"
+  },
+  "welcome": {
+    "regionLabel": "Pengenalan panduan",
+    "title": "Baru di sini? Ikuti panduan 2 minit.",
+    "body": "Pelajari cara menggunakan ruang pentadbir dan mencari alat utama anda.",
+    "start": "Mula panduan",
+    "later": "Kemudian",
+    "dontShowAgain": "Jangan tunjuk lagi"
+  },
+  "menu": {
+    "title": "Lawatan berpandu",
+    "completed": "Selesai",
+    "showTips": "Tunjuk petua panduan",
+    "quickSearchGroup": "Panduan",
+    "quickSearchAdminBasics": "Ikuti panduan asas pentadbir",
+    "quickSearchRunTournament": "Ikuti panduan urus kejohanan"
+  },
+  "tours": {
+    "adminBasics": {
+      "title": "Asas pentadbir",
+      "steps": {
+        "welcome": {
+          "title": "Selamat datang ke pentadbir AthleticaOS",
+          "body": "Panduan ringkas ini menunjukkan lokasi setiap fungsi supaya anda dapat mengurus kejohanan, pasukan dan perlawanan dengan yakin."
+        },
+        "sidebar": {
+          "title": "Menu navigasi anda",
+          "body": "Gunakan menu ini untuk beralih antara papan pemuka, kejohanan, pasukan, perlawanan dan alat lain mengikut peranan anda."
+        },
+        "search": {
+          "title": "Carian pantas",
+          "body": "Terus ke mana-mana halaman pentadbir atau panduan. Tekan Ctrl+K (atau Cmd+K pada Mac) dari mana-mana sahaja untuk membukanya."
+        },
+        "switcher": {
+          "title": "Penukar kejohanan",
+          "body": "Pilih kejohanan yang sedang anda uruskan. Pilihan anda kekal aktif semasa anda bergerak antara halaman."
+        },
+        "tournaments": {
+          "title": "Kejohanan",
+          "body": "Cipta pertandingan baharu, tetapkan peringkat dan kumpulan serta urus semua kejohanan anda di satu tempat."
+        },
+        "teams": {
+          "title": "Pasukan",
+          "body": "Lihat pasukan berdaftar, susun skuad dan pastikan senarai pemain kelab atau sekolah sentiasa dikemas kini."
+        },
+        "matches": {
+          "title": "Perlawanan dan skor langsung",
+          "body": "Semak senarai perlawanan, kemas kini jadual dan buka konsol skor langsung pada hari perlawanan."
+        },
+        "theme": {
+          "title": "Paparan",
+          "body": "Tukar antara tema cerah, gelap dan sistem pada bila-bila masa mengikut keselesaan anda."
+        },
+        "userCard": {
+          "title": "Akaun dan panduan anda",
+          "body": "Buka profil anda, log keluar atau mulakan semula mana-mana panduan apabila anda memerlukan rujukan pantas."
+        },
+        "finish": {
+          "title": "Anda sudah bersedia",
+          "body": "Bersedia untuk menyediakan pertandingan? Cuba panduan Urus kejohanan seterusnya daripada menu akaun anda atau Carian pantas."
+        }
+      }
+    },
+    "runTournament": {
+      "title": "Urus kejohanan",
+      "steps": {
+        "create": {
+          "title": "Mulakan kejohanan baharu",
+          "body": "Gunakan butang ini apabila anda ingin mencipta pertandingan baharu lengkap dengan tarikh, venue dan kategori."
+        },
+        "overview": {
+          "title": "Gambaran keseluruhan",
+          "body": "Semak kesediaan kejohanan, tarikh penting, kategori dan ringkasan angka utama secara sepintas lalu."
+        },
+        "teams": {
+          "title": "Pasukan",
+          "body": "Tambah pasukan yang bertanding, tetapkan kategori masing-masing dan urus penyertaan sebelum jadual bermula."
+        },
+        "format": {
+          "title": "Format dan peringkat",
+          "body": "Tetapkan peringkat, kumpulan dan pusingan kalah mati, kemudian jana struktur pertandingan dari sini."
+        },
+        "matches": {
+          "title": "Perlawanan",
+          "body": "Urus jadual perlawanan, masa kick-off serta venue dan lancarkan skor langsung bagi setiap perlawanan."
+        },
+        "standings": {
+          "title": "Kedudukan dan braket",
+          "body": "Pantau jadual kumpulan serta mata bonus di sini, dan buka tab Braket di sebelahnya untuk melihat kemajuan kalah mati."
+        },
+        "rosters": {
+          "title": "Senarai skuad",
+          "body": "Semak dan urus skuad hari perlawanan bagi setiap perlawanan sebelum pasukan turun ke padang."
+        },
+        "certificates": {
+          "title": "Sijil",
+          "body": "Tetapkan, keluarkan dan urus sijil penyertaan digital untuk pemain serta pegawai."
+        },
+        "finish": {
+          "title": "Panduan kejohanan selesai",
+          "body": "Anda kini tahu lokasi setiap peringkat pengurusan kejohanan. Panduan latihan secara langsung akan hadir seterusnya."
+        },
+        "finishEmpty": {
+          "title": "Cipta kejohanan pertama anda",
+          "body": "Anda belum mempunyai kejohanan untuk dibuka lagi. Cipta satu melalui Kejohanan Baharu untuk melihat tab gambaran keseluruhan, format, perlawanan dan kedudukan."
+        }
+      }
+    }
+  }
+}

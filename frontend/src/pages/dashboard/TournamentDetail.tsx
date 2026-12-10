@@ -26,6 +26,7 @@ import TournamentRosters from './TournamentRosters';
 import { TournamentReadinessCard } from '@/components/content/TournamentReadinessCard';
 import { ShareButton } from '@/components/common/ShareButton';
 import { WatchLiveLinks } from '@/components/public/WatchLiveLinks';
+import { TOUR_ANCHORS } from '@/config/tourAnchors';
 
 export default function TournamentDetail() {
     const { id } = useParams<{ id: string }>();
@@ -321,6 +322,7 @@ export default function TournamentDetail() {
                     return (
                         <button
                             key={tab.id}
+                            data-tour={TOUR_ANCHORS.tournamentTab(tab.id)}
                             onClick={() => selectTab(tab.id)}
                             aria-current={isActive ? 'page' : undefined}
                             className={`flex-1 min-w-[4.75rem] flex flex-col items-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap transition-colors ${isActive ? 'bg-white/20 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'}`}
@@ -339,6 +341,7 @@ export default function TournamentDetail() {
                         return (
                             <button
                                 key={tab.id}
+                                data-tour={TOUR_ANCHORS.tournamentTab(tab.id)}
                                 onClick={() => selectTab(tab.id)}
                                 className={`
                                     min-w-0 py-2.5 px-2 rounded-lg font-medium text-sm flex items-center justify-center gap-2 whitespace-nowrap transition-all duration-300

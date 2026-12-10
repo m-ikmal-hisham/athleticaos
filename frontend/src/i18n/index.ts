@@ -18,6 +18,7 @@ import enPlayers from './locales/en/players.json';
 import enContact from './locales/en/contact.json';
 import enMedia from './locales/en/media.json';
 import enCertificates from './locales/en/certificates.json';
+import enTours from './locales/en/tours.json';
 
 export type AppLanguage = 'en' | 'ms';
 
@@ -64,7 +65,8 @@ type Namespaces = Record<
     | 'players'
     | 'contact'
     | 'media'
-    | 'certificates',
+    | 'certificates'
+    | 'tours',
     Record<string, unknown>
 >;
 
@@ -87,6 +89,7 @@ async function importMsResources(): Promise<Namespaces> {
         msContact,
         msMedia,
         msCertificates,
+        msTours,
     ] = await Promise.all([
         import('./locales/ms/common.json'),
         import('./locales/ms/home.json'),
@@ -105,6 +108,7 @@ async function importMsResources(): Promise<Namespaces> {
         import('./locales/ms/contact.json'),
         import('./locales/ms/media.json'),
         import('./locales/ms/certificates.json'),
+        import('./locales/ms/tours.json'),
     ]);
     return {
         common: msCommon.default,
@@ -124,6 +128,7 @@ async function importMsResources(): Promise<Namespaces> {
         contact: msContact.default,
         media: msMedia.default,
         certificates: msCertificates.default,
+        tours: msTours.default,
     };
 }
 
@@ -182,6 +187,7 @@ export async function initI18n(): Promise<typeof i18n> {
             'contact',
             'media',
             'certificates',
+            'tours',
         ],
         resources: {
             en: {
@@ -202,6 +208,7 @@ export async function initI18n(): Promise<typeof i18n> {
                 contact: enContact,
                 media: enMedia,
                 certificates: enCertificates,
+                tours: enTours,
             },
             ...(msInitial ? { ms: msInitial } : {}),
         },
