@@ -195,6 +195,10 @@ export function useSpotlightTournament({ isAdmin = false }: UseSpotlightTourname
     // Public: every live tournament (live ones are sorted first), so the pill can offer all of them
     const liveTournaments = isAdmin ? [] : tournaments.filter((t) => t.live);
 
+    const refetch = useCallback(() => {
+        return isAdmin ? loadAdminTournaments(true) : loadPublicTournaments(true);
+    }, [isAdmin, loadAdminTournaments, loadPublicTournaments]);
+
     return {
         tournament,
         tournaments,
@@ -205,6 +209,6 @@ export function useSpotlightTournament({ isAdmin = false }: UseSpotlightTourname
         hasMultipleTournaments,
         handlePrevious,
         handleNext,
-        refetch: isAdmin ? () => loadAdminTournaments(true) : () => loadPublicTournaments(true),
+        refetch,
     };
 }
