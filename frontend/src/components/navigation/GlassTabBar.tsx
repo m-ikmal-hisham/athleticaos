@@ -37,7 +37,7 @@ const LOZENGE_INSET_PX = 4;
 const LABEL_INNER_PADDING_PX = 2;
 const SLOT_HORIZONTAL_RESERVE_PX = (LOZENGE_INSET_PX + LABEL_INNER_PADDING_PX) * 2;
 
-const activeCls = 'text-navy dark:text-navy-tint';
+const activeCls = 'text-navy dark:text-white';
 const inactiveCls = 'text-black/80 dark:text-white/85 hover:text-navy dark:hover:text-navy-tint';
 
 /**
@@ -285,7 +285,7 @@ export function GlassTabBar({
                     aria-hidden={isMinimised ? true : undefined}
                     {...(isMinimised ? { inert: '' } : {})}
                     className={clsx(
-                        'glass bg-white/88 dark:bg-deep-navy/90 shadow-[0_8px_32px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)]',
+                        'lg-bar lg-fixed',
                         'absolute z-30 bottom-0 left-0 w-full h-[64px] rounded-full overflow-hidden pointer-events-auto',
                         'motion-safe:transition-[transform,opacity] motion-safe:duration-300 motion-reduce:transition-none',
                         isMinimised
@@ -300,7 +300,7 @@ export function GlassTabBar({
                     <div
                         aria-hidden="true"
                         className={clsx(
-                            'absolute rounded-full pointer-events-none bg-navy/12 dark:bg-white/16',
+                            'lg-thin absolute rounded-full pointer-events-none',
                             'motion-safe:transition-all motion-safe:duration-200 motion-reduce:transition-none',
                             activeIndex >= 0 ? 'opacity-100' : 'opacity-0'
                         )}
@@ -405,7 +405,7 @@ export function GlassTabBar({
                     aria-hidden={!isMinimised ? true : undefined}
                     {...(!isMinimised ? { inert: '' } : {})}
                     className={clsx(
-                        'glass bg-white/88 dark:bg-deep-navy/90 shadow-[0_8px_32px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)]',
+                        'lg-bar lg-fixed',
                         'absolute z-30 bottom-0 left-0 w-[52px] h-[52px] rounded-full overflow-hidden flex items-center justify-center pointer-events-auto',
                         'motion-safe:transition-[transform,opacity] motion-safe:duration-300 motion-reduce:transition-none',
                         isMinimised
@@ -419,7 +419,7 @@ export function GlassTabBar({
                 >
                     <div
                         aria-hidden="true"
-                        className="absolute inset-1 rounded-full pointer-events-none bg-navy/10 dark:bg-white/12"
+                        className="lg-thin absolute inset-1 rounded-full pointer-events-none"
                     />
                     {activeItem && (
                         <button

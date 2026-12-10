@@ -11,9 +11,11 @@ interface ModalProps {
     ariaLabel?: string;
     children: ReactNode;
     size?: 'sm' | 'md' | 'lg' | 'xl';
+    /** Solid by default (forms/confirm dialogs); 'float' for Liquid Glass pop-overs (quick search, profile, switcher). */
+    surface?: 'solid' | 'float';
 }
 
-export const Modal = ({ isOpen, onClose, title, ariaLabel, children, size = 'md' }: ModalProps) => {
+export const Modal = ({ isOpen, onClose, title, ariaLabel, children, size = 'md', surface = 'solid' }: ModalProps) => {
     const titleId = useId();
     // Overlay counter only follows open/close. Keeping it out of the onClose effect matters:
     // callers often pass an inline onClose, and a store write on every re-render loops forever.
@@ -51,9 +53,14 @@ export const Modal = ({ isOpen, onClose, title, ariaLabel, children, size = 'md'
 
     return createPortal(
         <Fragment>
-            {/* Backdrop (scrim blur permitted per STYLE_GUIDE) */}
+            {/* Backdrop: un-blurred dim scrim for float glass dialogs (at most one blurred layer) */}
             <div
-                className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 animate-fade-in"
+                className={clsx(
+                    'fixed inset-0 z-40 motion-safe:animate-fade-in',
+                    surface === 'float'
+                        ? 'bg-black/35 dark:bg-black/50'
+                        : 'bg-black/60 backdrop-blur-sm'
+                )}
                 onClick={onClose}
             />
 
@@ -68,7 +75,10 @@ export const Modal = ({ isOpen, onClose, title, ariaLabel, children, size = 'md'
                     aria-label={!title ? ariaLabel : undefined}
                     onClick={(e) => e.stopPropagation()}
                     className={clsx(
-                        'w-full animate-scale-in my-8 p-0 max-h-[90vh] overflow-y-auto bg-surface-card border border-line-subtle rounded-[20px] shadow-lg text-content-primary',
+                        'w-full motion-safe:animate-scale-in my-8 p-0 max-h-[90vh] overflow-y-auto rounded-[20px] text-content-primary',
+                        surface === 'float'
+                            ? 'lg-float'
+                            : 'bg-surface-card border border-line-subtle shadow-lg',
                         sizes[size]
                     )}
                 >

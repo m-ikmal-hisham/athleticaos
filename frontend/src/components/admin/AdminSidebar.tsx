@@ -151,7 +151,7 @@ export function AdminSidebar({
                 data-tour={TOUR_ANCHORS.collapse}
                 onClick={onToggleCollapse}
                 aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                className="absolute -right-3 top-8 z-50 flex w-7 h-7 bg-white/90 dark:bg-deep-navy/90 backdrop-blur-sm rounded-full shadow-glass-sm items-center justify-center border border-black/10 dark:border-white/15 text-content-secondary [@media(hover:hover)]:hover:text-content-primary [@media(hover:hover)]:hover:bg-white dark:[@media(hover:hover)]:hover:bg-deep-navy transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint"
+                className="lg-float absolute -right-3 top-8 z-50 flex w-7 h-7 rounded-full items-center justify-center text-content-secondary [@media(hover:hover)]:hover:text-content-primary motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint"
             >
                 {isCollapsed ? (
                     <CaretRight className="w-4 h-4" />

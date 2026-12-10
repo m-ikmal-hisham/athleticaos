@@ -597,7 +597,7 @@ export function TourOverlayView({
                                 : { width: `${cardWidth}px` }
                         }
                         className={clsx(
-                            'admin-sidebar-glass relative z-10 pointer-events-auto rounded-[20px] p-5 text-content-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint',
+                            'lg-float relative z-10 pointer-events-auto rounded-[20px] p-5 text-content-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint',
                             'motion-safe:transition-[top,left,opacity] motion-safe:duration-200 motion-reduce:transition-none'
                         )}
                     >

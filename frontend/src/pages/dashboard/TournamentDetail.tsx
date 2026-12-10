@@ -308,13 +308,13 @@ export default function TournamentDetail() {
                 variant={confirmModal.variant}
             />
 
-            {/* Navigation Tabs. Below lg: the same blue icon-over-label bar as the public tournament
-                page, pinned to the top of the scrolling <main> and scrolling sideways when the seven tabs
-                do not fit. From lg: one row of equal-width tabs that always fits. */}
+            {/* Navigation Tabs. Below lg: Liquid Glass bar track with thin active pill, pinned to the
+                top of the scrolling <main> and scrolling sideways when the tabs do not fit.
+                From lg: one row of equal-width tabs on the same Liquid Glass track. */}
             <nav
                 ref={tabBarRef}
                 aria-label="Tabs"
-                className="lg:hidden sticky top-0 z-20 flex overflow-x-auto gap-1 p-1.5 rounded-2xl bg-navy shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="lg-bar lg:hidden sticky top-0 z-20 flex overflow-x-auto gap-1 p-1.5 rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
                 {tabs.map((tab) => {
                     const Icon = tab.icon;
@@ -325,7 +325,7 @@ export default function TournamentDetail() {
                             data-tour={TOUR_ANCHORS.tournamentTab(tab.id)}
                             onClick={() => selectTab(tab.id)}
                             aria-current={isActive ? 'page' : undefined}
-                            className={`flex-1 min-w-[4.75rem] flex flex-col items-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap transition-colors ${isActive ? 'bg-white/20 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'}`}
+                            className={`flex-1 min-w-[4.75rem] flex flex-col items-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap motion-safe:transition-colors ${isActive ? 'lg-thin text-navy dark:text-white' : 'border border-transparent text-content-secondary hover:bg-black/4 dark:hover:bg-white/6 hover:text-content-primary'}`}
                         >
                             <Icon className="w-5 h-5" weight={isActive ? 'fill' : 'duotone'} />
                             {tab.shortLabel ?? tab.label}
@@ -333,7 +333,7 @@ export default function TournamentDetail() {
                     );
                 })}
             </nav>
-            <div className="hidden lg:block p-1.5 bg-white/40 dark:bg-black/40 backdrop-blur-md rounded-xl border border-white/20 dark:border-white/10 shadow-sm">
+            <div className="lg-bar hidden lg:block p-1.5 rounded-xl">
                 <nav className={`grid ${canManageTournament ? 'grid-cols-8' : 'grid-cols-7'} gap-1`} aria-label="Tabs">
                     {tabs.map((tab) => {
                         const Icon = tab.icon;
@@ -344,12 +344,11 @@ export default function TournamentDetail() {
                                 data-tour={TOUR_ANCHORS.tournamentTab(tab.id)}
                                 onClick={() => selectTab(tab.id)}
                                 className={`
-                                    min-w-0 py-2.5 px-2 rounded-lg font-medium text-sm flex items-center justify-center gap-2 whitespace-nowrap transition-all duration-300
+                                    min-w-0 py-2.5 px-2 rounded-lg font-medium text-sm flex items-center justify-center gap-2 whitespace-nowrap motion-safe:transition-colors motion-safe:duration-200
                                     ${isActive
-                                        // Selected is navy in both themes; crimson is reserved for LIVE / destructive (STYLE_GUIDE §2)
-                                        ? 'bg-navy/10 dark:bg-white/10 text-navy dark:text-white shadow-sm ring-1 ring-navy/20 dark:ring-white/15'
-                                        // The bar itself is translucent white, so a white hover is invisible in light mode
-                                        : 'text-black/60 dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/5 hover:text-black/90 dark:hover:text-white'
+                                        // Selected uses Liquid Glass thin pill; crimson is reserved for LIVE / destructive (STYLE_GUIDE §2)
+                                        ? 'lg-thin text-navy dark:text-white'
+                                        : 'border border-transparent text-content-secondary hover:bg-black/4 dark:hover:bg-white/6 hover:text-content-primary'
                                     }
                                 `}
                             >

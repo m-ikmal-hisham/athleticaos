@@ -111,6 +111,7 @@ export function PublicTabBar() {
                 title={t('accessory.liveListTitle')}
                 closeLabel={t('dialog.close')}
                 className="lg:hidden"
+                surface="float"
             >
                 <ul className="space-y-1 pb-2">
                     {liveTournaments.map((live) => {
@@ -163,6 +164,7 @@ export function PublicTabBar() {
                 title={t('nav.more')}
                 closeLabel={t('dialog.close')}
                 className="lg:hidden"
+                surface="float"
             >
                 <ul className="space-y-1 pb-2">
                     {PUBLIC_MORE_NAV.map((item) => {

@@ -249,7 +249,7 @@ export const AppLayout = () => {
                     isCollapsed ? "lg:ml-[100px]" : "lg:ml-[260px]"
                 )}>
                     {/* Topbar - Mobile / Tablet Only (< lg) */}
-                    <header className="sticky top-0 z-30 glass pt-[env(safe-area-inset-top,0px)] lg:hidden rounded-none border-b border-line-subtle">
+                    <header className="sticky top-0 z-30 lg-bar lg-fixed border-x-0 border-t-0 pt-[env(safe-area-inset-top,0px)] lg:hidden rounded-none">
                         <div className="flex items-center gap-3 px-4 py-3 min-w-0">
                             <Link to="/dashboard" aria-label={SITE_NAME} className="shrink-0 flex items-center">
                                 <img

@@ -19,7 +19,7 @@ export function TourWelcomeCard() {
         <aside
             role="region"
             aria-label={t('welcome.regionLabel')}
-            className="admin-sidebar-glass fixed z-30 left-4 right-4 max-w-[360px] mx-auto bottom-[var(--admin-bottom-chrome,92px)] lg:left-auto lg:right-6 lg:bottom-6 lg:mx-0 lg:w-[340px] rounded-[20px] p-4 text-content-primary"
+            className="lg-float lg-fixed fixed z-30 left-4 right-4 max-w-[360px] mx-auto bottom-[var(--admin-bottom-chrome,92px)] lg:left-auto lg:right-6 lg:bottom-6 lg:mx-0 lg:w-[340px] rounded-[20px] p-4 text-content-primary"
         >
             <div className="flex items-start gap-3">
                 <div
