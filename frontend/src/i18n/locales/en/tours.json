@@ -1,0 +1,118 @@
+{
+  "controls": {
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "skip": "Skip tour",
+    "progress": "{{current}} of {{total}}",
+    "close": "Close tour"
+  },
+  "welcome": {
+    "regionLabel": "Guided tour introduction",
+    "title": "New here? Take a 2-minute tour.",
+    "body": "Learn how to get around the admin workspace and find your key tools.",
+    "start": "Start tour",
+    "later": "Later",
+    "dontShowAgain": "Don't show again"
+  },
+  "menu": {
+    "title": "Guided tours",
+    "completed": "Completed",
+    "showTips": "Show tour tips",
+    "quickSearchGroup": "Tours",
+    "quickSearchAdminBasics": "Take the admin basics tour",
+    "quickSearchRunTournament": "Take the run a tournament tour"
+  },
+  "tours": {
+    "adminBasics": {
+      "title": "Admin basics",
+      "steps": {
+        "welcome": {
+          "title": "Welcome to AthleticaOS admin",
+          "body": "This short tour shows you where everything lives so you can manage tournaments, teams and matches with confidence."
+        },
+        "sidebar": {
+          "title": "Your navigation menu",
+          "body": "Use this menu to switch between your dashboard, tournaments, teams, matches and other tools available to your role."
+        },
+        "search": {
+          "title": "Quick search",
+          "body": "Jump straight to any admin page or guided tour. Press Ctrl+K (or Cmd+K on Mac) from anywhere to open it."
+        },
+        "switcher": {
+          "title": "Tournament switcher",
+          "body": "Choose the tournament you are currently working on. Your selection stays active as you move between pages."
+        },
+        "tournaments": {
+          "title": "Tournaments",
+          "body": "Create new competitions, configure stages and pools, and manage all your tournaments from one place."
+        },
+        "teams": {
+          "title": "Teams",
+          "body": "View registered teams, organise squads and keep club or school rosters up to date."
+        },
+        "matches": {
+          "title": "Matches and live scoring",
+          "body": "Browse the match list, update schedules and open the live scoring console on match day."
+        },
+        "theme": {
+          "title": "Appearance",
+          "body": "Switch between light, dark and system themes at any time to suit your lighting conditions."
+        },
+        "userCard": {
+          "title": "Your account and tours",
+          "body": "Open your profile, sign out or restart any guided tour whenever you need a quick refresher."
+        },
+        "finish": {
+          "title": "You are all set",
+          "body": "Ready to set up a competition? Try the Run a tournament tour next from your account menu or Quick search."
+        }
+      }
+    },
+    "runTournament": {
+      "title": "Run a tournament",
+      "steps": {
+        "create": {
+          "title": "Start a new tournament",
+          "body": "Use this button whenever you want to create a new competition with its dates, venue and categories."
+        },
+        "overview": {
+          "title": "Overview",
+          "body": "Check tournament readiness, key dates, categories and top-level numbers at a glance."
+        },
+        "teams": {
+          "title": "Teams",
+          "body": "Add participating teams, assign them to categories and manage their entries before fixtures begin."
+        },
+        "format": {
+          "title": "Format and stages",
+          "body": "Set up stages, pools and knockout rounds, then generate the competition structure from here."
+        },
+        "matches": {
+          "title": "Matches",
+          "body": "Manage fixtures, kick-off times and venues, and launch live scoring for every game."
+        },
+        "standings": {
+          "title": "Standings and bracket",
+          "body": "Track live pool tables and bonus points here, and switch to the Bracket tab beside it to follow knockout progression."
+        },
+        "rosters": {
+          "title": "Rosters",
+          "body": "Review and manage match-day squads for each fixture before teams take the pitch."
+        },
+        "certificates": {
+          "title": "Certificates",
+          "body": "Configure, issue and manage digital participation certificates for players and officials."
+        },
+        "finish": {
+          "title": "Tournament walkthrough complete",
+          "body": "You now know where every stage of tournament management lives. A hands-on practice tour is coming next."
+        },
+        "finishEmpty": {
+          "title": "Create your first tournament",
+          "body": "You do not have a tournament to open yet. Create one using New Tournament to unlock the overview, format, matches and standings tabs."
+        }
+      }
+    }
+  }
+}

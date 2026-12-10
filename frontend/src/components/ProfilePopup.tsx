@@ -1,8 +1,19 @@
-import { useState } from 'react';
-import { CaretRight, SignOut, User, Pencil, ShieldCheck } from '@phosphor-icons/react';
+import { useEffect, useState } from 'react';
+import {
+    CaretDown,
+    CaretRight,
+    Compass,
+    SignOut,
+    User,
+    Pencil,
+    ShieldCheck,
+} from '@phosphor-icons/react';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/auth.store';
 import { useNavigate } from 'react-router-dom';
 import { Modal } from '@/components/Modal';
+import { isFeatureEnabled } from '@/config/features';
+import { TourList } from '@/components/tours/TourList';
 
 interface ProfilePopupProps {
     isOpen: boolean;
@@ -10,9 +21,17 @@ interface ProfilePopupProps {
 }
 
 export const ProfilePopup = ({ isOpen, onClose }: ProfilePopupProps) => {
+    const { t: tTours } = useTranslation('tours');
     const { user, logout } = useAuthStore();
     const navigate = useNavigate();
     const [signingOut, setSigningOut] = useState(false);
+    const [toursExpanded, setToursExpanded] = useState(false);
+
+    useEffect(() => {
+        if (!isOpen) {
+            setToursExpanded(false);
+        }
+    }, [isOpen]);
 
     const handleLogout = async () => {
         setSigningOut(true);
@@ -97,6 +116,32 @@ export const ProfilePopup = ({ isOpen, onClose }: ProfilePopupProps) => {
                         <CaretRight className="w-4 h-4 text-black/60 dark:text-white/60 group-hover:text-black/90 dark:group-hover:text-white/90" />
                     </button>
                 </div>
+
+                {/* Guided Tours Group */}
+                {isFeatureEnabled('guidedTours') && (
+                    <div className="bg-black/5 dark:bg-white/5 rounded-xl overflow-hidden divide-y divide-black/10 dark:divide-white/10">
+                        <button
+                            type="button"
+                            aria-expanded={toursExpanded}
+                            onClick={() => setToursExpanded((prev) => !prev)}
+                            className="w-full flex items-center justify-between p-3.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors group text-black dark:text-white"
+                        >
+                            <div className="flex items-center gap-3">
+                                <Compass className="w-5 h-5 text-black/72 dark:text-white/72 group-hover:text-black dark:group-hover:text-white" />
+                                <span className="text-sm font-medium">{tTours('menu.title')}</span>
+                            </div>
+                            {toursExpanded ? (
+                                <CaretDown className="w-4 h-4 text-black/60 dark:text-white/60 group-hover:text-black/90 dark:group-hover:text-white/90" />
+                            ) : (
+                                <CaretRight className="w-4 h-4 text-black/60 dark:text-white/60 group-hover:text-black/90 dark:group-hover:text-white/90" />
+                            )}
+                        </button>
+
+                        {toursExpanded && (
+                            <TourList variant="popup" onSelect={onClose} />
+                        )}
+                    </div>
+                )}
 
                 {/* Sign Out Group */}
                 <div className="bg-black/5 dark:bg-white/5 rounded-xl overflow-hidden">

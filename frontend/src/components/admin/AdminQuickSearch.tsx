@@ -1,9 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MagnifyingGlass, ArrowBendDownLeft } from '@phosphor-icons/react';
+import { useTranslation } from 'react-i18next';
+import { MagnifyingGlass, ArrowBendDownLeft, Compass } from '@phosphor-icons/react';
 import { clsx } from 'clsx';
 import { Modal } from '@/components/Modal';
-import { AdminNavItem, AdminNavSection } from '@/config/adminNav';
+import { AdminNavSection } from '@/config/adminNav';
+import { isFeatureEnabled } from '@/config/features';
+import { useTour } from '@/components/tours/tourContext';
+import { TourId } from '@/components/tours/tourTypes';
 
 interface AdminQuickSearchProps {
     isOpen: boolean;
@@ -12,9 +16,18 @@ interface AdminQuickSearchProps {
     returnFocusTo?: React.RefObject<HTMLElement>;
 }
 
-interface FlattenedNavEntry {
-    item: AdminNavItem;
-    sectionTitle: string;
+interface QuickSearchEntry {
+    key: string;
+    label: string;
+    icon: React.ReactNode;
+    iconFilled: React.ReactNode;
+    path?: string;
+    tourId?: TourId;
+}
+
+interface QuickSearchGroup {
+    title: string;
+    items: QuickSearchEntry[];
 }
 
 export function AdminQuickSearch({
@@ -23,6 +36,8 @@ export function AdminQuickSearch({
     sections,
     returnFocusTo,
 }: AdminQuickSearchProps) {
+    const { t: tTours } = useTranslation('tours');
+    const { startTour } = useTour();
     const navigate = useNavigate();
     const inputId = useId();
     const listboxId = useId();
@@ -35,11 +50,50 @@ export function AdminQuickSearch({
     const didNavigateRef = useRef(false);
     const optionRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
+    const allGroups = useMemo<QuickSearchGroup[]>(() => {
+        const navGroups: QuickSearchGroup[] = sections.map((section) => ({
+            title: section.title || 'Navigation',
+            items: section.items.map((item) => ({
+                key: item.key,
+                label: item.label,
+                icon: item.icon,
+                iconFilled: item.iconFilled,
+                path: item.path,
+            })),
+        }));
+
+        if (!isFeatureEnabled('guidedTours')) {
+            return navGroups;
+        }
+
+        const tourGroup: QuickSearchGroup = {
+            title: tTours('menu.quickSearchGroup'),
+            items: [
+                {
+                    key: 'tour-admin-basics',
+                    label: tTours('menu.quickSearchAdminBasics'),
+                    icon: <Compass className="w-5 h-5" />,
+                    iconFilled: <Compass className="w-5 h-5" weight="fill" />,
+                    tourId: 'admin-basics',
+                },
+                {
+                    key: 'tour-run-tournament',
+                    label: tTours('menu.quickSearchRunTournament'),
+                    icon: <Compass className="w-5 h-5" />,
+                    iconFilled: <Compass className="w-5 h-5" weight="fill" />,
+                    tourId: 'run-tournament',
+                },
+            ],
+        };
+
+        return [...navGroups, tourGroup];
+    }, [sections, tTours]);
+
     const filteredSections = useMemo(() => {
         const trimmed = query.trim().toLowerCase();
-        if (!trimmed) return sections;
+        if (!trimmed) return allGroups;
 
-        return sections
+        return allGroups
             .map((section) => ({
                 ...section,
                 items: section.items.filter((item) =>
@@ -47,14 +101,13 @@ export function AdminQuickSearch({
                 ),
             }))
             .filter((section) => section.items.length > 0);
-    }, [sections, query]);
+    }, [allGroups, query]);
 
-    const flatItems = useMemo<FlattenedNavEntry[]>(() => {
-        const result: FlattenedNavEntry[] = [];
+    const flatItems = useMemo<QuickSearchEntry[]>(() => {
+        const result: QuickSearchEntry[] = [];
         for (const section of filteredSections) {
-            const sectionTitle = section.title || 'Navigation';
             for (const item of section.items) {
-                result.push({ item, sectionTitle });
+                result.push(item);
             }
         }
         return result;
@@ -97,20 +150,24 @@ export function AdminQuickSearch({
     const activeEntry =
         clampedActiveIndex >= 0 ? flatItems[clampedActiveIndex] : null;
     const activeOptionId = activeEntry
-        ? `${listboxId}-opt-${activeEntry.item.key}`
+        ? `${listboxId}-opt-${activeEntry.key}`
         : undefined;
 
     // Keep the highlighted option scrolled into view
     useEffect(() => {
         if (!isOpen || !activeEntry) return;
-        const el = optionRefs.current.get(activeEntry.item.key);
+        const el = optionRefs.current.get(activeEntry.key);
         el?.scrollIntoView({ block: 'nearest' });
     }, [isOpen, activeEntry]);
 
-    const handleSelect = (path: string) => {
+    const handleSelect = (entry: QuickSearchEntry) => {
         didNavigateRef.current = true;
         onClose();
-        navigate(path);
+        if (entry.tourId) {
+            startTour(entry.tourId);
+        } else if (entry.path) {
+            navigate(entry.path);
+        }
     };
 
     const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -124,13 +181,13 @@ export function AdminQuickSearch({
             setActiveIndex((prev) => (prev - 1 + flatItems.length) % flatItems.length);
         } else if (event.key === 'Enter' && activeEntry) {
             event.preventDefault();
-            handleSelect(activeEntry.item.path);
+            handleSelect(activeEntry);
         }
     };
 
     const indexByKey = useMemo(() => {
         const map = new Map<string, number>();
-        flatItems.forEach((entry, idx) => map.set(entry.item.key, idx));
+        flatItems.forEach((entry, idx) => map.set(entry.key, idx));
         return map;
     }, [flatItems]);
 
@@ -221,7 +278,7 @@ export function AdminQuickSearch({
                                                 role="option"
                                                 tabIndex={-1}
                                                 aria-selected={isHighlighted}
-                                                onClick={() => handleSelect(item.path)}
+                                                onClick={() => handleSelect(item)}
                                                 onMouseEnter={() => {
                                                     if (itemIndex >= 0) {
                                                         setActiveIndex(itemIndex);

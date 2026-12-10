@@ -1,4 +1,11 @@
-export type FeatureKey = 'signup' | 'monetization' | 'federation' | 'analytics' | 'operations' | 'animatedBackground';
+export type FeatureKey =
+    | 'signup'
+    | 'monetization'
+    | 'federation'
+    | 'analytics'
+    | 'operations'
+    | 'animatedBackground'
+    | 'guidedTours';
 
 /**
  * Feature flag checker.

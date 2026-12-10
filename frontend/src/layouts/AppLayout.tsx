@@ -19,6 +19,10 @@ import { AdminTabBar } from '@/components/admin/AdminTabBar';
 import { AdminBrandBackground } from '@/components/admin/AdminBrandBackground';
 import { TournamentSwitcher } from '@/components/admin/TournamentSwitcher';
 import { ScrollToTopOnNavigate } from '@/components/common/ScrollToTopOnNavigate';
+import { isFeatureEnabled } from '@/config/features';
+import { TourProvider } from '@/components/tours/TourProvider';
+import { TourOverlay } from '@/components/tours/TourOverlay';
+import { TourWelcomeCard } from '@/components/tours/TourWelcomeCard';
 
 function getAdminPageTitle(pathname: string, t: (key: string) => string): string {
     if (pathname === '/dashboard') return t('topBar.dashboard');
@@ -197,11 +201,26 @@ export const AppLayout = () => {
         ? 'calc(140px + max(12px, env(safe-area-inset-bottom, 0px)))'
         : 'calc(80px + max(12px, env(safe-area-inset-bottom, 0px)))';
 
+    // Sync --admin-bottom-chrome onto document.body so portalled overlays can read it;
+    // remove on unmount so it never leaks onto public pages.
+    useEffect(() => {
+        document.body.style.setProperty('--admin-bottom-chrome', bottomChrome);
+    }, [bottomChrome]);
+
+    useEffect(() => {
+        return () => {
+            document.body.style.removeProperty('--admin-bottom-chrome');
+        };
+    }, []);
+
+    const guidedToursEnabled = isFeatureEnabled('guidedTours');
+
     return (
-        <div
-            className="min-h-screen flex flex-col pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
-            style={{ '--admin-bottom-chrome': bottomChrome } as React.CSSProperties}
-        >
+        <TourProvider>
+            <div
+                className="min-h-screen flex flex-col pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
+                style={{ '--admin-bottom-chrome': bottomChrome } as React.CSSProperties}
+            >
             <AdminBrandBackground />
             <EnvironmentRibbon />
             {/* New visits open at the top; Back/Forward restore the position saved for that
@@ -213,7 +232,11 @@ export const AppLayout = () => {
                 <AdminSidebar
                     isCollapsed={isCollapsed}
                     onToggleCollapse={() => setSidebarCollapsed(!isCollapsed)}
-                    onOpenSearch={() => setQuickSearchOpen(true)}
+                    onOpenSearch={() => {
+                        if (useUIStore.getState().overlayCount === 0) {
+                            setQuickSearchOpen(true);
+                        }
+                    }}
                     onOpenSwitcher={() => setSwitcherOpen(true)}
                     onOpenProfile={() => setShowProfilePopup(true)}
                     sections={visibleSections}
@@ -273,7 +296,16 @@ export const AppLayout = () => {
                     isOpen={switcherOpen}
                     onClose={() => setSwitcherOpen(false)}
                 />
+
+                {/* Guided Tour Welcome Card & Active Overlay */}
+                {guidedToursEnabled && (
+                    <>
+                        <TourWelcomeCard />
+                        <TourOverlay />
+                    </>
+                )}
             </div>
         </div>
+        </TourProvider>
     );
 };

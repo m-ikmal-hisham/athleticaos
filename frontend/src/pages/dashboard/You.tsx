@@ -13,9 +13,13 @@ import { formatRoleName } from '@/utils/stringUtils';
 import { getYouPageGroups, YouPageGroup } from '@/config/adminNav';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/Button';
+import { TourList } from '@/components/tours/TourList';
+import { TOUR_ANCHORS } from '@/config/tourAnchors';
+import { isFeatureEnabled } from '@/config/features';
 
 export default function You() {
     const { i18n } = useTranslation();
+    const { t: tTours } = useTranslation('tours');
     const t = i18n.getFixedT('en', 'admin');
     const { user, logout, getPrimaryRole } = useAuthStore();
     const navigate = useNavigate();
@@ -140,7 +144,10 @@ export default function You() {
                 </h3>
                 <div className="bg-surface-card border border-line-subtle rounded-2xl overflow-hidden divide-y divide-line-subtle shadow-sm">
                     {/* Appearance */}
-                    <div className="flex items-center justify-between min-h-[48px] px-4 py-2.5">
+                    <div
+                        data-tour={TOUR_ANCHORS.themeYou}
+                        className="flex items-center justify-between min-h-[48px] px-4 py-2.5"
+                    >
                         <div className="flex items-center gap-3">
                             <PaintBrush size={20} className="text-content-secondary" />
                             <span className="text-sm font-medium text-content-primary">
@@ -179,6 +186,16 @@ export default function You() {
                     </Link>
                 </div>
             </div>
+
+            {/* Guided Tours Group */}
+            {isFeatureEnabled('guidedTours') && (
+                <div data-tour={TOUR_ANCHORS.youTours} className="space-y-2">
+                    <h3 className="px-3 text-xs font-semibold text-content-tertiary uppercase tracking-wider">
+                        {tTours('menu.title')}
+                    </h3>
+                    <TourList variant="page" />
+                </div>
+            )}
 
             {/* Sign Out Group */}
             <div className="bg-surface-card border border-line-subtle rounded-2xl overflow-hidden shadow-sm">
