@@ -10,6 +10,8 @@ interface UIState {
   getEffectiveTheme: () => 'light' | 'dark';
   activeTournamentId: string | null;
   setActiveTournamentId: (id: string | null) => void;
+  sidebarCollapsed: boolean | null;
+  setSidebarCollapsed: (collapsed: boolean | null) => void;
   overlayCount: number;
   incrementOverlayCount: () => void;
   decrementOverlayCount: () => void;
@@ -45,13 +47,20 @@ export const useUIStore = create<UIState>()(
       activeTournamentId: null,
       setActiveTournamentId: (id: string | null) => set({ activeTournamentId: id }),
 
+      sidebarCollapsed: null,
+      setSidebarCollapsed: (collapsed: boolean | null) => set({ sidebarCollapsed: collapsed }),
+
       overlayCount: 0,
       incrementOverlayCount: () => set((state) => ({ overlayCount: state.overlayCount + 1 })),
       decrementOverlayCount: () => set((state) => ({ overlayCount: Math.max(0, state.overlayCount - 1) })),
     }),
     {
       name: "athos-ui-storage", // content is persisted to localStorage
-      // partialize: (state) => ({ theme: state.theme, activeTournamentId: state.activeTournamentId }), // Optional: persist only specific fields
+      partialize: (state) => ({
+        theme: state.theme,
+        activeTournamentId: state.activeTournamentId,
+        sidebarCollapsed: state.sidebarCollapsed,
+      }),
       onRehydrateStorage: () => (state) => {
         // Re-apply theme on hydration
         if (state) {

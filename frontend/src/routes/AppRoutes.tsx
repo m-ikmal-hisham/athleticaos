@@ -57,6 +57,10 @@ const TournamentRosters = lazy(() => import('@/pages/dashboard/TournamentRosters
 const DashboardTournamentDetail = lazy(() => import('@/pages/dashboard/TournamentDetail'));
 const PeopleDirectory = lazy(() => import('@/pages/dashboard/PeopleDirectory'));
 const You = lazy(() => import('@/pages/dashboard/You'));
+const UiKit =
+    import.meta.env.VITE_ENV !== 'production'
+        ? lazy(() => import('@/pages/dashboard/UiKit'))
+        : null;
 
 // ─── Dashboard Sub-pages ────────────────────────────────────────────
 const CreateUser = lazyNamed(() => import('@/pages/dashboard/users/CreateUser'), 'CreateUser');
@@ -93,6 +97,7 @@ const DisciplineTrends = lazyNamed(() => import('@/pages/admin/federation/Discip
 const TeamAnalyticsDashboard = lazyNamed(() => import('@/pages/admin/analytics/TeamAnalyticsDashboard'), 'TeamAnalyticsDashboard');
 const DisciplineImpactAnalysis = lazyNamed(() => import('@/pages/admin/analytics/DisciplineImpactAnalysis'), 'DisciplineImpactAnalysis');
 const SeasonSummaryReport = lazyNamed(() => import('@/pages/admin/analytics/SeasonSummaryReport'), 'SeasonSummaryReport');
+const AudienceDashboard = lazy(() => import('@/pages/admin/analytics/AudienceDashboard'));
 const SponsorPackages = lazyNamed(() => import('@/pages/admin/monetization/SponsorPackages'), 'SponsorPackages');
 const SubscriptionManagement = lazyNamed(() => import('@/pages/admin/monetization/SubscriptionManagement'), 'SubscriptionManagement');
 
@@ -553,6 +558,16 @@ export const router = createBrowserRouter([
                     </FeatureRoute>
                 ),
             },
+            {
+                path: 'audience',
+                element: (
+                    <FeatureRoute feature="visitorAnalytics">
+                        <AuthGuard requiredRoles={['ROLE_SUPER_ADMIN']}>
+                            <AudienceDashboard />
+                        </AuthGuard>
+                    </FeatureRoute>
+                ),
+            },
             // Monetization
             {
                 path: 'monetization/sponsors',
@@ -574,6 +589,14 @@ export const router = createBrowserRouter([
                     </FeatureRoute>
                 ),
             },
+            ...(import.meta.env.VITE_ENV !== 'production' && UiKit
+                ? [
+                      {
+                          path: 'ui-kit',
+                          element: <UiKit />,
+                      },
+                  ]
+                : []),
         ],
     },
     {

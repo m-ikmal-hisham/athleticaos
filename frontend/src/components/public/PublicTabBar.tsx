@@ -17,6 +17,7 @@ import { GlassTabBar, GlassTabBarItem } from '@/components/navigation/GlassTabBa
 import { PublicNowAccessory, useIsPublicAccessoryLive } from './PublicNowAccessory';
 import { TournamentLogo } from '@/components/common/TournamentLogo';
 import { useSpotlightTournament } from '@/hooks/useSpotlightTournament';
+import { TOUR_ANCHORS } from '@/config/tourAnchors';
 
 const sheetRow =
     'flex items-center gap-3 w-full min-h-[48px] px-3 rounded-[10px] text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint';
@@ -76,6 +77,7 @@ export function PublicTabBar() {
             label: navItem.tabLabelKey ? t(navItem.tabLabelKey) : t(navItem.labelKey),
             to: navItem.to,
             icon: navItem.icon,
+            dataTour: TOUR_ANCHORS.publicTab(navItem.key),
         })),
         {
             key: 'more',
@@ -84,6 +86,7 @@ export function PublicTabBar() {
             onClick: () => setMoreOpen(true),
             ariaHasPopup: 'dialog',
             ariaExpanded: moreOpen,
+            dataTour: TOUR_ANCHORS.publicTab('more'),
         },
     ];
 
@@ -108,6 +111,7 @@ export function PublicTabBar() {
                 title={t('accessory.liveListTitle')}
                 closeLabel={t('dialog.close')}
                 className="lg:hidden"
+                surface="float"
             >
                 <ul className="space-y-1 pb-2">
                     {liveTournaments.map((live) => {
@@ -160,6 +164,7 @@ export function PublicTabBar() {
                 title={t('nav.more')}
                 closeLabel={t('dialog.close')}
                 className="lg:hidden"
+                surface="float"
             >
                 <ul className="space-y-1 pb-2">
                     {PUBLIC_MORE_NAV.map((item) => {

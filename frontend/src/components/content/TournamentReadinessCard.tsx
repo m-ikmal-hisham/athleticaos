@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { GlassCard } from '@/components/GlassCard';
 import { Button } from '@/components/Button';
 import { Badge } from '@/components/Badge';
@@ -15,6 +15,8 @@ interface TournamentReadinessCardProps {
     onEditMatch?: (matchId: string) => void;
     /** Called after a stage has been assigned to a category, so the parent can reload its data. */
     onAssignCategory?: (stageId: string) => void;
+    /** Called whenever readiness finishes loading (or fails/404s) so parents can reuse the response without refetching. */
+    onReadinessLoaded?: (readiness: TournamentReadinessResponse | null) => void;
     className?: string;
 }
 
@@ -22,6 +24,7 @@ export function TournamentReadinessCard({
     tournamentId,
     onEditMatch,
     onAssignCategory,
+    onReadinessLoaded,
     className = ''
 }: TournamentReadinessCardProps) {
     const navigate = useNavigate();
@@ -29,6 +32,8 @@ export function TournamentReadinessCard({
     const [loading, setLoading] = useState(false);
     const [readiness, setReadiness] = useState<TournamentReadinessResponse | null>(null);
     const [notFound, setNotFound] = useState(false);
+    const onReadinessLoadedRef = useRef(onReadinessLoaded);
+    onReadinessLoadedRef.current = onReadinessLoaded;
     // Assigning a category is done here, so the button works wherever the card is shown.
     const [stageToAssign, setStageToAssign] = useState<{ id: string; name?: string } | null>(null);
     const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
@@ -42,10 +47,12 @@ export function TournamentReadinessCard({
             const data = await tournamentService.getReadiness(tournamentId);
             setReadiness(data);
             setNotFound(false);
+            onReadinessLoadedRef.current?.(data);
             if (isManual) {
                 showToast.info('Setup check completed.');
             }
         } catch (error: any) {
+            onReadinessLoadedRef.current?.(null);
             if (error?.response?.status === 404) {
                 setNotFound(true);
                 return;

@@ -55,7 +55,7 @@ const contactSchema = z.object({
         .string()
         .min(10, 'Message must be at least 10 characters')
         .max(4000, 'Message must not exceed 4000 characters'),
-    website: z.string().optional(),
+    website: z.string().max(200).optional(),
 });
 
 type ContactFormData = z.infer<typeof contactSchema>;

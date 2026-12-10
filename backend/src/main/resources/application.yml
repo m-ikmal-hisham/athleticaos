@@ -73,6 +73,17 @@ app:
     max-waiting-transforms: 16
     transform-acquire-timeout-ms: 5000
     cache-control: "public, max-age=86400, must-revalidate"
+  analytics:
+    enabled: ${ANALYTICS_ENABLED:true}
+    queue-capacity: 10000
+    flush-interval-ms: 5000
+    flush-batch-size: 500
+    retention-days: 90
+    delete-batch-size: 5000
+    rollup-lookback-days: 7
+    rate-limit-max-events: 120
+    rate-limit-window-minutes: 10
+    own-hosts: ${ANALYTICS_OWN_HOSTS:athleticaos.com,www.athleticaos.com,app.athleticaos.com,staging.athleticaos.com,localhost,127.0.0.1}
 
 
 server:

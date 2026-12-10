@@ -461,7 +461,7 @@ export default function TournamentDetail() {
                 It sits outside the grid below so sticky has the whole page to travel through. */}
             <nav
                 ref={mobileTabBarRef}
-                className="lg:hidden sticky top-[var(--public-header-offset,4.25rem)] motion-safe:transition-[top] motion-safe:duration-200 z-30 flex overflow-x-auto gap-1 p-1.5 rounded-2xl bg-white dark:bg-deep-navy border border-black/10 dark:border-white/12 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="lg-bar lg:hidden sticky top-[var(--public-header-offset,4.25rem)] motion-safe:transition-[top] motion-safe:duration-200 z-30 flex overflow-x-auto gap-1 p-1.5 rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
                 {tabs.map((tab) => {
                     const isActive = activeTab === tab.id;
@@ -470,12 +470,12 @@ export default function TournamentDetail() {
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
                             aria-current={isActive ? 'page' : undefined}
-                            className={`flex-[1_0_auto] min-w-[4.5rem] min-h-[44px] flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap transition-colors ${isActive ? 'bg-navy text-white' : 'text-black/72 dark:text-white/72 hover:bg-black/4 dark:hover:bg-white/6'}`}
+                            className={`flex-[1_0_auto] min-w-[4.5rem] min-h-[44px] flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap motion-safe:transition-colors ${isActive ? 'lg-thin text-navy dark:text-white' : 'border border-transparent text-content-secondary hover:bg-black/4 dark:hover:bg-white/6 hover:text-content-primary'}`}
                         >
                             <span className="relative">
                                 <tab.icon className="w-5 h-5" weight={isActive ? 'fill' : 'duotone'} />
                                 {tab.count !== null && (
-                                    <span className={`absolute -top-1.5 left-full -ml-1.5 min-w-[1.1rem] px-1 rounded-full text-[11px] font-bold leading-4 text-center ${isActive ? 'bg-white/20 text-white' : 'bg-black/8 dark:bg-white/10 text-black/70 dark:text-white/70'}`}>
+                                    <span className={`absolute -top-1.5 left-full -ml-1.5 min-w-[1.1rem] px-1 rounded-full text-[11px] font-bold leading-4 text-center ${isActive ? 'bg-navy/12 dark:bg-white/18 text-navy dark:text-white' : 'bg-black/8 dark:bg-white/10 text-black/70 dark:text-white/70'}`}>
                                         {tab.count}
                                     </span>
                                 )}

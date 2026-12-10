@@ -35,13 +35,41 @@
   --athos-radius-lg: 18px;
   --athos-radius-md: 12px;
 
-  /* Glass Material System §4 */
+  /* Glass Material System §4 (legacy tokens kept for back-compat) */
   --glass-bg: rgb(255 255 255 / 0.72);
   --glass-border: rgb(255 255 255 / 0.55);
   --glass-outline: rgb(0 0 0 / 0.08);
   --glass-blur: 20px;
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
   --glass-shadow: var(--shadow-md);
+
+  /* Liquid Glass Material System (#235) — Light */
+  --lg-bar-bg: rgb(255 255 255 / 0.72);
+  --lg-bar-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.28) 0%, rgb(255 255 255 / 0) 48%);
+  --lg-bar-blur: 22px;
+  --lg-bar-saturate: 185%;
+  --lg-bar-outline: rgb(0 0 0 / 0.09);
+  --lg-bar-edge: rgb(255 255 255 / 0.55);
+  --lg-bar-specular: rgb(255 255 255 / 0.88);
+  --lg-bar-shadow: 0 8px 28px -6px rgb(13 27 42 / 0.14);
+
+  --lg-float-bg: rgb(255 255 255 / 0.74);
+  --lg-float-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.32) 0%, rgb(255 255 255 / 0) 46%);
+  --lg-float-blur: 28px;
+  --lg-float-saturate: 190%;
+  --lg-float-outline: rgb(0 0 0 / 0.10);
+  --lg-float-edge: rgb(255 255 255 / 0.62);
+  --lg-float-specular: rgb(255 255 255 / 0.92);
+  --lg-float-shadow: 0 16px 40px -8px rgb(13 27 42 / 0.18), 0 2px 6px rgb(13 27 42 / 0.06);
+
+  --lg-thin-bg: rgb(235 240 248 / 0.64);
+  --lg-thin-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.42) 0%, rgb(255 255 255 / 0) 55%);
+  --lg-thin-blur: 12px;
+  --lg-thin-saturate: 160%;
+  --lg-thin-outline: rgb(0 71 171 / 0.16);
+  --lg-thin-edge: rgb(255 255 255 / 0.65);
+  --lg-thin-specular: rgb(255 255 255 / 0.94);
+  --lg-thin-shadow: 0 2px 8px rgb(13 27 42 / 0.08);
 
   /* Glass Card System (Public pages under [data-animated-bg="on"]) */
   --glass-card-bg: rgb(255 255 255 / 0.78);
@@ -128,6 +156,37 @@
 
   --highlight-color: #ef4444;
   --highlight-glow: rgba(239, 68, 68, 0.2);
+}
+
+[data-theme="dark"],
+.dark {
+  /* Liquid Glass Material System (#235) — Dark */
+  --lg-bar-bg: rgb(13 27 42 / 0.68);
+  --lg-bar-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.07) 0%, rgb(255 255 255 / 0) 44%);
+  --lg-bar-blur: 22px;
+  --lg-bar-saturate: 185%;
+  --lg-bar-outline: rgb(255 255 255 / 0.14);
+  --lg-bar-edge: rgb(255 255 255 / 0.08);
+  --lg-bar-specular: rgb(255 255 255 / 0.22);
+  --lg-bar-shadow: 0 10px 32px -6px rgb(0 0 0 / 0.48);
+
+  --lg-float-bg: rgb(13 27 42 / 0.70);
+  --lg-float-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.08) 0%, rgb(255 255 255 / 0) 42%);
+  --lg-float-blur: 28px;
+  --lg-float-saturate: 190%;
+  --lg-float-outline: rgb(255 255 255 / 0.16);
+  --lg-float-edge: rgb(255 255 255 / 0.10);
+  --lg-float-specular: rgb(255 255 255 / 0.26);
+  --lg-float-shadow: 0 18px 44px -8px rgb(0 0 0 / 0.58), 0 2px 8px rgb(0 0 0 / 0.28);
+
+  --lg-thin-bg: rgb(140 172 217 / 0.18);
+  --lg-thin-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0) 55%);
+  --lg-thin-blur: 12px;
+  --lg-thin-saturate: 160%;
+  --lg-thin-outline: rgb(255 255 255 / 0.20);
+  --lg-thin-edge: rgb(255 255 255 / 0.08);
+  --lg-thin-specular: rgb(255 255 255 / 0.30);
+  --lg-thin-shadow: 0 2px 8px rgb(0 0 0 / 0.26);
 }
 
 body {

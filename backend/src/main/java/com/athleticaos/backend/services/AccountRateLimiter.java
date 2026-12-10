@@ -1,5 +1,7 @@
 package com.athleticaos.backend.services;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -8,6 +10,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -24,18 +27,33 @@ public class AccountRateLimiter {
     private static final int RESEND_INVITE_MAX_USER = 5;
 
     private static final Duration WINDOW_1_HOUR = Duration.ofHours(1);
+    static final int DEFAULT_MAX_ENTRIES = 50_000;
+    private static final long CLEANUP_INTERVAL_MS = 10 * 60 * 1000L;
 
     private final Clock clock;
+    private final int maxEntries;
     private final ConcurrentHashMap<String, List<Instant>> emailCache = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, List<Instant>> ipCache = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<UUID, List<Instant>> resendUserCache = new ConcurrentHashMap<>();
+    private final Object emailCapLock = new Object();
+    private final Object ipCapLock = new Object();
+    private final Object resendCapLock = new Object();
 
+    @Autowired
     public AccountRateLimiter() {
-        this(Clock.systemUTC());
+        this(Clock.systemUTC(), DEFAULT_MAX_ENTRIES);
     }
 
     public AccountRateLimiter(Clock clock) {
+        this(clock, DEFAULT_MAX_ENTRIES);
+    }
+
+    AccountRateLimiter(Clock clock, int maxEntries) {
+        if (maxEntries < 1) {
+            throw new IllegalArgumentException("maxEntries must be at least 1");
+        }
         this.clock = clock;
+        this.maxEntries = maxEntries;
     }
 
     /**
@@ -59,7 +77,7 @@ public class AccountRateLimiter {
 
         // Atomically record for email
         if (!normalizedEmail.isEmpty()) {
-            boolean acquiredEmail = recordTimestampIfAllowed(emailCache, normalizedEmail, now, cutoff, FORGOT_PASSWORD_MAX_EMAIL);
+            boolean acquiredEmail = recordTimestampIfAllowed(emailCache, emailCapLock, normalizedEmail, now, cutoff, FORGOT_PASSWORD_MAX_EMAIL);
             if (!acquiredEmail) {
                 return false;
             }
@@ -67,7 +85,7 @@ public class AccountRateLimiter {
 
         // Atomically record for IP
         if (!normalizedIp.isEmpty()) {
-            boolean acquiredIp = recordTimestampIfAllowed(ipCache, normalizedIp, now, cutoff, FORGOT_PASSWORD_MAX_IP);
+            boolean acquiredIp = recordTimestampIfAllowed(ipCache, ipCapLock, normalizedIp, now, cutoff, FORGOT_PASSWORD_MAX_IP);
             if (!acquiredIp) {
                 return false;
             }
@@ -86,10 +104,22 @@ public class AccountRateLimiter {
         }
         Instant now = clock.instant();
         Instant cutoff = now.minus(WINDOW_1_HOUR);
-        return recordTimestampIfAllowed(resendUserCache, userId, now, cutoff, RESEND_INVITE_MAX_USER);
+        return recordTimestampIfAllowed(resendUserCache, resendCapLock, userId, now, cutoff, RESEND_INVITE_MAX_USER);
     }
 
-    private <K> boolean recordTimestampIfAllowed(ConcurrentHashMap<K, List<Instant>> map, K key, Instant now, Instant cutoff, int max) {
+    /**
+     * Scheduled sweep removing expired/empty entries from all caches.
+     */
+    @Scheduled(fixedRate = CLEANUP_INTERVAL_MS)
+    public void evictExpired() {
+        Instant now = clock.instant();
+        evictExpiredFrom(emailCache, now);
+        evictExpiredFrom(ipCache, now);
+        evictExpiredFrom(resendUserCache, now);
+    }
+
+    private <K> boolean recordTimestampIfAllowed(ConcurrentHashMap<K, List<Instant>> map, Object capLock, K key, Instant now, Instant cutoff, int max) {
+        enforceCapBeforeInsert(map, capLock, key, now);
         final boolean[] allowed = new boolean[1];
         map.compute(key, (k, existing) -> {
             List<Instant> timestamps = (existing == null) ? new ArrayList<>() : new ArrayList<>(existing);
@@ -100,9 +130,64 @@ public class AccountRateLimiter {
             } else {
                 allowed[0] = false;
             }
-            return timestamps;
+            return timestamps.isEmpty() ? null : timestamps;
         });
         return allowed[0];
+    }
+
+    private <K> void enforceCapBeforeInsert(ConcurrentHashMap<K, List<Instant>> map, Object capLock, K key, Instant now) {
+        if (map.containsKey(key) || map.size() < maxEntries) {
+            return;
+        }
+        synchronized (capLock) {
+            if (map.containsKey(key) || map.size() < maxEntries) {
+                return;
+            }
+            evictExpiredFrom(map, now);
+            if (map.size() >= maxEntries) {
+                K oldestKey = null;
+                Instant oldestLatestTs = null;
+                for (Map.Entry<K, List<Instant>> entry : map.entrySet()) {
+                    Instant latest = latestTimestamp(entry.getValue());
+                    if (oldestLatestTs == null || latest.isBefore(oldestLatestTs)) {
+                        oldestLatestTs = latest;
+                        oldestKey = entry.getKey();
+                    }
+                }
+                if (oldestKey != null) {
+                    map.remove(oldestKey);
+                }
+            }
+        }
+    }
+
+    private <K> void evictExpiredFrom(ConcurrentHashMap<K, List<Instant>> map, Instant now) {
+        Instant cutoff = now.minus(WINDOW_1_HOUR);
+        for (K key : map.keySet()) {
+            map.computeIfPresent(key, (k, existing) -> {
+                List<Instant> active = new ArrayList<>(existing.size());
+                for (Instant ts : existing) {
+                    if (!ts.isBefore(cutoff)) {
+                        active.add(ts);
+                    }
+                }
+                return active.isEmpty() ? null : active;
+            });
+        }
+    }
+
+    private static Instant latestTimestamp(List<Instant> timestamps) {
+        if (timestamps == null || timestamps.isEmpty()) {
+            return Instant.MIN;
+        }
+        Instant latest = timestamps.get(0);
+        for (int i = 1; i < timestamps.size(); i++) {
+            Instant ts = timestamps.get(i);
+            if (ts.isAfter(latest)) {
+                latest = ts;
+            }
+        }
+        return latest;
     }
 
     private boolean isCountExceeded(List<Instant> timestamps, Instant cutoff, int max) {
@@ -117,5 +202,17 @@ public class AccountRateLimiter {
         emailCache.clear();
         ipCache.clear();
         resendUserCache.clear();
+    }
+
+    int emailCacheSize() {
+        return emailCache.size();
+    }
+
+    int ipCacheSize() {
+        return ipCache.size();
+    }
+
+    int resendUserCacheSize() {
+        return resendUserCache.size();
     }
 }

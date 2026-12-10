@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trophy, Check, MagnifyingGlass } from '@phosphor-icons/react';
 import { clsx } from 'clsx';
@@ -22,6 +22,7 @@ export function TournamentSwitcher({ isOpen, onClose }: TournamentSwitcherProps)
     const setActiveTournamentId = useUIStore((s) => s.setActiveTournamentId);
 
     const [searchTerm, setSearchTerm] = useState('');
+    const wasOpenRef = useRef(false);
     const [isMobile, setIsMobile] = useState(() => {
         if (typeof window !== 'undefined') return window.innerWidth < 1024;
         return true;
@@ -33,12 +34,13 @@ export function TournamentSwitcher({ isOpen, onClose }: TournamentSwitcherProps)
         return () => window.removeEventListener('resize', onResize);
     }, []);
 
-    // Refetch when switcher opens
+    // Clear search and refetch only on closed -> open transition
     useEffect(() => {
-        if (isOpen) {
+        if (isOpen && !wasOpenRef.current) {
             setSearchTerm('');
             void refetch();
         }
+        wasOpenRef.current = isOpen;
     }, [isOpen, refetch]);
 
     const handleSelect = (tournamentId: string) => {
@@ -160,6 +162,7 @@ export function TournamentSwitcher({ isOpen, onClose }: TournamentSwitcherProps)
                 isOpen={isOpen}
                 onClose={onClose}
                 title={t('switcher.title')}
+                surface="float"
             >
                 {content}
             </BottomSheet>
@@ -172,6 +175,7 @@ export function TournamentSwitcher({ isOpen, onClose }: TournamentSwitcherProps)
             onClose={onClose}
             title={t('switcher.title')}
             size="md"
+            surface="float"
         >
             {content}
         </Modal>

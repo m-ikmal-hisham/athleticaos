@@ -1,4 +1,4 @@
-import { Fragment, ReactNode, useEffect } from 'react';
+import { Fragment, ReactNode, useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from '@phosphor-icons/react';
 import { clsx } from 'clsx';
@@ -8,11 +8,15 @@ interface ModalProps {
     isOpen: boolean;
     onClose: () => void;
     title?: string;
+    ariaLabel?: string;
     children: ReactNode;
     size?: 'sm' | 'md' | 'lg' | 'xl';
+    /** Solid by default (forms/confirm dialogs); 'float' for Liquid Glass pop-overs (quick search, profile, switcher). */
+    surface?: 'solid' | 'float';
 }
 
-export const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) => {
+export const Modal = ({ isOpen, onClose, title, ariaLabel, children, size = 'md', surface = 'solid' }: ModalProps) => {
+    const titleId = useId();
     // Overlay counter only follows open/close. Keeping it out of the onClose effect matters:
     // callers often pass an inline onClose, and a store write on every re-render loops forever.
     useEffect(() => {
@@ -49,9 +53,14 @@ export const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalPr
 
     return createPortal(
         <Fragment>
-            {/* Backdrop (scrim blur permitted per STYLE_GUIDE) */}
+            {/* Backdrop: un-blurred dim scrim for float glass dialogs (at most one blurred layer) */}
             <div
-                className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 animate-fade-in"
+                className={clsx(
+                    'fixed inset-0 z-40 motion-safe:animate-fade-in',
+                    surface === 'float'
+                        ? 'bg-black/35 dark:bg-black/50'
+                        : 'bg-black/60 backdrop-blur-sm'
+                )}
                 onClick={onClose}
             />
 
@@ -60,16 +69,23 @@ export const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalPr
                 className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
             >
                 <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby={title ? titleId : undefined}
+                    aria-label={!title ? ariaLabel : undefined}
                     onClick={(e) => e.stopPropagation()}
                     className={clsx(
-                        'w-full animate-scale-in my-8 p-0 max-h-[90vh] overflow-y-auto bg-surface-card border border-line-subtle rounded-[20px] shadow-lg text-content-primary',
+                        'w-full motion-safe:animate-scale-in my-8 p-0 max-h-[90vh] overflow-y-auto rounded-[20px] text-content-primary',
+                        surface === 'float'
+                            ? 'lg-float'
+                            : 'bg-surface-card border border-line-subtle shadow-lg',
                         sizes[size]
                     )}
                 >
                     {/* Header */}
                     {title && (
                         <div className="flex items-center justify-between p-6 border-b border-line-subtle">
-                            <h2 className="text-xl font-semibold text-black dark:text-white">{title}</h2>
+                            <h2 id={titleId} className="text-xl font-semibold text-black dark:text-white">{title}</h2>
                             <button
                                 type="button"
                                 onClick={onClose}

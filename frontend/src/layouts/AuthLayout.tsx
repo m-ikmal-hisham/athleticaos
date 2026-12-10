@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { PageLoader } from '@/components/PageLoader';
 import { EnvironmentRibbon } from '@/components/EnvironmentRibbon';
 import { BrandBackground } from '@/components/admin/AdminBrandBackground';
+import { AdminParticlesLayer } from '@/components/admin/AdminParticlesLayer';
 import { LanguageSwitch } from '@/components/common/LanguageSwitch';
 
 export const AuthLayout = () => {
@@ -12,6 +13,7 @@ export const AuthLayout = () => {
     return (
         <div className="min-h-[100dvh] w-full flex flex-col relative pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pb-[env(safe-area-inset-bottom,0px)]">
             <BrandBackground />
+            <AdminParticlesLayer />
             <EnvironmentRibbon />
             <div className="absolute top-[max(0.75rem,env(safe-area-inset-top,0px))] right-4 z-20">
                 <LanguageSwitch />

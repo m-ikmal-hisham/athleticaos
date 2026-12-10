@@ -48,7 +48,7 @@ export function PublicNowAccessory({ tournament: propTournament, className, onSh
     const othersLive = onShowAllLive ? Math.max(0, liveTournaments.length - 1) : 0;
 
     const pillClass = clsx(
-        'glass z-[35] flex items-center justify-between w-full h-[52px] px-3 rounded-full',
+        'lg-float lg-fixed z-[35] flex items-center justify-between w-full h-[52px] px-3 rounded-full',
         'text-content-primary no-underline outline-none text-left',
         'focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint',
         'active:scale-[0.98] motion-safe:transition-transform motion-safe:duration-150 motion-safe:animate-fade-in',
@@ -76,7 +76,7 @@ export function PublicNowAccessory({ tournament: propTournament, className, onSh
                         </span>
                     ) : (
                         tournament.organiserName && (
-                            <span className="block text-xs text-black/60 dark:text-white/60 truncate leading-tight">
+                            <span className="block text-xs text-content-secondary truncate leading-tight">
                                 {tournament.organiserName}
                             </span>
                         )
