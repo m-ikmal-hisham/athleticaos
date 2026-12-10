@@ -19,7 +19,7 @@ export function VisitorTourChip({ onStart, onDismiss }: VisitorTourChipProps) {
             role="region"
             aria-label={t('visitorTour.chipRegion')}
             data-no-kick=""
-            className="print:hidden glass fixed z-30 left-4 right-4 max-w-[360px] mx-auto bottom-[var(--journey-bottom-chrome,92px)] lg:left-[max(1.5rem,env(safe-area-inset-left,0px))] lg:right-auto lg:bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] lg:mx-0 lg:max-w-none rounded-[14px] pl-3 pr-1.5 py-2 text-content-primary motion-safe:animate-fade-in"
+            className="print:hidden lg-float lg-fixed fixed z-30 left-4 right-4 max-w-[360px] mx-auto bottom-[var(--journey-bottom-chrome,92px)] lg:left-[max(1.5rem,env(safe-area-inset-left,0px))] lg:right-auto lg:bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] lg:mx-0 lg:max-w-none rounded-[14px] pl-3 pr-1.5 py-2 text-content-primary motion-safe:animate-fade-in"
         >
             <div className="flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2 min-w-0">

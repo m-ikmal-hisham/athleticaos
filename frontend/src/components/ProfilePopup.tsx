@@ -48,7 +48,7 @@ export const ProfilePopup = ({ isOpen, onClose }: ProfilePopupProps) => {
     const isPlayer = user?.roles?.includes('ROLE_PLAYER');
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title="Account" size="sm">
+        <Modal isOpen={isOpen} onClose={onClose} title="Account" size="sm" surface="float">
             <div className="space-y-4">
                 {/* Header */}
                 <div className="bg-black/5 dark:bg-white/5 rounded-xl p-3 flex items-center gap-3">

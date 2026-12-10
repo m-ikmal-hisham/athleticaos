@@ -147,7 +147,7 @@ function DesktopMoreMenu({ pathname }: { pathname: string }) {
                     role="menu"
                     aria-label={t('nav.more')}
                     onKeyDown={handleMenuKeyDown}
-                    className="absolute right-0 top-full mt-1 min-w-[200px] p-1 bg-white dark:bg-deep-navy border border-black/10 dark:border-white/12 rounded-[10px] shadow-md motion-safe:animate-fade-in"
+                    className="lg-float absolute right-0 top-full mt-1 min-w-[200px] p-1 rounded-[12px] motion-safe:animate-fade-in"
                 >
                     {PUBLIC_DESKTOP_MORE_NAV.map((item) => {
                         const active = isNavItemActive(item, pathname);
@@ -163,7 +163,7 @@ function DesktopMoreMenu({ pathname }: { pathname: string }) {
                                         'flex items-center gap-3 min-h-[44px] px-3 rounded-[8px] text-sm font-medium motion-safe:transition-colors',
                                         focusRing,
                                         active
-                                            ? 'text-navy dark:text-navy-tint bg-navy/[0.08] dark:bg-navy-tint/12'
+                                            ? 'lg-thin text-navy dark:text-white'
                                             : 'text-black/90 dark:text-white/92 hover:bg-black/4 dark:hover:bg-white/6'
                                     )}
                                 >
@@ -263,10 +263,15 @@ export default function PublicLayout() {
             {/* Top bar: sticky on every size; on phones it slides away while scrolling down */}
             <header
                 className={clsx(
-                    'print:hidden glass sticky top-0 z-50 pt-[env(safe-area-inset-top,0px)] motion-safe:transition-transform motion-safe:duration-200 lg:translate-y-0 focus-within:translate-y-0',
+                    'print:hidden sticky top-0 z-50 pt-[env(safe-area-inset-top,0px)] motion-safe:transition-transform motion-safe:duration-200 lg:translate-y-0 focus-within:translate-y-0',
                     isHeaderHidden && '-translate-y-full'
                 )}
             >
+                {/* Sibling glass surface so DesktopMoreMenu dropdown is not clipped by an ancestor backdrop-filter root */}
+                <div
+                    aria-hidden="true"
+                    className="lg-bar lg-fixed border-x-0 border-t-0 absolute inset-0 -z-10 pointer-events-none"
+                />
                 <a
                     href="#main-content"
                     className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:px-4 focus:py-2 focus:rounded-[10px] focus:bg-navy focus:text-white focus:text-sm focus:font-medium focus:outline-none focus:ring-2 focus:ring-navy-tint"

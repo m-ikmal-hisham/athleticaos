@@ -160,6 +160,7 @@ export function TournamentSwitcher({ isOpen, onClose }: TournamentSwitcherProps)
                 isOpen={isOpen}
                 onClose={onClose}
                 title={t('switcher.title')}
+                surface="float"
             >
                 {content}
             </BottomSheet>
@@ -172,6 +173,7 @@ export function TournamentSwitcher({ isOpen, onClose }: TournamentSwitcherProps)
             onClose={onClose}
             title={t('switcher.title')}
             size="md"
+            surface="float"
         >
             {content}
         </Modal>

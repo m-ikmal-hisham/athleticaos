@@ -197,6 +197,7 @@ export function AdminQuickSearch({
             isOpen={isOpen}
             onClose={onClose}
             size="sm"
+            surface="float"
             ariaLabel="Quick search"
         >
             <div className="flex flex-col max-h-[70vh]">
