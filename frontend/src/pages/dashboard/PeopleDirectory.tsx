@@ -12,6 +12,7 @@ import { EditPersonModal } from '@/components/admin/persons/EditPersonModal';
 import { ConnectUserModal } from '@/components/admin/persons/ConnectUserModal';
 import { CreatePersonModal } from '@/components/admin/persons/CreatePersonModal';
 import { showToast } from '@/lib/customToast';
+import { WORLD_RUGBY_LOGO_SRC } from '@/config/brand';
 
 const PeopleDirectory: React.FC = () => {
     const { user } = useAuthStore();
@@ -385,7 +386,7 @@ const PeopleDirectory: React.FC = () => {
                                                 {p.isWorldRugbyCertified && (
                                                     <Badge variant="outline" className="text-[10px] uppercase tracking-wider font-bold bg-blue-50 text-navy dark:text-navy-tint border-blue-200 dark:bg-blue-900/20 dark:text-navy-tint flex items-center gap-1">
                                                         <img 
-                                                            src="https://upload.wikimedia.org/wikipedia/en/thumb/e/e5/World_Rugby_logo.svg/1200px-World_Rugby_logo.svg.png" 
+                                                            src={WORLD_RUGBY_LOGO_SRC} 
                                                             alt="WR" 
                                                             className="h-3 w-auto"
                                                         />
