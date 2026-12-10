@@ -108,6 +108,7 @@ async function importMsResources(): Promise<Namespaces> {
         import('./locales/ms/contact.json'),
         import('./locales/ms/media.json'),
         import('./locales/ms/certificates.json'),
+        // Kept for when the admin shell is translated; admin tour UI currently pins to English.
         import('./locales/ms/tours.json'),
     ]);
     return {

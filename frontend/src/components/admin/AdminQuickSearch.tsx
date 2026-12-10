@@ -36,7 +36,8 @@ export function AdminQuickSearch({
     sections,
     returnFocusTo,
 }: AdminQuickSearchProps) {
-    const { t: tTours } = useTranslation('tours');
+    const { i18n } = useTranslation();
+    const tTours = useMemo(() => i18n.getFixedT('en', 'tours'), [i18n]);
     const { startTour } = useTour();
     const navigate = useNavigate();
     const inputId = useId();

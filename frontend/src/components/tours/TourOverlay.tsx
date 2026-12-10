@@ -1,10 +1,54 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { clsx } from 'clsx';
 import { Button } from '@/components/Button';
 import { useTour } from './tourContext';
 import { TourPlacement } from './tourTypes';
+
+/** The step fields the overlay reads; satisfied by admin and visitor steps alike. */
+export interface TourOverlayStep {
+    id: string;
+    titleKey: string;
+    bodyKey: string;
+    bodyKeyMobile?: string;
+    placement?: TourPlacement;
+}
+
+/**
+ * Which shell's bottom chrome the phone card clears. Literal class names so Tailwind sees them:
+ * admin reads --admin-bottom-chrome (AppLayout), public reads --public-tour-bottom-chrome
+ * (set on body by the visitor tour session while it runs).
+ */
+const BOTTOM_CHROME = {
+    admin: {
+        probeHeight: 'var(--admin-bottom-chrome, 92px)',
+        centredPadding: 'pb-[var(--admin-bottom-chrome,92px)]',
+    },
+    public: {
+        probeHeight: 'var(--public-tour-bottom-chrome, 92px)',
+        centredPadding: 'pb-[var(--public-tour-bottom-chrome,92px)]',
+    },
+} as const;
+
+export interface TourOverlayViewProps {
+    isOpen: boolean;
+    currentStep: TourOverlayStep | null;
+    currentAnchorEl: HTMLElement | null;
+    isDesktop: boolean;
+    isResolvingAnchor: boolean;
+    stepIndex: number;
+    totalSteps: number;
+    next: () => void;
+    back: () => void;
+    skip: () => void;
+    /** Translation function scoped to the audience's tour namespace */
+    t: TFunction;
+    bottomChrome?: keyof typeof BOTTOM_CHROME;
+    /** Optional extra content under the body (e.g. links on a finish step) */
+    renderStepExtra?: (step: TourOverlayStep) => ReactNode;
+}
 
 interface RectBox {
     top: number;
@@ -157,8 +201,11 @@ function computeMobileCardPosition(
     };
 }
 
+/** Admin tour overlay (public API unchanged): reads the admin TourProvider. */
 export function TourOverlay() {
-    const { t } = useTranslation('tours');
+    const { i18n } = useTranslation();
+    // Admin shell is English-only; ms/tours.json is kept for when the admin is translated.
+    const t = i18n.getFixedT('en', 'tours');
     const {
         activeTour,
         currentStep,
@@ -171,6 +218,42 @@ export function TourOverlay() {
         back,
         skip,
     } = useTour();
+
+    return (
+        <TourOverlayView
+            isOpen={Boolean(activeTour && currentStep)}
+            currentStep={currentStep}
+            currentAnchorEl={currentAnchorEl}
+            isDesktop={isDesktop}
+            isResolvingAnchor={isResolvingAnchor}
+            stepIndex={stepIndex}
+            totalSteps={totalSteps}
+            next={next}
+            back={back}
+            skip={skip}
+            t={t}
+            bottomChrome="admin"
+        />
+    );
+}
+
+/** Shared spotlight, card, keyboard and focus handling for every tour audience. */
+export function TourOverlayView({
+    isOpen: isOpenProp,
+    currentStep,
+    currentAnchorEl,
+    isDesktop,
+    isResolvingAnchor,
+    stepIndex,
+    totalSteps,
+    next,
+    back,
+    skip,
+    t,
+    bottomChrome = 'admin',
+    renderStepExtra,
+}: TourOverlayViewProps) {
+    const chrome = BOTTOM_CHROME[bottomChrome];
 
     const maskId = useId();
     const titleId = useId();
@@ -191,7 +274,7 @@ export function TourOverlay() {
     }));
     const [bottomChromePx, setBottomChromePx] = useState<number>(96);
 
-    const isOpen = Boolean(activeTour && currentStep);
+    const isOpen = Boolean(isOpenProp && currentStep);
 
     // Save previously focused element on tour open and restore on close
     useEffect(() => {
@@ -390,6 +473,9 @@ export function TourOverlay() {
     if (!isOpen || !currentStep) return null;
 
     const isLastStep = stepIndex >= totalSteps - 1;
+    const bodyKey =
+        !isDesktop && currentStep.bodyKeyMobile ? currentStep.bodyKeyMobile : currentStep.bodyKey;
+    const stepExtra = renderStepExtra ? renderStepExtra(currentStep) : null;
     const hasSpotlight = Boolean(anchorRect && !isResolvingAnchor);
 
     const cardWidth = Math.min(DEFAULT_CARD_WIDTH, Math.max(240, viewport.width - VIEWPORT_MARGIN * 2));
@@ -429,13 +515,13 @@ export function TourOverlay() {
     const spotH = anchorRect ? anchorRect.height + SPOTLIGHT_PADDING * 2 : 0;
 
     return createPortal(
-        <div className="fixed inset-0 z-50 pointer-events-auto">
-            {/* Hidden probe to resolve --admin-bottom-chrome (including safe-area-inset-bottom) into px */}
+        <div className="fixed inset-0 z-50 pointer-events-auto" data-no-kick="">
+            {/* Hidden probe to resolve the shell's bottom chrome (including safe-area-inset-bottom) into px */}
             <div
                 ref={chromeProbeRef}
                 aria-hidden="true"
                 className="fixed bottom-0 left-0 w-0 pointer-events-none invisible"
-                style={{ height: 'var(--admin-bottom-chrome, 92px)' }}
+                style={{ height: chrome.probeHeight }}
             />
 
             {/* Backdrop & SVG Spotlight Cutout */}
@@ -492,7 +578,10 @@ export function TourOverlay() {
                 <div
                     className={clsx(
                         !hasSpotlight &&
-                            'fixed inset-0 flex items-center justify-center px-4 pt-4 pb-[var(--admin-bottom-chrome,92px)] lg:pb-4 pointer-events-none'
+                            clsx(
+                                'fixed inset-0 flex items-center justify-center px-4 pt-4 lg:pb-4 pointer-events-none',
+                                chrome.centredPadding
+                            )
                     )}
                 >
                     <div
@@ -552,8 +641,9 @@ export function TourOverlay() {
                             id={bodyId}
                             className="text-sm text-content-secondary leading-relaxed"
                         >
-                            {t(currentStep.bodyKey)}
+                            {t(bodyKey)}
                         </p>
+                        {stepExtra}
 
                         {/* Actions Footer */}
                         <div className="mt-5 pt-3.5 border-t border-line-subtle flex items-center justify-between gap-2">

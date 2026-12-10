@@ -27,6 +27,10 @@ import {
     isAnimatedBackgroundFlagEnabled,
     isMotionAllowed,
 } from '@/config/animatedBackground';
+import { isFeatureEnabled } from '@/config/features';
+import { TOUR_ANCHORS } from '@/config/tourAnchors';
+import { VisitorTourProvider } from '@/components/tours/VisitorTourProvider';
+import { useVisitorTour } from '@/components/tours/visitorTourContext';
 
 const focusRing =
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint';
@@ -35,6 +39,17 @@ const footerLink = clsx(
     'inline-flex items-center min-h-[44px] rounded-sm hover:text-navy dark:hover:text-navy-tint motion-safe:transition-colors',
     focusRing
 );
+
+function FooterTourLink() {
+    const { t } = useTranslation();
+    const { canTakeTour, startVisitorTour } = useVisitorTour();
+    if (!canTakeTour) return null;
+    return (
+        <button type="button" onClick={startVisitorTour} className={footerLink}>
+            {t('visitorTour.takeTour')}
+        </button>
+    );
+}
 
 /** Desktop (≥ lg) "More" dropdown. Lives inside the sticky z-50 top bar so it sits above page content. */
 function DesktopMoreMenu({ pathname }: { pathname: string }) {
@@ -231,16 +246,10 @@ export default function PublicLayout() {
         ? '0px'
         : 'calc(4rem + 2px + env(safe-area-inset-top, 0px))';
 
-    return (
-        <div
-            data-animated-bg={isAnimatedBgOn ? 'on' : 'off'}
-            className="min-h-[100dvh] bg-background motion-safe:transition-colors motion-safe:duration-300 relative pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pb-[var(--public-bottom-chrome)] lg:pb-0"
-            style={{
-                '--public-bottom-chrome': staticBottomChrome,
-                '--journey-bottom-chrome': journeyBottomChrome,
-                '--public-header-offset': headerOffset,
-            } as React.CSSProperties}
-        >
+    const publicTourEnabled = isFeatureEnabled('publicTour');
+
+    const shellContent = (
+        <>
             {/* Global Background */}
             <AppBackground />
 
@@ -293,6 +302,7 @@ export default function PublicLayout() {
                                             <li key={item.key} className="h-full">
                                                 <Link
                                                     to={item.to}
+                                                    data-tour={TOUR_ANCHORS.publicNav(item.key)}
                                                     aria-current={active ? 'page' : undefined}
                                                     className={clsx(
                                                         'inline-flex items-center h-full px-1 text-sm font-medium border-b-2 motion-safe:transition-colors whitespace-nowrap',
@@ -319,7 +329,7 @@ export default function PublicLayout() {
                                     </li>
                                 </ul>
                             </nav>
-                            <LanguageSwitch />
+                            <LanguageSwitch dataTour={TOUR_ANCHORS.publicLanguage} />
                             <PublicThemeToggle />
                             <Button variant="secondary" size="sm" onClick={() => navigate(auth.to)}>
                                 {auth.label}
@@ -401,6 +411,7 @@ export default function PublicLayout() {
                             <Link to="/privacy" className={footerLink}>{t('nav.privacy')}</Link>
                             <Link to="/terms" className={footerLink}>{t('nav.terms')}</Link>
                             <Link to="/data-requests" className={footerLink}>{t('nav.dataRequests')}</Link>
+                            <FooterTourLink />
                             <Link to={auth.to} className={footerLink}>{auth.label}</Link>
                         </div>
 
@@ -442,6 +453,24 @@ export default function PublicLayout() {
 
             {/* Phones / portrait tablets: floating glass tab bar */}
             <PublicTabBar />
+        </>
+    );
+
+    return (
+        <div
+            data-animated-bg={isAnimatedBgOn ? 'on' : 'off'}
+            className="min-h-[100dvh] bg-background motion-safe:transition-colors motion-safe:duration-300 relative pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pb-[var(--public-bottom-chrome)] lg:pb-0"
+            style={{
+                '--public-bottom-chrome': staticBottomChrome,
+                '--journey-bottom-chrome': journeyBottomChrome,
+                '--public-header-offset': headerOffset,
+            } as React.CSSProperties}
+        >
+            {publicTourEnabled ? (
+                <VisitorTourProvider>{shellContent}</VisitorTourProvider>
+            ) : (
+                shellContent
+            )}
         </div>
     );
 }

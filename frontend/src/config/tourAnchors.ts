@@ -11,4 +11,8 @@ export const TOUR_ANCHORS = {
     tab: (key: string) => `tab-${key}`,
     tournamentTab: (id: string) => `tournament-tab-${id}`,
     createTournament: 'create-tournament',
+    publicViewSwitch: 'public-view-switch',
+    publicNav: (key: string) => `public-nav-${key}`,
+    publicTab: (key: string) => `public-tab-${key}`,
+    publicLanguage: 'public-language',
 } as const;

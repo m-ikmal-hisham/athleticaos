@@ -1,0 +1,39 @@
+{
+  "controls": {
+    "back": "Kembali",
+    "next": "Seterusnya",
+    "finish": "Selesai",
+    "skip": "Langkau panduan",
+    "progress": "{{current}} daripada {{total}}",
+    "close": "Tutup panduan"
+  },
+  "tour": {
+    "title": "Panduan ringkas laman"
+  },
+  "steps": {
+    "viewSwitch": {
+      "title": "Tukar paparan perlawanan",
+      "body": "Semak skor langsung, perlawanan hari ini, keputusan terkini dan jadual akan datang melalui tab ini."
+    },
+    "tournaments": {
+      "title": "Layari kejohanan",
+      "body": "Buka mana-mana kejohanan untuk mengikuti jadual, kedudukan dan braket kalah mati."
+    },
+    "teams": {
+      "title": "Pasukan dan pemain",
+      "body": "Ikuti pasukan kegemaran anda di sini. Senarai pemain hanya satu tab di sebelah."
+    },
+    "language": {
+      "title": "Bahasa Inggeris dan Bahasa Melayu",
+      "body": "Tukar antara Bahasa Inggeris dan Bahasa Melayu pada bila-bila masa.",
+      "bodyMobile": "Pada telefon, penukar bahasa terletak di bawah Lagi."
+    },
+    "finish": {
+      "title": "Anda sedia untuk meneroka",
+      "body": "Ingin tahu lebih lanjut tentang apa yang boleh anda ikuti di sini?",
+      "howItWorksLink": "Cara ia berfungsi",
+      "organiserPrefix": "Mengendalikan kelab, sekolah atau kejohanan?",
+      "organiserLink": "Log masuk untuk menguruskannya"
+    }
+  }
+}

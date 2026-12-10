@@ -4,7 +4,8 @@ import { Button } from '@/components/Button';
 import { useTour } from './tourContext';
 
 export function TourWelcomeCard() {
-    const { t } = useTranslation('tours');
+    const { i18n } = useTranslation();
+    const t = i18n.getFixedT('en', 'tours');
     const {
         shouldShowWelcome,
         startTour,

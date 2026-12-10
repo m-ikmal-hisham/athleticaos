@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CaretDown, CaretUp, Trophy, MonitorPlay, ShareNetwork } from '@phosphor-icons/react';
+import { CaretDown, CaretUp, Compass, Trophy, MonitorPlay, ShareNetwork } from '@phosphor-icons/react';
+import { Button } from '@/components/Button';
 import { GlassCard } from '@/components/GlassCard';
+import { useVisitorTour } from '@/components/tours/visitorTourContext';
 
 export default function HowItWorks() {
-    const { t } = useTranslation('journey');
+    const { t } = useTranslation(['journey', 'common']);
+    const { canTakeTour, startVisitorTour } = useVisitorTour();
     return (
         <div className="max-w-4xl mx-auto py-12 px-4 space-y-16">
             {/* Header */}
@@ -17,6 +20,19 @@ export default function HowItWorks() {
                 <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
                     {t('howItWorks.subtitle')}
                 </p>
+                {canTakeTour && (
+                    <div className="pt-1">
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            size="md"
+                            onClick={startVisitorTour}
+                        >
+                            <Compass size={20} aria-hidden="true" />
+                            {t('common:visitorTour.takeTour')}
+                        </Button>
+                    </div>
+                )}
             </div>
 
             {/* Steps */}

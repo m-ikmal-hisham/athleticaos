@@ -23,6 +23,7 @@ import { todayInMalaysia, getDateLocale, parseCalendarDate } from '@/utils/malay
 import { format } from 'date-fns';
 
 import { CalendarStripSkeleton } from '@/components/public/calendar/CalendarStripSkeleton';
+import { TOUR_ANCHORS } from '@/config/tourAnchors';
 
 const CalendarStrip = lazy(() => import('@/components/public/calendar/CalendarStrip'));
 
@@ -376,7 +377,10 @@ export default function Home() {
             <section ref={matchesRef} className="space-y-4">
                 {/* Switcher & Updated Time */}
                 <div className="space-y-2">
-                    <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none border-b border-line-subtle">
+                    <div
+                        data-tour={TOUR_ANCHORS.publicViewSwitch}
+                        className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none border-b border-line-subtle"
+                    >
                         {(['live', 'today', 'results', 'upcoming'] as MatchView[]).map(tab => {
                             const count = counts ? counts[tab] : undefined;
                             const isActive = isViewKnown && currentView === tab;

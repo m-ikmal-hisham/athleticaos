@@ -47,7 +47,8 @@ function TourTipsSwitch({
 }
 
 export function TourList({ variant = 'page', onSelect }: TourListProps) {
-    const { t } = useTranslation('tours');
+    const { i18n } = useTranslation();
+    const t = i18n.getFixedT('en', 'tours');
     const { startTour, completedTourIds, showTourTips, setShowTourTips } = useTour();
 
     const handleSelect = (tourId: TourId) => {
