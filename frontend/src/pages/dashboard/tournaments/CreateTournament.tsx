@@ -9,6 +9,7 @@ import {
     formatTournamentLevel,
     formatDisplayDate,
 } from '@/utils/formatters';
+import { clsx } from 'clsx';
 import * as z from 'zod';
 import { Button } from '@/components/Button';
 import { SearchableSelect } from '@/components/SearchableSelect';
@@ -88,7 +89,10 @@ export const CreateTournament = () => {
     // Track which steps have been validated via Next so jumping back from Review preserves ticks
     const [passedSteps, setPassedSteps] = useState<Set<string>>(() => new Set());
     const [stepAnnouncement, setStepAnnouncement] = useState('');
+    const [isStuck, setIsStuck] = useState(false);
 
+    const sentinelRef = useRef<HTMLDivElement>(null);
+    const stickyBarRef = useRef<HTMLDivElement>(null);
     const formCardRef = useRef<HTMLDivElement>(null);
 
     const tournamentSchema = useMemo(() => createTournamentSchema(t), [t]);
@@ -228,7 +232,55 @@ export const CreateTournament = () => {
         setSearchParams(nextParams, { replace: true });
     }, [needsUrlNormalise, currentStep, searchParams, setSearchParams]);
 
-    // Scroll to the top of the form and announce step changes for screen readers
+    // Detect when the sticky Stepper bar reaches its sticky top offset against the viewport
+    useEffect(() => {
+        const sentinel = sentinelRef.current;
+        const stickyBar = stickyBarRef.current;
+        if (!sentinel || !stickyBar || typeof IntersectionObserver === 'undefined') return;
+
+        let observer: IntersectionObserver | null = null;
+        let lastTopPx: number | null = null;
+
+        const attach = () => {
+            const topPx = Math.ceil(parseFloat(window.getComputedStyle(stickyBar).top) || 0);
+            if (topPx === lastTopPx && observer) return;
+            lastTopPx = topPx;
+            observer?.disconnect();
+            observer = new IntersectionObserver(
+                ([entry]) => {
+                    setIsStuck(!entry.isIntersecting);
+                },
+                {
+                    root: null,
+                    rootMargin: `-${topPx}px 0px 0px 0px`,
+                    threshold: 0,
+                }
+            );
+            observer.observe(sentinel);
+        };
+
+        attach();
+
+        const mq = window.matchMedia?.('(min-width: 1024px)');
+        mq?.addEventListener('change', attach);
+
+        const styleObserver =
+            typeof MutationObserver !== 'undefined'
+                ? new MutationObserver(attach)
+                : null;
+        styleObserver?.observe(document.body, {
+            attributes: true,
+            attributeFilter: ['style'],
+        });
+
+        return () => {
+            observer?.disconnect();
+            mq?.removeEventListener('change', attach);
+            styleObserver?.disconnect();
+        };
+    }, []);
+
+    // Scroll to the top of the step (just below the sticky bar) and announce step changes for screen readers
     const prevStepRef = useRef<number>(currentStep);
     useEffect(() => {
         if (prevStepRef.current === currentStep) return;
@@ -237,7 +289,8 @@ export const CreateTournament = () => {
         const prefersReducedMotion =
             typeof window !== 'undefined' &&
             window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        formCardRef.current?.scrollIntoView({
+        const target = formCardRef.current ?? sentinelRef.current;
+        target?.scrollIntoView({
             behavior: prefersReducedMotion ? 'auto' : 'smooth',
             block: 'start',
         });
@@ -486,23 +539,44 @@ export const CreateTournament = () => {
                 {stepAnnouncement}
             </div>
 
-            <GlassCard ref={formCardRef} className="max-w-4xl mx-auto p-4 sm:p-6 md:p-8 scroll-mt-6">
-                <Stepper
-                    steps={steps}
-                    currentIndex={currentStep}
-                    completed={completedSteps}
-                    orientation="auto"
-                    onStepClick={handleStepClick}
-                    ariaLabel={t('createTournament.stepperAriaLabel')}
-                    className="mb-8"
+            <div className="max-w-4xl mx-auto space-y-4">
+                <div
+                    ref={sentinelRef}
+                    aria-hidden="true"
+                    className="h-px w-full pointer-events-none"
                 />
 
-                <form
-                    onSubmit={(e) => e.preventDefault()}
-                    onKeyDown={handleFormKeyDown}
-                    className="space-y-8"
-                    noValidate
+                <div
+                    ref={stickyBarRef}
+                    className={clsx(
+                        'sticky top-[calc(var(--admin-top-chrome,0px)+0.5rem)] lg:top-4 z-20 lg-bar rounded-2xl',
+                        'motion-safe:transition-all motion-safe:duration-200 motion-reduce:transition-none',
+                        isStuck
+                            ? 'pt-0.5 pb-1.5 px-3 sm:py-2 sm:px-4 shadow-md'
+                            : 'py-2.5 px-3 sm:py-4 sm:px-6 !shadow-none'
+                    )}
                 >
+                    <Stepper
+                        steps={steps}
+                        currentIndex={currentStep}
+                        completed={completedSteps}
+                        orientation="auto"
+                        compact={isStuck}
+                        onStepClick={handleStepClick}
+                        ariaLabel={t('createTournament.stepperAriaLabel')}
+                    />
+                </div>
+
+                <GlassCard
+                    ref={formCardRef}
+                    className="p-4 sm:p-6 md:p-8 scroll-mt-[calc(var(--admin-top-chrome,0px)+6rem)]"
+                >
+                    <form
+                        onSubmit={(e) => e.preventDefault()}
+                        onKeyDown={handleFormKeyDown}
+                        className="space-y-8 [&_input]:scroll-mt-[calc(var(--admin-top-chrome,0px)+6rem)] [&_button]:scroll-mt-[calc(var(--admin-top-chrome,0px)+6rem)] [&_select]:scroll-mt-[calc(var(--admin-top-chrome,0px)+6rem)] [&_textarea]:scroll-mt-[calc(var(--admin-top-chrome,0px)+6rem)]"
+                        noValidate
+                    >
                     {/* Step 1: Basics */}
                     {currentStep === 0 && (
                         <div className="space-y-6">
@@ -947,7 +1021,10 @@ export const CreateTournament = () => {
                                     />
                                 </div>
 
-                                <div id="field-livestreamLinks" className="col-span-1 md:col-span-2">
+                                <div
+                                    id="field-livestreamLinks"
+                                    className="col-span-1 md:col-span-2 scroll-mt-[calc(var(--admin-top-chrome,0px)+6rem)]"
+                                >
                                     <Controller
                                         name="livestreamLinks"
                                         control={control}
@@ -1237,8 +1314,9 @@ export const CreateTournament = () => {
                         finishLabel={t('createTournament.actions.create')}
                         isLoading={loading}
                     />
-                </form>
-            </GlassCard>
+                    </form>
+                </GlassCard>
+            </div>
         </div>
     );
 };

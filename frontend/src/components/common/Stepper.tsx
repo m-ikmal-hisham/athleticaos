@@ -29,6 +29,8 @@ export interface StepperProps {
     ariaLabel?: string;
     /** Optional override for screen-reader status labels. */
     statusLabels?: Partial<Record<StepStatus, string>>;
+    /** Tighter vertical spacing (used when sticky at the top of a scroll container). */
+    compact?: boolean;
     className?: string;
 }
 
@@ -79,6 +81,7 @@ export function Stepper({
     footer,
     ariaLabel,
     statusLabels,
+    compact = false,
     className,
 }: StepperProps) {
     const { t } = useTranslation('admin');
@@ -132,14 +135,20 @@ export function Stepper({
                                 aria-hidden="true"
                                 className={clsx(
                                     'relative z-10 rounded-full flex items-center justify-center font-semibold tabular-nums shrink-0',
-                                    isAuto ? 'w-7 h-7 text-xs sm:w-9 sm:h-9 sm:text-sm' : 'w-9 h-9 text-sm',
+                                    compact
+                                        ? 'w-7 h-7 text-xs'
+                                        : isAuto
+                                            ? 'w-7 h-7 text-xs sm:w-9 sm:h-9 sm:text-sm'
+                                            : 'w-9 h-9 text-sm',
                                     'motion-safe:transition-all motion-safe:duration-200 motion-reduce:transition-none',
                                     status === 'done' &&
                                         'bg-navy text-white',
                                     status === 'current' &&
-                                        (isAuto
-                                            ? 'bg-navy text-white ring-2 sm:ring-4 ring-navy/20 dark:ring-navy-tint/30'
-                                            : 'bg-navy text-white ring-4 ring-navy/20 dark:ring-navy-tint/30'),
+                                        (compact
+                                            ? 'bg-navy text-white ring-2 ring-navy/20 dark:ring-navy-tint/30'
+                                            : isAuto
+                                                ? 'bg-navy text-white ring-2 sm:ring-4 ring-navy/20 dark:ring-navy-tint/30'
+                                                : 'bg-navy text-white ring-4 ring-navy/20 dark:ring-navy-tint/30'),
                                     status === 'upcoming' &&
                                         'bg-surface-card border-2 border-line-strong text-content-tertiary'
                                 )}
@@ -151,15 +160,22 @@ export function Stepper({
                         const labelNode = (
                             <span
                                 className={clsx(
-                                    isHorizontal && 'flex flex-col min-w-0 items-center text-center mt-2',
+                                    isHorizontal &&
+                                        clsx(
+                                            'flex flex-col min-w-0 items-center text-center',
+                                            compact ? 'mt-1' : 'mt-2'
+                                        ),
                                     isVertical && 'flex flex-col min-w-0 items-start text-left pt-1.5',
                                     isAuto &&
-                                        'sr-only sm:not-sr-only sm:flex sm:flex-col sm:min-w-0 sm:items-center sm:text-center sm:mt-2'
+                                        clsx(
+                                            'sr-only sm:not-sr-only sm:flex sm:flex-col sm:min-w-0 sm:items-center sm:text-center',
+                                            compact ? 'sm:mt-1' : 'sm:mt-2'
+                                        )
                                 )}
                             >
                                 <span
                                     className={clsx(
-                                        'text-sm leading-tight',
+                                        compact ? 'text-xs leading-tight' : 'text-sm leading-tight',
                                         'motion-safe:transition-colors motion-safe:duration-200 motion-reduce:transition-none',
                                         status === 'current' &&
                                             'font-bold text-content-primary',
@@ -171,7 +187,7 @@ export function Stepper({
                                 >
                                     {step.label}
                                 </span>
-                                {step.description && (
+                                {step.description && !compact && (
                                     <span className="text-xs text-content-secondary mt-0.5 leading-snug">
                                         {step.description}
                                     </span>
@@ -206,11 +222,15 @@ export function Stepper({
                                         aria-hidden="true"
                                         className={clsx(
                                             'absolute border-t-2 pointer-events-none',
-                                            'motion-safe:transition-colors motion-safe:duration-200 motion-reduce:transition-none',
+                                            'motion-safe:transition-all motion-safe:duration-200 motion-reduce:transition-none',
                                             isHorizontal &&
-                                                'top-[17px] left-[calc(50%+22px)] w-[calc(100%-44px)]',
+                                                (compact
+                                                    ? 'top-[13px] left-[calc(50%+18px)] w-[calc(100%-36px)]'
+                                                    : 'top-[17px] left-[calc(50%+22px)] w-[calc(100%-44px)]'),
                                             isAuto &&
-                                                'top-[21px] left-[calc(50%+18px)] w-[calc(100%-36px)] sm:top-[17px] sm:left-[calc(50%+22px)] sm:w-[calc(100%-44px)]',
+                                                (compact
+                                                    ? 'top-[21px] left-[calc(50%+18px)] w-[calc(100%-36px)] sm:top-[13px] sm:left-[calc(50%+18px)] sm:w-[calc(100%-36px)]'
+                                                    : 'top-[21px] left-[calc(50%+18px)] w-[calc(100%-36px)] sm:top-[17px] sm:left-[calc(50%+22px)] sm:w-[calc(100%-44px)]'),
                                             connectorColor
                                         )}
                                     />
@@ -253,7 +273,11 @@ export function Stepper({
                 {isAuto && activeStep && (
                     <p
                         aria-hidden="true"
-                        className="sm:hidden mt-2 text-center text-xs font-medium text-content-secondary tabular-nums"
+                        className={clsx(
+                            'sm:hidden text-center text-xs font-medium text-content-secondary tabular-nums leading-4',
+                            'motion-safe:transition-all motion-safe:duration-200 motion-reduce:transition-none',
+                            compact ? '-mt-0.5' : 'mt-1.5'
+                        )}
                     >
                         {t('stepper.compactSummary', {
                             current: activeStepIndex + 1,

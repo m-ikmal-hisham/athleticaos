@@ -374,7 +374,7 @@ export default function TournamentDetail() {
             <nav
                 ref={tabBarRef}
                 aria-label="Tabs"
-                className="lg-bar lg:hidden sticky top-0 z-20 flex overflow-x-auto gap-1 p-1.5 rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="lg-bar lg:hidden sticky top-[calc(var(--admin-top-chrome,0px)+0.5rem)] z-20 flex overflow-x-auto gap-1 p-1.5 rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
                 {tabs.map((tab) => {
                     const Icon = tab.icon;
