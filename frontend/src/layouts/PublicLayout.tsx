@@ -28,6 +28,7 @@ import {
     isMotionAllowed,
 } from '@/config/animatedBackground';
 import { isFeatureEnabled } from '@/config/features';
+import { trackPublicPageView } from '@/analytics/track';
 import { TOUR_ANCHORS } from '@/config/tourAnchors';
 import { VisitorTourProvider } from '@/components/tours/VisitorTourProvider';
 import { useVisitorTour } from '@/components/tours/visitorTourContext';
@@ -226,6 +227,9 @@ export default function PublicLayout() {
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
     useEffect(() => setIsHeaderHidden(false), [location.pathname]);
+    useEffect(() => {
+        trackPublicPageView(location.pathname);
+    }, [location.pathname]);
 
     const isAccessoryLive = useIsPublicAccessoryLive();
     // Probe once per mount: isMotionAllowed() creates a WebGL context to test support
