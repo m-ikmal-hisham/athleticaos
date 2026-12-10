@@ -23,8 +23,7 @@ If code and this guide disagree, the guide wins and the code is a migration item
 
 - [ ] No gradient on buttons, headings, or badges (gradients allowed only in the
       public hero background, max one per page)
-- [ ] No `backdrop-blur` on cards; blur only on sticky nav bars, the tournament pill,
-      and modal scrims
+- [ ] No `backdrop-blur` on content cards, tables, forms, or scrolling lists; use the three Liquid Glass utilities (`.lg-bar`, `.lg-float`, `.lg-thin`) only on floating chrome, menus, pop-overs, and selection pills, with at most one blurred layer per stacked element
 - [ ] No `hover:scale-*` on cards or tiles
 - [ ] Only Navy, Crimson, Deep Navy, black and white (section 2). No hard-coded
       hex and no raw `slate-*`/`gray-*`/`blue-*`/`red-*`/`green-*` classes in TSX;
@@ -173,21 +172,35 @@ Card padding: 16px mobile, 24px ≥768px. Page gutter: 16px mobile, 24px tablet,
 
 Retire the current 18px and 24px card radii.
 
-**Glass materials:**
-1. **Chrome glass:** used by the public and admin floating glass tab bars, their accessories, and the public/admin sticky top bars.
-   - Tokens (CSS variables in `frontend/src/styles/theme.css`, light / dark):
-     - `--glass-bg`: `rgb(255 255 255 / 0.72)` / `rgb(13 27 42 / 0.72)` (deep navy `#0D1B2A`)
-     - `--glass-border`: `rgb(255 255 255 / 0.55)` / `rgb(255 255 255 / 0.12)` (1px inner hairline, "glass edge")
-     - `--glass-outline`: `rgb(0 0 0 / 0.08)` / `rgb(0 0 0 / 0.40)` (1px outer line so it separates from white pages)
-     - `--glass-blur`: `20px`, saturate `180%`
-     - `--glass-shadow`: the existing `--shadow-md` (no new shadow level, no coloured glow)
-2. **Public glass cards (`surface="glass"`):** owner request 25 Oct. Public pages only (admin pages, tables, forms, bottom sheets/dialogs, dense match lists, and legal pages keep solid cards).
-   - Light: background white ~78% with faint navy tint gradient (`--glass-card-bg`, `--glass-card-gradient`), 1px glass edge (white ~55%, `--glass-card-edge`) + 1px navy ~8% outline (`--glass-card-outline`), `shadow-sm`.
-   - Dark: deep navy ~72% with navy-tint 6–8% (`--glass-card-bg`, `--glass-card-gradient`), 1px white ~10% edge (`--glass-card-edge`) + 1px black ~40% outline (`--glass-card-outline`).
-   - Blur: `backdrop-filter: blur(12px) saturate(140%)` strictly at $\ge$ lg; below lg tint at ~88% opacity, no blur. Hover on links: border and tint slightly stronger, no scale.
-   - Solid fallback (today's `--surface-card`): triggers under `prefers-reduced-transparency: reduce`, unsupported `backdrop-filter`, `?bg=off` / motion disallowed, and when the animated background flag is off in production (keeps today's solid look).
+**Glass materials (Liquid Glass — story #235):**
+One consistent CSS-first Liquid Glass material across phone and desktop, light and dark (tokens `--lg-*` in `frontend/src/styles/theme.css`, utilities `.lg-bar`, `.lg-float`, `.lg-thin` in `frontend/src/styles/globals.css`). No SVG displacement/refraction filters.
 
-Fallbacks: `@supports not (backdrop-filter or -webkit-backdrop-filter)` AND `@media (prefers-reduced-transparency: reduce)` → solid `--surface-card` with the same border. Must stay readable (contrast AA) on the busiest background (hero image, dark mode red dots).
+| Level | Class | Light bg | Dark bg | Blur / saturate | Where used |
+|---|---|---|---|---|---|
+| **Bar** | `.lg-bar` (`.glass`, `.admin-sidebar-glass`) | `rgb(255 255 255 / 0.72)` | `rgb(13 27 42 / 0.68)` | `22px` / `185%` | Public & admin sticky top bars, public & admin phone tab bars (`GlassTabBar`), desktop admin sidebar, public & admin tournament detail tab tracks |
+| **Float** | `.lg-float` | `rgb(255 255 255 / 0.74)` | `rgb(13 27 42 / 0.70)` | `28px` / `190%` | Menus & dropdowns (`DesktopMoreMenu`, phone More & Live sheets), pop-overs (`ProfilePopup`, `TournamentSwitcher`), `AdminQuickSearch`, `TourOverlay` card, `VisitorTourChip`, `TourWelcomeCard`, tab-bar accessories (`PublicNowAccessory`, `AdminTournamentAccessory`), sidebar collapse toggle |
+| **Thin** | `.lg-thin` (`.admin-nav-active`) | `rgb(235 240 248 / 0.64)` | `rgb(140 172 217 / 0.18)` | `12px` / `160%` (standalone only; `none` inside `.lg-bar`/`.lg-float`) | Selected tab pill, active sidebar nav item, `GlassTabBar` selection lozenge & minimised inner pill. Active text uses `text-navy dark:text-white`. |
+
+Each level combines its translucent fill, a subtle top-down `--lg-*-sheen` gradient, a 1px outer outline (`--lg-*-outline`), a 1px inner edge light (`--lg-*-edge`), a 1px top specular catchlight (`--lg-*-specular`), and a level-matched depth shadow (`--lg-*-shadow`).
+
+**Stay solid (never apply Liquid Glass):**
+- Content cards (`Card`, `GlassCard` default), tables (`Table`), forms, and admin data pages
+- Dialogs with forms or confirmations (`Modal` defaults to `surface="solid"`; pass `surface="float"` only for floating menus/pop-overs/quick search)
+- Bottom sheets with long content (`BottomSheet` defaults to `surface="solid"`; filters, calendar, day panel, legal TOC stay solid)
+- Legal pages (`/privacy`, `/terms`, `/data-requests`)
+
+**Performance & stacking rules:**
+- No `backdrop-filter` inside scrolling lists or repeated items.
+- **At most one blurred layer per stacked element:** `.lg-thin` automatically disables `backdrop-filter` when nested inside `.lg-bar` or `.lg-float`, and `Modal` / `BottomSheet` omit `backdrop-blur-sm` from the scrim when `surface="float"`.
+- Apply `.lg-fixed` (`transform: translate3d(0, 0, 0)`) only on fixed chrome, never on in-flow sticky strips or animated modals.
+
+**Fallbacks (every level):**
+- `@supports not (backdrop-filter or -webkit-backdrop-filter)` and `@media (prefers-reduced-transparency: reduce)` → solid `--surface-card` + `--line-subtle` border (for `bar`/`float`) or subtle brand tint + border (for `thin`), `background-image: none`, `backdrop-filter: none`.
+- `@media (prefers-contrast: more)` → solid `--surface-card` + `--line-strong` border (no shadow/blur); high-contrast brand border on `thin`.
+- `@media (forced-colors: active)` → `Canvas` fill + `CanvasText` border (`bar`/`float`), `Canvas` fill + `2px solid Highlight` outline (`thin`), no blur/shadow.
+- Transitions respect `prefers-reduced-motion` via `motion-safe:`.
+
+**Public glass cards (`surface="glass"`, legacy separate system):** Public pages only under `[data-animated-bg="on"]` (`.glass-card-surface` in `theme.css`). Admin pages, tables, forms, bottom sheets/dialogs, dense match lists, and legal pages keep solid cards.
 Note on top inset: the sticky top bar and the EnvironmentRibbon above it both receive `padding-top: env(safe-area-inset-top)`. This ensures nothing sits under the status bar when edge-to-edge; in dev/staging where the ribbon renders, both elements having the inset is intended and safe.
 
 **Elevation:** three levels only.
@@ -229,6 +242,7 @@ The public site and sign-in pages use a calm 3D rugby pitch inside a stylized st
    - **Rollback / Override:** Staging is always on by environment; use `?bg=off` per browser for debugging, or revert the branch.
    - **Fallbacks:** Reduced motion (`prefers-reduced-motion: reduce`), Save-Data (`navigator.connection.saveData`), missing WebGL, or `?bg=off` render the zero-JS-animation static SVG pitch (`PitchBackdropSvg`).
 4. **Admin background:** one static abstract SVG (Ascent) in brand colours; light/dark; no animation; cards stay solid; off in print and high-contrast.
+   - **Admin particles:** optional Canvas 2D particle layer behind admin and auth shells (`AppLayout` and `AuthLayout`, never Three.js on admin), behind feature key `adminParticles`, gated like the 3D background (plus `prefers-contrast: more`, `forced-colors`, print, and low-power hints) and paused on `/dashboard/matches/*` and open dialogs.
 
 
 **Z-index scale:** `base 0` · `sticky 20` · `nav 30` (floating tab bar) · `pill 35` (live accessory, tournament accessory) · `drawer 40` · `modal 50` · `toast 60`. Sheets and modals (40/50) always cover both tab bar and accessory. No arbitrary `z-[999]`.

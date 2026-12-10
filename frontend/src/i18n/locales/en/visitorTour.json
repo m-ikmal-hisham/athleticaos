@@ -1,0 +1,39 @@
+{
+  "controls": {
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "skip": "Skip tour",
+    "progress": "{{current}} of {{total}}",
+    "close": "Close tour"
+  },
+  "tour": {
+    "title": "Quick site tour"
+  },
+  "steps": {
+    "viewSwitch": {
+      "title": "Switch match views",
+      "body": "Check live scores, today's games, recent results and upcoming fixtures from these tabs."
+    },
+    "tournaments": {
+      "title": "Browse tournaments",
+      "body": "Open any tournament to follow its fixtures, standings and knockout bracket."
+    },
+    "teams": {
+      "title": "Teams and players",
+      "body": "Follow your favourite team here. Players are just one tab over."
+    },
+    "language": {
+      "title": "English and Bahasa Melayu",
+      "body": "Switch between English and Bahasa Melayu at any time.",
+      "bodyMobile": "On a phone, the language switch is under More."
+    },
+    "finish": {
+      "title": "You are ready to explore",
+      "body": "Want to learn more about what you can follow here?",
+      "howItWorksLink": "How it works",
+      "organiserPrefix": "Run a club, school or tournament?",
+      "organiserLink": "Sign in to manage it"
+    }
+  }
+}

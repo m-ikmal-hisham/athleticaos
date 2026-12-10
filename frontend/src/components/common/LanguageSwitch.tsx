@@ -3,15 +3,17 @@ import { clsx } from 'clsx';
 
 interface LanguageSwitchProps {
     className?: string;
+    dataTour?: string;
 }
 
-export function LanguageSwitch({ className }: LanguageSwitchProps) {
+export function LanguageSwitch({ className, dataTour }: LanguageSwitchProps) {
     const { language, setLanguage } = useLegalLanguage();
 
     return (
         <div
             role="group"
             aria-label="Language"
+            data-tour={dataTour}
             className={clsx(
                 'inline-flex items-center p-1 rounded-xl bg-surface-sunken border border-line-subtle',
                 className

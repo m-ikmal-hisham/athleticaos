@@ -18,6 +18,7 @@ import ConfirmDeleteModal from "@/components/modals/ConfirmDeleteModal";
 import { deleteTournament, updateTournamentFeatured } from "@/api/tournaments.api";
 import { publicTournamentApi, PublicTournamentSummary } from "@/api/public.api";
 import { showToast } from "@/lib/customToast";
+import { TOUR_ANCHORS } from "@/config/tourAnchors";
 
 export default function Tournaments() {
     const { tournaments, loading, getTournaments, refreshTournaments } = useTournamentsStore();
@@ -169,7 +170,11 @@ export default function Tournaments() {
                 description="Overview of rugby competitions"
                 action={
                     isAdmin && (
-                        <Button onClick={handleAdd} className="gap-2">
+                        <Button
+                            onClick={handleAdd}
+                            data-tour={TOUR_ANCHORS.createTournament}
+                            className="gap-2"
+                        >
                             <Plus className="w-4 h-4" />
                             New Tournament
                         </Button>

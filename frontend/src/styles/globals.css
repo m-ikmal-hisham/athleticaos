@@ -530,26 +530,217 @@
     opacity: 0.3;
   }
 
-  /* Single Glass Material (§4) */
-  .glass {
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-    border: 1px solid var(--glass-outline);
-    box-shadow: inset 0 0 0 1px var(--glass-border), var(--glass-shadow);
+  /* Liquid Glass Material System (§4, #235) */
+  .lg-bar,
+  .glass,
+  .admin-sidebar-glass {
+    background-color: var(--lg-bar-bg);
+    background-image: var(--lg-bar-sheen);
+    -webkit-backdrop-filter: blur(var(--lg-bar-blur)) saturate(var(--lg-bar-saturate));
+    backdrop-filter: blur(var(--lg-bar-blur)) saturate(var(--lg-bar-saturate));
+    border: 1px solid var(--lg-bar-outline);
+    box-shadow:
+      inset 0 1px 0 0 var(--lg-bar-specular),
+      inset 0 0 0 1px var(--lg-bar-edge),
+      var(--lg-bar-shadow);
+  }
+
+  .lg-float {
+    background-color: var(--lg-float-bg);
+    background-image: var(--lg-float-sheen);
+    -webkit-backdrop-filter: blur(var(--lg-float-blur)) saturate(var(--lg-float-saturate));
+    backdrop-filter: blur(var(--lg-float-blur)) saturate(var(--lg-float-saturate));
+    border: 1px solid var(--lg-float-outline);
+    box-shadow:
+      inset 0 1px 0 0 var(--lg-float-specular),
+      inset 0 0 0 1px var(--lg-float-edge),
+      var(--lg-float-shadow);
+  }
+
+  .lg-thin,
+  .admin-nav-active {
+    background-color: var(--lg-thin-bg);
+    background-image: var(--lg-thin-sheen);
+    -webkit-backdrop-filter: blur(var(--lg-thin-blur)) saturate(var(--lg-thin-saturate));
+    backdrop-filter: blur(var(--lg-thin-blur)) saturate(var(--lg-thin-saturate));
+    border: 1px solid var(--lg-thin-outline);
+    box-shadow:
+      inset 0 1px 0 0 var(--lg-thin-specular),
+      inset 0 0 0 1px var(--lg-thin-edge),
+      var(--lg-thin-shadow);
+  }
+
+  .admin-nav-active {
+    color: #0047AB;
+  }
+
+  [data-theme="dark"] .admin-nav-active,
+  .dark .admin-nav-active {
+    color: #FFFFFF;
+  }
+
+  /* GPU layer promotion only on fixed chrome (not in-flow scrolling strips or modals) */
+  .lg-fixed,
+  .glass,
+  .admin-sidebar-glass {
     -webkit-transform: translate3d(0, 0, 0);
     transform: translate3d(0, 0, 0);
   }
 
-  @supports not ((-webkit-backdrop-filter: blur(20px)) or (backdrop-filter: blur(20px))) {
-    .glass {
-      background: var(--surface-card);
+  /* At most one blurred layer per stacked element */
+  .lg-bar .lg-thin,
+  .lg-float .lg-thin,
+  .glass .lg-thin,
+  .admin-sidebar-glass .lg-thin,
+  .lg-bar .admin-nav-active,
+  .admin-sidebar-glass .admin-nav-active {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Fallback 1: No backdrop-filter support */
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .lg-bar,
+    .lg-float,
+    .glass,
+    .admin-sidebar-glass {
+      background-color: var(--surface-card);
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-color: var(--line-subtle);
+      box-shadow: var(--shadow-md);
+    }
+
+    .lg-thin,
+    .admin-nav-active {
+      background-color: rgb(0 71 171 / 0.10);
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-color: rgb(0 71 171 / 0.28);
+      box-shadow: none;
+    }
+
+    [data-theme="dark"] .lg-thin,
+    .dark .lg-thin,
+    [data-theme="dark"] .admin-nav-active,
+    .dark .admin-nav-active {
+      background-color: rgb(140 172 217 / 0.16);
+      border-color: rgb(140 172 217 / 0.35);
     }
   }
 
+  /* Fallback 2: Reduced transparency */
   @media (prefers-reduced-transparency: reduce) {
-    .glass {
-      background: var(--surface-card);
+    .lg-bar,
+    .lg-float,
+    .glass,
+    .admin-sidebar-glass {
+      background-color: var(--surface-card);
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-color: var(--line-subtle);
+      box-shadow: var(--shadow-md);
+    }
+
+    .lg-thin,
+    .admin-nav-active {
+      background-color: rgb(0 71 171 / 0.10);
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-color: rgb(0 71 171 / 0.28);
+      box-shadow: none;
+    }
+
+    [data-theme="dark"] .lg-thin,
+    .dark .lg-thin,
+    [data-theme="dark"] .admin-nav-active,
+    .dark .admin-nav-active {
+      background-color: rgb(140 172 217 / 0.16);
+      border-color: rgb(140 172 217 / 0.35);
+    }
+  }
+
+  /* Fallback 3: Increased contrast */
+  @media (prefers-contrast: more) {
+    .lg-bar,
+    .lg-float,
+    .glass,
+    .admin-sidebar-glass {
+      background-color: var(--surface-card);
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-color: var(--line-strong);
+      box-shadow: none;
+    }
+
+    .lg-thin,
+    .admin-nav-active {
+      background-color: rgb(0 71 171 / 0.14);
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-color: #0047AB;
+      box-shadow: none;
+    }
+
+    [data-theme="dark"] .lg-thin,
+    .dark .lg-thin,
+    [data-theme="dark"] .admin-nav-active,
+    .dark .admin-nav-active {
+      background-color: rgb(140 172 217 / 0.22);
+      border-color: #8CACD9;
+    }
+  }
+
+  /* Fallback 4: Windows High Contrast / Forced Colors */
+  @media (forced-colors: active) {
+    .lg-bar,
+    .lg-float,
+    .glass,
+    .admin-sidebar-glass {
+      background-color: Canvas;
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+
+    .lg-thin,
+    .admin-nav-active {
+      background-color: Canvas;
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border: 2px solid Highlight;
+      box-shadow: none;
+    }
+  }
+
+  /* Stepper checkmark draw animation */
+  @keyframes stepper-tick-draw {
+    from {
+      stroke-dashoffset: 24;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .stepper-tick-path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stepper-tick-path {
+      animation: stepper-tick-draw 260ms cubic-bezier(0.2, 0, 0, 1) forwards;
     }
   }
 }

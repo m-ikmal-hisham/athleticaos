@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useAuthStore } from '@/store/auth.store';
 import { RegisterOfficialModal } from '@/components/admin/officials/RegisterOfficialModal';
 import { Badge } from '@/components/Badge';
+import { WORLD_RUGBY_LOGO_SRC } from '@/config/brand';
 
 const Officials: React.FC = () => {
     const { user } = useAuthStore();
@@ -78,7 +79,7 @@ const Officials: React.FC = () => {
                                                 {official.isWorldRugbyCertified && (
                                                     <div className="flex items-center gap-1 bg-blue-50/50 w-fit px-1.5 py-0.5 rounded border border-blue-100 mt-1" title="World Rugby Certified">
                                                         <img 
-                                                            src="https://upload.wikimedia.org/wikipedia/en/thumb/e/e5/World_Rugby_logo.svg/1200px-World_Rugby_logo.svg.png" 
+                                                            src={WORLD_RUGBY_LOGO_SRC} 
                                                             alt="WR" 
                                                             className="h-3 w-3 object-contain"
                                                         />

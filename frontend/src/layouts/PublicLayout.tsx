@@ -27,6 +27,11 @@ import {
     isAnimatedBackgroundFlagEnabled,
     isMotionAllowed,
 } from '@/config/animatedBackground';
+import { isFeatureEnabled } from '@/config/features';
+import { trackPublicPageView } from '@/analytics/track';
+import { TOUR_ANCHORS } from '@/config/tourAnchors';
+import { VisitorTourProvider } from '@/components/tours/VisitorTourProvider';
+import { useVisitorTour } from '@/components/tours/visitorTourContext';
 
 const focusRing =
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint';
@@ -35,6 +40,17 @@ const footerLink = clsx(
     'inline-flex items-center min-h-[44px] rounded-sm hover:text-navy dark:hover:text-navy-tint motion-safe:transition-colors',
     focusRing
 );
+
+function FooterTourLink() {
+    const { t } = useTranslation();
+    const { canTakeTour, startVisitorTour } = useVisitorTour();
+    if (!canTakeTour) return null;
+    return (
+        <button type="button" onClick={startVisitorTour} className={footerLink}>
+            {t('visitorTour.takeTour')}
+        </button>
+    );
+}
 
 /** Desktop (≥ lg) "More" dropdown. Lives inside the sticky z-50 top bar so it sits above page content. */
 function DesktopMoreMenu({ pathname }: { pathname: string }) {
@@ -132,7 +148,7 @@ function DesktopMoreMenu({ pathname }: { pathname: string }) {
                     role="menu"
                     aria-label={t('nav.more')}
                     onKeyDown={handleMenuKeyDown}
-                    className="absolute right-0 top-full mt-1 min-w-[200px] p-1 bg-white dark:bg-deep-navy border border-black/10 dark:border-white/12 rounded-[10px] shadow-md motion-safe:animate-fade-in"
+                    className="lg-float absolute right-0 top-full mt-1 min-w-[200px] p-1 rounded-[12px] motion-safe:animate-fade-in"
                 >
                     {PUBLIC_DESKTOP_MORE_NAV.map((item) => {
                         const active = isNavItemActive(item, pathname);
@@ -148,7 +164,7 @@ function DesktopMoreMenu({ pathname }: { pathname: string }) {
                                         'flex items-center gap-3 min-h-[44px] px-3 rounded-[8px] text-sm font-medium motion-safe:transition-colors',
                                         focusRing,
                                         active
-                                            ? 'text-navy dark:text-navy-tint bg-navy/[0.08] dark:bg-navy-tint/12'
+                                            ? 'lg-thin text-navy dark:text-white'
                                             : 'text-black/90 dark:text-white/92 hover:bg-black/4 dark:hover:bg-white/6'
                                     )}
                                 >
@@ -211,6 +227,9 @@ export default function PublicLayout() {
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
     useEffect(() => setIsHeaderHidden(false), [location.pathname]);
+    useEffect(() => {
+        trackPublicPageView(location.pathname);
+    }, [location.pathname]);
 
     const isAccessoryLive = useIsPublicAccessoryLive();
     // Probe once per mount: isMotionAllowed() creates a WebGL context to test support
@@ -231,16 +250,10 @@ export default function PublicLayout() {
         ? '0px'
         : 'calc(4rem + 2px + env(safe-area-inset-top, 0px))';
 
-    return (
-        <div
-            data-animated-bg={isAnimatedBgOn ? 'on' : 'off'}
-            className="min-h-[100dvh] bg-background motion-safe:transition-colors motion-safe:duration-300 relative pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pb-[var(--public-bottom-chrome)] lg:pb-0"
-            style={{
-                '--public-bottom-chrome': staticBottomChrome,
-                '--journey-bottom-chrome': journeyBottomChrome,
-                '--public-header-offset': headerOffset,
-            } as React.CSSProperties}
-        >
+    const publicTourEnabled = isFeatureEnabled('publicTour');
+
+    const shellContent = (
+        <>
             {/* Global Background */}
             <AppBackground />
 
@@ -254,10 +267,15 @@ export default function PublicLayout() {
             {/* Top bar: sticky on every size; on phones it slides away while scrolling down */}
             <header
                 className={clsx(
-                    'print:hidden glass sticky top-0 z-50 pt-[env(safe-area-inset-top,0px)] motion-safe:transition-transform motion-safe:duration-200 lg:translate-y-0 focus-within:translate-y-0',
+                    'print:hidden sticky top-0 z-50 pt-[env(safe-area-inset-top,0px)] motion-safe:transition-transform motion-safe:duration-200 lg:translate-y-0 focus-within:translate-y-0',
                     isHeaderHidden && '-translate-y-full'
                 )}
             >
+                {/* Sibling glass surface so DesktopMoreMenu dropdown is not clipped by an ancestor backdrop-filter root */}
+                <div
+                    aria-hidden="true"
+                    className="lg-bar lg-fixed border-x-0 border-t-0 absolute inset-0 -z-10 pointer-events-none"
+                />
                 <a
                     href="#main-content"
                     className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:px-4 focus:py-2 focus:rounded-[10px] focus:bg-navy focus:text-white focus:text-sm focus:font-medium focus:outline-none focus:ring-2 focus:ring-navy-tint"
@@ -293,6 +311,7 @@ export default function PublicLayout() {
                                             <li key={item.key} className="h-full">
                                                 <Link
                                                     to={item.to}
+                                                    data-tour={TOUR_ANCHORS.publicNav(item.key)}
                                                     aria-current={active ? 'page' : undefined}
                                                     className={clsx(
                                                         'inline-flex items-center h-full px-1 text-sm font-medium border-b-2 motion-safe:transition-colors whitespace-nowrap',
@@ -319,7 +338,7 @@ export default function PublicLayout() {
                                     </li>
                                 </ul>
                             </nav>
-                            <LanguageSwitch />
+                            <LanguageSwitch dataTour={TOUR_ANCHORS.publicLanguage} />
                             <PublicThemeToggle />
                             <Button variant="secondary" size="sm" onClick={() => navigate(auth.to)}>
                                 {auth.label}
@@ -401,6 +420,7 @@ export default function PublicLayout() {
                             <Link to="/privacy" className={footerLink}>{t('nav.privacy')}</Link>
                             <Link to="/terms" className={footerLink}>{t('nav.terms')}</Link>
                             <Link to="/data-requests" className={footerLink}>{t('nav.dataRequests')}</Link>
+                            <FooterTourLink />
                             <Link to={auth.to} className={footerLink}>{auth.label}</Link>
                         </div>
 
@@ -442,6 +462,24 @@ export default function PublicLayout() {
 
             {/* Phones / portrait tablets: floating glass tab bar */}
             <PublicTabBar />
+        </>
+    );
+
+    return (
+        <div
+            data-animated-bg={isAnimatedBgOn ? 'on' : 'off'}
+            className="min-h-[100dvh] bg-background motion-safe:transition-colors motion-safe:duration-300 relative pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pb-[var(--public-bottom-chrome)] lg:pb-0"
+            style={{
+                '--public-bottom-chrome': staticBottomChrome,
+                '--journey-bottom-chrome': journeyBottomChrome,
+                '--public-header-offset': headerOffset,
+            } as React.CSSProperties}
+        >
+            {publicTourEnabled ? (
+                <VisitorTourProvider>{shellContent}</VisitorTourProvider>
+            ) : (
+                shellContent
+            )}
         </div>
     );
 }

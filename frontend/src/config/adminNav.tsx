@@ -15,6 +15,7 @@ import {
     ShieldWarning,
     ChartBar,
     ChartLine,
+    TrendUp,
     CurrencyDollar,
 } from '@phosphor-icons/react';
 import { isFeatureEnabled, FeatureKey } from '@/config/features';
@@ -174,6 +175,16 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
                 iconFilled: <ChartLine className="w-5 h-5" weight="fill" />,
                 roles: ['ROLE_SUPER_ADMIN', 'ROLE_ORG_ADMIN'],
                 feature: 'analytics',
+                youGroup: 'insights',
+            },
+            {
+                key: 'audience',
+                label: 'Audience',
+                path: '/dashboard/audience',
+                icon: <TrendUp className="w-5 h-5" />,
+                iconFilled: <TrendUp className="w-5 h-5" weight="fill" />,
+                roles: ['ROLE_SUPER_ADMIN'],
+                feature: 'visitorAnalytics',
                 youGroup: 'insights',
             },
         ],

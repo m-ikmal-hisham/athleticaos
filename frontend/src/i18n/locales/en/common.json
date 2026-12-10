@@ -120,6 +120,7 @@
     "NATIONAL": "National",
     "STATE": "State",
     "DISTRICT": "District",
+    "DIVISION": "Division",
     "CLUB": "Club",
     "SCHOOL": "School",
     "INTERNATIONAL": "International"
@@ -232,5 +233,12 @@
     "category": "Category",
     "state": "State",
     "position": "Position"
+  },
+  "visitorTour": {
+    "chipRegion": "Quick site tour",
+    "chipPrompt": "New here? Take a 30-second tour",
+    "chipStart": "Start",
+    "chipDismiss": "Dismiss",
+    "takeTour": "Take the tour"
   }
 }

@@ -14,6 +14,8 @@ interface BottomSheetProps {
     closeLabel?: string;
     /** Extra classes on the outer layer (e.g. 'lg:hidden', print-hide classes) */
     className?: string;
+    /** Solid by default (long-content sheets); 'float' for short floating menus & switchers. */
+    surface?: 'solid' | 'float';
 }
 
 const FOCUSABLE =
@@ -24,7 +26,7 @@ const FOCUSABLE =
  * Portalled to document.body (z-50) so it sits above the bottom bar (z-30) and any
  * stacking context inside <main>. Escape / scrim close, focus moved in and returned.
  */
-export function BottomSheet({ isOpen, onClose, title, children, closeLabel, className }: BottomSheetProps) {
+export function BottomSheet({ isOpen, onClose, title, children, closeLabel, className, surface = 'solid' }: BottomSheetProps) {
     const { t } = useTranslation();
     const resolvedCloseLabel = closeLabel ?? t('dialog.close');
     const sheetRef = useRef<HTMLDivElement>(null);
@@ -88,9 +90,14 @@ export function BottomSheet({ isOpen, onClose, title, children, closeLabel, clas
 
     return createPortal(
         <div className={clsx('fixed inset-0 z-50', className)}>
-            {/* Scrim */}
+            {/* Scrim: un-blurred when sheet itself is float glass (at most one blurred layer) */}
             <div
-                className="fixed inset-0 bg-black/60 backdrop-blur-sm motion-safe:animate-fade-in"
+                className={clsx(
+                    'fixed inset-0 motion-safe:animate-fade-in',
+                    surface === 'float'
+                        ? 'bg-black/35 dark:bg-black/50'
+                        : 'bg-black/60 backdrop-blur-sm'
+                )}
                 onClick={onClose}
                 aria-hidden="true"
             />
@@ -102,7 +109,12 @@ export function BottomSheet({ isOpen, onClose, title, children, closeLabel, clas
                 aria-modal="true"
                 aria-labelledby={titleId}
                 tabIndex={-1}
-                className="fixed inset-x-0 bottom-0 flex flex-col max-h-[80dvh] bg-surface-card border-t border-line-subtle rounded-t-[20px] shadow-lg pb-[calc(env(safe-area-inset-bottom,0px)+16px)] outline-none motion-safe:animate-slide-up"
+                className={clsx(
+                    'fixed inset-x-0 bottom-0 flex flex-col max-h-[80dvh] rounded-t-[20px] pb-[calc(env(safe-area-inset-bottom,0px)+16px)] outline-none motion-safe:animate-slide-up',
+                    surface === 'float'
+                        ? 'lg-float border-x-0 border-b-0'
+                        : 'bg-surface-card border-t border-line-subtle shadow-lg'
+                )}
             >
                 <div className="flex items-center justify-between px-4 pt-3 pb-3 border-b border-line-subtle shrink-0">
                     <h2 id={titleId} className="text-base font-semibold text-content-primary">

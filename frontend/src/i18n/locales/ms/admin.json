@@ -26,6 +26,7 @@
     "federation": "Persekutuan",
     "operations": "Operasi",
     "analytics": "Analitis",
+    "audience": "Khalayak",
     "monetization": "Pengewangan"
   },
   "squadsSwitch": {
@@ -51,6 +52,7 @@
       "officials": "Pegawai",
       "tournaments": "Kejohanan",
       "stats": "Statistik & Kedudukan",
+      "audience": "Khalayak",
       "activity": "Aktiviti & Log",
       "federationDashboard": "Papan pemuka",
       "sanctioning": "Kelulusan",
@@ -83,5 +85,232 @@
   },
   "accessory": {
     "openSwitcher": "Tukar kejohanan"
+  },
+  "audience": {
+    "title": "Khalayak",
+    "subtitle": "Paparan laman awam dan pelawat mengikut waktu Malaysia.",
+    "live": "LANGSUNG",
+    "liveHint": "Dikemas kini setiap 60 saat",
+    "exportCsv": "Eksport CSV",
+    "exporting": "Mengeksport…",
+    "exportError": "Gagal mengeksport CSV. Sila cuba lagi.",
+    "freshnessNote": "Jumlah harian dikemas kini semalaman; hari ini adalah langsung.",
+    "approximateNote": "Bilangan pelawat sebelum {{date}} adalah anggaran.",
+    "presets": {
+      "today": "Hari ini",
+      "yesterday": "Semalam",
+      "last7": "7 hari",
+      "last30": "30 hari",
+      "last90": "90 hari",
+      "custom": "Tersuai"
+    },
+    "customRange": {
+      "from": "Dari",
+      "to": "Hingga",
+      "invalidOrder": "Tarikh mula mesti pada atau sebelum tarikh tamat.",
+      "tooLong": "Julat tarikh tidak boleh melebihi 366 hari.",
+      "futureDate": "Tarikh tamat tidak boleh pada masa hadapan."
+    },
+    "tournamentFilter": {
+      "label": "Kejohanan",
+      "all": "Semua halaman awam",
+      "clear": "Kosongkan penapis",
+      "topHiddenNote": "Senarai teratas disembunyikan semasa menapis satu kejohanan."
+    },
+    "kpi": {
+      "views": "Paparan",
+      "visitors": "Pelawat",
+      "visitorDays": "Hari-pelawat",
+      "visitorDaysTooltip": "Jumlah pelawat unik harian sepanjang tempoh dipilih. Pelawat yang kembali pada dua hari berbeza dikira sebagai 2 hari-pelawat.",
+      "phoneShare": "Bahagian telefon",
+      "msShare": "Bahagian Bahasa Melayu"
+    },
+    "chart": {
+      "dailyTitle": "Trafik harian",
+      "hourlyTitle": "Trafik mengikut jam (MYT)",
+      "hourlyRetentionNote": "Pecahan mengikut jam tersedia untuk 90 hari terakhir.",
+      "views": "Paparan",
+      "visitors": "Pelawat",
+      "visitorDays": "Hari-pelawat"
+    },
+    "top": {
+      "sectionTitle": "Halaman awam teratas",
+      "tournament": "Kejohanan teratas",
+      "team": "Pasukan teratas",
+      "player": "Pemain teratas",
+      "organisation": "Organisasi teratas",
+      "rank": "#",
+      "name": "Nama",
+      "views": "Paparan",
+      "visitors": "Pelawat",
+      "visitorDays": "Hari-pelawat",
+      "empty": "Tiada paparan direkodkan untuk tempoh ini."
+    },
+    "breakdowns": {
+      "sectionTitle": "Pecahan",
+      "page_type": "Jenis halaman",
+      "device": "Peranti",
+      "lang": "Bahasa",
+      "country": "Negara",
+      "referrer_host": "Perujuk",
+      "empty": "Tiada data untuk tempoh ini.",
+      "direct": "Terus / tiada",
+      "unknown": "Tidak diketahui",
+      "devices": {
+        "phone": "Telefon",
+        "tablet": "Tablet",
+        "desktop": "Komputer"
+      },
+      "langs": {
+        "en": "Bahasa Inggeris",
+        "ms": "Bahasa Melayu"
+      },
+      "pageTypes": {
+        "home": "Utama",
+        "tournaments": "Senarai kejohanan",
+        "tournament_detail": "Butiran kejohanan",
+        "match_center": "Pusat perlawanan",
+        "media_match": "Portal media perlawanan",
+        "teams": "Senarai pasukan",
+        "team_detail": "Profil pasukan",
+        "players": "Senarai pemain",
+        "player_detail": "Profil pemain",
+        "organisations": "Senarai organisasi",
+        "organisation_detail": "Profil organisasi",
+        "certificate_verify": "Pengesahan sijil",
+        "how_it_works": "Cara berfungsi",
+        "journey": "Perjalanan",
+        "partners": "Rakan kongsi",
+        "contact": "Hubungi",
+        "privacy": "Dasar privasi",
+        "terms": "Terma perkhidmatan",
+        "data_requests": "Permintaan data"
+      }
+    },
+    "empty": {
+      "title": "Belum ada data khalayak",
+      "description": "Tiada paparan halaman awam direkodkan untuk julat tarikh dan penapis dipilih."
+    },
+    "error": {
+      "title": "Gagal memuatkan data khalayak",
+      "description": "Berlaku ralat semasa memuatkan analitis pelawat. Sila cuba lagi.",
+      "retry": "Cuba lagi"
+    }
+  },
+  "stepper": {
+    "ariaLabel": "Kemajuan",
+    "compactSummary": "Langkah {{current}} daripada {{total}} · {{label}}",
+    "status": {
+      "done": "Selesai",
+      "current": "Semasa",
+      "upcoming": "Belum bermula"
+    },
+    "back": "Kembali",
+    "next": "Seterusnya",
+    "finish": "Selesai",
+    "cancel": "Batal"
+  },
+  "createTournament": {
+    "title": "Cipta kejohanan baharu",
+    "description": "Sediakan pertandingan ragbi baharu",
+    "stepperAriaLabel": "Langkah cipta kejohanan",
+    "stepAnnouncement": "Langkah {{current}} daripada {{total}}: {{label}}",
+    "steps": {
+      "basics": "Asas",
+      "format": "Format",
+      "categories": "Kategori",
+      "logistics": "Logistik",
+      "review": "Semakan"
+    },
+    "actions": {
+      "back": "Kembali",
+      "next": "Seterusnya",
+      "cancel": "Batal",
+      "create": "Cipta kejohanan",
+      "edit": "Sunting",
+      "addVenue": "Tambah lokasi",
+      "addCategory": "Tambah kategori",
+      "removeCategory": "Buang kategori",
+      "removeVenue": "Buang lokasi"
+    },
+    "sections": {
+      "basics": "Asas",
+      "format": "Format pertandingan",
+      "categories": "Kategori",
+      "logistics": "Logistik",
+      "review": "Semak butiran kejohanan",
+      "reviewHint": "Semak semua butiran di bawah sebelum mencipta kejohanan."
+    },
+    "fields": {
+      "name": "Nama kejohanan",
+      "namePlaceholder": "cth. Liga Super 2026",
+      "organiser": "Penganjur",
+      "organiserPlaceholder": "Pilih organisasi",
+      "logo": "Logo kejohanan",
+      "banner": "Imej sepanduk (lebar)",
+      "background": "Imej latar belakang",
+      "season": "Musim",
+      "seasonPlaceholder": "Pilih atau cipta musim",
+      "competitionType": "Jenis",
+      "level": "Tahap",
+      "categoryName": "Nama kategori",
+      "categoryNamePlaceholder": "cth. B16 Lelaki",
+      "gender": "Jantina",
+      "minYear": "Tahun minimum",
+      "maxYear": "Tahun maksimum",
+      "venue": "Lokasi utama / bandar tuan rumah",
+      "venuePlaceholder": "cth. Petaling Jaya, Malaysia",
+      "matchVenues": "Lokasi perlawanan kejohanan",
+      "matchVenuesHint": "Lokasi tempat perlawanan dijalankan. Nombor perlawanan (1, 2, 3...) dijejak mengikut lokasi.",
+      "matchVenueFirstPlaceholder": "cth. Padang 1 / Stadium Astaka",
+      "matchVenuePlaceholder": "cth. Padang {{number}}",
+      "startDate": "Tarikh mula",
+      "endDate": "Tarikh tamat",
+      "dates": "Tarikh",
+      "branding": "Penjenamaan",
+      "livestreamLinks": "Pautan siaran langsung"
+    },
+    "livestream": {
+      "label": "Pautan siaran langsung",
+      "labelPlaceholder": "Label (cth. Padang A)",
+      "helpText": "Dipaparkan di halaman kejohanan dan pada setiap perlawanan tanpa pautan tersendiri.",
+      "addLink": "Tambah pautan",
+      "removeLink": "Buang pautan"
+    },
+    "review": {
+      "noCategories": "Tiada kategori ditambah (penyertaan terbuka)",
+      "noBranding": "Tiada imej dimuat naik",
+      "noLivestreams": "Tiada",
+      "uploaded": "Dimuat naik"
+    },
+    "validation": {
+      "nameMin": "Nama mesti sekurang-kurangnya 3 aksara",
+      "organiserRequired": "Organisasi diperlukan",
+      "seasonRequired": "Musim diperlukan",
+      "venueRequired": "Lokasi diperlukan",
+      "startDateRequired": "Tarikh mula diperlukan",
+      "endDateRequired": "Tarikh tamat diperlukan",
+      "categoryNameRequired": "Nama kategori diperlukan"
+    },
+    "toast": {
+      "loadError": "Gagal memuatkan data yang diperlukan",
+      "createSuccess": "Kejohanan berjaya dicipta",
+      "createError": "Gagal mencipta kejohanan"
+    }
+  },
+  "tournamentSetup": {
+    "title": "Persediaan kejohanan",
+    "ariaLabel": "Kemajuan persediaan kejohanan",
+    "progress": "{{completed}} daripada {{total}} selesai",
+    "complete": "Persediaan kejohanan selesai",
+    "stepsDoneWithErrors_one": "Langkah persediaan selesai · {{count}} isu perlu dibaiki dalam Semakan persediaan",
+    "stepsDoneWithErrors_other": "Langkah persediaan selesai · {{count}} isu perlu dibaiki dalam Semakan persediaan",
+    "steps": {
+      "teams": "Pasukan",
+      "format": "Format & peringkat",
+      "matches": "Perlawanan",
+      "bracket": "Carta kalah mati",
+      "rosters": "Senarai pemain"
+    }
   }
 }
