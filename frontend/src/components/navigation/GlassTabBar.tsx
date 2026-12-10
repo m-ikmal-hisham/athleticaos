@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Icon } from '@phosphor-icons/react';
@@ -27,7 +27,15 @@ export interface GlassTabBarProps {
 }
 
 const itemBase =
-    'relative z-10 flex flex-col items-center justify-center gap-0.5 min-h-[44px] h-full px-0 text-xs font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy dark:focus-visible:ring-navy-tint active:scale-[0.96] motion-safe:transition-transform motion-safe:duration-150 select-none';
+    'relative z-10 flex flex-col items-center justify-center gap-0.5 min-h-[44px] h-full px-0 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy dark:focus-visible:ring-navy-tint active:scale-[0.96] motion-safe:transition-transform motion-safe:duration-150 select-none';
+
+const MAX_LABEL_FONT_PX = 12;
+const MIN_LABEL_FONT_PX = 10;
+const LABEL_FONT_STEP_PX = 0.5;
+// Selection lozenge sits 4px inside each slot edge; reserve 2px inner padding per side.
+const LOZENGE_INSET_PX = 4;
+const LABEL_INNER_PADDING_PX = 2;
+const SLOT_HORIZONTAL_RESERVE_PX = (LOZENGE_INSET_PX + LABEL_INNER_PADDING_PX) * 2;
 
 const activeCls = 'text-navy dark:text-navy-tint';
 const inactiveCls = 'text-black/80 dark:text-white/85 hover:text-navy dark:hover:text-navy-tint';
@@ -45,9 +53,12 @@ export function GlassTabBar({
     ariaLabel,
     className,
 }: GlassTabBarProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const resolvedAriaLabel = ariaLabel ?? t('nav.primaryNav');
     const [isMinimised, setIsMinimised] = useState(false);
+    const [truncatedKeys, setTruncatedKeys] = useState<Set<string>>(() => new Set());
+    const listRef = useRef<HTMLUListElement | null>(null);
+    const labelRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
     const lastScrollY = useRef(0);
     const scrollAnchorY = useRef(0);
     const direction = useRef<'up' | 'down'>('up');
@@ -120,6 +131,107 @@ export function GlassTabBar({
     const activeIndex = items.findIndex((item) => item.key === activeKey);
     const numItems = items.length;
     const activeItem = items.find((item) => item.key === activeKey) || items[0];
+    const labelsSignature = items.map((item) => item.label).join('\0');
+
+    // Measure labels against the lozenge width and pick one shared font size (12px -> 10px in 0.5px steps)
+    const measure = useCallback(() => {
+        const listEl = listRef.current;
+        if (!listEl || numItems === 0) return;
+
+        const listWidth = listEl.clientWidth;
+        if (listWidth <= 0) return;
+
+        const slotWidth = listWidth / numItems;
+        const availableWidth = Math.max(0, slotWidth - SLOT_HORIZONTAL_RESERVE_PX);
+
+        const spans = Array.from(labelRefs.current.entries());
+        if (spans.length === 0) return;
+
+        let chosenSize = MIN_LABEL_FONT_PX;
+        let nextTruncated = new Set<string>();
+
+        for (
+            let size = MAX_LABEL_FONT_PX;
+            size >= MIN_LABEL_FONT_PX - 0.001;
+            size = Math.round((size - LABEL_FONT_STEP_PX) * 10) / 10
+        ) {
+            listEl.style.setProperty('--tab-label-size', `${size}px`);
+
+            const overflowing = new Set<string>();
+            for (const [key, span] of spans) {
+                if (span.scrollWidth > span.clientWidth || span.scrollWidth > availableWidth) {
+                    overflowing.add(key);
+                }
+            }
+
+            if (overflowing.size === 0) {
+                chosenSize = size;
+                nextTruncated = overflowing;
+                break;
+            }
+
+            if (size <= MIN_LABEL_FONT_PX + 0.001) {
+                chosenSize = MIN_LABEL_FONT_PX;
+                nextTruncated = overflowing;
+            }
+        }
+
+        listEl.style.setProperty('--tab-label-size', `${chosenSize}px`);
+
+        setTruncatedKeys((prev) => {
+            if (prev.size === nextTruncated.size) {
+                let identical = true;
+                for (const key of prev) {
+                    if (!nextTruncated.has(key)) {
+                        identical = false;
+                        break;
+                    }
+                }
+                if (identical) return prev;
+            }
+            return nextTruncated;
+        });
+    }, [numItems]);
+
+    // Compute before paint and re-measure on list resize, language/label changes, and webfont load
+    useLayoutEffect(() => {
+        let cancelled = false;
+        const runMeasure = () => {
+            if (!cancelled) {
+                measure();
+            }
+        };
+
+        void labelsSignature;
+        void i18n.language;
+        runMeasure();
+
+        const listEl = listRef.current;
+        let resizeObserver: ResizeObserver | null = null;
+        if (listEl && typeof ResizeObserver !== 'undefined') {
+            resizeObserver = new ResizeObserver(runMeasure);
+            resizeObserver.observe(listEl);
+        }
+
+        const fontSet = typeof document !== 'undefined' ? document.fonts : undefined;
+        if (fontSet) {
+            void fontSet.ready.then(runMeasure);
+            fontSet.addEventListener('loadingdone', runMeasure);
+        }
+
+        return () => {
+            cancelled = true;
+            resizeObserver?.disconnect();
+            fontSet?.removeEventListener('loadingdone', runMeasure);
+        };
+    }, [measure, labelsSignature, i18n.language]);
+
+    // CSS scale transforms do not fire ResizeObserver; re-measure when expanding from minimised state
+    useLayoutEffect(() => {
+        if (!isMinimised) {
+            measure();
+        }
+    }, [isMinimised, measure]);
 
     // Handle tapping active button while minimised
     const handleMinimisedTap = (e: React.MouseEvent) => {
@@ -202,9 +314,13 @@ export function GlassTabBar({
                     />
 
                     {/* Nav Items List */}
-                    <ul className="flex items-stretch h-full w-full m-0 p-0 list-none">
+                    <ul
+                        ref={listRef}
+                        className="flex items-stretch h-full w-full m-0 p-0 list-none"
+                    >
                         {items.map((item) => {
                             const isActive = item.key === activeKey;
+                            const isTruncated = truncatedKeys.has(item.key);
 
                             const itemContent = (
                                 <>
@@ -217,7 +333,20 @@ export function GlassTabBar({
                                             aria-hidden="true"
                                         />
                                     ) : null}
-                                    <span className="truncate max-w-full leading-tight px-0.5">
+                                    <span
+                                        ref={(el) => {
+                                            if (el) {
+                                                labelRefs.current.set(item.key, el);
+                                            } else {
+                                                labelRefs.current.delete(item.key);
+                                            }
+                                        }}
+                                        className="block truncate leading-tight tracking-tight"
+                                        style={{
+                                            maxWidth: `calc(100% - ${SLOT_HORIZONTAL_RESERVE_PX}px)`,
+                                            fontSize: 'var(--tab-label-size, 12px)',
+                                        }}
+                                    >
                                         {item.label}
                                     </span>
                                 </>
@@ -234,6 +363,8 @@ export function GlassTabBar({
                                             to={item.to}
                                             data-tour={item.dataTour}
                                             aria-current={isActive ? 'page' : undefined}
+                                            aria-label={isTruncated ? item.label : undefined}
+                                            title={isTruncated ? item.label : undefined}
                                             onClick={item.onClick}
                                             tabIndex={isMinimised ? -1 : 0}
                                             className={clsx(
@@ -251,6 +382,8 @@ export function GlassTabBar({
                                             onClick={item.onClick}
                                             aria-haspopup={item.ariaHasPopup}
                                             aria-expanded={item.ariaExpanded}
+                                            aria-label={isTruncated ? item.label : undefined}
+                                            title={isTruncated ? item.label : undefined}
                                             tabIndex={isMinimised ? -1 : 0}
                                             className={clsx(
                                                 itemBase,
