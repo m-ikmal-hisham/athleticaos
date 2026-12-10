@@ -97,6 +97,7 @@ const DisciplineTrends = lazyNamed(() => import('@/pages/admin/federation/Discip
 const TeamAnalyticsDashboard = lazyNamed(() => import('@/pages/admin/analytics/TeamAnalyticsDashboard'), 'TeamAnalyticsDashboard');
 const DisciplineImpactAnalysis = lazyNamed(() => import('@/pages/admin/analytics/DisciplineImpactAnalysis'), 'DisciplineImpactAnalysis');
 const SeasonSummaryReport = lazyNamed(() => import('@/pages/admin/analytics/SeasonSummaryReport'), 'SeasonSummaryReport');
+const AudienceDashboard = lazy(() => import('@/pages/admin/analytics/AudienceDashboard'));
 const SponsorPackages = lazyNamed(() => import('@/pages/admin/monetization/SponsorPackages'), 'SponsorPackages');
 const SubscriptionManagement = lazyNamed(() => import('@/pages/admin/monetization/SubscriptionManagement'), 'SubscriptionManagement');
 
@@ -553,6 +554,16 @@ export const router = createBrowserRouter([
                     <FeatureRoute feature="analytics">
                         <AuthGuard requiredRoles={['ROLE_SUPER_ADMIN', 'ROLE_ORG_ADMIN']}>
                             <SeasonSummaryReport />
+                        </AuthGuard>
+                    </FeatureRoute>
+                ),
+            },
+            {
+                path: 'audience',
+                element: (
+                    <FeatureRoute feature="visitorAnalytics">
+                        <AuthGuard requiredRoles={['ROLE_SUPER_ADMIN']}>
+                            <AudienceDashboard />
                         </AuthGuard>
                     </FeatureRoute>
                 ),

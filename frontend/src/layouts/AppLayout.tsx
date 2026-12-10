@@ -42,6 +42,7 @@ function getAdminPageTitle(pathname: string, t: (key: string) => string): string
     if (pathname.startsWith('/dashboard/federation')) return t('topBar.federation');
     if (pathname.startsWith('/dashboard/operations')) return t('topBar.operations');
     if (pathname.startsWith('/dashboard/analytics')) return t('topBar.analytics');
+    if (pathname.startsWith('/dashboard/audience')) return t('topBar.audience');
     if (pathname.startsWith('/dashboard/monetization')) return t('topBar.monetization');
     if (import.meta.env.VITE_ENV !== 'production' && pathname.startsWith('/dashboard/ui-kit')) {
         return 'UI Kit';
