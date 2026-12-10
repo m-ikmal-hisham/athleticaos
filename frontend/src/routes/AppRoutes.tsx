@@ -57,6 +57,10 @@ const TournamentRosters = lazy(() => import('@/pages/dashboard/TournamentRosters
 const DashboardTournamentDetail = lazy(() => import('@/pages/dashboard/TournamentDetail'));
 const PeopleDirectory = lazy(() => import('@/pages/dashboard/PeopleDirectory'));
 const You = lazy(() => import('@/pages/dashboard/You'));
+const UiKit =
+    import.meta.env.VITE_ENV !== 'production'
+        ? lazy(() => import('@/pages/dashboard/UiKit'))
+        : null;
 
 // ─── Dashboard Sub-pages ────────────────────────────────────────────
 const CreateUser = lazyNamed(() => import('@/pages/dashboard/users/CreateUser'), 'CreateUser');
@@ -574,6 +578,14 @@ export const router = createBrowserRouter([
                     </FeatureRoute>
                 ),
             },
+            ...(import.meta.env.VITE_ENV !== 'production' && UiKit
+                ? [
+                      {
+                          path: 'ui-kit',
+                          element: <UiKit />,
+                      },
+                  ]
+                : []),
         ],
     },
     {
