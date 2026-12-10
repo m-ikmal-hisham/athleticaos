@@ -14,6 +14,7 @@ export interface GlassTabBarItem {
     ariaCurrent?: 'page' | 'step' | 'location' | 'date' | 'time' | boolean;
     ariaHasPopup?: 'dialog' | 'menu' | boolean;
     ariaExpanded?: boolean;
+    dataTour?: string;
 }
 
 export interface GlassTabBarProps {
@@ -231,6 +232,7 @@ export function GlassTabBar({
                                     {item.to ? (
                                         <Link
                                             to={item.to}
+                                            data-tour={item.dataTour}
                                             aria-current={isActive ? 'page' : undefined}
                                             onClick={item.onClick}
                                             tabIndex={isMinimised ? -1 : 0}
@@ -245,6 +247,7 @@ export function GlassTabBar({
                                     ) : (
                                         <button
                                             type="button"
+                                            data-tour={item.dataTour}
                                             onClick={item.onClick}
                                             aria-haspopup={item.ariaHasPopup}
                                             aria-expanded={item.ariaExpanded}

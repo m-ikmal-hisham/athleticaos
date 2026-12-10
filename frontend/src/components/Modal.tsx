@@ -1,4 +1,4 @@
-import { Fragment, ReactNode, useEffect } from 'react';
+import { Fragment, ReactNode, useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from '@phosphor-icons/react';
 import { clsx } from 'clsx';
@@ -8,11 +8,13 @@ interface ModalProps {
     isOpen: boolean;
     onClose: () => void;
     title?: string;
+    ariaLabel?: string;
     children: ReactNode;
     size?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
-export const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) => {
+export const Modal = ({ isOpen, onClose, title, ariaLabel, children, size = 'md' }: ModalProps) => {
+    const titleId = useId();
     // Overlay counter only follows open/close. Keeping it out of the onClose effect matters:
     // callers often pass an inline onClose, and a store write on every re-render loops forever.
     useEffect(() => {
@@ -60,6 +62,10 @@ export const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalPr
                 className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
             >
                 <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby={title ? titleId : undefined}
+                    aria-label={!title ? ariaLabel : undefined}
                     onClick={(e) => e.stopPropagation()}
                     className={clsx(
                         'w-full animate-scale-in my-8 p-0 max-h-[90vh] overflow-y-auto bg-surface-card border border-line-subtle rounded-[20px] shadow-lg text-content-primary',
@@ -69,7 +75,7 @@ export const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalPr
                     {/* Header */}
                     {title && (
                         <div className="flex items-center justify-between p-6 border-b border-line-subtle">
-                            <h2 className="text-xl font-semibold text-black dark:text-white">{title}</h2>
+                            <h2 id={titleId} className="text-xl font-semibold text-black dark:text-white">{title}</h2>
                             <button
                                 type="button"
                                 onClick={onClose}

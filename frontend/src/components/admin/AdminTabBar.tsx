@@ -12,6 +12,7 @@ import { clsx } from 'clsx';
 import { useAuthStore } from '@/store/auth.store';
 import { useUIStore } from '@/store/ui.store';
 import { GlassTabBar, GlassTabBarItem } from '@/components/navigation/GlassTabBar';
+import { TOUR_ANCHORS } from '@/config/tourAnchors';
 import { AdminTournamentAccessory } from './AdminTournamentAccessory';
 import { TournamentSwitcher } from './TournamentSwitcher';
 
@@ -99,7 +100,7 @@ export function AdminTabBar() {
         activeKey = 'you';
     }
 
-    const items: GlassTabBarItem[] = isSuperOrOrgAdmin
+    const baseItems: GlassTabBarItem[] = isSuperOrOrgAdmin
         ? [
               {
                   key: 'home',
@@ -164,6 +165,11 @@ export function AdminTabBar() {
                   renderIcon: (active) => <UserAvatarIcon active={active} />,
               },
           ];
+
+    const items: GlassTabBarItem[] = baseItems.map((item) => ({
+        ...item,
+        dataTour: TOUR_ANCHORS.tab(item.key),
+    }));
 
     return (
         <>

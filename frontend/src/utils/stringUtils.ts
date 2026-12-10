@@ -36,6 +36,37 @@ export const formatRoleName = (role: string): string => {
     }
 };
 
+const ROLE_PRECEDENCE = [
+    'SUPER_ADMIN',
+    'ORG_ADMIN',
+    'CLUB_ADMIN',
+    'TEAM_MANAGER',
+    'COACH',
+    'PLAYER',
+] as const;
+
+/**
+ * Picks the highest-precedence role from a user's roles array.
+ * Strips an optional `ROLE_` prefix before matching.
+ */
+export const getPrimaryRole = (roles?: string[]): string | null => {
+    if (!roles || roles.length === 0) return null;
+
+    const normalised = roles
+        .filter((role): role is string => Boolean(role))
+        .map((role) => role.replace(/^ROLE_/, ''));
+
+    if (normalised.length === 0) return null;
+
+    for (const candidate of ROLE_PRECEDENCE) {
+        if (normalised.includes(candidate)) {
+            return candidate;
+        }
+    }
+
+    return normalised[0];
+};
+
 export const slugify = (text: string): string => {
     return text
         .toString()
