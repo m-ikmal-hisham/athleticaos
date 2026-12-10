@@ -196,5 +196,121 @@
       "description": "Berlaku ralat semasa memuatkan analitis pelawat. Sila cuba lagi.",
       "retry": "Cuba lagi"
     }
+  },
+  "stepper": {
+    "ariaLabel": "Kemajuan",
+    "compactSummary": "Langkah {{current}} daripada {{total}} · {{label}}",
+    "status": {
+      "done": "Selesai",
+      "current": "Semasa",
+      "upcoming": "Belum bermula"
+    },
+    "back": "Kembali",
+    "next": "Seterusnya",
+    "finish": "Selesai",
+    "cancel": "Batal"
+  },
+  "createTournament": {
+    "title": "Cipta kejohanan baharu",
+    "description": "Sediakan pertandingan ragbi baharu",
+    "stepperAriaLabel": "Langkah cipta kejohanan",
+    "stepAnnouncement": "Langkah {{current}} daripada {{total}}: {{label}}",
+    "steps": {
+      "basics": "Asas",
+      "format": "Format",
+      "categories": "Kategori",
+      "logistics": "Logistik",
+      "review": "Semakan"
+    },
+    "actions": {
+      "back": "Kembali",
+      "next": "Seterusnya",
+      "cancel": "Batal",
+      "create": "Cipta kejohanan",
+      "edit": "Sunting",
+      "addVenue": "Tambah lokasi",
+      "addCategory": "Tambah kategori",
+      "removeCategory": "Buang kategori",
+      "removeVenue": "Buang lokasi"
+    },
+    "sections": {
+      "basics": "Asas",
+      "format": "Format pertandingan",
+      "categories": "Kategori",
+      "logistics": "Logistik",
+      "review": "Semak butiran kejohanan",
+      "reviewHint": "Semak semua butiran di bawah sebelum mencipta kejohanan."
+    },
+    "fields": {
+      "name": "Nama kejohanan",
+      "namePlaceholder": "cth. Liga Super 2026",
+      "organiser": "Penganjur",
+      "organiserPlaceholder": "Pilih organisasi",
+      "logo": "Logo kejohanan",
+      "banner": "Imej sepanduk (lebar)",
+      "background": "Imej latar belakang",
+      "season": "Musim",
+      "seasonPlaceholder": "Pilih atau cipta musim",
+      "competitionType": "Jenis",
+      "level": "Tahap",
+      "categoryName": "Nama kategori",
+      "categoryNamePlaceholder": "cth. B16 Lelaki",
+      "gender": "Jantina",
+      "minYear": "Tahun minimum",
+      "maxYear": "Tahun maksimum",
+      "venue": "Lokasi utama / bandar tuan rumah",
+      "venuePlaceholder": "cth. Petaling Jaya, Malaysia",
+      "matchVenues": "Lokasi perlawanan kejohanan",
+      "matchVenuesHint": "Lokasi tempat perlawanan dijalankan. Nombor perlawanan (1, 2, 3...) dijejak mengikut lokasi.",
+      "matchVenueFirstPlaceholder": "cth. Padang 1 / Stadium Astaka",
+      "matchVenuePlaceholder": "cth. Padang {{number}}",
+      "startDate": "Tarikh mula",
+      "endDate": "Tarikh tamat",
+      "dates": "Tarikh",
+      "branding": "Penjenamaan",
+      "livestreamLinks": "Pautan siaran langsung"
+    },
+    "livestream": {
+      "label": "Pautan siaran langsung",
+      "labelPlaceholder": "Label (cth. Padang A)",
+      "helpText": "Dipaparkan di halaman kejohanan dan pada setiap perlawanan tanpa pautan tersendiri.",
+      "addLink": "Tambah pautan",
+      "removeLink": "Buang pautan"
+    },
+    "review": {
+      "noCategories": "Tiada kategori ditambah (penyertaan terbuka)",
+      "noBranding": "Tiada imej dimuat naik",
+      "noLivestreams": "Tiada",
+      "uploaded": "Dimuat naik"
+    },
+    "validation": {
+      "nameMin": "Nama mesti sekurang-kurangnya 3 aksara",
+      "organiserRequired": "Organisasi diperlukan",
+      "seasonRequired": "Musim diperlukan",
+      "venueRequired": "Lokasi diperlukan",
+      "startDateRequired": "Tarikh mula diperlukan",
+      "endDateRequired": "Tarikh tamat diperlukan",
+      "categoryNameRequired": "Nama kategori diperlukan"
+    },
+    "toast": {
+      "loadError": "Gagal memuatkan data yang diperlukan",
+      "createSuccess": "Kejohanan berjaya dicipta",
+      "createError": "Gagal mencipta kejohanan"
+    }
+  },
+  "tournamentSetup": {
+    "title": "Persediaan kejohanan",
+    "ariaLabel": "Kemajuan persediaan kejohanan",
+    "progress": "{{completed}} daripada {{total}} selesai",
+    "complete": "Persediaan kejohanan selesai",
+    "stepsDoneWithErrors_one": "Langkah persediaan selesai · {{count}} isu perlu dibaiki dalam Semakan persediaan",
+    "stepsDoneWithErrors_other": "Langkah persediaan selesai · {{count}} isu perlu dibaiki dalam Semakan persediaan",
+    "steps": {
+      "teams": "Pasukan",
+      "format": "Format & peringkat",
+      "matches": "Perlawanan",
+      "bracket": "Carta kalah mati",
+      "rosters": "Senarai pemain"
+    }
   }
 }

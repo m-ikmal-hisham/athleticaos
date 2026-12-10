@@ -120,6 +120,7 @@
     "NATIONAL": "National",
     "STATE": "State",
     "DISTRICT": "District",
+    "DIVISION": "Division",
     "CLUB": "Club",
     "SCHOOL": "School",
     "INTERNATIONAL": "International"
