@@ -82,7 +82,9 @@ export const AppLayout = () => {
     const [showProfilePopup, setShowProfilePopup] = useState(false);
     const [switcherOpen, setSwitcherOpen] = useState(false);
     const [quickSearchOpen, setQuickSearchOpen] = useState(false);
+    const [topChrome, setTopChrome] = useState('0px');
     const searchTriggerRef = useRef<HTMLButtonElement>(null);
+    const mobileHeaderRef = useRef<HTMLElement>(null);
 
     const location = useLocation();
     const { user, checkTokenValidity } = useAuthStore();
@@ -203,6 +205,34 @@ export const AppLayout = () => {
         ? 'calc(140px + max(12px, env(safe-area-inset-bottom, 0px)))'
         : 'calc(80px + max(12px, env(safe-area-inset-bottom, 0px)))';
 
+    // Measure the mobile/tablet sticky header (incl. safe area; 0px at >= lg where lg:hidden applies)
+    // and sync --admin-top-chrome onto document.body like --admin-bottom-chrome.
+    useEffect(() => {
+        const header = mobileHeaderRef.current;
+        if (!header) return;
+
+        const update = () => {
+            const height = Math.round(header.getBoundingClientRect().height);
+            setTopChrome(`${height}px`);
+        };
+        update();
+
+        if (typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(update);
+        observer.observe(header);
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
+        document.body.style.setProperty('--admin-top-chrome', topChrome);
+    }, [topChrome]);
+
+    useEffect(() => {
+        return () => {
+            document.body.style.removeProperty('--admin-top-chrome');
+        };
+    }, []);
+
     // Sync --admin-bottom-chrome onto document.body so portalled overlays can read it;
     // remove on unmount so it never leaks onto public pages.
     useEffect(() => {
@@ -221,7 +251,12 @@ export const AppLayout = () => {
         <TourProvider>
             <div
                 className="min-h-screen flex flex-col pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
-                style={{ '--admin-bottom-chrome': bottomChrome } as React.CSSProperties}
+                style={
+                    {
+                        '--admin-top-chrome': topChrome,
+                        '--admin-bottom-chrome': bottomChrome,
+                    } as React.CSSProperties
+                }
             >
             <AdminBrandBackground />
             <AdminParticlesLayer checkBusyRoutes />
@@ -252,7 +287,10 @@ export const AppLayout = () => {
                     isCollapsed ? "lg:ml-[100px]" : "lg:ml-[260px]"
                 )}>
                     {/* Topbar - Mobile / Tablet Only (< lg) */}
-                    <header className="sticky top-0 z-30 lg-bar lg-fixed border-x-0 border-t-0 pt-[env(safe-area-inset-top,0px)] lg:hidden rounded-none">
+                    <header
+                        ref={mobileHeaderRef}
+                        className="sticky top-0 z-30 lg-bar lg-fixed border-x-0 border-t-0 pt-[env(safe-area-inset-top,0px)] lg:hidden rounded-none"
+                    >
                         <div className="flex items-center gap-3 px-4 py-3 min-w-0">
                             <Link to="/dashboard" aria-label={SITE_NAME} className="shrink-0 flex items-center">
                                 <img
@@ -268,7 +306,7 @@ export const AppLayout = () => {
                     </header>
 
                     {/* Page Content Container */}
-                    <main className="flex-1 p-4 lg:p-8 overflow-y-auto relative w-full overflow-x-hidden pb-[var(--admin-bottom-chrome)] lg:pb-8">
+                    <main className="flex-1 p-4 lg:p-8 relative w-full overflow-x-clip pb-[var(--admin-bottom-chrome)] lg:pb-8">
                         <div className="max-w-7xl mx-auto w-full">
                             <Suspense fallback={<PageLoader />}>
                                 <Outlet />

@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatCompetitionType, formatTournamentLevel, formatGender, formatTournamentStatus } from '@/utils/formatters';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { CalendarBlank, MapPin, Trophy, Users, Gear, Play, ListNumbers, TreeStructure, Certificate, type Icon } from '@phosphor-icons/react';
-import { tournamentService } from '@/services/tournamentService';
-import { Tournament, TournamentStatus } from '@/types';
+import { tournamentService, type TournamentReadinessResponse } from '@/services/tournamentService';
+import { Tournament, TournamentStatus, Team } from '@/types';
 import { Button } from '@/components/Button';
 import { GlassCard } from '@/components/GlassCard';
 import { Badge } from '@/components/Badge';
@@ -24,6 +24,7 @@ import { ConfirmModal } from '@/components/ConfirmModal';
 import { deleteTournament } from '@/api/tournaments.api';
 import TournamentRosters from './TournamentRosters';
 import { TournamentReadinessCard } from '@/components/content/TournamentReadinessCard';
+import { TournamentSetupCard } from '@/components/content/TournamentSetupCard';
 import { ShareButton } from '@/components/common/ShareButton';
 import { WatchLiveLinks } from '@/components/public/WatchLiveLinks';
 import { TOUR_ANCHORS } from '@/config/tourAnchors';
@@ -52,7 +53,16 @@ export default function TournamentDetail() {
     }, [activeTab]);
     const [standings, setStandings] = useState<StandingsResponse[]>([]);
     const [bracket, setBracket] = useState<BracketViewResponse | null>(null);
+    const [setupTeams, setSetupTeams] = useState<Team[] | null>(null);
+    const [setupLoaded, setSetupLoaded] = useState(false);
+    const [readiness, setReadiness] = useState<TournamentReadinessResponse | null>(null);
+    const [readinessSettled, setReadinessSettled] = useState(false);
     const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+
+    const handleReadinessLoaded = useCallback((data: TournamentReadinessResponse | null) => {
+        setReadiness(data);
+        setReadinessSettled(true);
+    }, []);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [confirmModal, setConfirmModal] = useState({
@@ -95,6 +105,59 @@ export default function TournamentDetail() {
             console.error('Failed to load bracket', err);
         }
     };
+
+    const isSuperAdmin = Boolean(user?.roles?.includes('ROLE_SUPER_ADMIN'));
+    const canManageTournament = isSuperAdmin || tournament?.accessLevel === 'MANAGE';
+    const tournamentId = tournament?.id;
+    const hasCategories = (tournament?.categories?.length ?? 0) > 0;
+    const isOverview = activeTab === 'overview';
+
+    // Reset setup state when navigating to a different tournament
+    useEffect(() => {
+        setSetupTeams(null);
+        setSetupLoaded(false);
+        setReadiness(null);
+        setReadinessSettled(false);
+    }, [id]);
+
+    // Load setup data (at most one /bracket and, when categories exist, one /teams) once per Overview visit
+    useEffect(() => {
+        if (!tournamentId || !canManageTournament || !isOverview) return;
+
+        let cancelled = false;
+        const loadSetupData = async () => {
+            try {
+                const [bracketData, teamsData] = await Promise.all([
+                    tournamentService.getBracket(tournamentId).catch((err) => {
+                        console.error('Failed to load bracket for setup progress', err);
+                        return null;
+                    }),
+                    hasCategories
+                        ? tournamentService.getTeams(tournamentId).catch((err) => {
+                              console.error('Failed to load teams for setup progress', err);
+                              return null;
+                          })
+                        : Promise.resolve(null),
+                ]);
+                if (cancelled) return;
+                if (bracketData) {
+                    setBracket(bracketData);
+                }
+                if (hasCategories) {
+                    setSetupTeams(teamsData);
+                }
+            } finally {
+                if (!cancelled) {
+                    setSetupLoaded(true);
+                }
+            }
+        };
+
+        loadSetupData();
+        return () => {
+            cancelled = true;
+        };
+    }, [tournamentId, canManageTournament, isOverview, hasCategories]);
 
     useEffect(() => {
         if (activeTab === 'standings') {
@@ -188,9 +251,6 @@ export default function TournamentDetail() {
         setActiveTab(tabId);
         navigate(`?tab=${tabId}`, { replace: true, preventScrollReset: true });
     };
-
-    const isSuperAdmin = Boolean(user?.roles?.includes('ROLE_SUPER_ADMIN'));
-    const canManageTournament = isSuperAdmin || tournament?.accessLevel === 'MANAGE';
 
     const tabs: { id: string; label: string; shortLabel?: string; icon: Icon }[] = [
         { id: 'overview', label: 'Overview', icon: Trophy },
@@ -314,7 +374,7 @@ export default function TournamentDetail() {
             <nav
                 ref={tabBarRef}
                 aria-label="Tabs"
-                className="lg-bar lg:hidden sticky top-0 z-20 flex overflow-x-auto gap-1 p-1.5 rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="lg-bar lg:hidden sticky top-[calc(var(--admin-top-chrome,0px)+0.5rem)] z-20 flex overflow-x-auto gap-1 p-1.5 rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
                 {tabs.map((tab) => {
                     const Icon = tab.icon;
@@ -366,7 +426,23 @@ export default function TournamentDetail() {
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         {/* Overview Content */}
                         <div className="lg:col-span-2 space-y-6">
-                            {canManageTournament && <TournamentReadinessCard tournamentId={tournament.id} />}
+                            {canManageTournament && (
+                                <TournamentSetupCard
+                                    tournament={tournament}
+                                    stats={stats}
+                                    bracket={bracket}
+                                    teams={setupTeams}
+                                    readiness={readiness}
+                                    setupLoaded={setupLoaded && readinessSettled}
+                                    onSelectTab={selectTab}
+                                />
+                            )}
+                            {canManageTournament && (
+                                <TournamentReadinessCard
+                                    tournamentId={tournament.id}
+                                    onReadinessLoaded={handleReadinessLoaded}
+                                />
+                            )}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <GlassCard className="p-6 flex flex-col items-center justify-center text-center">
                                     <div className="w-12 h-12 rounded-full bg-primary-500/20 text-primary-400 flex items-center justify-center mb-4">

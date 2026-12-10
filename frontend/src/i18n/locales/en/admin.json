@@ -196,5 +196,121 @@
       "description": "There was a problem loading visitor analytics. Please try again.",
       "retry": "Retry"
     }
+  },
+  "stepper": {
+    "ariaLabel": "Progress",
+    "compactSummary": "Step {{current}} of {{total}} · {{label}}",
+    "status": {
+      "done": "Completed",
+      "current": "Current",
+      "upcoming": "Not started"
+    },
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "cancel": "Cancel"
+  },
+  "createTournament": {
+    "title": "Create new tournament",
+    "description": "Set up a new rugby competition",
+    "stepperAriaLabel": "Create tournament steps",
+    "stepAnnouncement": "Step {{current}} of {{total}}: {{label}}",
+    "steps": {
+      "basics": "Basics",
+      "format": "Format",
+      "categories": "Categories",
+      "logistics": "Logistics",
+      "review": "Review"
+    },
+    "actions": {
+      "back": "Back",
+      "next": "Next",
+      "cancel": "Cancel",
+      "create": "Create tournament",
+      "edit": "Edit",
+      "addVenue": "Add venue",
+      "addCategory": "Add category",
+      "removeCategory": "Remove category",
+      "removeVenue": "Remove venue"
+    },
+    "sections": {
+      "basics": "Basics",
+      "format": "Competition format",
+      "categories": "Categories",
+      "logistics": "Logistics",
+      "review": "Review tournament details",
+      "reviewHint": "Check everything below before creating the tournament."
+    },
+    "fields": {
+      "name": "Tournament name",
+      "namePlaceholder": "e.g. Super League 2026",
+      "organiser": "Organiser",
+      "organiserPlaceholder": "Select organisation",
+      "logo": "Tournament logo",
+      "banner": "Banner image (wide)",
+      "background": "Background image",
+      "season": "Season",
+      "seasonPlaceholder": "Select or create season",
+      "competitionType": "Type",
+      "level": "Level",
+      "categoryName": "Category name",
+      "categoryNamePlaceholder": "e.g. U16 Boys",
+      "gender": "Gender",
+      "minYear": "Min year",
+      "maxYear": "Max year",
+      "venue": "Headline location / host city",
+      "venuePlaceholder": "e.g. Petaling Jaya, Malaysia",
+      "matchVenues": "Tournament match venues",
+      "matchVenuesHint": "Venues where matches are played. Match numbers (1, 2, 3...) are tracked per venue.",
+      "matchVenueFirstPlaceholder": "e.g. Field 1 / Stadium Astaka",
+      "matchVenuePlaceholder": "e.g. Field {{number}}",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "dates": "Dates",
+      "branding": "Branding",
+      "livestreamLinks": "Livestream links"
+    },
+    "livestream": {
+      "label": "Livestream links",
+      "labelPlaceholder": "Label (e.g. Pitch A)",
+      "helpText": "Shown on the tournament page and on every match without its own link.",
+      "addLink": "Add link",
+      "removeLink": "Remove link"
+    },
+    "review": {
+      "noCategories": "No categories added (open entry)",
+      "noBranding": "No images uploaded",
+      "noLivestreams": "None",
+      "uploaded": "Uploaded"
+    },
+    "validation": {
+      "nameMin": "Name must be at least 3 characters",
+      "organiserRequired": "Organisation is required",
+      "seasonRequired": "Season is required",
+      "venueRequired": "Venue is required",
+      "startDateRequired": "Start date is required",
+      "endDateRequired": "End date is required",
+      "categoryNameRequired": "Category name is required"
+    },
+    "toast": {
+      "loadError": "Failed to load required data",
+      "createSuccess": "Tournament created successfully",
+      "createError": "Failed to create tournament"
+    }
+  },
+  "tournamentSetup": {
+    "title": "Tournament setup",
+    "ariaLabel": "Tournament setup progress",
+    "progress": "{{completed}} of {{total}} complete",
+    "complete": "Tournament setup complete",
+    "stepsDoneWithErrors_one": "Setup steps done · {{count}} issue to fix in Setup check",
+    "stepsDoneWithErrors_other": "Setup steps done · {{count}} issues to fix in Setup check",
+    "steps": {
+      "teams": "Teams",
+      "format": "Format & stages",
+      "matches": "Matches",
+      "bracket": "Bracket",
+      "rosters": "Rosters"
+    }
   }
 }

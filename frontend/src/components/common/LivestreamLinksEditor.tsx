@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Plus, Trash } from '@phosphor-icons/react';
 import type { LivestreamLink } from '@/types';
 
@@ -15,6 +16,7 @@ interface LivestreamLinksEditorProps {
  * ("Pitch A", "Day 2") so viewers can tell them apart. Rows left without a url are dropped on save.
  */
 export const LivestreamLinksEditor = ({ value, onChange, error }: LivestreamLinksEditorProps) => {
+    const { t } = useTranslation('admin');
     const links = value.length > 0 ? value : [{ label: '', url: '' }];
 
     const update = (index: number, patch: Partial<LivestreamLink>) =>
@@ -22,12 +24,16 @@ export const LivestreamLinksEditor = ({ value, onChange, error }: LivestreamLink
 
     return (
         <div className="space-y-2">
-            <label className="block text-sm font-medium text-muted-foreground">Livestream links</label>
+            <label className="block text-sm font-medium text-muted-foreground">
+                {t('createTournament.livestream.label', { defaultValue: 'Livestream links' })}
+            </label>
             {links.map((link, index) => (
                 <div key={index} className="flex flex-col sm:flex-row gap-2">
                     <input
                         className="input-base sm:w-44"
-                        placeholder="Label (e.g. Pitch A)"
+                        placeholder={t('createTournament.livestream.labelPlaceholder', {
+                            defaultValue: 'Label (e.g. Pitch A)',
+                        })}
                         value={link.label ?? ''}
                         maxLength={60}
                         onChange={e => update(index, { label: e.target.value })}
@@ -44,7 +50,9 @@ export const LivestreamLinksEditor = ({ value, onChange, error }: LivestreamLink
                             type="button"
                             onClick={() => onChange(links.filter((_, i) => i !== index))}
                             className="shrink-0 px-3 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition-colors"
-                            aria-label="Remove link"
+                            aria-label={t('createTournament.livestream.removeLink', {
+                                defaultValue: 'Remove link',
+                            })}
                         >
                             <Trash className="w-4 h-4" />
                         </button>
@@ -54,7 +62,10 @@ export const LivestreamLinksEditor = ({ value, onChange, error }: LivestreamLink
             {error && <p className="text-sm text-red-400">{error}</p>}
             <div className="flex items-center justify-between gap-2">
                 <p className="text-xs text-slate-400">
-                    Shown on the tournament page and on every match without its own link.
+                    {t('createTournament.livestream.helpText', {
+                        defaultValue:
+                            'Shown on the tournament page and on every match without its own link.',
+                    })}
                 </p>
                 {links.length < MAX_LINKS && (
                     <button
@@ -62,7 +73,8 @@ export const LivestreamLinksEditor = ({ value, onChange, error }: LivestreamLink
                         onClick={() => onChange([...links, { label: '', url: '' }])}
                         className="shrink-0 inline-flex items-center gap-1 text-sm font-medium text-navy dark:text-navy-tint hover:text-navy dark:hover:text-navy-tint"
                     >
-                        <Plus className="w-4 h-4" /> Add link
+                        <Plus className="w-4 h-4" />{' '}
+                        {t('createTournament.livestream.addLink', { defaultValue: 'Add link' })}
                     </button>
                 )}
             </div>
