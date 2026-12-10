@@ -232,5 +232,12 @@
     "category": "Kategori",
     "state": "Negeri",
     "position": "Posisi"
+  },
+  "visitorTour": {
+    "chipRegion": "Panduan ringkas laman",
+    "chipPrompt": "Baru di sini? Ikuti panduan 30 saat",
+    "chipStart": "Mula",
+    "chipDismiss": "Tutup",
+    "takeTour": "Ikuti panduan"
   }
 }

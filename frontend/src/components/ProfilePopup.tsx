@@ -21,7 +21,8 @@ interface ProfilePopupProps {
 }
 
 export const ProfilePopup = ({ isOpen, onClose }: ProfilePopupProps) => {
-    const { t: tTours } = useTranslation('tours');
+    const { i18n } = useTranslation();
+    const tTours = i18n.getFixedT('en', 'tours');
     const { user, logout } = useAuthStore();
     const navigate = useNavigate();
     const [signingOut, setSigningOut] = useState(false);

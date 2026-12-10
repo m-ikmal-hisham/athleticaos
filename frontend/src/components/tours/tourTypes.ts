@@ -13,23 +13,30 @@ export interface TourRuntimeContext {
     canManageTournament: boolean;
 }
 
-export interface TourStep {
+/** Audience-neutral step shape shared by the admin and visitor tours. */
+export interface BaseTourStep<TCtx> {
     id: string;
     anchor?: string;
-    anchorMobile?: string | ((ctx: TourRuntimeContext) => string | undefined);
-    route?: string | ((ctx: TourRuntimeContext) => string | null);
+    anchorMobile?: string | ((ctx: TCtx) => string | undefined);
+    route?: string | ((ctx: TCtx) => string | null);
     titleKey: string;
     bodyKey: string;
+    /** Optional body used below lg instead of bodyKey (e.g. when the phone anchor differs) */
+    bodyKeyMobile?: string;
     roles?: string[];
-    when?: (ctx: TourRuntimeContext) => boolean;
+    when?: (ctx: TCtx) => boolean;
     placement?: TourPlacement;
 }
 
-export interface TourDefinition {
-    id: TourId;
+export interface BaseTourDefinition<TId extends string, TCtx> {
+    id: TId;
     titleKey: string;
-    steps: TourStep[];
+    steps: BaseTourStep<TCtx>[];
 }
+
+export type TourStep = BaseTourStep<TourRuntimeContext>;
+
+export type TourDefinition = BaseTourDefinition<TourId, TourRuntimeContext>;
 
 export interface TourProgress {
     completed: string[];
@@ -56,4 +63,21 @@ export interface TourContextValue {
     dismissWelcomeSession: () => void;
     dismissWelcomeForever: () => void;
     setShowTourTips: (show: boolean) => void;
+}
+
+/** Visitor tour (public site, signed-out only): one tour, stored without any user id. */
+export type VisitorTourId = 'visitor-basics';
+
+export interface VisitorTourRuntimeContext {
+    isDesktop: boolean;
+}
+
+export type VisitorTourStep = BaseTourStep<VisitorTourRuntimeContext>;
+
+export type VisitorTourDefinition = BaseTourDefinition<VisitorTourId, VisitorTourRuntimeContext>;
+
+export interface VisitorTourProgress {
+    completed: boolean;
+    dismissedChip: boolean;
+    version: 1;
 }

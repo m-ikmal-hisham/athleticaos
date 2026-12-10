@@ -19,8 +19,8 @@ import { isFeatureEnabled } from '@/config/features';
 
 export default function You() {
     const { i18n } = useTranslation();
-    const { t: tTours } = useTranslation('tours');
     const t = i18n.getFixedT('en', 'admin');
+    const tTours = i18n.getFixedT('en', 'tours');
     const { user, logout, getPrimaryRole } = useAuthStore();
     const navigate = useNavigate();
     const [signingOut, setSigningOut] = useState(false);

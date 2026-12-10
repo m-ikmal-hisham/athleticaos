@@ -5,7 +5,8 @@ export type FeatureKey =
     | 'analytics'
     | 'operations'
     | 'animatedBackground'
-    | 'guidedTours';
+    | 'guidedTours'
+    | 'publicTour';
 
 /**
  * Feature flag checker.
