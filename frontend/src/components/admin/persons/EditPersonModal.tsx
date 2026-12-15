@@ -195,7 +195,7 @@ export const EditPersonModal: React.FC<EditPersonModalProps> = ({ isOpen, onClos
                         />
                         {loadedGender.current && loadedGender.current !== 'MALE' && loadedGender.current !== 'FEMALE' && !formData.gender && (
                             <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                                Gender on file is not MALE or FEMALE — please select one.
+                                Gender on file is not MALE or FEMALE. Please select one.
                             </p>
                         )}
                     </div>
@@ -258,7 +258,7 @@ export const EditPersonModal: React.FC<EditPersonModalProps> = ({ isOpen, onClos
                             <p className="text-xs text-red-500 mt-1">{emailError}</p>
                         )}
                         {isPlaceholderEmail(formData.email) && (
-                            <p className="text-xs text-amber-500 mt-1">Placeholder address on file — replace it with a real one when you have it.</p>
+                            <p className="text-xs text-amber-500 mt-1">Placeholder address on file. Replace it with a real one when you have it.</p>
                         )}
                     </div>
                     <div>

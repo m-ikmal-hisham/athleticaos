@@ -209,7 +209,7 @@ public class MatchEventServiceImpl implements MatchEventService {
                                                         .player(player)
                                                         .eventType(MatchEventType.RED_CARD)
                                                         .minute(event.getMinute()) // Same minute as the 2nd yellow
-                                                        .notes("Automatic red card \u2014 second yellow card in match")
+                                                        .notes("Automatic red card: second yellow card in match")
                                                         .build();
 
                                         @SuppressWarnings("null")

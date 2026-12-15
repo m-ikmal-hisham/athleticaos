@@ -873,7 +873,7 @@ export const MatchDetail = () => {
                                             {selectedMatch.resultType === 'BYE' ? 'Bye' : 'Walkover'}
                                             {selectedMatch.winnerTeamId && (
                                                 <span className="font-medium normal-case tracking-normal">
-                                                    {' — '}
+                                                    {' | '}
                                                     {selectedMatch.winnerTeamId === selectedMatch.homeTeamId
                                                         ? selectedMatch.homeTeamName
                                                         : selectedMatch.awayTeamName}

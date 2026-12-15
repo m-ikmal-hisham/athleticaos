@@ -232,7 +232,7 @@ const PeopleDirectory: React.FC = () => {
                 <div className="flex-1 w-full relative">
                     <label className="block text-sm font-medium text-muted mb-1.5 ml-1">
                         Search Directory
-                        {debouncedSearch && <span className="text-primary-500 ml-1 text-xs">— searching all records</span>}
+                        {debouncedSearch && <span className="text-primary-500 ml-1 text-xs">| searching all records</span>}
                     </label>
                     <div className="relative">
                         <input

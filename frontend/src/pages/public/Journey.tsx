@@ -42,7 +42,7 @@ export default function Journey() {
     // Update document.title: "Our journey — AthleticaOS" / "Perjalanan kami — AthleticaOS"
     useEffect(() => {
         const titleText = t('pageTitle');
-        document.title = `${titleText} — ${PRODUCT_NAME}`;
+        document.title = `${titleText} | ${PRODUCT_NAME}`;
     }, [t, lang]);
 
     // When switching journeys, select the current milestone or the first milestone

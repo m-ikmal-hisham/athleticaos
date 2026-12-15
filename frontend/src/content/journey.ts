@@ -171,8 +171,8 @@ export const JOURNEY_1: Journey = {
                 ms: 'Privasi diutamakan',
             },
             text: {
-                en: 'Players identified by organiser registration numbers — identity card numbers removed from the platform.',
-                ms: 'Pemain dikenal pasti melalui nombor pendaftaran penganjur — nombor kad pengenalan dikeluarkan daripada platform.',
+                en: 'Players identified by organiser registration numbers. Identity card numbers removed from the platform.',
+                ms: 'Pemain dikenal pasti melalui nombor pendaftaran penganjur. Nombor kad pengenalan dikeluarkan daripada platform.',
             },
         },
         {
@@ -199,8 +199,8 @@ export const JOURNEY_1: Journey = {
                 ms: 'Lebih pantas untuk semua',
             },
             text: {
-                en: 'Players and teams directories load page by page — thousands of players in under half a second.',
-                ms: 'Direktori pemain dan pasukan dimuatkan halaman demi halaman — ribuan pemain dalam masa kurang setengah saat.',
+                en: 'Players and teams directories load page by page: thousands of players in under half a second.',
+                ms: 'Direktori pemain dan pasukan dimuatkan halaman demi halaman: ribuan pemain dalam masa kurang setengah saat.',
             },
         },
         {
