@@ -241,7 +241,7 @@ export function TournamentReadinessCard({
             {readiness?.ok ? (
                 <div className="flex items-center gap-3 py-2 px-3 rounded-lg bg-[var(--surface-sunken)] text-sm text-[var(--text-primary)]">
                     <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" weight="fill" />
-                    <span className="font-medium">Ready — no problems found</span>
+                    <span className="font-medium">Ready | no problems found</span>
                 </div>
             ) : (
                 <div className="space-y-3">

@@ -238,7 +238,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                         <label className="text-sm font-bold mb-3 block text-foreground">
                             Initial Roles
                             {!hasAnyRole && <span className="text-xs text-muted font-normal ml-1">(Optional)</span>}
-                            {hasAnyRole && <span className="text-xs text-amber-500 font-normal ml-1">— Organisation required</span>}
+                            {hasAnyRole && <span className="text-xs text-amber-500 font-normal ml-1">| Organisation required</span>}
                         </label>
                         <div className="flex gap-6">
                             <label className="flex items-center gap-2 cursor-pointer group">

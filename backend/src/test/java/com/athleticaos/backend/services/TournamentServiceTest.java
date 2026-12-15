@@ -286,7 +286,7 @@ class TournamentServiceTest {
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> tournamentService.updateFeatured(newT.getId(), req, null));
-        assertEquals("The home page already shows six tournaments — ask a platform administrator to make room.", ex.getMessage());
+        assertEquals("The home page already shows six tournaments. Ask a platform administrator to make room.", ex.getMessage());
     }
 
     @Test
@@ -305,7 +305,7 @@ class TournamentServiceTest {
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> tournamentService.updateFeatured(newT.getId(), req, null));
-        assertEquals("Six tournaments are already featured — remove one first.", ex.getMessage());
+        assertEquals("Six tournaments are already featured. Remove one first.", ex.getMessage());
     }
 
     @Test

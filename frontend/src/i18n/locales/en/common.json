@@ -62,7 +62,7 @@
     "liveListTitle": "Live now"
   },
   "ribbon": {
-    "staging": "TEST SITE — data here is not real and may be reset",
+    "staging": "TEST SITE | data here is not real and may be reset",
     "local": "LOCAL"
   },
   "dialog": {

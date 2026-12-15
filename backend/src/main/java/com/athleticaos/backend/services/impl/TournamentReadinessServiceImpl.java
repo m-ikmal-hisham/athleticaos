@@ -328,7 +328,7 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
             issues.add(TournamentReadinessIssue.builder()
                     .severity("ERROR")
                     .code("SLOT_EMPTY")
-                    .message("Match " + match.getMatchNumber() + " — " + sideLabel + " slot is not set yet. Choose a team,"
+                    .message("Match " + match.getMatchNumber() + " | " + sideLabel + " slot is not set yet. Choose a team,"
                             + " a group position, or the winner/loser of another match.")
                     .matchId(match.getId())
                     .matchNumber(match.getMatchNumber())
@@ -341,7 +341,7 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
                 issues.add(TournamentReadinessIssue.builder()
                         .severity("ERROR")
                         .code("SLOT_WILL_NOT_SEED")
-                        .message("Match " + match.getMatchNumber() + " — " + sideLabel + " slot says '" + placeholder.trim()
+                        .message("Match " + match.getMatchNumber() + " | " + sideLabel + " slot says '" + placeholder.trim()
                                 + "', which does not match any group position, so it will not fill in automatically.")
                         .matchId(match.getId())
                         .matchNumber(match.getMatchNumber())

@@ -280,7 +280,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                 showToast.info(`Not seeded yet, pools still in progress: ${skippedCategories.join('; ')}`);
             }
             if (filledSlots === 0 && unresolved.length === 0) {
-                showToast.info('Nothing to fill — all slots already have teams or are fed by other matches.');
+                showToast.info('Nothing to fill: all slots already have teams or are fed by other matches.');
             }
             onRefresh();
         } catch (error: unknown) {
@@ -341,7 +341,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
             const applied = await tournamentService.applyByes(tournamentId);
             showToast.success(applied > 0
                 ? `Advanced ${applied} team${applied === 1 ? '' : 's'} on a bye`
-                : 'No byes to apply — every match has an opponent or is still waiting on a result');
+                : 'No byes to apply: every match has an opponent or is still waiting on a result');
             onRefresh();
         } catch (error: unknown) {
             const err = error as { response?: { data?: { message?: string } }; message?: string };
@@ -357,7 +357,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
             const progressed = await tournamentService.progressTournament(tournamentId);
             showToast.success(progressed > 0
                 ? `Advanced ${progressed} winner${progressed === 1 ? '' : 's'}`
-                : 'Nothing to advance — every completed match has already progressed');
+                : 'Nothing to advance: every completed match has already progressed');
             onRefresh();
         } catch (error: unknown) {
             const err = error as { response?: { data?: { message?: string } }; message?: string };
@@ -667,7 +667,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                                     className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-black/20 border border-white/5 text-xs"
                                 >
                                     <span className="text-white/90">
-                                        <span className="font-semibold text-white">{matchLabel}</span> — {sideLabel}: &lsquo;<span className="text-[var(--accent-text)] font-mono">{slot.label}</span>&rsquo; could not be matched to a group position
+                                        <span className="font-semibold text-white">{matchLabel}</span> | {sideLabel}: &lsquo;<span className="text-[var(--accent-text)] font-mono">{slot.label}</span>&rsquo; could not be matched to a group position
                                     </span>
                                     {targetMatch && (
                                         <Button
@@ -723,7 +723,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                             options={MANUAL_BRACKET_TYPES.map(({ type, label, places }) => ({
                                 value: type,
                                 label: existingBracketTypesForDialog.has(type)
-                                    ? `${label} — already added`
+                                    ? `${label} | already added`
                                     : `${label} (${places})`,
                             }))}
                             placeholder="Select bracket"
@@ -793,7 +793,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                                 <span className="block text-xs text-slate-400">
                                     {playoffAvailable
                                         ? 'Adds a match for the losers of this bracket\'s semi-finals, like the Cup bracket\'s 3rd Place Playoff.'
-                                        : 'Needs at least 4 teams — a bracket this small has no semi-finals.'}
+                                        : 'Needs at least 4 teams. A bracket this small has no semi-finals.'}
                                 </span>
                             </span>
                         </label>
@@ -915,7 +915,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                             {!readonly && isUnassigned && (
                                 <div className="flex flex-wrap items-center justify-between gap-2 w-full sm:w-auto">
                                     <span className="text-xs font-semibold text-[var(--accent-text)]">
-                                        Not assigned to a category — hidden on the public site
+                                        Not assigned to a category | hidden on the public site
                                     </span>
                                     <Button
                                         size="sm"

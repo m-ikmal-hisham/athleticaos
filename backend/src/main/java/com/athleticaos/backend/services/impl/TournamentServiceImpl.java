@@ -1414,9 +1414,9 @@ public class TournamentServiceImpl implements TournamentService {
             if (!alreadyFeatured) {
                 if (featuredList.size() >= 6) {
                     if (isSuper) {
-                        throw new IllegalArgumentException("Six tournaments are already featured — remove one first.");
+                        throw new IllegalArgumentException("Six tournaments are already featured. Remove one first.");
                     } else {
-                        throw new IllegalArgumentException("The home page already shows six tournaments — ask a platform administrator to make room.");
+                        throw new IllegalArgumentException("The home page already shows six tournaments. Ask a platform administrator to make room.");
                     }
                 }
 

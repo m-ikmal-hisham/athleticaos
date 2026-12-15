@@ -40,7 +40,7 @@
 | View all | Lihat semua | Lihat semua | no | Section link |
 | Featured tournaments | Kejohanan pilihan | Kejohanan pilihan | no | Curated / spotlight tournaments |
 | Live and upcoming tournaments | Kejohanan langsung dan akan datang | Kejohanan langsung dan akan datang | no | Fallback list header |
-| TEST SITE — data here is not real and may be reset | LAMAN UJIAN — data di sini bukan sebenar dan mungkin ditetapkan semula | Laman ujian — data di sini bukan sebenar dan mungkin ditetapkan semula | no | Staging environment notification ribbon |
+| TEST SITE \| data here is not real and may be reset | LAMAN UJIAN \| data di sini bukan sebenar dan mungkin ditetapkan semula | Laman ujian \| data di sini bukan sebenar dan mungkin ditetapkan semula | no | Staging environment notification ribbon |
 | LOCAL | TEMPATAN | Tempatan | no | Local dev ribbon |
 | Language | Bahasa | Bahasa | no | Language selection label |
 | English | English | Bahasa Inggeris | no | Self-name retained for language switch |
@@ -49,7 +49,7 @@
 | Last updated | Kemas kini terakhir | Kemas kini terakhir | no | Document metadata timestamp |
 | Contents | Kandungan | Kandungan | no | Table of contents header |
 | Close contents | Tutup kandungan | Tutup kandungan | no | TOC bottom sheet close label |
-| Draft — under review | Draf — dalam semakan | Draf — dalam semakan | no | Legal draft status banner |
+| Draft \| under review | Draf \| dalam semakan | Draf \| dalam semakan | no | Legal draft status banner |
 | Copy link to section | Salin pautan ke bahagian | Salin pautan ke bahagian | no | Legal section anchor copy action |
 | Link is in the address bar | Pautan ada di bar alamat | Pautan ada di bar alamat | no | Clipboard fallback status message |
 | This page is being updated. | Halaman ini sedang dikemas kini. | Halaman ini sedang dikemas kini. | no | Production draft gate heading |

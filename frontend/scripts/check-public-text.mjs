@@ -194,16 +194,75 @@ for (const dir of scanDirs) {
     }
 }
 
+// Guard against em dashes (—) creeping back into locale JSONs and content files
+function addIssue(relPath, issue) {
+    const fileIssues = issuesByFile.get(relPath) || [];
+    fileIssues.push(issue);
+    issuesByFile.set(relPath, fileIssues);
+    totalIssues++;
+}
+
+function scanLocaleJsonForEmDash(node, relPath, keyPath = '') {
+    if (typeof node === 'string') {
+        if (node.includes('\u2014')) {
+            addIssue(relPath, { line: keyPath || '(root)', text: `[em dash] ${cleanText(node)}` });
+        }
+    } else if (Array.isArray(node)) {
+        node.forEach((item, idx) => scanLocaleJsonForEmDash(item, relPath, `${keyPath}[${idx}]`));
+    } else if (node && typeof node === 'object') {
+        for (const [k, v] of Object.entries(node)) {
+            scanLocaleJsonForEmDash(v, relPath, keyPath ? `${keyPath}.${k}` : k);
+        }
+    }
+}
+
+for (const filePath of getAllFiles(join(srcDir, 'i18n/locales'), ['.json'])) {
+    const relPath = relative(srcDir, filePath);
+    const data = JSON.parse(readFileSync(filePath, 'utf8'));
+    scanLocaleJsonForEmDash(data, relPath);
+}
+
+for (const filePath of getAllFiles(join(srcDir, 'content'), ['.ts', '.tsx'])) {
+    const relPath = relative(srcDir, filePath);
+    const code = readFileSync(filePath, 'utf8');
+    const sourceFile = ts.createSourceFile(
+        filePath,
+        code,
+        ts.ScriptTarget.Latest,
+        true,
+        filePath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+    );
+
+    function visitContent(node) {
+        if (
+            node.kind === ts.SyntaxKind.StringLiteral
+            || node.kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral
+            || node.kind === ts.SyntaxKind.TemplateHead
+            || node.kind === ts.SyntaxKind.TemplateMiddle
+            || node.kind === ts.SyntaxKind.TemplateTail
+        ) {
+            if (node.text.includes('\u2014')) {
+                const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
+                addIssue(relPath, { line: line + 1, text: `[em dash] ${cleanText(node.text)}` });
+            }
+        }
+        ts.forEachChild(node, visitContent);
+    }
+
+    visitContent(sourceFile);
+}
+
 if (totalIssues > 0) {
-    console.log(`\n❌ Found ${totalIssues} hardcoded string(s) or missing key(s) in public pages:\n`);
+    console.log(`\n❌ Found ${totalIssues} text issue(s) in public pages, locales, or content:\n`);
     for (const [file, issues] of issuesByFile) {
         console.log(`📄 ${file}:`);
         for (const issue of issues) {
-            console.log(`   Line ${issue.line}: "${issue.text}"`);
+            const loc = typeof issue.line === 'number' ? `Line ${issue.line}` : `Key ${issue.line}`;
+            console.log(`   ${loc}: "${issue.text}"`);
         }
     }
     process.exit(1);
 } else {
-    console.log('✔ Public text scan passed: no hardcoded strings or missing keys in public pages and components.');
+    console.log('✔ Public text scan passed: no hardcoded strings, missing keys, or em dashes in locales/content.');
     process.exit(0);
 }
