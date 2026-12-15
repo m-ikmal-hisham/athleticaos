@@ -94,7 +94,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
             {watermark && (
                 <div
                     aria-hidden="true"
-                    className="absolute right-4 sm:right-8 md:right-16 top-1/2 -translate-y-1/2 pointer-events-none select-none z-0 font-black tracking-tighter text-white/[0.04] text-[120px] sm:text-[180px] md:text-[240px] leading-none uppercase font-score"
+                    className="absolute right-4 sm:right-8 md:right-16 top-1/2 -translate-y-1/2 pointer-events-none select-none z-0 font-black tracking-tighter text-white/[0.04] text-[120px] sm:text-[180px] md:text-[240px] leading-none uppercase font-sans"
                 >
                     {watermark}
                 </div>
@@ -139,7 +139,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                                         />
                                     ) : null}
                                     <div
-                                        className={`w-full h-full rounded-xl flex items-center justify-center font-black tracking-wider text-white font-score ${isPublic ? 'text-2xl sm:text-3xl' : 'text-xl'} ${avatar ? 'hidden' : ''}`}
+                                        className={`w-full h-full rounded-xl flex items-center justify-center font-black tracking-wider text-white font-sans ${isPublic ? 'text-2xl sm:text-3xl' : 'text-xl'} ${avatar ? 'hidden' : ''}`}
                                         style={{ backgroundColor: rgba(primary, 0.3) }}
                                     >
                                         {initials || title.slice(0, 3).toUpperCase()}
@@ -170,7 +170,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                                         />
                                     ) : null}
                                     <div
-                                        className={`w-full h-full rounded-full flex items-center justify-center font-black tracking-wider text-white font-score ${isPublic ? 'text-2xl sm:text-3xl' : 'text-xl'} ${avatar ? 'hidden' : ''}`}
+                                        className={`w-full h-full rounded-full flex items-center justify-center font-black tracking-wider text-white font-sans ${isPublic ? 'text-2xl sm:text-3xl' : 'text-xl'} ${avatar ? 'hidden' : ''}`}
                                         style={{ backgroundColor: rgba(primary, 0.3) }}
                                     >
                                         {initials || title.split(' ').map(n => n.charAt(0)).slice(0, 3).join('').toUpperCase()}
@@ -196,7 +196,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                                         />
                                     ) : null}
                                     <div
-                                        className={`w-full h-full rounded-full flex items-center justify-center font-black text-white font-score ${isPublic ? 'text-2xl sm:text-3xl' : 'text-lg'} ${avatar ? 'hidden' : ''}`}
+                                        className={`w-full h-full rounded-full flex items-center justify-center font-black text-white font-sans ${isPublic ? 'text-2xl sm:text-3xl' : 'text-lg'} ${avatar ? 'hidden' : ''}`}
                                         style={{ backgroundColor: rgba(primary, 0.3) }}
                                     >
                                         {initials || title.split(' ').map(n => n.charAt(0)).slice(0, 2).join('').toUpperCase()}
@@ -208,7 +208,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                             {badgeText !== undefined && badgeText !== null && badgeText !== '' && (
                                 <div
                                     aria-label={`Jersey number ${badgeText}`}
-                                    className="absolute -bottom-1.5 -right-1.5 min-w-[28px] h-7 px-1.5 rounded-full bg-[#C1121F] text-white flex items-center justify-center text-xs font-black shadow-lg border-2 border-[#0D1B2A] font-score"
+                                    className="absolute -bottom-1.5 -right-1.5 min-w-[28px] h-7 px-1.5 rounded-full bg-[#C1121F] text-white flex items-center justify-center text-xs font-black shadow-lg border-2 border-[#0D1B2A] font-sans tabular-nums"
                                 >
                                     {badgeText}
                                 </div>
@@ -265,7 +265,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                             {/* Title */}
                             <h1
                                 title={title}
-                                className={`${isPublic ? 'text-2xl sm:text-3xl md:text-4xl' : 'text-xl sm:text-2xl md:text-3xl'} font-black text-white leading-tight mb-1.5 break-words [overflow-wrap:anywhere] [text-wrap:balance] line-clamp-3 sm:line-clamp-2`}
+                                className="text-h1 text-white mb-1.5 break-words [overflow-wrap:anywhere] [text-wrap:balance] line-clamp-3 sm:line-clamp-2"
                             >
                                 {title}
                             </h1>
@@ -322,7 +322,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                                 key={idx}
                                 className={`flex flex-col items-center sm:items-start ${idx > 0 ? 'sm:pl-8' : ''}`}
                             >
-                                <div className="text-lg sm:text-2xl font-black text-white font-score tracking-tight tabular-nums flex items-baseline gap-0.5">
+                                <div className="text-lg sm:text-2xl font-bold text-white font-sans tracking-tight tabular-nums flex items-baseline gap-0.5">
                                     <span>{stat.value}</span>
                                     {stat.suffix && <span className="text-xs font-bold text-white/70">{stat.suffix}</span>}
                                 </div>

@@ -207,7 +207,7 @@ export const PositionPitch: React.FC<PositionPitchProps> = ({
                                     fill="#0D1B2A"
                                     fontSize="8"
                                     fontWeight="900"
-                                    fontFamily="Oswald, sans-serif"
+                                    fontFamily="Inter, sans-serif"
                                 >
                                     {pos.number}
                                 </text>

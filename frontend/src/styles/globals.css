@@ -744,3 +744,14 @@
     }
   }
 }
+
+@layer utilities {
+  .text-label {
+    text-transform: uppercase;
+  }
+
+  .text-stat,
+  .text-score {
+    font-variant-numeric: tabular-nums;
+  }
+}

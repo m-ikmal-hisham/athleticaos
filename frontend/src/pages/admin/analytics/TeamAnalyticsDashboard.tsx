@@ -76,7 +76,7 @@ export const TeamAnalyticsDashboard = () => {
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold">Team Analytics</h1>
+                    <h1 className="text-h1">Team Analytics</h1>
                     <p className="text-muted text-sm">Deep dive into team performance form and history.</p>
                 </div>
                 <div>

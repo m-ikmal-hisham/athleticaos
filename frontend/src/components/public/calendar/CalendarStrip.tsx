@@ -224,7 +224,7 @@ export function CalendarStrip({ tournaments }: CalendarStripProps) {
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <CalendarBlank className="w-5 h-5 text-brand" />
-                    <h2 className="text-xl md:text-2xl font-bold text-content-primary">
+                    <h2 className="text-h2 text-content-primary">
                         {t('home:calendarStrip.heading', { defaultValue: 'This month' })}
                     </h2>
                 </div>

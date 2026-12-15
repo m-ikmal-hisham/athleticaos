@@ -67,7 +67,7 @@ export function OrganisationDetail() {
                 <div className="p-4 rounded-full bg-crimson/10 text-crimson mb-4">
                     <WarningCircle size={48} weight="duotone" />
                 </div>
-                <h1 className="text-2xl font-bold text-content-primary mb-2">
+                <h1 className="text-h1 text-content-primary mb-2">
                     {t('organisations:detail.notFoundTitle')}
                 </h1>
                 <p className="text-content-secondary max-w-md mb-6">
@@ -152,7 +152,7 @@ export function OrganisationDetail() {
                         {/* Section: Affiliated Organisations */}
                         {org.children.length > 0 && (
                             <div className="space-y-3">
-                                <h2 className="text-lg font-bold text-content-primary flex items-center gap-2">
+                                <h2 className="text-h2 text-content-primary flex items-center gap-2">
                                     <TreeStructure size={20} className="text-navy" />
                                     <span>{t('organisations:detail.sections.affiliatedOrgs')}</span>
                                     <span className="text-xs px-2 py-0.5 rounded-full bg-surface-sunken text-content-secondary font-semibold">
@@ -224,7 +224,7 @@ export function OrganisationDetail() {
 
                         {/* Section: Teams */}
                         <div className="space-y-3">
-                            <h2 className="text-lg font-bold text-content-primary flex items-center gap-2">
+                            <h2 className="text-h2 text-content-primary flex items-center gap-2">
                                 <Shield size={20} className="text-navy" />
                                 <span>{t('organisations:detail.sections.teams')}</span>
                                 <span className="text-xs px-2 py-0.5 rounded-full bg-surface-sunken text-content-secondary font-semibold">

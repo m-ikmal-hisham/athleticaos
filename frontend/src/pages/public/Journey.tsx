@@ -13,6 +13,7 @@ import {
 } from '@/content/journey';
 import { JourneyOverlay } from '@/components/public/journey/JourneyOverlay';
 import { SetPieceIcon } from '@/components/public/journey/journeyIcons';
+import { PublicPageHeader } from '@/components/public/PublicPageHeader';
 import { GlassCard } from '@/components/GlassCard';
 import { isAnimatedBackgroundFlagEnabled } from '@/config/animatedBackground';
 import { getPublicStatsSummary, type PublicStatsSummary } from '@/api/public.api';
@@ -148,12 +149,11 @@ export default function Journey() {
                     ref={heroHeaderRef}
                     className="text-center space-y-2 max-w-3xl mx-auto px-4 relative z-10"
                 >
-                    <h1 className="text-2xl md:text-3xl font-bold font-score tracking-tight text-black dark:text-white drop-shadow-sm">
-                        {t('pageTitle')}
-                    </h1>
-                    <p className="text-sm sm:text-base text-black/75 dark:text-white/75 drop-shadow-sm">
-                        {t('subtitle')}
-                    </p>
+                    <PublicPageHeader
+                        title={t('pageTitle')}
+                        intro={t('subtitle')}
+                        align="center"
+                    />
 
                     {/* Journey selector tabs */}
                     <div className="inline-flex p-1 rounded-xl bg-surface-sunken/80 backdrop-blur-sm border border-line-subtle gap-1 shadow-sm mt-1">
@@ -211,7 +211,7 @@ export default function Journey() {
                 {!isBgFlagEnabled && (
                     <div className="space-y-4">
                         <div className="border-b border-line-subtle pb-2">
-                            <h2 className="text-xl font-bold font-score text-black dark:text-white uppercase tracking-wider">
+                            <h2 className="text-h2 text-black dark:text-white">
                                 {selectedJourney.title[lang]} · {selectedJourney.period[lang]}
                             </h2>
                         </div>
@@ -364,7 +364,7 @@ export default function Journey() {
                             ) : stats ? (
                                 <>
                                     <GlassCard surface="glass" className="p-6 text-center md:text-left">
-                                        <p className="text-3xl md:text-4xl font-extrabold font-score tabular-nums text-navy dark:text-navy-tint">
+                                        <p className="text-stat text-navy dark:text-navy-tint">
                                             {stats.tournaments}
                                         </p>
                                         <p className="text-xs sm:text-sm font-medium text-black/72 dark:text-white/72 mt-1">
@@ -372,7 +372,7 @@ export default function Journey() {
                                         </p>
                                     </GlassCard>
                                     <GlassCard surface="glass" className="p-6 text-center md:text-left">
-                                        <p className="text-3xl md:text-4xl font-extrabold font-score tabular-nums text-navy dark:text-navy-tint">
+                                        <p className="text-stat text-navy dark:text-navy-tint">
                                             {stats.teams}
                                         </p>
                                         <p className="text-xs sm:text-sm font-medium text-black/72 dark:text-white/72 mt-1">
@@ -380,7 +380,7 @@ export default function Journey() {
                                         </p>
                                     </GlassCard>
                                     <GlassCard surface="glass" className="p-6 text-center md:text-left">
-                                        <p className="text-3xl md:text-4xl font-extrabold font-score tabular-nums text-navy dark:text-navy-tint">
+                                        <p className="text-stat text-navy dark:text-navy-tint">
                                             {stats.players}
                                         </p>
                                         <p className="text-xs sm:text-sm font-medium text-black/72 dark:text-white/72 mt-1">
@@ -388,7 +388,7 @@ export default function Journey() {
                                         </p>
                                     </GlassCard>
                                     <GlassCard surface="glass" className="p-6 text-center md:text-left">
-                                        <p className="text-3xl md:text-4xl font-extrabold font-score tabular-nums text-navy dark:text-navy-tint">
+                                        <p className="text-stat text-navy dark:text-navy-tint">
                                             {stats.matchesPlayed}
                                         </p>
                                         <p className="text-xs sm:text-sm font-medium text-black/72 dark:text-white/72 mt-1">
@@ -404,7 +404,7 @@ export default function Journey() {
                 {/* What's Next (Roadmap 3 Columns) */}
                 <div className="space-y-6">
                     <div>
-                        <h2 className="text-2xl md:text-3xl font-black font-score tracking-tight text-black dark:text-white uppercase">
+                        <h2 className="text-h2 text-black dark:text-white">
                             {t('roadmap.title')}
                         </h2>
                     </div>
@@ -499,7 +499,7 @@ export default function Journey() {
                 {/* Join Us (Call to Organisers) */}
                 <GlassCard surface="glass" className="p-8 md:p-12 text-center space-y-6">
                     <div className="max-w-2xl mx-auto space-y-2">
-                        <h2 className="text-2xl md:text-3xl font-black font-score tracking-tight text-black dark:text-white">
+                        <h2 className="text-h2 text-black dark:text-white">
                             {t('joinUs.title')}
                         </h2>
                     </div>

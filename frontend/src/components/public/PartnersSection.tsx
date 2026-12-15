@@ -65,7 +65,7 @@ export const PartnersSection = ({
         <section className={`py-0 ${className}`}>
             {showHeading && (
                 <div className="text-center mb-10">
-                    <h2 className="text-2xl font-bold text-black dark:text-white">
+                    <h2 className="text-h2 text-black dark:text-white">
                         {t('partners.ourPartners')}
                     </h2>
                 </div>

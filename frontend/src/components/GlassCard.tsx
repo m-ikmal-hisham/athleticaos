@@ -1,5 +1,5 @@
 import { HTMLAttributes, forwardRef } from 'react';
-import { twMerge } from 'tailwind-merge';
+import { twMerge } from '@/lib/theme-utils';
 
 export interface GlassCardProps extends HTMLAttributes<HTMLDivElement> {
     hover?: boolean;

@@ -66,7 +66,7 @@ export default function Stats() {
             {/* Header Section */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-foreground tracking-tight">Stats & Leaderboards</h1>
+                    <h1 className="text-h1 text-foreground">Stats & Leaderboards</h1>
                     <p className="text-muted-foreground mt-1">View tournament performance, top players and top teams.</p>
                 </div>
 

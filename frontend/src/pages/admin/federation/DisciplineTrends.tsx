@@ -79,7 +79,7 @@ export const DisciplineTrends = () => {
         <div className="space-y-6 p-6">
             <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-black dark:text-white">
+                    <h1 className="text-h1 text-black dark:text-white">
                         Discipline Trends
                     </h1>
                     <p className="text-black/72 dark:text-white/72 text-sm mt-1">

@@ -246,7 +246,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                     {/* Score Board */}
                     <div className="flex flex-col items-center gap-2">
                         <div className="relative flex items-center justify-center gap-2 md:gap-6 px-3 py-2 md:px-8 md:py-4 rounded-xl md:rounded-2xl bg-slate-50/50 dark:bg-black/20 border border-slate-200/50 dark:border-white/5 backdrop-blur-md">
-                            <div className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tighter tabular-nums drop-shadow-sm">
+                            <div className="text-score text-slate-900 dark:text-white drop-shadow-sm">
                                 {match.homeScore ?? 0}
                             </div>
                             <div className="flex flex-col items-center gap-0.5 md:gap-2">
@@ -254,7 +254,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                                 <span className={`${matchText.caption} text-slate-400`}>{t('match:card.versus')}</span>
                                 <div className="w-px h-4 md:h-8 bg-slate-300 dark:bg-white/10" />
                             </div>
-                            <div className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tighter tabular-nums drop-shadow-sm">
+                            <div className="text-score text-slate-900 dark:text-white drop-shadow-sm">
                                 {match.awayScore ?? 0}
                             </div>
                         </div>

@@ -129,7 +129,7 @@ const PeopleDirectory: React.FC = () => {
         <div className="space-y-8 p-6">
             <header className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
                 <div className="flex flex-col gap-2">
-                    <h1 className="text-4xl font-display font-bold tracking-tight text-foreground">People Directory</h1>
+                    <h1 className="text-h1 text-foreground">People Directory</h1>
                     <p className="text-muted text-lg">Manage all human records and system connections in one place.</p>
                 </div>
                 <Button onClick={() => setIsCreateModalOpen(true)} className="w-full md:w-auto h-11 bg-primary-600 hover:bg-primary-500 text-white rounded-xl font-semibold shadow-lg shadow-primary-500/20">

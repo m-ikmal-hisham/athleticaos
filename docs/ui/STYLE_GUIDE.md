@@ -130,27 +130,26 @@ yellow.
 
 ## 3. Typography
 
-- **Family:** Inter for UI text. Oswald (`font-score`) only for scores, team short
-  names and public page headings (decided 2026-10-07). Use
-  `font-variant-numeric: tabular-nums` (`tabular-nums`) on scores, clocks, tables,
-  and stats so digits do not jump.
-- **Minimum size:** 12px. The 148 current uses of `text-[9|10|11px]` migrate to
-  `text-xs` (12px) or are removed.
+- **Family:** Inter only, Oswald removed 11 Dec 2026 (`font-sans`, weights 400–800).
+- **Scores & numbers:** Match scores use Inter 800 tabular (`text-score`); KPI numbers use Inter 700 tabular (`text-stat`). Use `font-variant-numeric: tabular-nums` (`tabular-nums`) on scores, clocks, tables, and stats so digits do not jump.
+- **Page headers:** Use `PublicPageHeader` (`frontend/src/components/public/PublicPageHeader.tsx`) on public pages and `PageHeader` (`frontend/src/components/PageHeader.tsx`) on admin/dashboard pages. Only Home and How it works heroes use `text-display`.
+- **Minimum size:** 12px. Legacy `text-[9|10|11px]` usages migrate to `text-xs` / `text-label` (12px) or are removed.
 
-| Token / class | Size / line | Weight | Use |
-|---|---|---|---|
-| `text-display` | 40/44 (mobile 32/36) | 700 | Public hero only |
-| `text-h1` | 30/36 (mobile 24/32) | 700 | Page title (one per page, inside `PageHeader`) |
-| `text-h2` | 20/28 | 600 | Section title |
-| `text-h3` | 16/24 | 600 | Card title |
-| `text-body` | 15/24 | 400 | Default text |
-| `text-sm` | 14/20 | 400 | Table cells, form inputs, secondary text |
-| `text-xs` | 12/16 | 500 | Badges, captions, meta |
-| `text-eyebrow` | 12/16, uppercase, tracking 0.06em | 600 | Section labels; max one per section |
-| `text-score` | 48/48 (mobile 36/36), tabular | 800 | Match scores |
+Tokens are defined in `frontend/tailwind.config.js` (`theme.extend.fontSize`) with fluid `clamp()` ranges so no responsive breakpoint classes are needed, plus companion utilities in `frontend/src/styles/globals.css` (`@layer utilities`) for `uppercase` (`.text-label`) and `tabular-nums` (`.text-stat`, `.text-score`).
 
-Sentence case for headings, buttons and nav ("Add player", not "Add Player").
-UPPERCASE only for `text-eyebrow` and the LIVE badge.
+| Token | Size (rem / px) | Line height | Weight | Tracking | Extras | Use |
+|---|---|---|---|---|---|---|
+| `text-display` | `2rem` → `3rem` (32–48 px, `clamp`) | `1.1` | `800` | `-0.02em` | — | Home & How it works hero only |
+| `text-h1` | `1.625rem` → `2.25rem` (26–36 px, `clamp`) | `1.15` | `700` | `-0.015em` | — | One page title per page (`PublicPageHeader` / `PageHeader` / profile heroes) |
+| `text-lead` | `1rem` → `1.125rem` (16–18 px, `clamp`) | `1.5` | `400` | `0` | `max-w-[65ch]` in `PublicPageHeader` | Intro line under the H1 |
+| `text-h2` | `1.25rem` → `1.5rem` (20–24 px, `clamp`) | `1.25` | `700` | `-0.01em` | — | Section titles |
+| `text-h3` | `1.125rem` (18 px) | `1.35` | `600` | `-0.005em` | — | Card titles |
+| `text-h4` | `1rem` (16 px) | `1.4` | `600` | `0` | — | Small card / row titles |
+| `text-label` | `0.75rem` (12 px) | `1.35` | `600` | `0.06em` | `uppercase` | Badges, eyebrows, stat labels |
+| `text-stat` | `1.75rem` → `2.25rem` (28–36 px, `clamp`) | `1.1` | `700` | `-0.015em` | `tabular-nums` | KPI numbers |
+| `text-score` | `2.25rem` → `3rem` (36–48 px, `clamp`) | `1` | `800` | `-0.02em` | `tabular-nums` | Match scores |
+
+Sentence case everywhere as content, not CSS ("Add player", not "Add Player"; no `uppercase` or Title Case transforms on headings). UPPERCASE only for `text-label` and the LIVE badge.
 
 ---
 

@@ -5,6 +5,7 @@ import { Shield, Users, Trophy, MapPin, MagnifyingGlass, X, WarningCircle } from
 import { clsx } from 'clsx';
 import { GlassCard } from '@/components/GlassCard';
 import { LogoImage } from '@/components/public/LogoImage';
+import { PublicPageHeader } from '@/components/public/PublicPageHeader';
 import { ListRow } from '@/components/public/ListRow';
 import { FilterSheetButton } from '@/components/public/FilterSheetButton';
 import { Select } from '@/components/Select';
@@ -255,14 +256,10 @@ export default function TeamsList() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="space-y-2">
-                <h1 className="font-score text-3xl font-bold text-slate-900 dark:text-white">
-                    {t('teams:list.title', { defaultValue: 'Teams & Clubs' })}
-                </h1>
-                <p className="text-slate-600 dark:text-slate-400">
-                    {t('teams:list.subtitle', { defaultValue: 'Explore rugby teams, clubs, and academies across Malaysia' })}
-                </p>
-            </div>
+            <PublicPageHeader
+                title={t('teams:list.title', { defaultValue: 'Teams & Clubs' })}
+                intro={t('teams:list.subtitle', { defaultValue: 'Explore rugby teams, clubs, and academies across Malaysia' })}
+            />
 
             {/* Search & Filters */}
             <div className="flex items-center gap-2 md:gap-4">

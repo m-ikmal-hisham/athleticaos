@@ -4,6 +4,7 @@ import { CalendarBlank, MapPin, Trophy, MagnifyingGlass, ListBullets } from '@ph
 import { useTranslation } from 'react-i18next';
 import { publicTournamentApi, PublicTournamentSummary } from '../../api/public.api';
 import { LogoImage } from '@/components/public/LogoImage';
+import { PublicPageHeader } from '@/components/public/PublicPageHeader';
 import { GlassCard } from '@/components/GlassCard';
 import { SmartFilterPills } from '@/components/SmartFilterPills';
 import { formatCompetitionType, formatTournamentLevel } from '@/utils/formatters';
@@ -121,56 +122,50 @@ export default function TournamentsList() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                    <h1 className="font-score text-3xl font-bold text-slate-900 dark:text-white">
-                        {t('tournament:list.title')}
-                    </h1>
-                    <p className="text-slate-600 dark:text-slate-400">
-                        {t('tournament:list.subtitle')}
-                    </p>
-                </div>
-
-                {/* View Switch Segmented Control */}
-                <div
-                    role="tablist"
-                    aria-label={t('tournament:list.viewAriaLabel')}
-                    className="inline-flex p-1 rounded-[12px] bg-surface-sunken border border-line-subtle shadow-2xs self-start sm:self-auto"
-                >
-                    <button
-                        type="button"
-                        role="tab"
-                        id="view-list-tab"
-                        aria-selected={activeView === 'list'}
-                        aria-controls="view-list-panel"
-                        onClick={() => handleViewChange('list')}
-                        className={`min-h-[44px] px-3.5 rounded-[8px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
-                            activeView === 'list'
-                                ? 'bg-surface-card text-content-primary shadow-xs'
-                                : 'text-content-secondary hover:text-content-primary'
-                        }`}
+            <PublicPageHeader
+                title={t('tournament:list.title')}
+                intro={t('tournament:list.subtitle')}
+                action={
+                    <div
+                        role="tablist"
+                        aria-label={t('tournament:list.viewAriaLabel')}
+                        className="inline-flex p-1 rounded-[12px] bg-surface-sunken border border-line-subtle shadow-2xs self-start sm:self-auto"
                     >
-                        <ListBullets size={16} />
-                        <span>{t('calendar:viewList')}</span>
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        id="view-calendar-tab"
-                        aria-selected={activeView === 'calendar'}
-                        aria-controls="view-calendar-panel"
-                        onClick={() => handleViewChange('calendar')}
-                        className={`min-h-[44px] px-3.5 rounded-[8px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
-                            activeView === 'calendar'
-                                ? 'bg-surface-card text-content-primary shadow-xs'
-                                : 'text-content-secondary hover:text-content-primary'
-                        }`}
-                    >
-                        <CalendarBlank size={16} />
-                        <span>{t('calendar:viewCalendar')}</span>
-                    </button>
-                </div>
-            </div>
+                        <button
+                            type="button"
+                            role="tab"
+                            id="view-list-tab"
+                            aria-selected={activeView === 'list'}
+                            aria-controls="view-list-panel"
+                            onClick={() => handleViewChange('list')}
+                            className={`min-h-[44px] px-3.5 rounded-[8px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                                activeView === 'list'
+                                    ? 'bg-surface-card text-content-primary shadow-xs'
+                                    : 'text-content-secondary hover:text-content-primary'
+                            }`}
+                        >
+                            <ListBullets size={16} />
+                            <span>{t('calendar:viewList')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            id="view-calendar-tab"
+                            aria-selected={activeView === 'calendar'}
+                            aria-controls="view-calendar-panel"
+                            onClick={() => handleViewChange('calendar')}
+                            className={`min-h-[44px] px-3.5 rounded-[8px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                                activeView === 'calendar'
+                                    ? 'bg-surface-card text-content-primary shadow-xs'
+                                    : 'text-content-secondary hover:text-content-primary'
+                            }`}
+                        >
+                            <CalendarBlank size={16} />
+                            <span>{t('calendar:viewCalendar')}</span>
+                        </button>
+                    </div>
+                }
+            />
 
             {/* View Panels */}
             {activeView === 'calendar' ? (

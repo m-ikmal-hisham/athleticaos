@@ -213,10 +213,10 @@ export const DashboardHome = () => {
             <div className="flex flex-col gap-1 mb-8">
                 <div className="flex justify-between items-end">
                     <div>
-                        <h1 className="text-4xl font-bold tracking-tight text-black dark:text-white pb-1">
+                        <h1 className="text-h1 text-black dark:text-white pb-1">
                             {activeTournamentId ? "Tournament Overview" : "Dashboard"}
                         </h1>
-                        <p className="text-black/72 dark:text-white/72 text-lg mt-1">
+                        <p className="text-lead text-black/72 dark:text-white/72 mt-1">
                             {activeTournamentId
                                 ? "Real-time insights for the selected competition."
                                 : "Welcome back, " + (user?.firstName || 'User') + "."}
