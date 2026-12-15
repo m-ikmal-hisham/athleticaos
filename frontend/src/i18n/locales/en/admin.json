@@ -303,11 +303,20 @@
     "ariaLabel": "Tournament setup progress",
     "progress": "{{completed}} of {{total}} complete",
     "complete": "Tournament setup complete",
+    "showSteps": "Show steps",
+    "hideSteps": "Hide steps",
     "stepsDoneWithErrors_one": "Setup steps done · {{count}} issue to fix in Setup check",
     "stepsDoneWithErrors_other": "Setup steps done · {{count}} issues to fix in Setup check",
     "steps": {
       "teams": "Teams",
       "format": "Format & stages",
+      "matches": "Matches",
+      "bracket": "Bracket",
+      "rosters": "Rosters"
+    },
+    "stepsShort": {
+      "teams": "Teams",
+      "format": "Format",
       "matches": "Matches",
       "bracket": "Bracket",
       "rosters": "Rosters"

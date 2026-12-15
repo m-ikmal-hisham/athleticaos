@@ -9,9 +9,10 @@ import { Button } from '@/components/Button';
 
 interface TournamentRostersProps {
     tournamentId?: string;
+    onRosterChanged?: () => void;
 }
 
-export default function TournamentRosters({ tournamentId: propTournamentId }: TournamentRostersProps) {
+export default function TournamentRosters({ tournamentId: propTournamentId, onRosterChanged }: TournamentRostersProps) {
     const params = useParams<{ tournamentId: string; id: string }>();
     const tournamentId = propTournamentId || params.tournamentId || params.id;
     const [teams, setTeams] = useState<Team[]>([]);
@@ -192,6 +193,7 @@ export default function TournamentRosters({ tournamentId: propTournamentId }: To
                         organisationLevel={selectedTeam.organisationLevel}
                         isModalOpen={isAddPlayersModalOpen}
                         onModalClose={() => setIsAddPlayersModalOpen(false)}
+                        onRosterChanged={onRosterChanged}
                     />
                 )}
             </Card>
