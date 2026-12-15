@@ -6,6 +6,7 @@ import { Button } from '@/components/Button';
 export interface StepItem {
     id: string;
     label: string;
+    shortLabel?: string;
     description?: string;
 }
 
@@ -106,6 +107,7 @@ export function Stepper({
 
     const activeStepIndex = steps.length > 0 ? Math.min(Math.max(currentIndex, 0), steps.length - 1) : 0;
     const activeStep = steps[activeStepIndex];
+    const hasShortLabels = steps.some((step) => Boolean(step.shortLabel));
 
     return (
         <div className={clsx('w-full', className)}>
@@ -115,16 +117,17 @@ export function Stepper({
                         'm-0 p-0 list-none flex',
                         isHorizontal && 'flex-row items-start',
                         isVertical && 'flex-col',
-                        isAuto && 'flex-row items-center sm:items-start'
+                        isAuto && 'flex-row items-start'
                     )}
                 >
                     {steps.map((step, index) => {
                         const status = getStepStatus(step, index, currentIndex, completed);
+                        const isCompleted = completed ? completed.has(step.id) : index < currentIndex;
                         const isLast = index === steps.length - 1;
-                        const isConnectorSolid = status === 'done';
+                        const isConnectorSolid = status === 'done' || isCompleted;
                         const isClickable =
                             Boolean(onStepClick) &&
-                            (clickableSteps === 'all' || status === 'done');
+                            (clickableSteps === 'all' || status === 'done' || isCompleted);
 
                         const connectorColor = isConnectorSolid
                             ? 'border-solid border-navy dark:border-navy-tint'
@@ -136,12 +139,14 @@ export function Stepper({
                                 className={clsx(
                                     'relative z-10 rounded-full flex items-center justify-center font-semibold tabular-nums shrink-0',
                                     compact
-                                        ? 'w-7 h-7 text-xs'
+                                        ? isAuto
+                                            ? 'w-6 h-6 text-xs sm:w-7 sm:h-7'
+                                            : 'w-7 h-7 text-xs'
                                         : isAuto
                                             ? 'w-7 h-7 text-xs sm:w-9 sm:h-9 sm:text-sm'
                                             : 'w-9 h-9 text-sm',
                                     'motion-safe:transition-all motion-safe:duration-200 motion-reduce:transition-none',
-                                    status === 'done' &&
+                                    (status === 'done' || (status === 'current' && isCompleted)) &&
                                         'bg-navy text-white',
                                     status === 'current' &&
                                         (compact
@@ -153,8 +158,18 @@ export function Stepper({
                                         'bg-surface-card border-2 border-line-strong text-content-tertiary'
                                 )}
                             >
-                                {status === 'done' ? <StepTickIcon /> : index + 1}
+                                {isCompleted ? <StepTickIcon /> : index + 1}
                             </span>
+                        );
+
+                        const shortText = step.shortLabel ?? step.label;
+                        const hasDistinctShort = Boolean(step.shortLabel && step.shortLabel !== step.label);
+
+                        const labelTextColor = clsx(
+                            'motion-safe:transition-colors motion-safe:duration-200 motion-reduce:transition-none',
+                            status === 'current' && 'font-bold text-content-primary',
+                            status === 'done' && 'font-medium text-navy dark:text-navy-tint',
+                            status === 'upcoming' && 'font-medium text-content-tertiary'
                         );
 
                         const labelNode = (
@@ -168,27 +183,51 @@ export function Stepper({
                                     isVertical && 'flex flex-col min-w-0 items-start text-left pt-1.5',
                                     isAuto &&
                                         clsx(
-                                            'sr-only sm:not-sr-only sm:flex sm:flex-col sm:min-w-0 sm:items-center sm:text-center',
-                                            compact ? 'sm:mt-1' : 'sm:mt-2'
+                                            'flex flex-col min-w-0 items-center text-center',
+                                            compact ? 'mt-0.5 sm:mt-1' : 'mt-1 sm:mt-2'
                                         )
                                 )}
                             >
-                                <span
-                                    className={clsx(
-                                        compact ? 'text-xs leading-tight' : 'text-sm leading-tight',
-                                        'motion-safe:transition-colors motion-safe:duration-200 motion-reduce:transition-none',
-                                        status === 'current' &&
-                                            'font-bold text-content-primary',
-                                        status === 'done' &&
-                                            'font-medium text-navy dark:text-navy-tint',
-                                        status === 'upcoming' &&
-                                            'font-medium text-content-tertiary'
-                                    )}
-                                >
-                                    {step.label}
-                                </span>
+                                {isAuto ? (
+                                    <>
+                                        <span
+                                            aria-hidden={hasDistinctShort ? 'true' : undefined}
+                                            className={clsx(
+                                                'lg:hidden text-xs leading-tight whitespace-nowrap',
+                                                labelTextColor
+                                            )}
+                                        >
+                                            {shortText}
+                                        </span>
+                                        <span
+                                            className={clsx(
+                                                hasDistinctShort
+                                                    ? 'sr-only lg:not-sr-only'
+                                                    : 'hidden lg:inline',
+                                                compact ? 'text-xs leading-tight' : 'text-sm leading-tight',
+                                                labelTextColor
+                                            )}
+                                        >
+                                            {step.label}
+                                        </span>
+                                    </>
+                                ) : (
+                                    <span
+                                        className={clsx(
+                                            compact ? 'text-xs leading-tight' : 'text-sm leading-tight',
+                                            labelTextColor
+                                        )}
+                                    >
+                                        {step.label}
+                                    </span>
+                                )}
                                 {step.description && !compact && (
-                                    <span className="text-xs text-content-secondary mt-0.5 leading-snug">
+                                    <span
+                                        className={clsx(
+                                            'text-xs text-content-secondary mt-0.5 leading-snug',
+                                            isAuto && 'hidden lg:inline'
+                                        )}
+                                    >
                                         {step.description}
                                     </span>
                                 )}
@@ -203,7 +242,10 @@ export function Stepper({
                             isHorizontal && 'flex-col items-center px-2',
                             isVertical && 'flex-row items-start gap-3.5 pr-2',
                             isAuto &&
-                                'items-center justify-center min-w-[44px] sm:min-w-0 sm:flex-col sm:justify-start sm:px-2'
+                                clsx(
+                                    'flex-col items-center justify-start px-0.5 sm:px-2',
+                                    compact ? 'pt-0.5' : 'pt-1'
+                                )
                         );
 
                         return (
@@ -229,8 +271,8 @@ export function Stepper({
                                                     : 'top-[17px] left-[calc(50%+22px)] w-[calc(100%-44px)]'),
                                             isAuto &&
                                                 (compact
-                                                    ? 'top-[21px] left-[calc(50%+18px)] w-[calc(100%-36px)] sm:top-[13px] sm:left-[calc(50%+18px)] sm:w-[calc(100%-36px)]'
-                                                    : 'top-[21px] left-[calc(50%+18px)] w-[calc(100%-36px)] sm:top-[17px] sm:left-[calc(50%+22px)] sm:w-[calc(100%-44px)]'),
+                                                    ? 'top-[13px] left-[calc(50%+15px)] w-[calc(100%-30px)] sm:top-[15px] sm:left-[calc(50%+18px)] sm:w-[calc(100%-36px)]'
+                                                    : 'top-[17px] left-[calc(50%+18px)] w-[calc(100%-36px)] sm:top-[21px] sm:left-[calc(50%+22px)] sm:w-[calc(100%-44px)]'),
                                             connectorColor
                                         )}
                                     />
@@ -270,7 +312,7 @@ export function Stepper({
                         );
                     })}
                 </ol>
-                {isAuto && activeStep && (
+                {isAuto && activeStep && !hasShortLabels && (
                     <p
                         aria-hidden="true"
                         className={clsx(

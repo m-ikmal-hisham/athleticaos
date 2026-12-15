@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { CalendarBlank, Plus, Clock, Trash, PencilSimple, WarningCircle, DownloadSimple, MapPin, ArrowsClockwise, CaretDown } from '@phosphor-icons/react';
 import { useMatchesStore } from '@/store/matches.store';
-import { tournamentService } from '@/services/tournamentService';
+import { tournamentService, type TournamentReadinessResponse } from '@/services/tournamentService';
 import { exportMatches, exportResults, renumberMatches } from '@/api/tournaments.api';
 import { Match, MatchResponse, TournamentCategory, TournamentStageResponse, TournamentVenue } from '@/types';
 import { Button } from '@/components/Button';
@@ -23,6 +23,11 @@ interface TournamentMatchesProps {
     tournamentId: string;
     tournamentSlug?: string;
     canManage?: boolean;
+    onMatchesChanged?: () => void;
+    readiness?: TournamentReadinessResponse | null;
+    readinessNotFound?: boolean;
+    readinessLoading?: boolean;
+    onRefreshReadiness?: (isManual?: boolean) => Promise<void>;
 }
 
 interface VenueGroup {
@@ -30,7 +35,16 @@ interface VenueGroup {
     matches: MatchResponse[];
 }
 
-export function TournamentMatches({ tournamentId, tournamentSlug, canManage = false }: TournamentMatchesProps) {
+export function TournamentMatches({
+    tournamentId,
+    tournamentSlug,
+    canManage = false,
+    onMatchesChanged,
+    readiness,
+    readinessNotFound,
+    readinessLoading,
+    onRefreshReadiness,
+}: TournamentMatchesProps) {
     const navigate = useNavigate();
     const { matches, loadMatchesByTournament, deleteMatch, loadingList } = useMatchesStore();
     const [categories, setCategories] = useState<TournamentCategory[]>([]);
@@ -217,6 +231,7 @@ export function TournamentMatches({ tournamentId, tournamentSlug, canManage = fa
 
     const handleMatchSaved = () => {
         setRefreshTrigger(prev => prev + 1);
+        onMatchesChanged?.();
         closeModal();
     };
 
@@ -233,6 +248,7 @@ export function TournamentMatches({ tournamentId, tournamentSlug, canManage = fa
                 try {
                     await deleteMatch(id);
                     showToast.success('Match deleted');
+                    onMatchesChanged?.();
                     // No need to trigger refresh as store updates automatically
                 } catch (error) {
                     showToast.error('Failed to delete match');
@@ -253,6 +269,7 @@ export function TournamentMatches({ tournamentId, tournamentSlug, canManage = fa
             showToast.success(keepStructure ? 'Matches cleared (Structure kept)' : 'Schedule fully reset');
             setClearScheduleStep('NONE');
             setRefreshTrigger(prev => prev + 1);
+            onMatchesChanged?.();
         } catch (error) {
             console.error('Failed to clear schedule:', error);
             showToast.error('Failed to clear schedule');
@@ -525,6 +542,10 @@ export function TournamentMatches({ tournamentId, tournamentSlug, canManage = fa
                 <div className="mb-6">
                     <TournamentReadinessCard
                         tournamentId={tournamentId}
+                        readiness={readiness}
+                        readinessNotFound={readinessNotFound}
+                        readinessLoading={readinessLoading}
+                        onRefreshReadiness={onRefreshReadiness}
                         onEditMatch={(matchId) => {
                             const targetMatch = matches.find(m => m.id === matchId);
                             if (targetMatch) {
@@ -533,6 +554,7 @@ export function TournamentMatches({ tournamentId, tournamentSlug, canManage = fa
                         }}
                         onAssignCategory={() => {
                             setRefreshTrigger(prev => prev + 1);
+                            onMatchesChanged?.();
                         }}
                     />
                 </div>
@@ -546,7 +568,10 @@ export function TournamentMatches({ tournamentId, tournamentSlug, canManage = fa
                         stages={tournamentStages}
                         matches={matches}
                         onMatchEdit={(match) => openEditModal(match)}
-                        onRefresh={() => setRefreshTrigger(prev => prev + 1)}
+                        onRefresh={() => {
+                            setRefreshTrigger(prev => prev + 1);
+                            onMatchesChanged?.();
+                        }}
                         selectedCategoryId={selectedCategoryId}
                         categories={categories}
                         readonly={!canManage}

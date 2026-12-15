@@ -126,11 +126,11 @@ export const CreateTournament = () => {
 
     const steps: StepItem[] = useMemo(
         () => [
-            { id: STEP_IDS[0], label: t('createTournament.steps.basics') },
-            { id: STEP_IDS[1], label: t('createTournament.steps.format') },
-            { id: STEP_IDS[2], label: t('createTournament.steps.categories') },
-            { id: STEP_IDS[3], label: t('createTournament.steps.logistics') },
-            { id: STEP_IDS[4], label: t('createTournament.steps.review') },
+            { id: STEP_IDS[0], label: t('createTournament.steps.basics'), shortLabel: t('createTournament.steps.basics') },
+            { id: STEP_IDS[1], label: t('createTournament.steps.format'), shortLabel: t('createTournament.steps.format') },
+            { id: STEP_IDS[2], label: t('createTournament.steps.categories'), shortLabel: t('createTournament.steps.categories') },
+            { id: STEP_IDS[3], label: t('createTournament.steps.logistics'), shortLabel: t('createTournament.steps.logistics') },
+            { id: STEP_IDS[4], label: t('createTournament.steps.review'), shortLabel: t('createTournament.steps.review') },
         ],
         [t]
     );

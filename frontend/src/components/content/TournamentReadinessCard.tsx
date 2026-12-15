@@ -12,6 +12,12 @@ import { SearchableSelect } from '@/components/SearchableSelect';
 
 interface TournamentReadinessCardProps {
     tournamentId: string;
+    id?: string;
+    /** Controlled readiness state from a parent (e.g. TournamentDetail) so /readiness is fetched once per page. */
+    readiness?: TournamentReadinessResponse | null;
+    readinessNotFound?: boolean;
+    readinessLoading?: boolean;
+    onRefreshReadiness?: (isManual?: boolean) => Promise<void>;
     onEditMatch?: (matchId: string) => void;
     /** Called after a stage has been assigned to a category, so the parent can reload its data. */
     onAssignCategory?: (stageId: string) => void;
@@ -22,6 +28,11 @@ interface TournamentReadinessCardProps {
 
 export function TournamentReadinessCard({
     tournamentId,
+    id,
+    readiness: controlledReadiness,
+    readinessNotFound: controlledNotFound,
+    readinessLoading: controlledLoading,
+    onRefreshReadiness,
     onEditMatch,
     onAssignCategory,
     onReadinessLoaded,
@@ -29,9 +40,10 @@ export function TournamentReadinessCard({
 }: TournamentReadinessCardProps) {
     const navigate = useNavigate();
     const location = useLocation();
-    const [loading, setLoading] = useState(false);
-    const [readiness, setReadiness] = useState<TournamentReadinessResponse | null>(null);
-    const [notFound, setNotFound] = useState(false);
+    const isControlled = Boolean(onRefreshReadiness);
+    const [internalLoading, setInternalLoading] = useState(false);
+    const [internalReadiness, setInternalReadiness] = useState<TournamentReadinessResponse | null>(null);
+    const [internalNotFound, setInternalNotFound] = useState(false);
     const onReadinessLoadedRef = useRef(onReadinessLoaded);
     onReadinessLoadedRef.current = onReadinessLoaded;
     // Assigning a category is done here, so the button works wherever the card is shown.
@@ -42,11 +54,11 @@ export function TournamentReadinessCard({
 
     const fetchReadiness = useCallback(async (isManual = false) => {
         if (!tournamentId) return;
-        setLoading(true);
+        setInternalLoading(true);
         try {
             const data = await tournamentService.getReadiness(tournamentId);
-            setReadiness(data);
-            setNotFound(false);
+            setInternalReadiness(data);
+            setInternalNotFound(false);
             onReadinessLoadedRef.current?.(data);
             if (isManual) {
                 showToast.info('Setup check completed.');
@@ -54,7 +66,7 @@ export function TournamentReadinessCard({
         } catch (error: any) {
             onReadinessLoadedRef.current?.(null);
             if (error?.response?.status === 404) {
-                setNotFound(true);
+                setInternalNotFound(true);
                 return;
             }
             console.error('Failed to load tournament readiness', error);
@@ -62,13 +74,27 @@ export function TournamentReadinessCard({
                 showToast.error('Failed to check tournament setup.');
             }
         } finally {
-            setLoading(false);
+            setInternalLoading(false);
         }
     }, [tournamentId]);
 
     useEffect(() => {
-        fetchReadiness();
-    }, [fetchReadiness]);
+        if (!isControlled) {
+            fetchReadiness();
+        }
+    }, [fetchReadiness, isControlled]);
+
+    const handleRefresh = useCallback(async (isManual = false) => {
+        if (onRefreshReadiness) {
+            await onRefreshReadiness(isManual);
+        } else {
+            await fetchReadiness(isManual);
+        }
+    }, [onRefreshReadiness, fetchReadiness]);
+
+    const readiness = isControlled ? (controlledReadiness ?? null) : internalReadiness;
+    const notFound = isControlled ? Boolean(controlledNotFound) : internalNotFound;
+    const loading = isControlled ? Boolean(controlledLoading) : internalLoading;
 
     const openAssignCategory = async (issue: TournamentReadinessIssue) => {
         if (!issue.stageId) return;
@@ -95,7 +121,7 @@ export function TournamentReadinessCard({
             showToast.success('Category assigned.');
             const stageId = stageToAssign.id;
             setStageToAssign(null);
-            await fetchReadiness();
+            await handleRefresh();
             onAssignCategory?.(stageId);
         } catch (error) {
             const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
@@ -176,11 +202,11 @@ export function TournamentReadinessCard({
     }
 
     return (
-        <GlassCard className={`p-4 md:p-5 ${className}`}>
+        <GlassCard id={id} className={`p-4 md:p-5 ${className}`}>
             <div className="flex items-center justify-between gap-3 mb-3 pb-3 border-b border-[var(--border-subtle)]">
                 <div className="flex items-center gap-2 min-w-0">
                     <ShieldWarning className="w-5 h-5 text-navy dark:text-navy-tint shrink-0" />
-                    <h3 className="text-sm md:text-base font-bold text-[var(--text-primary)]">
+                    <h3 className="text-h3 text-[var(--text-primary)]">
                         Setup check
                     </h3>
                     {readiness && (
@@ -203,7 +229,7 @@ export function TournamentReadinessCard({
                 <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => fetchReadiness(true)}
+                    onClick={() => handleRefresh(true)}
                     isLoading={loading}
                     className="shrink-0 text-xs gap-1.5"
                 >
@@ -221,7 +247,7 @@ export function TournamentReadinessCard({
                 <div className="space-y-3">
                     {errors.length > 0 && (
                         <div className="space-y-1.5">
-                            <div className="text-xs font-semibold text-[var(--accent)] uppercase tracking-wider">
+                            <div className="text-label text-[var(--accent)]">
                                 Errors ({errors.length})
                             </div>
                             <div className="space-y-1">
@@ -247,7 +273,7 @@ export function TournamentReadinessCard({
 
                     {warnings.length > 0 && (
                         <div className="space-y-1.5">
-                            <div className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
+                            <div className="text-label text-[var(--text-secondary)]">
                                 Warnings ({warnings.length})
                             </div>
                             <div className="space-y-1">

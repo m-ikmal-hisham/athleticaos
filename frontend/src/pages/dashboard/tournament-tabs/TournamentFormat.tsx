@@ -17,10 +17,11 @@ import clsx from 'clsx';
 interface TournamentFormatProps {
     tournamentId: string;
     onScheduleGenerated?: () => void;
+    onFormatChanged?: () => void;
     readonly?: boolean;
 }
 
-export function TournamentFormat({ tournamentId, onScheduleGenerated, readonly = false }: TournamentFormatProps) {
+export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatChanged, readonly = false }: TournamentFormatProps) {
     const { t } = useTranslation(['tournament', 'common']);
     const [loading, setLoading] = useState(false);
     const [generating, setGenerating] = useState(false);
@@ -171,6 +172,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, readonly =
             const saved = await tournamentService.updateFormatConfig(tournamentId, configToSave);
             setConfig(saved);
             showToast.success(selectedCategoryId ? 'Category format saved successfully' : 'Global defaults saved successfully');
+            onFormatChanged?.();
         } catch (error: any) {
             console.error('Failed to save config:', error);
             showToast.error(error.response?.data?.message || 'Failed to save configuration');
@@ -206,6 +208,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, readonly =
             showToast.success('Pool structure generated!');
             await loadConfigAndStructure();
             setUseExistingGroups(true); // Switch to using these groups for matches
+            onFormatChanged?.();
         } catch (error: any) {
             showToast.error(error.response?.data?.message || 'Failed to generate structure');
         } finally {

@@ -15,9 +15,10 @@ interface RosterManagementProps {
     organisationLevel?: string;
     isModalOpen: boolean;
     onModalClose: () => void;
+    onRosterChanged?: () => void;
 }
 
-export function RosterManagement({ tournamentId, teamId, organisationLevel, isModalOpen, onModalClose }: RosterManagementProps) {
+export function RosterManagement({ tournamentId, teamId, organisationLevel, isModalOpen, onModalClose, onRosterChanged }: RosterManagementProps) {
     const [roster, setRoster] = useState<TournamentPlayerDTO[]>([]);
     const [editingNumberFor, setEditingNumberFor] = useState<string | null>(null);
     const [numberDraft, setNumberDraft] = useState('');
@@ -55,6 +56,7 @@ export function RosterManagement({ tournamentId, teamId, organisationLevel, isMo
         try {
             await rosterService.addPlayersToRoster(tournamentId, teamId, playerIds, jerseyNumbers);
             await loadRoster();
+            onRosterChanged?.();
             onModalClose();
         } catch (err) {
             console.error('Failed to add players:', err);
@@ -73,6 +75,7 @@ export function RosterManagement({ tournamentId, teamId, organisationLevel, isMo
                 try {
                     await rosterService.removePlayerFromRoster(tournamentId, tournamentPlayerId);
                     await loadRoster();
+                    onRosterChanged?.();
                 } catch (err) {
                     console.error('Failed to remove player:', err);
                 }
