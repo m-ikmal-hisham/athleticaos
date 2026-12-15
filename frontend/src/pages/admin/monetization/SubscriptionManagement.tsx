@@ -42,7 +42,7 @@ export const SubscriptionManagement = () => {
     return (
         <div className="space-y-6">
             <div className="text-center max-w-2xl mx-auto mb-10">
-                <h1 className="text-3xl font-bold mb-2">Platform Subscriptions</h1>
+                <h1 className="text-h1 mb-2">Platform Subscriptions</h1>
                 <p className="text-muted">Choose the right plan for your organization's growth. Scale with confidence.</p>
             </div>
 

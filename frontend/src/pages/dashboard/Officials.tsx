@@ -38,7 +38,7 @@ const Officials: React.FC = () => {
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
-                <h1 className="text-3xl font-bold">Officials Registry</h1>
+                <h1 className="text-h1">Officials Registry</h1>
                 {isAdmin && (
                     <Button onClick={() => setIsRegisterModalOpen(true)}>
                         <Plus className="w-4 h-4 mr-2" />

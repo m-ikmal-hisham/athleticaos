@@ -23,6 +23,7 @@ import {
     PublicOrganisationTreeTeam,
 } from '@/api/public.api';
 import { LogoImage } from '@/components/public/LogoImage';
+import { PublicPageHeader } from '@/components/public/PublicPageHeader';
 import { FilterSheetButton } from '@/components/public/FilterSheetButton';
 import { enumLabel } from '@/utils/enumLabel';
 
@@ -610,14 +611,10 @@ export function Organisations() {
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
             {/* Header */}
-            <div className="space-y-1">
-                <h1 className="font-score text-3xl sm:text-4xl font-bold text-content-primary">
-                    {t('organisations:title')}
-                </h1>
-                <p className="text-content-secondary text-sm sm:text-base">
-                    {t('organisations:subtitle')}
-                </p>
-            </div>
+            <PublicPageHeader
+                title={t('organisations:title')}
+                intro={t('organisations:subtitle')}
+            />
 
             {/* Controls Bar */}
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center justify-between">

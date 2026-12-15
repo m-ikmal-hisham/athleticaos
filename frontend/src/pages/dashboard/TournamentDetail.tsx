@@ -283,7 +283,7 @@ export default function TournamentDetail() {
                                 {formatTournamentStatus(tournament.status)}
                             </Badge>
                         </div>
-                        <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-foreground mb-2 md:mb-3 tracking-tight leading-tight [overflow-wrap:anywhere]">
+                        <h1 className="text-h1 text-foreground mb-2 md:mb-3 [overflow-wrap:anywhere]">
                             {tournament.name}
                         </h1>
                         {/* One wrapping row: on phones the three items used to take a line each with a wide gap */}

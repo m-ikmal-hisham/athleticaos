@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component<Props, State> {
             return (
                 <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900 p-4">
                     <div className="max-w-xl w-full bg-white dark:bg-gray-800 rounded-lg shadow-xl p-8 border border-red-200 dark:border-red-900">
-                        <h1 className="text-2xl font-bold text-red-600 dark:text-red-400 mb-4">
+                        <h1 className="text-h1 text-red-600 dark:text-red-400 mb-4">
                             Something went wrong
                         </h1>
                         <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-md mb-6 overflow-auto">

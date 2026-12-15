@@ -309,7 +309,7 @@ export function PublicPlayerProfile() {
                     <div className="lg:col-span-2 space-y-6">
                         <GlassCard surface="glass" className="p-6 sm:p-8 rounded-3xl">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
-                                <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+                                <h2 className="text-h2 text-slate-900 dark:text-white flex items-center gap-2">
                                     <Trophy className="w-5 h-5 text-navy dark:text-navy-tint" />
                                     <span>{t('player.careerByTournament', 'Career by tournament')}</span>
                                 </h2>

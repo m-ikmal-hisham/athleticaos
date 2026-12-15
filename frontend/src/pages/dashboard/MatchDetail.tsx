@@ -769,7 +769,7 @@ export const MatchDetail = () => {
                 <div className="min-w-0 w-full">
                     <Breadcrumbs items={breadcrumbs} className="mb-2" />
                     {/* Full team names wrap as a sentence instead of two stacked columns of oversized words */}
-                    <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-foreground leading-snug [overflow-wrap:anywhere]">
+                    <h1 className="text-h1 text-foreground [overflow-wrap:anywhere]">
                         {selectedMatch.homeTeamName} <span className="text-muted-foreground text-base md:text-xl font-medium">vs</span> {selectedMatch.awayTeamName}
                     </h1>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs md:text-sm text-muted-foreground">

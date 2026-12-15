@@ -6,7 +6,7 @@ export const UsersListPage = () => {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-display font-bold text-foreground mb-2">
+                    <h1 className="text-h1 text-foreground mb-2">
                         Users
                     </h1>
                     <p className="text-muted-foreground">

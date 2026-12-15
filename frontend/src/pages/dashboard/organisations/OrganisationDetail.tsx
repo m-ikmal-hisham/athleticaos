@@ -371,7 +371,7 @@ const OrganisationDetail = () => {
 
                     <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                            <h1 className="text-3xl font-bold">{organisation.name}</h1>
+                            <h1 className="text-h1">{organisation.name}</h1>
                             <Badge variant={organisation.status === 'Active' ? 'success' : 'secondary'}>
                                 {organisation.status || 'Active'}
                             </Badge>

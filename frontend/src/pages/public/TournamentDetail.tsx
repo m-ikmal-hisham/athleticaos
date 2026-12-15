@@ -408,7 +408,7 @@ export default function TournamentDetail() {
                                     )}
                                     {tournament.completed && <Badge variant="secondary">{t('tournament:detail.completedBadge')}</Badge>}
                                 </div>
-                                <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black text-white tracking-tight drop-shadow-lg mb-1.5 md:mb-2 leading-tight">
+                                <h1 className="text-h1 text-white drop-shadow-lg mb-1.5 md:mb-2">
                                     {tournament.name}
                                 </h1>
                                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2 text-slate-200 text-xs md:text-sm font-medium drop-shadow-md">
@@ -535,7 +535,7 @@ export default function TournamentDetail() {
                             /* Teams Tab Content */
                             <div className="space-y-4">
                                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                                    <h2 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                                    <h2 className="text-h2 text-slate-800 dark:text-white flex items-center gap-2">
                                         <Users className="w-5 h-5 text-navy dark:text-navy-tint" />
                                         {t('tournament:detail.participatingTeams')}
                                         <span className="ml-2 text-sm font-normal text-slate-400">{t('tournament:detail.teamsCount', { count: categoryTeams.length })}</span>
@@ -593,7 +593,7 @@ export default function TournamentDetail() {
                         ) : activeTab === 'players' ? (
                             /* Players Tab Content - Expandable Team Accordions */
                             <div className="space-y-4">
-                                <h2 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                                <h2 className="text-h2 text-slate-800 dark:text-white flex items-center gap-2">
                                     <UserCircle className="w-5 h-5 text-navy dark:text-navy-tint" />
                                     {t('tournament:detail.tournamentPlayers')}
                                 </h2>

@@ -115,7 +115,7 @@ export const SponsorPackages = () => {
         <div className="space-y-6">
             <div className="flex justify-between items-center">
                 <div>
-                    <h1 className="text-2xl font-bold">Sponsor Packages</h1>
+                    <h1 className="text-h1">Sponsor Packages</h1>
                     <p className="text-muted text-sm">Manage sponsorship tiers available for tournaments.</p>
                 </div>
                 <Button onClick={() => setIsCreating(!isCreating)}>

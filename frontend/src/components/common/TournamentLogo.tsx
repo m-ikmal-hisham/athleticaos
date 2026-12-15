@@ -1,13 +1,7 @@
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 import { useState, useEffect } from 'react';
 import { Trophy } from '@phosphor-icons/react';
 import { getImageUrl } from '@/utils/image';
-
-// Utility for merging tailwind classes
-function cn(...inputs: ClassValue[]) {
-    return twMerge(clsx(inputs));
-}
+import { cn } from '@/lib/theme-utils';
 
 interface TournamentLogoProps {
     tournamentId?: string;

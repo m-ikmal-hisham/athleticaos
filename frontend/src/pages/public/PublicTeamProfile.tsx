@@ -365,7 +365,7 @@ export function PublicTeamProfile() {
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
                                 <div className="flex items-center gap-2">
                                     <Users className="w-5 h-5 text-navy dark:text-navy-tint" />
-                                    <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                                    <h2 className="text-h2 text-slate-900 dark:text-white">
                                         {t('activeRoster', 'Active squad')}
                                     </h2>
                                 </div>
@@ -483,7 +483,7 @@ export function PublicTeamProfile() {
                                                                 className="flex items-center gap-3.5 p-3 rounded-2xl bg-white/70 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/60 hover:shadow-md transition-all cursor-pointer group"
                                                             >
                                                                 {/* Navy jersey-number square with inset bottom colour bar */}
-                                                                <div className="w-11 h-11 rounded-xl bg-[#0D1B2A] text-white flex flex-col items-center justify-center relative overflow-hidden font-score shrink-0 shadow-sm">
+                                                                <div className="w-11 h-11 rounded-xl bg-[#0D1B2A] text-white flex flex-col items-center justify-center relative overflow-hidden font-sans tabular-nums shrink-0 shadow-sm">
                                                                     <span className="text-sm font-black">
                                                                         {player.jerseyNumber !== undefined && player.jerseyNumber !== null
                                                                             ? player.jerseyNumber

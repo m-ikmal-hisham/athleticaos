@@ -95,13 +95,13 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
                 {/* Center Score / Kick-off cell */}
                 <div className="shrink-0 flex flex-col items-center justify-center min-w-[3.5rem] px-2.5 py-1 rounded-[8px] bg-surface-sunken select-none">
                     {hasScores ? (
-                        <div className="flex items-center gap-1 font-score tabular-nums text-lg sm:text-xl font-bold leading-none">
+                        <div className="flex items-center gap-1 font-sans tabular-nums text-lg sm:text-xl font-bold leading-none">
                             <span className={homeOpacity}>{homeScore}</span>
                             <span className="text-content-tertiary opacity-40 text-base">:</span>
                             <span className={awayOpacity}>{awayScore}</span>
                         </div>
                     ) : (
-                        <span className="font-score tabular-nums text-xs sm:text-sm font-bold text-content-secondary leading-tight">
+                        <span className="font-sans tabular-nums text-xs sm:text-sm font-bold text-content-secondary leading-tight">
                             {formattedKickoff || t('calendar:vs', { defaultValue: 'VS' })}
                         </span>
                     )}

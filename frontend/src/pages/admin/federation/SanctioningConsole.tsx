@@ -105,7 +105,7 @@ export const SanctioningConsole = () => {
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
-                <h1 className="text-3xl font-bold">Sanctioning Console</h1>
+                <h1 className="text-h1">Sanctioning Console</h1>
                 <Button onClick={loadRequests} variant="outline" size="sm">Refresh</Button>
             </div>
 
