@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { CalendarBlank, MapPin, Trash, ArrowCounterClockwise, Target, Lightning, ArrowsLeftRight, Notebook, Football, GameController, Pencil, ArrowUp, ArrowDown, Star } from '@phosphor-icons/react';
 import { useMatchesStore } from '@/store/matches.store';
 import { MatchIntegrityConsole } from '@/components/admin/match/MatchIntegrityConsole';
+import { Card } from '@/components/Card';
 import { GlassCard, GlassCardContent, GlassCardHeader, GlassCardTitle } from '@/components/GlassCard';
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/Table';
@@ -765,25 +766,58 @@ export const MatchDetail = () => {
         <div className="space-y-6 max-w-[1600px] mx-auto pb-24">
 
             {/* Header & Controls */}
-            <div className="flex flex-col xl:flex-row gap-6 items-start xl:items-center justify-between">
-                <div className="min-w-0 w-full">
-                    <Breadcrumbs items={breadcrumbs} className="mb-2" />
-                    {/* Full team names wrap as a sentence instead of two stacked columns of oversized words */}
-                    <h1 className="text-h1 text-foreground [overflow-wrap:anywhere]">
-                        {selectedMatch.homeTeamName} <span className="text-muted-foreground text-base md:text-xl font-medium">vs</span> {selectedMatch.awayTeamName}
+            <div className="space-y-3">
+                <Breadcrumbs items={breadcrumbs} />
+                <Card className="w-full !p-4 md:!p-5">
+                    <h1 className="sr-only">
+                        {selectedMatch.homeTeamName} vs {selectedMatch.awayTeamName}
                     </h1>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs md:text-sm text-muted-foreground">
-                        <div className="flex items-center gap-1"><CalendarBlank className="w-4 h-4 shrink-0" /> {new Date(selectedMatch.matchDate).toLocaleDateString()}</div>
-                        <div className="flex items-center gap-1 min-w-0"><MapPin className="w-4 h-4 shrink-0" /> <span className="truncate">{selectedMatch.venue || 'TBA'}</span></div>
-                    </div>
-                </div>
+                    <div
+                        aria-hidden="true"
+                        className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-1.5 sm:gap-2 md:gap-4"
+                    >
+                        <div className="min-w-0 min-h-[5rem] sm:min-h-[5.5rem] rounded-xl border border-line-subtle bg-surface-sunken px-2 sm:px-3 py-3 flex flex-col items-center justify-center gap-1 text-center">
+                            <span className="text-label text-content-tertiary">HOME</span>
+                            <span
+                                className="text-sm font-semibold leading-snug line-clamp-3 sm:text-h3 sm:line-clamp-2 text-content-primary text-center [text-wrap:balance] [overflow-wrap:anywhere]"
+                                title={selectedMatch.homeTeamName}
+                            >
+                                {selectedMatch.homeTeamName}
+                            </span>
+                        </div>
 
-                {/* Match Controls (Timer & Status) */}
-                {/* Match Controls MOVED below scoreboard as requested */}
+                        <div className="flex items-center justify-center">
+                            <span className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border border-line-subtle bg-surface-sunken text-label text-content-secondary flex items-center justify-center shrink-0">
+                                VS
+                            </span>
+                        </div>
+
+                        <div className="min-w-0 min-h-[5rem] sm:min-h-[5.5rem] rounded-xl border border-line-subtle bg-surface-sunken px-2 sm:px-3 py-3 flex flex-col items-center justify-center gap-1 text-center">
+                            <span className="text-label text-content-tertiary">AWAY</span>
+                            <span
+                                className="text-sm font-semibold leading-snug line-clamp-3 sm:text-h3 sm:line-clamp-2 text-content-primary text-center [text-wrap:balance] [overflow-wrap:anywhere]"
+                                title={selectedMatch.awayTeamName}
+                            >
+                                {selectedMatch.awayTeamName}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-line-subtle pt-3 mt-3 text-xs md:text-sm text-muted-foreground">
+                        <div className="flex items-center gap-1">
+                            <CalendarBlank className="w-4 h-4 shrink-0" />
+                            <span>{new Date(selectedMatch.matchDate).toLocaleDateString()}</span>
+                        </div>
+                        <div className="flex items-center gap-1 min-w-0 max-w-full sm:max-w-md">
+                            <MapPin className="w-4 h-4 shrink-0" />
+                            <span className="truncate">{selectedMatch.venue || 'TBA'}</span>
+                        </div>
+                    </div>
+                </Card>
             </div>
 
             {/* Tab Navigation */}
-            <div className="flex gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-xl border border-black/5 dark:border-white/10 w-full sm:w-fit">
+            <div className="flex gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-xl border border-black/5 dark:border-white/10 w-full sm:w-fit sm:mx-auto">
                 <button
                     onClick={() => setActiveTab('overview')}
                     className={`
@@ -852,7 +886,7 @@ export const MatchDetail = () => {
                                         {selectedMatch.homeTeamShortName || selectedMatch.homeTeamName}
                                     </div>
                                     {selectedMatch.homeTeamShortName && (
-                                        <div className="text-[11px] md:text-sm font-medium text-slate-500 dark:text-slate-400 truncate mx-auto leading-tight">
+                                        <div className="text-xs md:text-sm font-medium text-slate-500 dark:text-slate-400 truncate mx-auto leading-tight">
                                             {selectedMatch.homeTeamName || ''}
                                         </div>
                                     )}
@@ -897,7 +931,7 @@ export const MatchDetail = () => {
                                         {selectedMatch.awayTeamShortName || selectedMatch.awayTeamName}
                                     </div>
                                     {selectedMatch.awayTeamShortName && (
-                                        <div className="text-[11px] md:text-sm font-medium text-slate-500 dark:text-slate-400 truncate mx-auto leading-tight">
+                                        <div className="text-xs md:text-sm font-medium text-slate-500 dark:text-slate-400 truncate mx-auto leading-tight">
                                             {selectedMatch.awayTeamName}
                                         </div>
                                     )}
@@ -1053,12 +1087,12 @@ export const MatchDetail = () => {
                                                                     <div className="flex items-center gap-2">
                                                                         <span className="font-semibold text-slate-800 dark:text-white">{event.eventType}</span>
                                                                         {SCORING_RULES[event.eventType] > 0 && (
-                                                                            <span className="text-[10px] bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-1.5 py-0.5 rounded border border-green-200 dark:border-green-800 font-bold">
+                                                                            <span className="text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-1.5 py-0.5 rounded border border-green-200 dark:border-green-800 font-bold whitespace-nowrap">
                                                                                 +{SCORING_RULES[event.eventType]}
                                                                             </span>
                                                                         )}
                                                                         {event.eventType === 'RED_CARD' && event.notes?.includes('Automatic red card') && (
-                                                                            <span className="text-[10px] bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800 font-bold">
+                                                                            <span className="text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800 font-bold whitespace-nowrap">
                                                                                 2nd YC
                                                                             </span>
                                                                         )}
@@ -1072,13 +1106,13 @@ export const MatchDetail = () => {
                                                                         const inEntry = findDashboardLineupEntry(subInName, event.teamId);
                                                                         return (
                                                                             <div className="flex flex-col gap-1 text-xs">
-                                                                                <div className="flex items-center gap-1.5 text-red-500 dark:text-red-400">
+                                                                                <div className="flex flex-wrap items-center gap-1.5 text-red-500 dark:text-red-400">
                                                                                     <ArrowDown className="w-4 h-4 flex-shrink-0" />
                                                                                     <span className="font-medium">{subOutName || 'Unknown'}</span>
                                                                                     {outEntry && (
-                                                                                        <div className="flex items-center gap-1 text-[10px] font-normal">
+                                                                                        <div className="flex items-center gap-1 text-xs font-normal">
                                                                                             <span className={`
-                                                                                                inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[9px] font-bold
+                                                                                                inline-flex items-center justify-center px-1.5 py-0.5 rounded text-xs font-bold whitespace-nowrap
                                                                                                 ${outEntry.jerseyNumber != null && outEntry.jerseyNumber > 0
                                                                                                     ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
                                                                                                     : 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
@@ -1092,13 +1126,13 @@ export const MatchDetail = () => {
                                                                                         </div>
                                                                                     )}
                                                                                 </div>
-                                                                                <div className="flex items-center gap-1.5 text-green-600 dark:text-green-400">
+                                                                                <div className="flex flex-wrap items-center gap-1.5 text-green-600 dark:text-green-400">
                                                                                     <ArrowUp className="w-4 h-4 flex-shrink-0" />
                                                                                     <span className="font-medium">{subInName}</span>
                                                                                     {inEntry && (
-                                                                                        <div className="flex items-center gap-1 text-[10px] font-normal">
+                                                                                        <div className="flex items-center gap-1 text-xs font-normal">
                                                                                             <span className={`
-                                                                                                inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[9px] font-bold
+                                                                                                inline-flex items-center justify-center px-1.5 py-0.5 rounded text-xs font-bold whitespace-nowrap
                                                                                                 ${inEntry.jerseyNumber != null && inEntry.jerseyNumber > 0
                                                                                                     ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
                                                                                                     : 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
@@ -1117,15 +1151,15 @@ export const MatchDetail = () => {
                                                                     })()
                                                                 ) : (
                                                                     event.playerName ? (
-                                                                        <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium text-sm">
+                                                                        <div className="flex flex-wrap items-center gap-2 text-slate-700 dark:text-slate-300 font-medium text-sm">
                                                                             <span>{event.playerName}</span>
                                                                             {(() => {
                                                                                 const entry = findDashboardLineupEntry(event.playerName, event.teamId);
                                                                                 if (!entry) return null;
                                                                                 return (
-                                                                                    <div className="flex items-center gap-1.5 text-[11px] font-normal">
+                                                                                    <div className="flex items-center gap-1.5 text-xs font-normal">
                                                                                         <span className={`
-                                                                                            inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-bold
+                                                                                            inline-flex items-center justify-center px-1.5 py-0.5 rounded text-xs font-bold whitespace-nowrap
                                                                                             ${entry.jerseyNumber != null && entry.jerseyNumber > 0
                                                                                                 ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
                                                                                                 : 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
@@ -1207,7 +1241,7 @@ export const MatchDetail = () => {
                                     <GlassCardHeader className="pb-2 border-b border-slate-100 dark:border-white/5">
                                         <div className="flex items-center justify-between">
                                             <GlassCardTitle className="text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Integrity Audit</GlassCardTitle>
-                                            <div className="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-[10px] font-mono text-slate-500 border border-slate-200 dark:border-white/5">LIVE</div>
+                                            <div className="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-label font-mono text-slate-500 border border-slate-200 dark:border-white/5">LIVE</div>
                                         </div>
                                     </GlassCardHeader>
                                     <GlassCardContent className="pt-4">
@@ -1235,7 +1269,7 @@ export const MatchDetail = () => {
                                             <div key={e.id} className="relative pl-6 group">
                                                 <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full border-4 border-white dark:border-slate-900 ${e.teamId === selectedMatch.homeTeamId ? 'bg-navy' : 'bg-crimson'} shadow transition-transform group-hover:scale-125`} />
                                                 <div className="flex flex-col">
-                                                    <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 font-mono mb-0.5 uppercase tracking-wider">{e.minute} MIN</span>
+                                                    <span className="text-label text-slate-400 dark:text-slate-500 font-mono mb-0.5">{e.minute} MIN</span>
                                                     <span className="text-base font-bold text-slate-800 dark:text-white leading-none">{e.eventType}</span>
                                                     <span className="text-xs text-slate-500 dark:text-slate-400 mt-1">{e.teamName}</span>
                                                 </div>
@@ -1277,7 +1311,7 @@ export const MatchDetail = () => {
                             >
                                 <span className={`w-2 h-2 rounded-full ${lineupViewTeam === 'home' ? 'bg-navy' : 'bg-slate-300 dark:bg-slate-600'}`} />
                                 {selectedMatch.homeTeamName}
-                                <span className="text-[10px] uppercase tracking-wider opacity-60 ml-1">HOME</span>
+                                <span className="text-label opacity-60 ml-1 shrink-0">HOME</span>
                             </button>
                             <button
                                 onClick={() => setLineupViewTeam('away')}
@@ -1291,7 +1325,7 @@ export const MatchDetail = () => {
                             >
                                 <span className={`w-2 h-2 rounded-full ${lineupViewTeam === 'away' ? 'bg-red-500' : 'bg-slate-300 dark:bg-slate-600'}`} />
                                 {selectedMatch.awayTeamName}
-                                <span className="text-[10px] uppercase tracking-wider opacity-60 ml-1">AWAY</span>
+                                <span className="text-label opacity-60 ml-1 shrink-0">AWAY</span>
                             </button>
                         </div>
                     </div>

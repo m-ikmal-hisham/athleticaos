@@ -336,20 +336,20 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                     </div>
                     <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 px-6 py-4 border-b border-white/5" aria-label="Tournament discipline summary">
                         <div className="rounded-xl bg-yellow-500/10 border border-yellow-500/20 p-3 text-center">
-                            <div className="text-xl font-black text-yellow-500">{disciplineSummary.yellow}</div>
-                            <div className="text-[10px] font-bold uppercase tracking-wide text-yellow-500/70">Yellow</div>
+                            <div className="text-h2 tabular-nums text-yellow-500">{disciplineSummary.yellow}</div>
+                            <div className="text-label text-yellow-500/70">Yellow</div>
                         </div>
                         <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-center">
-                            <div className="text-xl font-black text-amber-500">{disciplineSummary.doubleYellowRed}</div>
-                            <div className="text-[10px] font-bold uppercase tracking-wide text-amber-500/70">2 Yellow + Red</div>
+                            <div className="text-h2 tabular-nums text-amber-500">{disciplineSummary.doubleYellowRed}</div>
+                            <div className="text-label text-amber-500/70">2 Yellow + Red</div>
                         </div>
                         <div className="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-center">
-                            <div className="text-xl font-black text-red-500">{disciplineSummary.straightRed}</div>
-                            <div className="text-[10px] font-bold uppercase tracking-wide text-red-500/70">Straight Red</div>
+                            <div className="text-h2 tabular-nums text-red-500">{disciplineSummary.straightRed}</div>
+                            <div className="text-label text-red-500/70">Straight Red</div>
                         </div>
                         <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3 text-center">
-                            <div className="text-xl font-black text-foreground">{disciplineSummary.players}</div>
-                            <div className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Players</div>
+                            <div className="text-h2 tabular-nums text-foreground">{disciplineSummary.players}</div>
+                            <div className="text-label text-muted-foreground">Players</div>
                         </div>
                     </div>
                     <div className="overflow-x-auto flex-1">
@@ -470,8 +470,8 @@ function SummaryCard({ label, value, icon }: { label: string; value: number; ico
             <div className="mb-3 p-3 rounded-2xl bg-white/[0.03]">
                 {icon}
             </div>
-            <span className="text-3xl font-bold text-foreground tracking-tight">{value}</span>
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-2">{label}</span>
+            <span className="text-stat text-foreground">{value}</span>
+            <span className="text-label text-muted-foreground mt-2">{label}</span>
         </GlassCard>
     );
 }

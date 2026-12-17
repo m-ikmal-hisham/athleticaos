@@ -342,14 +342,14 @@ export default function TeamDetail() {
                                     <div className="stat-card">
                                         <Target className="w-5 h-5 text-brand-text" />
                                         <div>
-                                            <p className="text-2xl font-bold text-foreground">{stats.matchesPlayed}</p>
+                                            <p className="text-h2 tabular-nums text-foreground">{stats.matchesPlayed}</p>
                                             <p className="text-sm text-muted-foreground">Played</p>
                                         </div>
                                     </div>
                                     <div className="stat-card">
                                         <Trophy className="w-5 h-5 text-brand-text" />
                                         <div>
-                                            <p className="text-2xl font-bold text-foreground">{stats.wins}</p>
+                                            <p className="text-h2 tabular-nums text-foreground">{stats.wins}</p>
                                             <p className="text-sm text-muted-foreground">Wins</p>
                                         </div>
                                     </div>
@@ -596,7 +596,7 @@ export default function TeamDetail() {
                                                 <p className="text-foreground font-bold">
                                                     {match.homeScore} - {match.awayScore}
                                                 </p>
-                                                <span className={`status-pill status-${match.status.toLowerCase()} text-[0.7rem]`}>
+                                                <span className={`status-pill status-${match.status.toLowerCase()}`}>
                                                     {formatMatchStatus(match.status)}
                                                 </span>
                                             </div>

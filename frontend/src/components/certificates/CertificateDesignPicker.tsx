@@ -195,7 +195,7 @@ export function CertificateDesignPicker({
                                 <CheckCircle className="w-4 h-4 text-navy dark:text-navy-tint shrink-0" weight="fill" />
                             )}
                         </div>
-                        <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400 line-clamp-2">
+                        <p className="text-xs leading-snug text-slate-500 dark:text-slate-400 line-clamp-2">
                             {t(`design.${design}.desc`)}
                         </p>
                     </button>

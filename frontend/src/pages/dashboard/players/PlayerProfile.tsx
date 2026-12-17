@@ -391,7 +391,7 @@ export const PlayerProfile = () => {
                                                 <Target className="w-6 h-6" />
                                             </div>
                                             <div>
-                                                <p className="text-2xl font-bold text-foreground">{stats.matchesPlayed}</p>
+                                                <p className="text-stat text-foreground">{stats.matchesPlayed}</p>
                                                 <p className="text-sm text-muted-foreground">Matches</p>
                                             </div>
                                         </GlassCard>
@@ -400,7 +400,7 @@ export const PlayerProfile = () => {
                                                 <TrendUp className="w-6 h-6" />
                                             </div>
                                             <div>
-                                                <p className="text-2xl font-bold text-foreground">{stats.totalPoints}</p>
+                                                <p className="text-stat text-foreground">{stats.totalPoints}</p>
                                                 <p className="text-sm text-muted-foreground">Points</p>
                                             </div>
                                         </GlassCard>
@@ -409,7 +409,7 @@ export const PlayerProfile = () => {
                                                 <Medal className="w-6 h-6" />
                                             </div>
                                             <div>
-                                                <p className="text-2xl font-bold text-foreground">{stats.tries}</p>
+                                                <p className="text-stat text-foreground">{stats.tries}</p>
                                                 <p className="text-sm text-muted-foreground">Tries</p>
                                             </div>
                                         </GlassCard>
@@ -473,7 +473,7 @@ export const PlayerProfile = () => {
                                                         <div className="flex flex-col">
                                                             <span className="text-foreground font-medium text-xs">{match.teamName || '—'}</span>
                                                             {match.tournamentName && (
-                                                                <span className="text-muted-foreground text-[10px]">{match.tournamentName}</span>
+                                                                <span className="text-muted-foreground text-xs">{match.tournamentName}</span>
                                                             )}
                                                         </div>
                                                     </td>
@@ -511,35 +511,35 @@ export const PlayerProfile = () => {
                                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                                         <div className="space-y-1">
                                             <p className="text-sm text-muted-foreground">Matches Played</p>
-                                            <p className="text-xl font-bold text-foreground">{stats.matchesPlayed}</p>
+                                            <p className="text-h2 tabular-nums text-foreground">{stats.matchesPlayed}</p>
                                         </div>
                                         <div className="space-y-1">
                                             <p className="text-sm text-muted-foreground">Total Minutes</p>
-                                            <p className="text-xl font-bold text-foreground">{stats.totalMinutesPlayed}</p>
+                                            <p className="text-h2 tabular-nums text-foreground">{stats.totalMinutesPlayed}</p>
                                         </div>
                                         <div className="space-y-1">
                                             <p className="text-sm text-muted-foreground">Tries Scored</p>
-                                            <p className="text-xl font-bold text-foreground">{stats.tries}</p>
+                                            <p className="text-h2 tabular-nums text-foreground">{stats.tries}</p>
                                         </div>
                                         <div className="space-y-1">
                                             <p className="text-sm text-muted-foreground">Conversions</p>
-                                            <p className="text-xl font-bold text-foreground">{stats.conversions}</p>
+                                            <p className="text-h2 tabular-nums text-foreground">{stats.conversions}</p>
                                         </div>
                                         <div className="space-y-1">
                                             <p className="text-sm text-muted-foreground">Penalties</p>
-                                            <p className="text-xl font-bold text-foreground">{stats.penalties}</p>
+                                            <p className="text-h2 tabular-nums text-foreground">{stats.penalties}</p>
                                         </div>
                                         <div className="space-y-1">
                                             <p className="text-sm text-muted-foreground">Drop Goals</p>
-                                            <p className="text-xl font-bold text-foreground">{stats.dropGoals}</p>
+                                            <p className="text-h2 tabular-nums text-foreground">{stats.dropGoals}</p>
                                         </div>
                                         <div className="space-y-1">
                                             <p className="text-sm text-muted-foreground">Yellow Cards</p>
-                                            <p className="text-xl font-bold text-yellow-400">{stats.yellowCards}</p>
+                                            <p className="text-h2 tabular-nums text-yellow-400">{stats.yellowCards}</p>
                                         </div>
                                         <div className="space-y-1">
                                             <p className="text-sm text-muted-foreground">Red Cards</p>
-                                            <p className="text-xl font-bold text-red-500">{stats.redCards}</p>
+                                            <p className="text-h2 tabular-nums text-red-500">{stats.redCards}</p>
                                         </div>
                                     </div>
                                 </GlassCard>

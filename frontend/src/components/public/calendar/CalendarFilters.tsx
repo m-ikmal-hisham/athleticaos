@@ -204,7 +204,7 @@ export function CalendarFilters({
                     <Funnel size={16} />
                     <span>{t('calendar:filters')}</span>
                     {activeFilterCount > 0 && (
-                        <span className="w-5 h-5 rounded-full bg-brand text-white text-[11px] font-bold inline-flex items-center justify-center">
+                        <span className="w-5 h-5 rounded-full bg-brand text-white text-xs font-bold inline-flex items-center justify-center">
                             {activeFilterCount}
                         </span>
                     )}

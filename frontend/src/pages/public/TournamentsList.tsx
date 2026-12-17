@@ -261,7 +261,7 @@ export default function TournamentsList() {
                                             {/* Tournament Info & Logo */}
                                             <div className="flex gap-4">
                                                 <div className="flex-1">
-                                                    <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-navy dark:group-hover:text-navy-tint transition-colors line-clamp-2">
+                                                    <h3 className="text-h3 text-slate-900 dark:text-white group-hover:text-navy dark:group-hover:text-navy-tint transition-colors line-clamp-2">
                                                         {tournament.name}
                                                     </h3>
                                                     <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">

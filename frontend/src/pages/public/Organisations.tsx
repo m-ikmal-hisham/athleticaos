@@ -511,14 +511,14 @@ export function Organisations() {
                         <div className="flex items-center gap-2 min-w-0">
                             <Link
                                 to={`/organisations/${org.slug || org.id}`}
-                                className="min-w-0 font-semibold text-content-primary hover:text-navy dark:hover:text-navy-tint hover:underline transition-colors line-clamp-2 md:truncate text-sm sm:text-base"
+                                className="min-w-0 text-h4 text-content-primary hover:text-navy dark:hover:text-navy-tint hover:underline transition-colors line-clamp-2 md:truncate"
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 <HighlightMatch text={org.name} query={searchQuery} />
                             </Link>
 
                             {/* Level Pill */}
-                            <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-surface-sunken text-content-secondary border border-line-subtle">
+                            <span className="shrink-0 px-2 py-0.5 rounded-full text-label bg-surface-sunken text-content-secondary border border-line-subtle">
                                 {t(`organisations:levels.${org.level}`, org.level)}
                             </span>
                         </div>
@@ -594,7 +594,7 @@ export function Organisations() {
                         >
                             <HighlightMatch text={team.name} query={searchQuery} />
                         </Link>
-                        <span className="hidden md:inline shrink-0 px-1.5 py-0.5 rounded text-[11px] font-bold tracking-wider uppercase bg-navy/10 text-navy dark:text-navy-tint">
+                        <span className="hidden md:inline shrink-0 px-1.5 py-0.5 rounded text-label bg-navy/10 text-navy dark:text-navy-tint">
                             {t('organisations:pills.team')}
                         </span>
                     </div>
@@ -808,7 +808,7 @@ export function Organisations() {
                                 },
                             ].map((step, idx) => (
                                 <div key={idx} className="flex items-start gap-3">
-                                    <span className="w-5 h-5 rounded-full bg-navy/10 text-navy text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                    <span className="w-5 h-5 rounded-full bg-navy/10 text-navy text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                                         {step.level}
                                     </span>
                                     <div className="min-w-0">

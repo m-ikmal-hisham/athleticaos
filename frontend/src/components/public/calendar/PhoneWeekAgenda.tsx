@@ -249,7 +249,7 @@ export function PhoneWeekAgenda({
                                         : 'bg-surface-sunken/50 text-content-secondary border-transparent hover:bg-surface-sunken'
                                 }`}
                             >
-                                <span className="text-[11px] font-bold uppercase leading-none">
+                                <span className="text-label tracking-normal leading-none">
                                     {weekdayShort[day.dayOfWeek]}
                                 </span>
                                 <span className="text-sm font-bold leading-tight">
@@ -321,7 +321,7 @@ export function PhoneWeekAgenda({
                                         {dayTitle}
                                     </h3>
                                     {day.isToday && (
-                                        <span className="px-1.5 py-0.5 rounded-full bg-brand/10 text-brand dark:text-navy-tint text-[11px] font-bold uppercase">
+                                        <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-brand/10 text-brand dark:text-navy-tint text-label">
                                             {t('calendar:today')}
                                         </span>
                                     )}
@@ -330,7 +330,7 @@ export function PhoneWeekAgenda({
                                 <div className="flex items-center gap-2 shrink-0">
                                     {totalMatches > 0 && (
                                         <span
-                                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                                            className={`px-2 py-0.5 rounded-full text-xs font-bold whitespace-nowrap ${
                                                 liveMatches > 0
                                                     ? 'bg-crimson text-white animate-pulse'
                                                     : 'bg-surface-sunken text-content-secondary border border-line-subtle'
@@ -353,7 +353,7 @@ export function PhoneWeekAgenda({
                                     {/* Tournaments on this day */}
                                     {runningTournaments.length > 0 && (
                                         <div className="space-y-2">
-                                            <h4 className="text-[11px] font-semibold text-content-secondary uppercase tracking-wider flex items-center gap-1">
+                                            <h4 className="text-label text-content-secondary flex items-center gap-1">
                                                 <Trophy size={13} className="text-brand" />
                                                 <span>{t('calendar:runningTournaments')}</span>
                                             </h4>
@@ -380,7 +380,7 @@ export function PhoneWeekAgenda({
                                                                     {tr.name}
                                                                 </h5>
                                                                 {tr.live && (
-                                                                    <span className="text-[11px] font-bold text-accent-text uppercase flex items-center gap-1">
+                                                                    <span className="text-label text-accent-text flex items-center gap-1">
                                                                         <span className="w-1.5 h-1.5 rounded-full bg-crimson animate-pulse" />
                                                                         {t('calendar:status.live')}
                                                                     </span>
@@ -415,7 +415,7 @@ export function PhoneWeekAgenda({
 
                                     {/* Matches on this day */}
                                     <div className="space-y-2">
-                                        <h4 className="text-[11px] font-semibold text-content-secondary uppercase tracking-wider flex items-center gap-1">
+                                        <h4 className="text-label text-content-secondary flex items-center gap-1">
                                             <Clock size={13} className="text-brand" />
                                             <span>{t('calendar:dayMatches')}</span>
                                         </h4>

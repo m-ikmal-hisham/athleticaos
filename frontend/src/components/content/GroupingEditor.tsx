@@ -322,14 +322,14 @@ export function GroupingEditor({ teams, stages, categoryId, onAssign, readonly =
                                                     >
                                                         {stage.name}
                                                     </h3>
-                                                    <Badge variant="outline" className="text-[10px] h-5 px-1.5">{poolTeams.length} Teams</Badge>
+                                                    <Badge variant="outline" className="text-xs h-5 px-1.5">{poolTeams.length} Teams</Badge>
                                                 </>
                                             )}
                                         </div>
                                         {!isEditing && (
                                             <button
                                                 onClick={() => handleSelectAll(stage.name)}
-                                                className="text-[10px] font-medium text-navy dark:text-navy-tint hover:text-navy dark:hover:text-navy-tint transition-colors uppercase tracking-wider"
+                                                className="text-label text-navy dark:text-navy-tint hover:text-navy dark:hover:text-navy-tint transition-colors"
                                             >
                                                 {poolTeams.every(t => selectedIds.has(t.id)) && poolTeams.length > 0 ? 'Deselect' : 'Select'}
                                             </button>
@@ -341,7 +341,7 @@ export function GroupingEditor({ teams, stages, categoryId, onAssign, readonly =
                                         <DroppableContainer id={stage.name} className="space-y-1.5 h-full min-h-[100px]">
                                             {poolTeams.map((team) => (
                                                 <div key={team.id} className="relative group">
-                                                    <div className="absolute -left-1 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground/40 group-hover:text-brand-text/40 transition-colors">
+                                                    <div className="absolute -left-1 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground/40 group-hover:text-brand-text/40 transition-colors">
                                                         #{team.poolSlot || '?'}
                                                     </div>
                                                     <div className="pl-4">

@@ -343,7 +343,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                                                             )}
                                                             <span className="truncate">{org.name}</span>
                                                             {org.orgLevel && (
-                                                                <span className="ml-auto text-[10px] uppercase tracking-wider text-muted font-bold flex-shrink-0">{org.orgLevel}</span>
+                                                                <span className="ml-auto text-label text-muted flex-shrink-0">{org.orgLevel}</span>
                                                             )}
                                                         </button>
                                                     ))
@@ -357,7 +357,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                                 <div className="flex items-center h-10 w-full rounded-lg border border-border bg-black/5 dark:bg-white/5 px-3 py-2 text-sm">
                                     <Buildings className="w-4 h-4 text-muted mr-2 flex-shrink-0" />
                                     <span className="font-medium text-foreground truncate">{user?.organisationName || 'Your Organisation'}</span>
-                                    <span className="ml-auto text-[10px] uppercase tracking-wider text-muted font-bold">Auto-assigned</span>
+                                    <span className="ml-auto text-label text-muted">Auto-assigned</span>
                                 </div>
                             )}
                         </div>

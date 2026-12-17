@@ -194,12 +194,12 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                             </div>
                         )}
                         {isCompleted && (
-                            <div className="inline-flex items-center gap-2 px-3 md:px-4 py-1 md:py-1.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-400 text-[11px] md:text-xs font-bold uppercase tracking-wide whitespace-nowrap border border-slate-200 dark:border-white/10">
+                            <div className="inline-flex items-center gap-2 px-3 md:px-4 py-1 md:py-1.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-400 text-label whitespace-nowrap border border-slate-200 dark:border-white/10">
                                 {t('common:status.fullTime')}
                             </div>
                         )}
                         {!isLive && !isCompleted && (
-                            <div className="inline-flex items-center gap-1.5 md:gap-2 px-3 md:px-4 py-1 md:py-1.5 rounded-full bg-blue-500/10 dark:bg-blue-500/20 text-navy dark:text-navy-tint text-[11px] md:text-xs font-bold uppercase tracking-wide whitespace-nowrap border border-blue-500/20">
+                            <div className="inline-flex items-center gap-1.5 md:gap-2 px-3 md:px-4 py-1 md:py-1.5 rounded-full bg-blue-500/10 dark:bg-blue-500/20 text-navy dark:text-navy-tint text-label whitespace-nowrap border border-blue-500/20">
                                 <CalendarBlank className="w-4 h-4" />
                                 {t('common:status.scheduled')}
                             </div>

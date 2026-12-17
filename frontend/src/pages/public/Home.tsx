@@ -406,7 +406,7 @@ export default function Home() {
                                     <span>{t(`home:tabs.${tab}`, { defaultValue: tab.charAt(0).toUpperCase() + tab.slice(1) })}</span>
                                     {count !== undefined && count > 0 && (
                                         <span
-                                            className={`text-[11px] font-bold font-mono px-1.5 py-0.5 rounded-full ${
+                                            className={`text-xs font-bold font-mono px-1.5 py-0.5 rounded-full ${
                                                 isActive ? 'bg-white/20 text-white' : 'bg-surface-sunken text-content-secondary'
                                             }`}
                                         >
@@ -610,12 +610,12 @@ export default function Home() {
 
                                             <div className="min-w-0 flex-1">
                                                 {tournament.live && (
-                                                    <span className="mb-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-crimson text-white text-[11px] font-bold uppercase tracking-wider shadow-xs select-none">
+                                                    <span className="mb-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-crimson text-white text-label shadow-xs select-none">
                                                         <span className="w-1.5 h-1.5 rounded-full bg-white motion-safe:animate-pulse" aria-hidden="true" />
                                                         {t('common:status.liveNow', { defaultValue: 'LIVE NOW' })}
                                                     </span>
                                                 )}
-                                                <h3 className="text-sm font-bold text-content-primary group-hover:text-brand transition-colors line-clamp-2 leading-tight">
+                                                <h3 className="text-h4 text-content-primary group-hover:text-brand transition-colors line-clamp-2">
                                                     {tournament.name}
                                                 </h3>
                                                 <p className="text-xs text-content-secondary mt-0.5 line-clamp-1">

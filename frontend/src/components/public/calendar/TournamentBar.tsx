@@ -63,7 +63,7 @@ export function TournamentBar({ tournament, startCol, span, lane }: TournamentBa
                     gridColumn,
                     top: topOffset,
                 }}
-                className={`absolute left-0.5 right-0.5 h-5 rounded-[4px] px-1.5 flex items-center gap-1 text-[11px] font-semibold truncate text-left shadow-xs transition-colors cursor-pointer z-10 ${statusClass}`}
+                className={`absolute left-0.5 right-0.5 h-5 rounded-[4px] px-1.5 flex items-center gap-1 text-xs font-semibold truncate text-left shadow-xs transition-colors cursor-pointer z-10 ${statusClass}`}
             >
                 {tournament.live && (
                     <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0 animate-pulse" />

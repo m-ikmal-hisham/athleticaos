@@ -402,13 +402,13 @@ export const Matches = () => {
                                                 {matchLabel && (
                                                     <>
                                                         <span className="w-1 h-1 rounded-full bg-line-strong shrink-0" />
-                                                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-content-secondary">
+                                                        <span className="font-mono text-label text-content-secondary">
                                                             {matchLabel}
                                                         </span>
                                                     </>
                                                 )}
                                             </div>
-                                            <Badge variant={getStatusVariant(m.status) as any} className="text-[10px] px-1.5 h-5 uppercase tracking-wider shrink-0">
+                                            <Badge variant={getStatusVariant(m.status) as any} className="text-label px-1.5 h-5 shrink-0">
                                                 {m.status === 'ONGOING' ? 'LIVE' : m.status}
                                             </Badge>
                                         </div>

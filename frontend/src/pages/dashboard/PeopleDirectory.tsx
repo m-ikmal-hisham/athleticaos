@@ -152,7 +152,7 @@ const PeopleDirectory: React.FC = () => {
                             <TrendBadge value={stats.total.trend} />
                         </div>
                         <div>
-                            <span className="text-3xl font-display font-bold">{stats.total.count}</span>
+                            <span className="text-stat">{stats.total.count}</span>
                             <p className="text-xs font-medium text-muted mt-1">Total People</p>
                         </div>
                     </CardContent>
@@ -170,7 +170,7 @@ const PeopleDirectory: React.FC = () => {
                             <TrendBadge value={stats.players.trend} />
                         </div>
                         <div>
-                            <span className="text-3xl font-display font-bold">{stats.players.count}</span>
+                            <span className="text-stat">{stats.players.count}</span>
                             <p className="text-xs font-medium text-muted mt-1">Players</p>
                         </div>
                     </CardContent>
@@ -188,7 +188,7 @@ const PeopleDirectory: React.FC = () => {
                             <TrendBadge value={stats.staff.trend} />
                         </div>
                         <div>
-                            <span className="text-3xl font-display font-bold">{stats.staff.count}</span>
+                            <span className="text-stat">{stats.staff.count}</span>
                             <p className="text-xs font-medium text-muted mt-1">Management & Staff</p>
                         </div>
                     </CardContent>
@@ -206,7 +206,7 @@ const PeopleDirectory: React.FC = () => {
                             <TrendBadge value={stats.officials.trend} />
                         </div>
                         <div>
-                            <span className="text-3xl font-display font-bold">{stats.officials.count}</span>
+                            <span className="text-stat">{stats.officials.count}</span>
                             <p className="text-xs font-medium text-muted mt-1">Match Officials</p>
                         </div>
                     </CardContent>
@@ -337,7 +337,7 @@ const PeopleDirectory: React.FC = () => {
                                                     {p.registrationNo}
                                                 </span>
                                             ) : (
-                                                <span className="text-muted italic text-[11px]">
+                                                <span className="text-muted italic text-xs">
                                                     None (Legacy)
                                                 </span>
                                             )}
@@ -345,11 +345,11 @@ const PeopleDirectory: React.FC = () => {
                                         <TableCell className="font-mono text-xs text-muted">
                                             <div className="flex flex-col gap-1 items-start">
                                                 {p.recordVerification?.status === 'VERIFIED' ? (
-                                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-label bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                                                         VERIFIED
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20">
+                                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-label bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20">
                                                         UNVERIFIED
                                                     </span>
                                                 )}
@@ -369,22 +369,22 @@ const PeopleDirectory: React.FC = () => {
                                         <TableCell>
                                             <div className="flex gap-1.5 flex-wrap">
                                                 {p.isPlayer && (
-                                                    <Badge variant="outline" className="text-[10px] uppercase tracking-wider font-bold bg-blue-50 text-navy dark:text-navy-tint border-blue-200 dark:bg-blue-900/20 dark:text-navy-tint">
+                                                    <Badge variant="outline" className="text-label bg-blue-50 text-navy dark:text-navy-tint border-blue-200 dark:bg-blue-900/20 dark:text-navy-tint">
                                                         Player
                                                     </Badge>
                                                 )}
                                                 {p.isStaff && (
-                                                    <Badge variant="outline" className="text-[10px] uppercase tracking-wider font-bold bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400">
+                                                    <Badge variant="outline" className="text-label bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400">
                                                         Staff
                                                     </Badge>
                                                 )}
                                                 {p.isOfficial && (
-                                                    <Badge variant="outline" className="text-[10px] uppercase tracking-wider font-bold bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400">
+                                                    <Badge variant="outline" className="text-label bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400">
                                                         Official
                                                     </Badge>
                                                 )}
                                                 {p.isWorldRugbyCertified && (
-                                                    <Badge variant="outline" className="text-[10px] uppercase tracking-wider font-bold bg-blue-50 text-navy dark:text-navy-tint border-blue-200 dark:bg-blue-900/20 dark:text-navy-tint flex items-center gap-1">
+                                                    <Badge variant="outline" className="text-label bg-blue-50 text-navy dark:text-navy-tint border-blue-200 dark:bg-blue-900/20 dark:text-navy-tint flex items-center gap-1">
                                                         <img 
                                                             src={WORLD_RUGBY_LOGO_SRC} 
                                                             alt="WR" 
@@ -394,12 +394,12 @@ const PeopleDirectory: React.FC = () => {
                                                     </Badge>
                                                 )}
                                                 {p.nationalPlayerStatus && p.nationalPlayerStatus !== 'NONE' && (
-                                                    <Badge variant="outline" className={`text-[10px] uppercase tracking-wider font-bold ${p.nationalPlayerStatus === 'ACTIVE' ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400' : 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-900/20 dark:text-slate-400'}`}>
+                                                    <Badge variant="outline" className={`text-label ${p.nationalPlayerStatus === 'ACTIVE' ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400' : 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-900/20 dark:text-slate-400'}`}>
                                                         {p.nationalPlayerStatus} National
                                                     </Badge>
                                                 )}
                                                 {!p.isPlayer && !p.isStaff && !p.isOfficial && (
-                                                    <span className="text-xs text-muted italic text-[10px]">Independent</span>
+                                                    <span className="text-xs text-muted italic">Independent</span>
                                                 )}
                                             </div>
                                         </TableCell>

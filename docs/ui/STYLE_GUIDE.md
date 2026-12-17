@@ -131,9 +131,10 @@ yellow.
 ## 3. Typography
 
 - **Family:** Inter only, Oswald removed 11 Dec 2026 (`font-sans`, weights 400–800).
-- **Scores & numbers:** Match scores use Inter 800 tabular (`text-score`); KPI numbers use Inter 700 tabular (`text-stat`). Use `font-variant-numeric: tabular-nums` (`tabular-nums`) on scores, clocks, tables, and stats so digits do not jump.
+- **Card titles:** Within each module, full list cards use `text-h3` (18 px) and row / compact cards (`ListRow`, organisation tree rows, compact home tournament cards) use `text-h4` (16 px).
+- **Scores & numbers:** Match scores use Inter 800 tabular (`text-score`); headline KPI cards use Inter 700 tabular (`text-stat`); dense stat grids and strips (such as `ProfileHero` stat strips, discipline counts, and detailed stat grids) use `text-h2 tabular-nums`. Use `font-variant-numeric: tabular-nums` (`tabular-nums`) on scores, clocks, tables, and stats so digits do not jump.
 - **Page headers:** Use `PublicPageHeader` (`frontend/src/components/public/PublicPageHeader.tsx`) on public pages and `PageHeader` (`frontend/src/components/PageHeader.tsx`) on admin/dashboard pages. Only Home and How it works heroes use `text-display`.
-- **Minimum size:** 12px. Legacy `text-[9|10|11px]` usages migrate to `text-xs` / `text-label` (12px) or are removed.
+- **Minimum size:** 12 px hard floor across `frontend/src/`. Use `text-label` (12 px, uppercase) for uppercase badges, eyebrows, stat labels, and column headers; use `text-xs` (12 px, preserving case) for meta lines, counts, times, seeds, and helper text. Enforced in CI by `frontend/scripts/check-public-text.mjs` (fails on `text-[Npx]` with `N < 12` or `text-[Nrem]` with `N < 0.75`; large decorative watermarks such as `ProfileHero` 120–240 px remain allowed).
 
 Tokens are defined in `frontend/tailwind.config.js` (`theme.extend.fontSize`) with fluid `clamp()` ranges so no responsive breakpoint classes are needed, plus companion utilities in `frontend/src/styles/globals.css` (`@layer utilities`) for `uppercase` (`.text-label`) and `tabular-nums` (`.text-stat`, `.text-score`).
 
@@ -143,10 +144,10 @@ Tokens are defined in `frontend/tailwind.config.js` (`theme.extend.fontSize`) wi
 | `text-h1` | `1.625rem` → `2.25rem` (26–36 px, `clamp`) | `1.15` | `700` | `-0.015em` | — | One page title per page (`PublicPageHeader` / `PageHeader` / profile heroes) |
 | `text-lead` | `1rem` → `1.125rem` (16–18 px, `clamp`) | `1.5` | `400` | `0` | `max-w-[65ch]` in `PublicPageHeader` | Intro line under the H1 |
 | `text-h2` | `1.25rem` → `1.5rem` (20–24 px, `clamp`) | `1.25` | `700` | `-0.01em` | — | Section titles |
-| `text-h3` | `1.125rem` (18 px) | `1.35` | `600` | `-0.005em` | — | Card titles |
-| `text-h4` | `1rem` (16 px) | `1.4` | `600` | `0` | — | Small card / row titles |
-| `text-label` | `0.75rem` (12 px) | `1.35` | `600` | `0.06em` | `uppercase` | Badges, eyebrows, stat labels |
-| `text-stat` | `1.75rem` → `2.25rem` (28–36 px, `clamp`) | `1.1` | `700` | `-0.015em` | `tabular-nums` | KPI numbers |
+| `text-h3` | `1.125rem` (18 px) | `1.35` | `600` | `-0.005em` | — | List card titles |
+| `text-h4` | `1rem` (16 px) | `1.4` | `600` | `0` | — | Row / compact card titles |
+| `text-label` | `0.75rem` (12 px) | `1.35` | `600` | `0.06em` | `uppercase` | Uppercase badges, eyebrows, stat labels, column headers |
+| `text-stat` | `1.75rem` → `2.25rem` (28–36 px, `clamp`) | `1.1` | `700` | `-0.015em` | `tabular-nums` | Headline KPI card numbers (dense stat strips/grids use `text-h2 tabular-nums`) |
 | `text-score` | `2.25rem` → `3rem` (36–48 px, `clamp`) | `1` | `800` | `-0.02em` | `tabular-nums` | Match scores |
 
 Sentence case everywhere as content, not CSS ("Add player", not "Add Player"; no `uppercase` or Title Case transforms on headings). UPPERCASE only for `text-label` and the LIVE badge.
@@ -297,7 +298,7 @@ Every admin page uses `PageHeader`. Max one primary button per page header.
 **Target-size & minimum text rules (Rule E):**
 - **Interactive targets:** All controls, buttons, toggles, filter buttons, search inputs, and popover actions ≥ 44×44px hit area.
 - **Inline links:** ≥ 24px hit area with adequate surrounding spacing.
-- **Minimum text size:** Public body and meta text must be at least 12px (`text-xs`). 11px is strictly reserved for bold uppercase badges and micro-labels inside calendar grid cells, bracket match cards, standings rows, and `MatchCard`.
+- **Minimum text size:** All UI text must be at least 12px (`text-xs` or `text-label`), enforced by CI (`frontend/scripts/check-public-text.mjs`). In tight layouts (calendar cells, bracket cards, pool tables, `MatchCard`), fit 12px via truncation, `min-w-0`, wrapping, or shorter labels rather than shrinking font size.
 - **Sideways scrolling:** No horizontal viewport blowout down to 320px viewport width (decorative shapes clipped with `overflow-hidden`).
 
 ---
@@ -491,7 +492,7 @@ One shared hero component for Team, Player, and Organisation profiles across pub
   - **Contrast on dark**: Links use `text-white/75 hover:text-white underline-offset-2 hover:underline decoration-white/40`, active item uses `text-white font-semibold`, and carets use `text-white/40`.
 - **Contrast & Legibility Standards**:
   - All text and chips inside the hero must meet $\ge$ 4.5:1 WCAG AA contrast against `#0D1B2A`.
-  - Stats band: numbers use `text-white font-bold` (17.4:1); stat labels use `text-white/70 uppercase tracking-wider text-[10px] sm:text-[11px]` (12.2:1).
+  - Stats band: numbers use `text-h2 tabular-nums text-white` (17.4:1); stat labels use `text-label text-white/70` (12.2:1).
   - Level pills with primary colour background compute text colour dynamically via `readableOn(primary)` (`#0D1B2A` or `#FFFFFF`).
 - **Consistent Vocabulary (EN & BM)**:
   - Player appearances: always "Appearances" / "Penampilan" (never "Matches").

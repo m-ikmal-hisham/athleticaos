@@ -467,7 +467,7 @@ export default function Teams() {
                                 </div>
 
                                 <div className="space-y-1 mb-4 flex-1">
-                                    <h3 className="font-semibold text-lg leading-tight truncate text-foreground group-hover:text-primary-400 transition-colors">
+                                    <h3 className="text-h3 truncate text-foreground group-hover:text-primary-400 transition-colors">
                                         {t.name}
                                     </h3>
                                     <p className="text-sm text-muted-foreground truncate">{t.organisationName || "No Organisation"}</p>
@@ -475,11 +475,11 @@ export default function Teams() {
 
                                 <div className="grid grid-cols-2 gap-2 pt-4 border-t border-white/5 text-xs text-muted-foreground">
                                     <div>
-                                        <span className="block text-[10px] uppercase tracking-wider opacity-60">Category</span>
+                                        <span className="block text-label opacity-60">Category</span>
                                         <span className="font-medium text-foreground">{formatTeamCategory(t.category)} ({formatAgeGroup(t.ageGroup)})</span>
                                     </div>
                                     <div className="text-right">
-                                        <span className="block text-[10px] uppercase tracking-wider opacity-60">State</span>
+                                        <span className="block text-label opacity-60">State</span>
                                         <span className="font-medium text-foreground">{t.state || "-"}</span>
                                     </div>
                                 </div>

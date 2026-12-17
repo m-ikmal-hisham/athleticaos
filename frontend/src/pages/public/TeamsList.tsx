@@ -452,17 +452,17 @@ export default function TeamsList() {
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex flex-wrap items-center gap-1.5 mb-1">
                                                     {team.category && (
-                                                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-blue-500/10 dark:bg-blue-500/20 text-navy dark:text-navy-tint">
+                                                        <span className="px-2 py-0.5 rounded-full text-label bg-blue-500/10 dark:bg-blue-500/20 text-navy dark:text-navy-tint">
                                                             {formatCategory(team.category, t)}
                                                         </span>
                                                     )}
                                                     {team.division && (
-                                                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-violet-500/10 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300">
+                                                        <span className="px-2 py-0.5 rounded-full text-label bg-violet-500/10 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300">
                                                             {team.division}
                                                         </span>
                                                     )}
                                                 </div>
-                                                <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-navy dark:group-hover:text-navy-tint transition-colors truncate">
+                                                <h3 className="text-h3 text-slate-900 dark:text-white group-hover:text-navy dark:group-hover:text-navy-tint transition-colors truncate">
                                                     {team.name}
                                                 </h3>
                                                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">

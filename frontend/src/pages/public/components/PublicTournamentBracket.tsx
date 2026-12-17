@@ -106,12 +106,12 @@ export function PublicTournamentBracket({ matches, placementRoundRobins = [] }: 
                                                     `}
                                                 >
                                                     {/* Match Code & Date Header */}
-                                                    <div className="flex justify-between items-center mb-2.5 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                                                        <span className="bg-slate-200/60 dark:bg-slate-700/60 px-2 py-0.5 rounded-md font-mono text-slate-700 dark:text-slate-300">
+                                                    <div className="flex justify-between items-center gap-2 mb-2.5 text-label text-slate-400 dark:text-slate-500">
+                                                        <span className="bg-slate-200/60 dark:bg-slate-700/60 px-2 py-0.5 rounded-md font-mono text-slate-700 dark:text-slate-300 truncate min-w-0">
                                                             {formatMatchLabel(match, { t })}
                                                         </span>
                                                         {match.decidedBy ? (
-                                                            <span className="text-blue-600 dark:text-blue-400 font-bold">
+                                                            <span className="text-blue-600 dark:text-blue-400 font-bold truncate min-w-0">
                                                                 {match.decidedBy === 'JOINT_WINNERS' && t('match:tieBreak.jointWinners')}
                                                                 {match.decidedBy === 'FIRST_TRY' && t('match:tieBreak.shortFirstTry')}
                                                                 {match.decidedBy === 'EXTRA_TIME' && t('match:tieBreak.shortExtraTime')}
@@ -123,7 +123,7 @@ export function PublicTournamentBracket({ matches, placementRoundRobins = [] }: 
                                                                 {match.resultType === 'BYE' ? t('tournament:bracket.bye') : t('tournament:bracket.walkover')}
                                                             </span>
                                                         ) : (
-                                                            <span>
+                                                            <span className="truncate min-w-0">
                                                                 {formatCalendarDate(match.matchDate, 'd MMM', { locale: getDateLocale(i18n.language) })}
                                                                 {match.matchTime ? ` • ${formatKickOff(match.matchTime, i18n.language)}` : ''}
                                                             </span>
@@ -177,8 +177,8 @@ export function PublicTournamentBracket({ matches, placementRoundRobins = [] }: 
                                                     {match.officials && match.officials.length > 0 && (
                                                         <div className="mt-2.5 pt-2 border-t border-slate-200/50 dark:border-slate-700/50 flex flex-wrap gap-1">
                                                             {match.officials.map((o, idx) => (
-                                                                <div key={idx} className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 bg-white/40 dark:bg-slate-900/40 px-1.5 py-0.5 rounded">
-                                                                    <span className="font-semibold text-slate-400 uppercase text-[11px]">
+                                                                <div key={idx} className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 bg-white/40 dark:bg-slate-900/40 px-1.5 py-0.5 rounded">
+                                                                    <span className="text-slate-400 text-label">
                                                                         {formatOfficialRole(o.assignedRole, t)}:
                                                                     </span>
                                                                     <span className="truncate max-w-[100px] font-medium">{o.officialName}</span>
@@ -273,7 +273,7 @@ export function PublicTournamentBracket({ matches, placementRoundRobins = [] }: 
                                                             {row.teamShortName || row.teamName}
                                                         </span>
                                                         {row.teamShortName && row.teamShortName !== row.teamName && (
-                                                            <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                                            <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
                                                                 {row.teamName}
                                                             </span>
                                                         )}

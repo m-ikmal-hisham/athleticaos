@@ -10,7 +10,7 @@ export const matchText = {
     /** Names, times, venues: the main reading size. */
     body: 'text-xs md:text-sm',
     /** Pills and badges (tournament, status, event type). */
-    chip: 'text-[11px] md:text-xs font-semibold uppercase tracking-wide',
+    chip: 'text-label',
     /** Small captions next to a value (role, position). */
-    caption: 'text-[11px] font-bold uppercase tracking-wider',
+    caption: 'text-label',
 } as const;

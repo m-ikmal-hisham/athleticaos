@@ -301,7 +301,7 @@ export const PlayerDetailDrawer = ({ playerId, isOpen, onClose }: PlayerDetailDr
                                                 <div className="stat-card">
                                                     <Target className="w-5 h-5 text-brand-text" />
                                                     <div>
-                                                        <p className="text-2xl font-bold text-foreground">
+                                                        <p className="text-h2 tabular-nums text-foreground">
                                                             {stats.matchesPlayed}
                                                         </p>
                                                         <p className="text-sm text-muted-foreground">Matches</p>
@@ -310,7 +310,7 @@ export const PlayerDetailDrawer = ({ playerId, isOpen, onClose }: PlayerDetailDr
                                                 <div className="stat-card">
                                                     <TrendUp className="w-5 h-5 text-brand-text" />
                                                     <div>
-                                                        <p className="text-2xl font-bold text-foreground">
+                                                        <p className="text-h2 tabular-nums text-foreground">
                                                             {stats.totalPoints}
                                                         </p>
                                                         <p className="text-sm text-muted-foreground">Points</p>
@@ -319,7 +319,7 @@ export const PlayerDetailDrawer = ({ playerId, isOpen, onClose }: PlayerDetailDr
                                                 <div className="stat-card">
                                                     <Medal className="w-5 h-5 text-brand-text" />
                                                     <div>
-                                                        <p className="text-2xl font-bold text-foreground">
+                                                        <p className="text-h2 tabular-nums text-foreground">
                                                             {stats.tries}
                                                         </p>
                                                         <p className="text-sm text-muted-foreground">Tries</p>
@@ -401,7 +401,7 @@ export const PlayerDetailDrawer = ({ playerId, isOpen, onClose }: PlayerDetailDr
                                                                     <div className="flex flex-col">
                                                                         <span className="text-foreground font-medium text-xs">{match.teamName || '—'}</span>
                                                                         {match.tournamentName && (
-                                                                            <span className="text-muted-foreground text-[10px] truncate max-w-[100px]">{match.tournamentName}</span>
+                                                                            <span className="text-muted-foreground text-xs truncate max-w-[100px]">{match.tournamentName}</span>
                                                                         )}
                                                                     </div>
                                                                 </td>

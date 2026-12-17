@@ -162,7 +162,7 @@ const StandingsTable: React.FC<StandingsTableProps> = ({ standings }) => {
                                                             {team.teamShortName || team.teamName}
                                                         </span>
                                                         {team.teamShortName && (
-                                                            <span className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                                                            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                                                                 {team.teamName}
                                                             </span>
                                                         )}

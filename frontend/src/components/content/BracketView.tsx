@@ -76,17 +76,17 @@ const BracketView: React.FC<BracketViewProps> = ({ stages, matches }) => {
                                                     >
                                                         <div className="flex justify-between items-center gap-2 mb-2 text-xs text-slate-500 dark:text-slate-400">
                                                             <span
-                                                                className="font-mono bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-[10px] truncate min-w-0"
+                                                                className="font-mono bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs truncate min-w-0"
                                                                 title={[match.matchNumber ? `Match ${match.matchNumber}` : null, match.venue?.trim() || null, match.matchCode || null].filter(Boolean).join(' • ')}
                                                             >
                                                                 {match.matchNumber ? `Match ${match.matchNumber}${hasMultiVenues ? ` · ${match.venue?.trim() || 'Venue TBC'}` : ''}` : (match.matchCode && match.matchCode.length < 10 ? match.matchCode : 'Match')}
                                                             </span>
                                                             {match.decidedBy ? (
-                                                                <span className="uppercase text-[10px] font-bold tracking-wider text-blue-600 dark:text-blue-400">
+                                                                <span className="text-label shrink-0 text-blue-600 dark:text-blue-400">
                                                                     {match.decidedBy === 'FIRST_TRY' ? 'First try' : match.decidedBy === 'EXTRA_TIME' ? 'Extra time' : match.decidedBy === 'DROP_KICKS' ? `Drop kicks ${match.dropKicksHome ?? 0}-${match.dropKicksAway ?? 0}` : 'Coin toss'}
                                                                 </span>
                                                             ) : match.resultType && match.resultType !== 'NORMAL' ? (
-                                                                <span className="uppercase text-[10px] font-bold tracking-wider text-amber-600 dark:text-amber-400">
+                                                                <span className="text-label shrink-0 text-amber-600 dark:text-amber-400">
                                                                     {match.resultType === 'BYE' ? 'Bye' : 'Walkover'}
                                                                 </span>
                                                             ) : (

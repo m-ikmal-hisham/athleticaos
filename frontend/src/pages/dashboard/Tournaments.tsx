@@ -387,7 +387,7 @@ export default function Tournaments() {
                             <div className="pt-10 p-6 flex-1 flex flex-col">
                                 <div className="mb-4">
                                     <div className="text-xs font-semibold text-primary-400 mb-1 uppercase tracking-wider">{t.seasonName}</div>
-                                    <h3 className="text-xl font-bold text-gray-900 dark:text-white group-hover:text-primary-400 transition-colors line-clamp-2">{t.name}</h3>
+                                    <h3 className="text-h3 text-gray-900 dark:text-white group-hover:text-primary-400 transition-colors line-clamp-2">{t.name}</h3>
                                     <div className="text-sm text-muted-foreground mt-1">{t.level} • {formatCompetitionType(t.competitionType)}</div>
                                 </div>
 

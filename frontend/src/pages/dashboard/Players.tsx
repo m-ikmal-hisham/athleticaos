@@ -307,7 +307,7 @@ export default function Players() {
                                         )}
                                     </div>
                                     <div className="flex gap-1">
-                                        <Badge variant={getStatusVariant(p.status) as any} className="text-[10px] px-1.5 h-5">
+                                        <Badge variant={getStatusVariant(p.status) as any} className="text-xs px-1.5 h-5">
                                             {p.status}
                                         </Badge>
                                         {isAdmin && (
@@ -334,7 +334,7 @@ export default function Players() {
                                 </div>
 
                                 <div className="space-y-1 mb-4 flex-1">
-                                    <h3 className="font-semibold text-lg leading-tight truncate text-foreground group-hover:text-primary-400 transition-colors">
+                                    <h3 className="text-h3 truncate text-foreground group-hover:text-primary-400 transition-colors">
                                         {p.firstName} {p.lastName}
                                     </h3>
                                     <p className="text-sm text-muted-foreground truncate">{p.email || "No email"}</p>
@@ -342,11 +342,11 @@ export default function Players() {
 
                                 <div className="grid grid-cols-2 gap-2 pt-4 border-t border-white/5 text-xs text-muted-foreground">
                                     <div>
-                                        <span className="block text-[10px] uppercase tracking-wider opacity-60">Age</span>
+                                        <span className="block text-label opacity-60">Age</span>
                                         <span className="font-medium text-foreground">{calculateAge(p.dob) ?? "-"}</span>
                                     </div>
                                     <div>
-                                        <span className="block text-[10px] uppercase tracking-wider opacity-60">Nationality</span>
+                                        <span className="block text-label opacity-60">Nationality</span>
                                         <span className="font-medium text-foreground truncate">{p.nationality || "-"}</span>
                                     </div>
                                 </div>

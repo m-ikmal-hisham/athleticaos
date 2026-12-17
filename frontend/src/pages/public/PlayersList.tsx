@@ -439,7 +439,7 @@ export default function PlayersList() {
                                                     </div>
                                                 </div>
                                                 {player.jerseyNumber && (
-                                                    <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-navy text-white text-[11px] font-black flex items-center justify-center shadow-md ring-2 ring-white dark:ring-slate-800">
+                                                    <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-navy text-white text-xs font-black flex items-center justify-center shadow-md ring-2 ring-white dark:ring-slate-800">
                                                         {player.jerseyNumber}
                                                     </div>
                                                 )}
@@ -455,7 +455,7 @@ export default function PlayersList() {
 
                                         {/* Name & Team */}
                                         <div>
-                                            <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-navy dark:group-hover:text-navy-tint transition-colors truncate">
+                                            <h3 className="text-h3 text-slate-900 dark:text-white group-hover:text-navy dark:group-hover:text-navy-tint transition-colors truncate">
                                                 {player.firstName} {player.lastName}
                                             </h3>
                                             {player.currentTeamName ? (

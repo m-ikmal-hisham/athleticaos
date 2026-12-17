@@ -472,7 +472,7 @@ export function MatchLineupEditor({ matchId, teamId, homeTeamId, matchStatus, is
 
             {/* Legend */}
             <div className="flex items-center gap-4 text-xs text-muted-foreground bg-slate-100 dark:bg-slate-800/50 p-2 rounded-md border border-slate-200 dark:border-slate-700/50">
-                <span className="font-semibold uppercase tracking-wider text-[10px]">Actions:</span>
+                <span className="text-label">Actions:</span>
                 <div className="flex items-center gap-1.5">
                     <div className="p-0.5 bg-slate-200 dark:bg-slate-700 rounded text-navy dark:text-navy-tint"><ArrowRight className="w-3 h-3" weight="bold" /></div>
                     <span>To Starters</span>
@@ -689,7 +689,7 @@ function SortableItem({
                 <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-sm font-medium truncate">{item.playerName}</p>
                     {isStarter && (
-                        <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                        <span className="text-xs font-mono text-slate-400 dark:text-slate-500">
                             #{index}
                         </span>
                     )}
@@ -708,7 +708,7 @@ function SortableItem({
                             return (
                                 <span
                                     key={sIdx}
-                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
                                 >
                                     {isOff ? (
                                         <ArrowDown className="w-3 h-3 text-slate-500 dark:text-slate-400 shrink-0" weight="bold" />
@@ -735,7 +735,7 @@ function SortableItem({
             </div>
 
             {item.isCaptain && (
-                <span className="px-1.5 py-0.5 text-[10px] font-bold bg-yellow-100 text-yellow-700 rounded border border-yellow-200 uppercase">
+                <span className="px-1.5 py-0.5 text-label bg-yellow-100 text-yellow-700 rounded border border-yellow-200">
                     C
                 </span>
             )}
