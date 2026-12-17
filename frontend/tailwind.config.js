@@ -68,9 +68,8 @@ export default {
                 'muted-foreground': 'var(--content-secondary)',
                 border: 'var(--line-subtle)',
 
-                // Glass & Panels
-                'glass-bg': 'var(--bg-glass)',
-                'glass-border': 'var(--border-glass)',
+                // Glass & Panels (legacy; new UI uses .lg-bar / .lg-float / .lg-thin)
+                'glass-bg': 'var(--glass-bg)',
 
                 // Palette tokens
                 navy: '#0047AB',
@@ -120,7 +119,7 @@ export default {
                 xs: '2px',
             },
             boxShadow: {
-                'glass': 'var(--shadow-glass)',
+                'glass': 'var(--glass-shadow)',
                 'glass-sm': '0 4px 16px 0 rgba(0, 0, 0, 0.08)',
             },
             animation: {

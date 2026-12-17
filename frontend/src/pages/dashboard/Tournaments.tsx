@@ -282,10 +282,10 @@ export default function Tournaments() {
                 <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
                     <div className="flex gap-2 w-full md:w-auto flex-1 max-w-lg">
                         <div className="relative flex-1">
-                            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-glass-border" />
+                            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-line-subtle" />
                             <Input
                                 placeholder="Search tournaments..."
-                                className="pl-9 bg-glass-bg border-glass-border focus:border-primary-500/50 transition-colors"
+                                className="pl-9 bg-glass-bg border-line-subtle focus:border-primary-500/50 transition-colors"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
@@ -368,7 +368,7 @@ export default function Tournaments() {
                                             Featured · {t.featuredOrder}
                                         </div>
                                     )}
-                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glass-bg backdrop-blur-2xl border border-glass-border shadow-lg text-foreground text-xs font-medium">
+                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glass-bg backdrop-blur-2xl border border-line-subtle shadow-lg text-foreground text-xs font-medium">
                                         <span className={`w-2 h-2 rounded-full ${t.status === TournamentStatus.ONGOING ? 'bg-green-500 animate-pulse' : t.status === TournamentStatus.COMPLETED ? 'bg-slate-400' : 'bg-navy'}`} />
                                         {formatTournamentStatus(t.status)}
                                     </div>

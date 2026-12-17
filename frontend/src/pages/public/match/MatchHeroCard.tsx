@@ -143,7 +143,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                 p-4 sm:p-6 md:px-8 md:py-6
                 border-t border-l
                 transition-all duration-300
-                border-[color:var(--brand-primary,hsl(var(--border)))]
+                border-[color:var(--brand-primary,var(--line-subtle))]
                 ${match.organiserBranding?.primaryColor ? 'border-[3px]' : 'border'}
             `}
         >

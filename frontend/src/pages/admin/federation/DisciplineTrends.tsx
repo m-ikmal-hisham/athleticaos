@@ -104,7 +104,7 @@ export const DisciplineTrends = () => {
 
             {/* Key Metrics */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Card className="bg-glass-panel border-glass-border">
+                <Card className="bg-glass-panel border-line-subtle">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted">Total Red Cards</CardTitle>
                         <Cards className="w-4 h-4 text-crimson dark:text-crimson-tint" weight="fill" />
@@ -114,7 +114,7 @@ export const DisciplineTrends = () => {
                         <p className="text-xs text-muted mt-1">This season</p>
                     </CardContent>
                 </Card>
-                <Card className="bg-glass-panel border-glass-border">
+                <Card className="bg-glass-panel border-line-subtle">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted">Total Yellow Cards</CardTitle>
                         <Cards className="w-4 h-4 text-card-yellow" weight="fill" />
@@ -124,7 +124,7 @@ export const DisciplineTrends = () => {
                         <p className="text-xs text-muted mt-1">This season</p>
                     </CardContent>
                 </Card>
-                <Card className="bg-glass-panel border-glass-border">
+                <Card className="bg-glass-panel border-line-subtle">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted">Most Penalized</CardTitle>
                         <ShieldWarning className="w-4 h-4" />
@@ -134,7 +134,7 @@ export const DisciplineTrends = () => {
                         <p className="text-xs text-muted mt-1">{mostPenalized?.totalInfractions || 0} infractions</p>
                     </CardContent>
                 </Card>
-                <Card className="bg-glass-panel border-glass-border">
+                <Card className="bg-glass-panel border-line-subtle">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-muted">Fair Play Award</CardTitle>
                         <Trophy className="w-4 h-4 text-navy dark:text-navy-tint" />
@@ -147,7 +147,7 @@ export const DisciplineTrends = () => {
             </div>
 
             {/* Detailed Table */}
-            <Card className="bg-glass-panel border-glass-border">
+            <Card className="bg-glass-panel border-line-subtle">
                 <CardHeader>
                     <CardTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
                         <Gavel className="w-5 h-5" /> Discipline Leaderboard
@@ -156,7 +156,7 @@ export const DisciplineTrends = () => {
                 <CardContent>
                     <Table>
                         <TableHeader>
-                            <TableRow className="border-glass-border hover:bg-white/5">
+                            <TableRow className="border-line-subtle hover:bg-white/5">
                                 <TableHead className="text-muted">Team</TableHead>
                                 <TableHead className="text-muted text-center text-red-500 font-bold">Red Cards</TableHead>
                                 <TableHead className="text-muted text-center text-yellow-500 font-bold">Yellow Cards</TableHead>
@@ -172,7 +172,7 @@ export const DisciplineTrends = () => {
                                 </TableRow>
                             ) : (
                                 disciplineData.map((team) => (
-                                    <TableRow key={team.teamId} className="border-glass-border hover:bg-white/5 transition-colors">
+                                    <TableRow key={team.teamId} className="border-line-subtle hover:bg-white/5 transition-colors">
                                         <TableCell className="font-medium text-foreground">{team.teamName}</TableCell>
                                         <TableCell className="text-center">
                                             <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-red-500/10 text-red-500 font-bold">

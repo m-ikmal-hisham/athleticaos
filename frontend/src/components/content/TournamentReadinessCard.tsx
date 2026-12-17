@@ -203,7 +203,7 @@ export function TournamentReadinessCard({
 
     return (
         <GlassCard id={id} className={`p-4 md:p-5 ${className}`}>
-            <div className="flex items-center justify-between gap-3 mb-3 pb-3 border-b border-[var(--border-subtle)]">
+            <div className="flex items-center justify-between gap-3 mb-3 pb-3 border-b border-line-subtle">
                 <div className="flex items-center gap-2 min-w-0">
                     <ShieldWarning className="w-5 h-5 text-navy dark:text-navy-tint shrink-0" />
                     <h3 className="text-h3 text-[var(--text-primary)]">
@@ -280,7 +280,7 @@ export function TournamentReadinessCard({
                                 {warnings.map((issue, idx) => (
                                     <div
                                         key={`warn-${idx}`}
-                                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--surface-sunken)] border border-[var(--border-subtle)] text-xs"
+                                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--surface-sunken)] border border-line-subtle text-xs"
                                     >
                                         <div className="flex items-start gap-2 min-w-0">
                                             <WarningCircle className="w-4 h-4 text-[var(--text-secondary)] shrink-0 mt-0.5" />

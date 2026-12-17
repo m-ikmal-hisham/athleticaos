@@ -55,6 +55,15 @@ section 8). Components use **semantic** names (`brand`, `accent`, `surface-*`,
 Everything else is **black or white at an opacity** (borders, secondary text,
 subtle fills). No greys, slates, greens or ambers as separate hues.
 
+**Accent rule (one meaning per colour).**
+- **Navy = selection and action:** primary buttons, links, the selected tab / nav pill label, focus rings.
+- **Crimson = LIVE, destructive actions and an *active* danger status only** (e.g. a suspension that is
+  still running). Not for headings, section icons, history, or neutral actions such as Sign out.
+- **Borders are always `--line-subtle`** (`border-line-subtle`), or `--line-strong` for inputs and
+  outlines. Never a navy or crimson border for decoration; never an undefined token such as
+  `--border-subtle` or `glass-border` (CI fails on `var(--name)` that is not defined in
+  `src/styles/*.css` unless it is on the runtime allow-list in `scripts/check-public-text.mjs`).
+
 **Dark-mode tints (required).** Navy and crimson are too dark to read as text or
 thin icons on dark surfaces (navy on deep navy 2.06:1, crimson on deep navy 2.79:1,
 navy on black 2.49:1; AA needs 4.5:1). In dark mode, *text, links, icons and focus
@@ -80,8 +89,8 @@ original colours with white text.
 | `--surface-card` | `#FFFFFF` + border | `#0D1B2A` | Cards, tables, panels (solid, no blur) |
 | `--surface-raised` | `#FFFFFF` + shadow | white 6% over `#0D1B2A` | Modals, popovers, dropdowns |
 | `--surface-sunken` | black 4% | white 6% | Inputs, table header, hover rows |
-| `--border-subtle` | black 10% | white 12% | Card and row dividers |
-| `--border-strong` | black 24% | white 28% | Inputs, outlines |
+| `--line-subtle` | black 10% | white 12% | Card and row dividers, every default border |
+| `--line-strong` | black 24% | white 28% | Inputs, outlines |
 | `--text-primary` | `#000000` at 90% | `#FFFFFF` at 92% | Headings, body, data |
 | `--text-secondary` | black 72% | white 72% | Labels, meta, captions |
 | `--text-tertiary` | black 60% | white 60% | Placeholder, disabled, timestamps |
@@ -182,6 +191,23 @@ One consistent CSS-first Liquid Glass material across phone and desktop, light a
 | **Thin** | `.lg-thin` (`.admin-nav-active`) | `rgb(235 240 248 / 0.64)` | `rgb(140 172 217 / 0.18)` | `12px` / `160%` (standalone only; `none` inside `.lg-bar`/`.lg-float`) | Selected tab pill, active sidebar nav item, `GlassTabBar` selection lozenge & minimised inner pill. Active text uses `text-navy dark:text-white`. |
 
 Each level combines its translucent fill, a subtle top-down `--lg-*-sheen` gradient, a 1px outer outline (`--lg-*-outline`), a 1px inner edge light (`--lg-*-edge`), a 1px top specular catchlight (`--lg-*-specular`), and a level-matched depth shadow (`--lg-*-shadow`).
+
+**P0 glass rules (story #251):**
+1. **Glass on controls only:** bars, tab strips, menus and pop-overs. Cards and panels stay plain solid surfaces.
+2. **One tab-strip look everywhere** (public + admin, phone + desktop): `GlassTabStrip`
+   (`frontend/src/components/navigation/GlassTabStrip.tsx`). Glass track (`.lg-bar`); the selected tab
+   is a `.lg-thin` pill that **slides** to the clicked tab (CSS `transform` + `width`, 200 ms `ease`,
+   no animation under `prefers-reduced-motion`). The pill is measured from the active tab (ref +
+   `ResizeObserver`, re-measured on resize, language change and font load). Tabs are sized to their
+   label (no equal-width grid) and the row scrolls sideways with the active tab kept in view.
+   `role="tablist"` / `role="tab"`, `aria-selected`, roving tab index, arrow keys + Home / End.
+   Label `text-sm`; short labels and count badges never below 12 px.
+3. **One height per row:** 40 px items on desktop (48 px bar), 44 px minimum touch targets on phones.
+4. **Desktop public top bar:** no edge or shadow at the top of the page; once scrolled > 8 px a
+   `--line-subtle` hairline and a soft shadow so the glass reads over a light page. The active nav item
+   is the same `.lg-thin` pill as the phone tab bar (no underline). Hover styles only under
+   `@media (hover: hover)`.
+5. **Reduced transparency** still gives a solid surface (fallbacks below).
 
 **Stay solid (never apply Liquid Glass):**
 - Content cards (`Card`, `GlassCard` default), tables (`Table`), forms, and admin data pages
@@ -292,7 +318,7 @@ Every admin page uses `PageHeader`. Max one primary button per page header.
 | **Filters** | Search inline + `FilterSheetButton` ("Penapis (n)") | Inline filters | Inline filters |
 | **Standings** | Compact columns (Pos, Team, P, Pts) with tap for full row | Full table | Full table |
 | **Brackets** | Single-line stage header, "Knockout stage" subtitle | Full horizontal tree | Full horizontal tree |
-| **Detail tabs** | Sticky `ScrollableTabStrip` (≥44px, edge fades, active centered) | Sticky tab strip | Horizontal tab bar / sidebar nav |
+| **Detail tabs** | Sticky `GlassTabStrip` (≥44px, edge fades, sliding pill, active centered) | Same `GlassTabStrip` | Same `GlassTabStrip`, horizontal above full-width content (no side column) |
 | **Dialogs** | `BottomSheet` (`max-h-[80dvh]`, portalled, rounded-t-[20px]) | Centered `Modal` or `BottomSheet` | Centered `Modal` |
 
 **Target-size & minimum text rules (Rule E):**
@@ -322,6 +348,7 @@ Every admin page uses `PageHeader`. Max one primary button per page header.
 | Form field | `Field` = `Label` + `Input`/`Select`/`Textarea` + hint + error, error text in `--danger` | label/input pairs styled per page |
 | Dropdown | `Select` (searchable when > 7 options, bottom sheet on phones) | native `<select>`, per-page custom menus |
 | Tab bar / Live accessory | `GlassTabBar`, `PublicTabBar`, `PublicNowAccessory` (capsule floating nav with scroll minimise) | custom bottom navs, hardcoded floating menus |
+| In-page tabs (tournament detail) | `GlassTabStrip` (glass track + sliding `.lg-thin` pill) | equal-width tab grids, vertical solid button lists, per-page tab markup |
 
 ### 6.1 Page or pop-up (CRUD rule)
 

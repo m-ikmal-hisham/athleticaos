@@ -60,7 +60,8 @@
     "liveBadge": "LIVE NOW",
     "completedBadge": "Completed",
     "shareTitle": "{{name}} on AthleticaOS",
-    "shareText": "Check out {{name}} fixtures, standings and results on AthleticaOS!"
+    "shareText": "Check out {{name}} fixtures, standings and results on AthleticaOS!",
+    "sectionsLabel": "Tournament sections"
   },
   "bracket": {
     "title": "Knockout stage",

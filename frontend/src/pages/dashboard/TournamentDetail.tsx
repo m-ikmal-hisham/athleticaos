@@ -30,6 +30,7 @@ import { TournamentSetupCard, computeTournamentSetupProgress } from '@/component
 import { ShareButton } from '@/components/common/ShareButton';
 import { WatchLiveLinks } from '@/components/public/WatchLiveLinks';
 import { TOUR_ANCHORS } from '@/config/tourAnchors';
+import { GlassTabStrip } from '@/components/navigation/GlassTabStrip';
 
 export default function TournamentDetail() {
     const { id } = useParams<{ id: string }>();
@@ -52,15 +53,8 @@ export default function TournamentDetail() {
     const setupSentinelRef = useRef<HTMLDivElement>(null);
     const setupStickyRef = useRef<HTMLDivElement>(null);
     const tabContentRef = useRef<HTMLDivElement>(null);
-    // The phone/tablet tab bar scrolls sideways; keep the active tab in view.
-    const tabBarRef = useRef<HTMLElement>(null);
-    const desktopTabBarRef = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        const bar = tabBarRef.current;
-        const active = bar?.querySelector<HTMLElement>('[aria-current="page"]');
-        if (!bar || !active) return;
-        bar.scrollTo({ left: active.offsetLeft - (bar.clientWidth - active.clientWidth) / 2, behavior: 'smooth' });
-    }, [activeTab]);
+    // One tab strip at every width (GlassTabStrip keeps the active tab in view itself).
+    const tabBarRef = useRef<HTMLDivElement>(null);
     const [standings, setStandings] = useState<StandingsResponse[]>([]);
     const [bracket, setBracket] = useState<BracketViewResponse | null>(null);
     const [setupTeams, setSetupTeams] = useState<Team[] | null>(null);
@@ -429,14 +423,8 @@ export default function TournamentDetail() {
                 setIsTabBarStuck(false);
                 return;
             }
-            const desktopRect = desktopTabBarRef.current?.getBoundingClientRect();
-            const phoneRect = tabBarRef.current?.getBoundingClientRect();
-            const activeTabRect =
-                desktopRect && desktopRect.height > 0
-                    ? desktopRect
-                    : phoneRect && phoneRect.height > 0
-                      ? phoneRect
-                      : null;
+            const tabRect = tabBarRef.current?.getBoundingClientRect();
+            const activeTabRect = tabRect && tabRect.height > 0 ? tabRect : null;
 
             if (!activeTabRect) {
                 setIsTabBarStuck(false);
@@ -458,17 +446,14 @@ export default function TournamentDetail() {
         };
     }, [isSetupSticky, isSetupStuck]);
 
-    // Measure whichever sticky tab bar (phone/tablet or desktop) is visible for scroll-margin-top calculations
+    // Measure the single sticky tab strip (all widths) for scroll-margin-top calculations
     useEffect(() => {
         const wrapper = pageWrapperRef.current;
-        const phoneBar = tabBarRef.current;
-        const desktopBar = desktopTabBarRef.current;
-        if (!wrapper || (!phoneBar && !desktopBar)) return;
+        const tabBar = tabBarRef.current;
+        if (!wrapper || !tabBar) return;
 
         const updateTabBarHeight = () => {
-            const phoneH = phoneBar?.getBoundingClientRect().height ?? 0;
-            const desktopH = desktopBar?.getBoundingClientRect().height ?? 0;
-            const h = Math.ceil(Math.max(phoneH, desktopH));
+            const h = Math.ceil(tabBar.getBoundingClientRect().height);
             wrapper.style.setProperty('--tournament-tabbar-h', `${h}px`);
         };
 
@@ -476,8 +461,7 @@ export default function TournamentDetail() {
 
         if (typeof ResizeObserver === 'undefined') return;
         const ro = new ResizeObserver(updateTabBarHeight);
-        if (phoneBar) ro.observe(phoneBar);
-        if (desktopBar) ro.observe(desktopBar);
+        ro.observe(tabBar);
         return () => {
             ro.disconnect();
         };
@@ -762,74 +746,36 @@ export default function TournamentDetail() {
                 )
             )}
 
-            {/* Navigation Tabs. Below lg: Liquid Glass bar track with thin active pill, pinned to the
-                top of the scrolling <main> (directly below the sticky setup stepper when active) and scrolling sideways when the tabs do not fit.
-                From lg: one row of equal-width tabs on the same Liquid Glass track, also sticky below the stepper (or at lg:top-4 standalone). */}
-            <nav
+            {/* Navigation Tabs: one GlassTabStrip at every width (Liquid Glass track, sliding thin pill,
+                tabs sized to their label, scrolls sideways when the tabs do not fit). Sticky below the setup
+                stepper when it is active; joins it (shared edge + hairline) once both are stuck (#249). */}
+            <GlassTabStrip
                 ref={tabBarRef}
-                aria-label="Tabs"
+                tabs={tabs.map((tab) => ({
+                    id: tab.id,
+                    label: tab.label,
+                    shortLabel: tab.shortLabel,
+                    icon: tab.icon,
+                    dataTour: TOUR_ANCHORS.tournamentTab(tab.id),
+                }))}
+                activeTab={activeTab}
+                onTabChange={selectTab}
+                ariaLabel="Tournament sections"
+                idPrefix="tournament"
                 className={clsx(
-                    'lg-bar lg:hidden sticky top-[calc(var(--admin-top-chrome,0px)+0.5rem+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px))] z-20 flex overflow-x-auto gap-1 p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+                    'sticky z-20 top-[calc(var(--admin-top-chrome,0px)+0.5rem+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px))] lg:top-[calc(1rem+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px))]',
                     isJoinedSticky
                         ? 'rounded-b-2xl rounded-t-none border-t border-black/8 dark:border-white/10'
                         : 'rounded-2xl'
                 )}
-            >
-                {tabs.map((tab) => {
-                    const Icon = tab.icon;
-                    const isActive = activeTab === tab.id;
-                    return (
-                        <button
-                            key={tab.id}
-                            data-tour={TOUR_ANCHORS.tournamentTab(tab.id)}
-                            onClick={() => selectTab(tab.id)}
-                            aria-current={isActive ? 'page' : undefined}
-                            className={`flex-1 min-w-[4.75rem] flex flex-col items-center gap-1 px-2 py-2 rounded-xl text-label whitespace-nowrap motion-safe:transition-colors ${isActive ? 'lg-thin text-navy dark:text-white' : 'border border-transparent text-content-secondary hover:bg-black/4 dark:hover:bg-white/6 hover:text-content-primary'}`}
-                        >
-                            <Icon className="w-5 h-5" weight={isActive ? 'fill' : 'duotone'} />
-                            {tab.shortLabel ?? tab.label}
-                        </button>
-                    );
-                })}
-            </nav>
-            <div
-                ref={desktopTabBarRef}
-                className={clsx(
-                    'lg-bar hidden lg:block sticky top-[calc(1rem+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px))] z-20 p-1.5',
-                    isJoinedSticky
-                        ? 'rounded-b-2xl rounded-t-none border-t border-black/8 dark:border-white/10'
-                        : 'rounded-xl'
-                )}
-            >
-                <nav className={`grid ${canManageTournament ? 'grid-cols-8' : 'grid-cols-7'} gap-1`} aria-label="Tabs">
-                    {tabs.map((tab) => {
-                        const Icon = tab.icon;
-                        const isActive = activeTab === tab.id;
-                        return (
-                            <button
-                                key={tab.id}
-                                data-tour={TOUR_ANCHORS.tournamentTab(tab.id)}
-                                onClick={() => selectTab(tab.id)}
-                                className={`
-                                    min-w-0 py-2.5 px-2 rounded-lg font-medium text-sm flex items-center justify-center gap-2 whitespace-nowrap motion-safe:transition-colors motion-safe:duration-200
-                                    ${isActive
-                                        // Selected uses Liquid Glass thin pill; crimson is reserved for LIVE / destructive (STYLE_GUIDE §2)
-                                        ? 'lg-thin text-navy dark:text-white'
-                                        : 'border border-transparent text-content-secondary hover:bg-black/4 dark:hover:bg-white/6 hover:text-content-primary'
-                                    }
-                                `}
-                            >
-                                <Icon className="w-4 h-4 shrink-0" weight={isActive ? 'fill' : 'regular'} />
-                                <span className="truncate">{tab.label}</span>
-                            </button>
-                        );
-                    })}
-                </nav>
-            </div>
+            />
 
             {/* Tab Content */}
             <div
                 ref={tabContentRef}
+                id={`tournament-panel-${activeTab}`}
+                role="tabpanel"
+                aria-labelledby={`tournament-tab-${activeTab}`}
                 className="min-h-[400px] scroll-mt-[calc(var(--admin-top-chrome,0px)+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px)+var(--tournament-tabbar-h,0px)+1rem)] lg:scroll-mt-[calc(1rem+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px)+var(--tournament-tabbar-h,0px)+0.5rem)] [&_input]:scroll-mt-[calc(var(--admin-top-chrome,0px)+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px)+var(--tournament-tabbar-h,0px)+1rem)] [&_button]:scroll-mt-[calc(var(--admin-top-chrome,0px)+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px)+var(--tournament-tabbar-h,0px)+1rem)] [&_select]:scroll-mt-[calc(var(--admin-top-chrome,0px)+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px)+var(--tournament-tabbar-h,0px)+1rem)] [&_textarea]:scroll-mt-[calc(var(--admin-top-chrome,0px)+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px)+var(--tournament-tabbar-h,0px)+1rem)] lg:[&_input]:scroll-mt-[calc(1rem+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px)+var(--tournament-tabbar-h,0px)+0.5rem)] lg:[&_button]:scroll-mt-[calc(1rem+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px)+var(--tournament-tabbar-h,0px)+0.5rem)] lg:[&_select]:scroll-mt-[calc(1rem+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px)+var(--tournament-tabbar-h,0px)+0.5rem)] lg:[&_textarea]:scroll-mt-[calc(1rem+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px)+var(--tournament-tabbar-h,0px)+0.5rem)]"
             >
                 {activeTab === 'overview' && (

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Calendar, CalendarPlus, MapPin, Trophy, ShareNetwork, CaretRight, CaretDown, Star, Table, Users, UserCircle, MagnifyingGlass, type Icon } from '@phosphor-icons/react';
 import { useTranslation } from 'react-i18next';
 import { downloadTournamentIcs } from '@/utils/ics';
@@ -26,6 +26,7 @@ import { PublicTournamentBracket } from './components/PublicTournamentBracket';
 import { PublicStats } from './components/PublicStats';
 import { formatTournamentLevel } from '@/utils/formatters';
 import { MatchCard } from '@/components/public/match';
+import { GlassTabStrip } from '@/components/navigation/GlassTabStrip';
 
 interface PublicVenueGroup {
     venueName: string;
@@ -125,7 +126,9 @@ export default function TournamentDetail() {
     const [standings, setStandings] = useState<PublicStanding[]>([]);
     const [placementRoundRobins, setPlacementRoundRobins] = useState<PublicPlacementRoundRobin[]>([]);
     const [loading, setLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState<TabId>('fixtures');
+    // Active tab lives in ?tab= (deep links). Unknown or unavailable values fall back to the default tab.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const requestedTab = searchParams.get('tab');
     const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
     const [selectedVenue, setSelectedVenue] = useState<string>('');
     const [expandedTeams, setExpandedTeams] = useState<Record<string, boolean>>({});
@@ -267,24 +270,6 @@ export default function TournamentDetail() {
         return list.filter(m => m.venue?.trim() === selectedVenue);
     }, [matches, selectedVenue]);
 
-    // Logic for Tabs
-    const isResultsTab = activeTab === 'results';
-    const displayMatches = isResultsTab ? resultsMatches : fixturesMatches;
-    const groupedMatches = useMemo(() => {
-        return groupMatchesByDate(displayMatches, isResultsTab);
-    }, [displayMatches, isResultsTab]);
-    const groupedDates = useMemo(() => groupedMatches.map(g => g.date), [groupedMatches]);
-    const dateGroups = useCollapsibleDates(groupedDates, `${activeTab}:${selectedCategoryId ?? ''}:${selectedVenue}`);
-
-    // The phone tab bar scrolls sideways when the tabs don't fit; keep the active one in view.
-    const mobileTabBarRef = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        const bar = mobileTabBarRef.current;
-        const active = bar?.querySelector<HTMLElement>('[aria-current="page"]');
-        if (!bar || !active) return;
-        bar.scrollTo({ left: active.offsetLeft - (bar.clientWidth - active.clientWidth) / 2, behavior: 'smooth' });
-    }, [activeTab]);
-
     const hasStandings = standings.length > 0;
     const hasPoolMatches = matches.some(m => m.stage?.toLowerCase().includes('pool') || m.stage?.toLowerCase().includes('group'));
     const showPoolTab = hasStandings || hasPoolMatches;
@@ -303,6 +288,26 @@ export default function TournamentDetail() {
         { id: 'teams', label: t('tournament:detail.teams'), icon: Users, count: categoryTeams.length || null },
         { id: 'players', label: t('tournament:detail.players'), icon: UserCircle, count: null },
     ];
+
+    const activeTab: TabId = tabs.find(tab => tab.id === requestedTab)?.id ?? 'fixtures';
+    // URL-only change: replace keeps Back leaving the page, and no tournament / match data is refetched
+    const setActiveTab = (tabId: TabId) => {
+        setSearchParams(prev => {
+            const next = new URLSearchParams(prev);
+            next.set('tab', tabId);
+            return next;
+        }, { replace: true, preventScrollReset: true });
+    };
+
+    // Logic for Tabs
+    const isResultsTab = activeTab === 'results';
+    const displayMatches = isResultsTab ? resultsMatches : fixturesMatches;
+    const groupedMatches = useMemo(() => {
+        return groupMatchesByDate(displayMatches, isResultsTab);
+    }, [displayMatches, isResultsTab]);
+    const groupedDates = useMemo(() => groupedMatches.map(g => g.date), [groupedMatches]);
+    const dateGroups = useCollapsibleDates(groupedDates, `${activeTab}:${selectedCategoryId ?? ''}:${selectedVenue}`);
+
 
     const renderPublicMatchCard = (match: PublicMatchSummary) => {
         const officialsFooter = match.officials && match.officials.length > 0 ? (
@@ -457,67 +462,32 @@ export default function TournamentDetail() {
                 </div>
             )}
 
-            {/* Phone/tablet tab bar: icon over label, pinned under the site header while scrolling.
-                It sits outside the grid below so sticky has the whole page to travel through. */}
-            <nav
-                ref={mobileTabBarRef}
-                className="lg-bar lg:hidden sticky top-[var(--public-header-offset,4.25rem)] motion-safe:transition-[top] motion-safe:duration-200 z-30 flex overflow-x-auto gap-1 p-1.5 rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-                {tabs.map((tab) => {
-                    const isActive = activeTab === tab.id;
-                    return (
-                        <button
-                            key={tab.id}
-                            onClick={() => setActiveTab(tab.id)}
-                            aria-current={isActive ? 'page' : undefined}
-                            className={`flex-[1_0_auto] min-w-[4.5rem] min-h-[44px] flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl text-label whitespace-nowrap motion-safe:transition-colors ${isActive ? 'lg-thin text-navy dark:text-white' : 'border border-transparent text-content-secondary hover:bg-black/4 dark:hover:bg-white/6 hover:text-content-primary'}`}
-                        >
-                            <span className="relative">
-                                <tab.icon className="w-5 h-5" weight={isActive ? 'fill' : 'duotone'} />
-                                {tab.count !== null && (
-                                    <span className={`absolute -top-1.5 left-full -ml-1.5 min-w-[1.1rem] px-1 rounded-full text-xs font-bold leading-4 text-center ${isActive ? 'bg-navy/12 dark:bg-white/18 text-navy dark:text-white' : 'bg-black/8 dark:bg-white/10 text-black/70 dark:text-white/70'}`}>
-                                        {tab.count}
-                                    </span>
-                                )}
-                            </span>
-                            {tab.mobileLabel ?? tab.label}
-                        </button>
-                    );
-                })}
-            </nav>
+            {/* Tournament tabs: one GlassTabStrip at every width, pinned under the site header
+                (--public-header-offset follows the header hide / show). Sits outside the content so
+                sticky has the whole page to travel through. */}
+            <GlassTabStrip
+                tabs={tabs.map(tab => ({
+                    id: tab.id,
+                    label: tab.label,
+                    shortLabel: tab.mobileLabel && tab.mobileLabel !== tab.label ? tab.mobileLabel : undefined,
+                    icon: tab.icon,
+                    count: tab.count,
+                }))}
+                activeTab={activeTab}
+                onTabChange={(tabId) => setActiveTab(tabId as TabId)}
+                ariaLabel={t('tournament:detail.sectionsLabel')}
+                idPrefix="tournament"
+                className="sticky top-[var(--public-header-offset,4.25rem)] z-30 rounded-2xl motion-safe:transition-[top] motion-safe:duration-200"
+            />
 
-            {/* Main Content Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-
-                {/* Left Nav: sidebar on desktop only, phones use the tab bar above - spans 1 */}
-                <div className="hidden lg:block lg:col-span-1">
-                    <nav className="flex flex-col gap-2 sticky top-24">
-                        {tabs.map((tab) => (
-                            <button
-                                key={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
-                                className={`
-                                    flex items-center gap-3 px-5 py-3.5 rounded-xl transition-all font-medium text-sm whitespace-nowrap
-                                    ${activeTab === tab.id
-                                        ? 'bg-navy text-white shadow-sm translate-x-1'
-                                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                                    }
-                                `}
-                            >
-                                <tab.icon className="w-5 h-5" weight={activeTab === tab.id ? 'fill' : 'duotone'} />
-                                <span className="flex-1 text-left">{tab.label}</span>
-                                {tab.count !== null && (
-                                    <span className={`text-xs px-2 py-0.5 rounded-full ${activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
-                                        {tab.count}
-                                    </span>
-                                )}
-                            </button>
-                        ))}
-                    </nav>
-                </div>
-
-                {/* Right Content Area - spans 3 */}
-                <div className="lg:col-span-3 min-h-[500px]">
+            {/* Main Content: full width (the desktop side column was replaced by the strip above) */}
+            <div>
+                <div
+                    id={`tournament-panel-${activeTab}`}
+                    role="tabpanel"
+                    aria-labelledby={`tournament-tab-${activeTab}`}
+                    className="min-h-[500px]"
+                >
                     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                         {loading ? (
                             <div className="space-y-6 animate-pulse pt-4">

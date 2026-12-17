@@ -52,7 +52,7 @@ export const MediaPortal = () => {
             />
 
             {assets.length === 0 ? (
-                <div className="text-center py-20 bg-glass-panel rounded-2xl border border-glass-border">
+                <div className="text-center py-20 bg-glass-panel rounded-2xl border border-line-subtle">
                     <Image className="w-16 h-16 mx-auto mb-4 text-muted/50" />
                     <h3 className="text-xl font-semibold mb-2">{t('emptyTitle')}</h3>
                     <p className="text-muted">{t('emptyDescription')}</p>

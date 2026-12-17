@@ -247,12 +247,12 @@ export default function TournamentsList() {
                                                     </div>
                                                 )}
                                                 {tournament.completed && (
-                                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glass-bg backdrop-blur-2xl border border-glass-border shadow-lg text-foreground text-xs font-medium">
+                                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glass-bg backdrop-blur-2xl border border-line-subtle shadow-lg text-foreground text-xs font-medium">
                                                         {t('common:status.completed')}
                                                     </div>
                                                 )}
                                                 {!tournament.live && !tournament.completed && (
-                                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glass-bg backdrop-blur-2xl border border-glass-border shadow-lg text-foreground text-xs font-medium">
+                                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glass-bg backdrop-blur-2xl border border-line-subtle shadow-lg text-foreground text-xs font-medium">
                                                         {t('common:status.upcoming')}
                                                     </div>
                                                 )}

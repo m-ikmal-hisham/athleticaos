@@ -138,7 +138,7 @@ export const SponsorPackages = () => {
                                         type="text"
                                         required
                                         aria-label="Package Name"
-                                        className="w-full h-10 px-3 rounded-md bg-glass-panel border border-glass-border"
+                                        className="w-full h-10 px-3 rounded-md bg-glass-panel border border-line-subtle"
                                         value={formData.name}
                                         onChange={e => setFormData({ ...formData, name: e.target.value })}
                                     />
@@ -150,7 +150,7 @@ export const SponsorPackages = () => {
                                         required
                                         step="0.01"
                                         aria-label="Package Price"
-                                        className="w-full h-10 px-3 rounded-md bg-glass-panel border border-glass-border"
+                                        className="w-full h-10 px-3 rounded-md bg-glass-panel border border-line-subtle"
                                         value={formData.price}
                                         onChange={e => setFormData({ ...formData, price: e.target.value })}
                                     />
@@ -159,7 +159,7 @@ export const SponsorPackages = () => {
                             <div>
                                 <label className="block text-sm font-medium mb-1">Description</label>
                                 <textarea
-                                    className="w-full p-3 rounded-md bg-glass-panel border border-glass-border"
+                                    className="w-full p-3 rounded-md bg-glass-panel border border-line-subtle"
                                     value={formData.description}
                                     aria-label="Package Description"
                                     onChange={e => setFormData({ ...formData, description: e.target.value })}
@@ -169,7 +169,7 @@ export const SponsorPackages = () => {
                                 <label className="block text-sm font-medium mb-1">Features (Comma separated)</label>
                                 <input
                                     type="text"
-                                    className="w-full h-10 px-3 rounded-md bg-glass-panel border border-glass-border"
+                                    className="w-full h-10 px-3 rounded-md bg-glass-panel border border-line-subtle"
                                     value={formData.features}
                                     aria-label="Package Features"
                                     onChange={e => setFormData({ ...formData, features: e.target.value })}

@@ -60,7 +60,8 @@
     "liveBadge": "LANGSUNG SEKARANG",
     "completedBadge": "Selesai",
     "shareTitle": "{{name}} di AthleticaOS",
-    "shareText": "Lihat jadual perlawanan, kedudukan dan keputusan {{name}} di AthleticaOS!"
+    "shareText": "Lihat jadual perlawanan, kedudukan dan keputusan {{name}} di AthleticaOS!",
+    "sectionsLabel": "Bahagian kejohanan"
   },
   "bracket": {
     "title": "Peringkat kalah mati",

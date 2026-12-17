@@ -144,16 +144,16 @@ export const ProfilePopup = ({ isOpen, onClose }: ProfilePopupProps) => {
                     </div>
                 )}
 
-                {/* Sign Out Group */}
+                {/* Sign Out Group: own group at the bottom, neutral like the other rows (not destructive) */}
                 <div className="bg-black/5 dark:bg-white/5 rounded-xl overflow-hidden">
                     <button
                         type="button"
                         disabled={signingOut}
                         onClick={handleLogout}
-                        className="w-full flex items-center justify-between p-3.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors disabled:opacity-60 disabled:cursor-not-allowed group text-crimson dark:text-crimson-tint"
+                        className="w-full flex items-center justify-between p-3.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors disabled:opacity-60 disabled:cursor-not-allowed group text-black dark:text-white"
                     >
                         <div className="flex items-center gap-3">
-                            <SignOut className="w-5 h-5 text-crimson dark:text-crimson-tint" />
+                            <SignOut className="w-5 h-5 text-black/72 dark:text-white/72 group-hover:text-black dark:group-hover:text-white" />
                             <span className="text-sm font-medium">{signingOut ? 'Signing out…' : 'Sign out'}</span>
                         </div>
                     </button>
