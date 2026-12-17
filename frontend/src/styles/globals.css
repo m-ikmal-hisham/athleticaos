@@ -492,10 +492,6 @@
     background-size: 12px 12px;
   }
 
-  .progress-fill {
-    width: var(--progress-width, 0%);
-  }
-
   .glass-card-effect {
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
     backdrop-filter: blur(var(--glass-blur)) saturate(180%);
@@ -593,7 +589,9 @@
   .glass .lg-thin,
   .admin-sidebar-glass .lg-thin,
   .lg-bar .admin-nav-active,
-  .admin-sidebar-glass .admin-nav-active {
+  .admin-sidebar-glass .admin-nav-active,
+  /* Public top bar: its .lg-bar is a sibling surface (so the More menu is not clipped), so mark the header */
+  [data-lg-bar-surface] .lg-thin {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

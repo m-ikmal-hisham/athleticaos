@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { rosterService } from '@/services/rosterService';
 import { PlayerSuspensionDTO } from '@/types/roster.types';
 import { GlassCard } from '@/components/GlassCard';
+import { Badge } from '@/components/Badge';
 import { ShieldWarning, Warning } from '@phosphor-icons/react';
 
 interface SuspensionWidgetProps {
@@ -41,11 +42,17 @@ export function SuspensionWidget({ tournamentId }: SuspensionWidgetProps) {
         );
     }
 
+    // Crimson only signals an active danger status (STYLE_GUIDE §2); history alone stays neutral
+    const hasActive = suspensions.some((s) => s.isActive);
+
     return (
         <GlassCard>
             <div className="flex items-center justify-between gap-2 px-5 py-4 border-b border-line-subtle">
                 <div className="flex items-center gap-2">
-                    <ShieldWarning className="w-5 h-5 text-crimson dark:text-crimson-tint" />
+                    <ShieldWarning
+                        className={hasActive ? 'w-5 h-5 text-crimson dark:text-crimson-tint' : 'w-5 h-5 text-content-secondary'}
+                        weight={hasActive ? 'fill' : 'duotone'}
+                    />
                     <h3 className="text-lg font-semibold">Suspensions</h3>
                 </div>
                 <span className="text-sm text-slate-500">{suspensions.length} total</span>
@@ -67,9 +74,9 @@ export function SuspensionWidget({ tournamentId }: SuspensionWidgetProps) {
                                             {suspension.playerName}
                                         </p>
                                         {!suspension.isActive && (
-                                            <span className="text-label px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
+                                            <Badge variant="secondary" className="text-label">
                                                 SERVED
-                                            </span>
+                                            </Badge>
                                         )}
                                     </div>
                                     <p className="text-xs text-slate-500 mt-0.5">
@@ -96,13 +103,13 @@ export function SuspensionWidget({ tournamentId }: SuspensionWidgetProps) {
                                 </div>
                                 <div className="ml-4 text-right">
                                     {suspension.isActive ? (
-                                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs font-medium">
+                                        <Badge variant="danger">
                                             {suspension.matchesRemaining} left
-                                        </span>
+                                        </Badge>
                                     ) : (
-                                        <span className="text-xs text-slate-400">
+                                        <Badge variant="secondary">
                                             Cleared
-                                        </span>
+                                        </Badge>
                                     )}
                                 </div>
                             </div>

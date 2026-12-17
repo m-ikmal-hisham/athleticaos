@@ -222,10 +222,10 @@ export default function Players() {
             {/* Controls Layout */}
             <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
                 <div className="relative w-full md:w-96">
-                    <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-glass-border" />
+                    <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-line-subtle" />
                     <Input
                         placeholder="Search players..."
-                        className="pl-9 pr-9 bg-glass-bg border-glass-border focus:border-primary-500/50 transition-colors"
+                        className="pl-9 pr-9 bg-glass-bg border-line-subtle focus:border-primary-500/50 transition-colors"
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
                     />

@@ -636,7 +636,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
             </div>
 
             {!readonly && unresolvedSlots.length > 0 && (
-                <div className="p-4 rounded-xl bg-[var(--surface-sunken)] border border-[var(--border-subtle)] space-y-3">
+                <div className="p-4 rounded-xl bg-[var(--surface-sunken)] border border-line-subtle space-y-3">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <WarningCircle className="w-5 h-5 text-[var(--accent-text)] shrink-0" />

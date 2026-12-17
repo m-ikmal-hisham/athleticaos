@@ -228,10 +228,10 @@ export const Matches = () => {
             <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
                 <div className="flex gap-2 w-full md:w-auto flex-1 max-w-lg">
                     <div className="relative flex-1">
-                        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-glass-border" />
+                        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-line-subtle" />
                         <Input
                             placeholder="Search matches by team or venue..."
-                            className="pl-9 bg-glass-bg border-glass-border focus:border-primary-500/50 transition-colors"
+                            className="pl-9 bg-glass-bg border-line-subtle focus:border-primary-500/50 transition-colors"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
@@ -294,7 +294,7 @@ export const Matches = () => {
                 <>
                     {/* Bulk Actions Bar */}
                     {isSelectionMode && selectedIds.size > 0 && (
-                        <div className="sticky top-4 z-40 bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-3 flex items-center justify-between shadow-2xl animate-in slide-in-from-top-4 mb-4">
+                        <div className="sticky top-4 z-40 bg-glass-bg backdrop-blur-xl border border-line-subtle rounded-xl p-3 flex items-center justify-between shadow-2xl animate-in slide-in-from-top-4 mb-4">
                             <div className="flex items-center gap-4 px-2">
                                 <Button
                                     size="sm"

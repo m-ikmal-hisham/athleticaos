@@ -84,7 +84,7 @@ export default function Activity() {
             />
 
             {/* Tabs */}
-            <div className="flex space-x-1 bg-glass-bg/50 p-1 rounded-lg w-fit border border-glass-border">
+            <div className="flex space-x-1 bg-glass-bg/50 p-1 rounded-lg w-fit border border-line-subtle">
                 <button
                     onClick={() => handleTabChange('user')}
                     className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${activeTab === 'user'
@@ -120,7 +120,7 @@ export default function Activity() {
 
             <Card>
                 <CardContent className="p-0">
-                    <div className="p-4 border-b border-glass-border flex justify-between items-center">
+                    <div className="p-4 border-b border-line-subtle flex justify-between items-center">
                         <div className="relative w-full max-w-md">
                             <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
                             <Input
@@ -200,7 +200,7 @@ export default function Activity() {
                     </Table>
 
                     {/* Pagination (Simple implementation for now) */}
-                    <div className="p-4 border-t border-glass-border flex justify-between items-center text-sm text-muted-foreground">
+                    <div className="p-4 border-t border-line-subtle flex justify-between items-center text-sm text-muted-foreground">
                         <span>Showing {filteredLogs.length} of {activeTab === 'user' ? 'recent' : 'many'} logs</span>
                         {/* Add pagination controls if needed later */}
                     </div>

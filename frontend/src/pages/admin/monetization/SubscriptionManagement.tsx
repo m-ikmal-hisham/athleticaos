@@ -52,7 +52,7 @@ export const SubscriptionManagement = () => {
                     return (
                         <Card
                             key={tier.id}
-                            className={`relative border-2 transition-all ${isSelected ? 'border-primary-500 bg-primary-500/5 shadow-2xl shadow-primary-500/20' : 'border-transparent hover:border-glass-border'}`}
+                            className={`relative border-2 transition-all ${isSelected ? 'border-primary-500 bg-primary-500/5 shadow-2xl shadow-primary-500/20' : 'border-transparent hover:border-line-subtle'}`}
                         >
                             {isSelected && (
                                 <div className="absolute top-0 right-0 transform translate-x-1/3 -translate-y-1/3">

@@ -272,6 +272,53 @@ for (const filePath of getAllFiles(srcDir, ['.ts', '.tsx', '.css'])) {
     });
 }
 
+// Guard against undefined CSS custom properties: every var(--name) used under src/ (and in
+// tailwind.config.js) must be defined in src/styles/*.css, or be set from JS at runtime (allow-list).
+const RUNTIME_CSS_VARS = new Set([
+    '--admin-top-chrome',        // AppLayout: admin top bar height (phones)
+    '--admin-bottom-chrome',     // AppLayout: admin tab bar + accessory clearance
+    '--public-header-offset',    // PublicLayout: follows the public top bar hide / show
+    '--public-bottom-chrome',    // PublicLayout: phone tab bar clearance
+    '--public-tour-bottom-chrome', // TourOverlay: public tour card clearance
+    '--public-tour-chip-h',      // VisitorTourChip: floating tour prompt height (+ lg bottom offset)
+    '--journey-bottom-chrome',   // PublicLayout: JourneyOverlay / VisitorTourChip clearance
+    '--setup-stepper-h',         // admin TournamentDetail: sticky setup stepper height
+    '--setup-stepper-gap',       // admin TournamentDetail: gap under the setup stepper
+    '--tournament-tabbar-h',     // admin TournamentDetail: sticky tab strip height
+    '--tab-label-size',          // GlassTabBar: fitted label size
+    '--bar-width',               // MatchStatsSection: stat bar width
+    '--preview-primary',         // BrandingSettings: live preview colours
+    '--preview-secondary',
+    '--preview-accent',
+    '--preview-cover',
+]);
+
+const definedCssVars = new Set();
+for (const filePath of getAllFiles(join(srcDir, 'styles'), ['.css'])) {
+    const code = readFileSync(filePath, 'utf8');
+    for (const match of code.matchAll(/(--[A-Za-z0-9_-]+)\s*:/g)) {
+        definedCssVars.add(match[1]);
+    }
+}
+
+const VAR_USE_RE = /var\(\s*(--[A-Za-z0-9_-]+)/g;
+const cssVarFiles = [...getAllFiles(srcDir, ['.ts', '.tsx', '.css']), join(__dirname, '../tailwind.config.js')];
+for (const filePath of cssVarFiles) {
+    const relPath = relative(srcDir, filePath);
+    const lines = readFileSync(filePath, 'utf8').split('\n');
+    lines.forEach((line, idx) => {
+        VAR_USE_RE.lastIndex = 0;
+        let match;
+        while ((match = VAR_USE_RE.exec(line)) !== null) {
+            const name = match[1];
+            if (name.startsWith('--tw-')) continue; // Tailwind internals
+            if (!definedCssVars.has(name) && !RUNTIME_CSS_VARS.has(name)) {
+                addIssue(relPath, { line: idx + 1, text: `[undefined css var] var(${name})` });
+            }
+        }
+    });
+}
+
 if (totalIssues > 0) {
     console.log(`\n❌ Found ${totalIssues} text/typography issue(s) in src/:\n`);
     for (const [file, issues] of issuesByFile) {
