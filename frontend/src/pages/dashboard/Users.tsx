@@ -216,14 +216,14 @@ export default function Users() {
                                     {user.inviteStatus === 'INVITED' && user.isActive ? (
                                         <Badge
                                             variant="warning"
-                                            className="h-5 text-[10px] px-1.5"
+                                            className="h-5 text-xs px-1.5"
                                         >
                                             Invited
                                         </Badge>
                                     ) : (
                                         <Badge
                                             variant={user.isActive ? 'success' : 'secondary'}
-                                            className="h-5 text-[10px] px-1.5"
+                                            className="h-5 text-xs px-1.5"
                                         >
                                             {user.isActive ? 'Active' : 'Inactive'}
                                         </Badge>

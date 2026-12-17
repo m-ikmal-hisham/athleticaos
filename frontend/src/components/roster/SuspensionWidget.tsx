@@ -67,7 +67,7 @@ export function SuspensionWidget({ tournamentId }: SuspensionWidgetProps) {
                                             {suspension.playerName}
                                         </p>
                                         {!suspension.isActive && (
-                                            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
+                                            <span className="text-label px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
                                                 SERVED
                                             </span>
                                         )}

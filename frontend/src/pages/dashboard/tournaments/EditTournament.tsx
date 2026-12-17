@@ -508,7 +508,7 @@ export const EditTournament = () => {
                                 <div className="flex justify-between items-center mb-1">
                                     <label className="text-xs text-muted-foreground block">Min Year</label>
                                     {newCategory.minYear && (
-                                        <span className="text-[10px] text-primary-400">
+                                        <span className="text-xs text-primary-400">
                                             {(() => {
                                                 const sd = watch('startDate');
                                                 const refYear = sd ? new Date(sd).getFullYear() : new Date().getFullYear();
@@ -529,7 +529,7 @@ export const EditTournament = () => {
                                 <div className="flex justify-between items-center mb-1">
                                     <label className="text-xs text-muted-foreground block">Max Year</label>
                                     {newCategory.maxYear && (
-                                        <span className="text-[10px] text-primary-400">
+                                        <span className="text-xs text-primary-400">
                                             {(() => {
                                                 const sd = watch('startDate');
                                                 const refYear = sd ? new Date(sd).getFullYear() : new Date().getFullYear();

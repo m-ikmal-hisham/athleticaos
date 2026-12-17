@@ -223,7 +223,7 @@ export const Seasons = () => {
                                         {season.name}
                                     </h3>
                                     <div className="flex gap-2 mt-2">
-                                        <Badge variant="secondary" className="text-[10px]">{season.level}</Badge>
+                                        <Badge variant="secondary" className="text-xs">{season.level}</Badge>
                                     </div>
                                 </div>
 

@@ -480,7 +480,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                                         One Way Match
                                     </label>
                                 </div>
-                                <p className="text-[10px] text-muted-foreground pl-5">Single period, no half time.</p>
+                                <p className="text-xs text-muted-foreground pl-5">Single period, no half time.</p>
                             </div>
                             <div className="space-y-2">
                                 <label className="text-sm font-medium">Buffer Time (Mins)</label>

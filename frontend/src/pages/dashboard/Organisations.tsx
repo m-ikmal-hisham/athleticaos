@@ -380,7 +380,7 @@ export default function Organisations() {
                                     )}
                                 </div>
                                 <div className="flex gap-1 items-center">
-                                    <Badge variant={getStatusVariant(org.status || 'Active') as any} className="text-[10px] px-1.5 h-5">
+                                    <Badge variant={getStatusVariant(org.status ||'Active') as any} className="text-xs px-1.5 h-5">
                                         {org.status || 'Active'}
                                     </Badge>
                                     <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
@@ -409,7 +409,7 @@ export default function Organisations() {
                             </div>
 
                             <div className="space-y-1 mb-4 flex-1">
-                                <h3 className="font-semibold text-lg leading-tight truncate text-foreground group-hover:text-primary-400 transition-colors">
+                                <h3 className="text-h3 truncate text-foreground group-hover:text-primary-400 transition-colors">
                                     {org.name}
                                 </h3>
                                 <p className="text-sm text-muted-foreground truncate">{formatOrgType(org.type)}</p>

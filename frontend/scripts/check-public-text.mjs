@@ -252,8 +252,28 @@ for (const filePath of getAllFiles(join(srcDir, 'content'), ['.ts', '.tsx'])) {
     visitContent(sourceFile);
 }
 
+// Guard against sub-12px Tailwind arbitrary font sizes anywhere under src/
+// Large decorative sizes (e.g. ProfileHero watermarks at 120/180/240px) remain allowed.
+const SUB_12PX_RE = /(?:^|[\s"'`:])(text-\[(\d+(?:\.\d+)?)(px|rem)\])/g;
+for (const filePath of getAllFiles(srcDir, ['.ts', '.tsx', '.css'])) {
+    const relPath = relative(srcDir, filePath);
+    const lines = readFileSync(filePath, 'utf8').split('\n');
+    lines.forEach((line, idx) => {
+        SUB_12PX_RE.lastIndex = 0;
+        let match;
+        while ((match = SUB_12PX_RE.exec(line)) !== null) {
+            const [, token, numStr, unit] = match;
+            const value = parseFloat(numStr);
+            const isSub12 = unit === 'px' ? value < 12 : value < 0.75;
+            if (isSub12) {
+                addIssue(relPath, { line: idx + 1, text: `[sub-12px] ${token}` });
+            }
+        }
+    });
+}
+
 if (totalIssues > 0) {
-    console.log(`\n❌ Found ${totalIssues} text issue(s) in public pages, locales, or content:\n`);
+    console.log(`\n❌ Found ${totalIssues} text/typography issue(s) in src/:\n`);
     for (const [file, issues] of issuesByFile) {
         console.log(`📄 ${file}:`);
         for (const issue of issues) {
@@ -263,6 +283,6 @@ if (totalIssues > 0) {
     }
     process.exit(1);
 } else {
-    console.log('✔ Public text scan passed: no hardcoded strings, missing keys, or em dashes in locales/content.');
+    console.log('✔ Public text & typography scan passed: no hardcoded strings, missing keys, em dashes, or sub-12px sizes.');
     process.exit(0);
 }

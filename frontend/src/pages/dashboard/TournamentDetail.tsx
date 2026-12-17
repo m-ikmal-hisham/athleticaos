@@ -784,7 +784,7 @@ export default function TournamentDetail() {
                             data-tour={TOUR_ANCHORS.tournamentTab(tab.id)}
                             onClick={() => selectTab(tab.id)}
                             aria-current={isActive ? 'page' : undefined}
-                            className={`flex-1 min-w-[4.75rem] flex flex-col items-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap motion-safe:transition-colors ${isActive ? 'lg-thin text-navy dark:text-white' : 'border border-transparent text-content-secondary hover:bg-black/4 dark:hover:bg-white/6 hover:text-content-primary'}`}
+                            className={`flex-1 min-w-[4.75rem] flex flex-col items-center gap-1 px-2 py-2 rounded-xl text-label whitespace-nowrap motion-safe:transition-colors ${isActive ? 'lg-thin text-navy dark:text-white' : 'border border-transparent text-content-secondary hover:bg-black/4 dark:hover:bg-white/6 hover:text-content-primary'}`}
                         >
                             <Icon className="w-5 h-5" weight={isActive ? 'fill' : 'duotone'} />
                             {tab.shortLabel ?? tab.label}
@@ -871,7 +871,7 @@ export default function TournamentDetail() {
                                             {tournament.categories.map(cat => (
                                                 <div key={cat.id} className="flex justify-between items-center bg-black/5 dark:bg-white/5 p-2 rounded-lg text-sm border border-black/5 dark:border-white/5">
                                                     <span className="font-semibold text-foreground">{cat.name}</span>
-                                                    <Badge variant="outline" className="text-[10px] h-5 bg-white dark:bg-white/10 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/10">
+                                                    <Badge variant="outline" className="text-xs h-5 bg-white dark:bg-white/10 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/10">
                                                         {formatGender(cat.gender)}
                                                     </Badge>
                                                 </div>

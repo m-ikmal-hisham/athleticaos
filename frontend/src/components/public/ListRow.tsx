@@ -65,7 +65,7 @@ export function ListRow({
             {/* Title & Meta Line */}
             <div className="flex-1 min-w-0 pr-1">
                 <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm text-slate-900 dark:text-white line-clamp-2 leading-snug group-hover:text-navy dark:group-hover:text-navy-tint transition-colors">
+                    <span className="text-h4 text-slate-900 dark:text-white line-clamp-2 group-hover:text-navy dark:group-hover:text-navy-tint transition-colors">
                         {title}
                     </span>
                     {badge && <span className="shrink-0">{badge}</span>}

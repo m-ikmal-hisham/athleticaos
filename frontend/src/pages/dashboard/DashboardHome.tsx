@@ -242,7 +242,7 @@ export const DashboardHome = () => {
                             {globalStats && <TrendBadge value={globalStats.playerTrend} />}
                         </div>
                         <div>
-                            <div className="text-4xl font-bold text-foreground tracking-tight mt-4">{playersCount.toLocaleString()}</div>
+                            <div className="text-stat text-foreground mt-4">{playersCount.toLocaleString()}</div>
                             <div className="text-sm text-muted-foreground font-medium mt-1">Active Players</div>
                         </div>
                     </GlassCard>
@@ -263,7 +263,7 @@ export const DashboardHome = () => {
                             </div>
                         </div>
                         <div>
-                            <div className="text-4xl font-bold text-foreground tracking-tight mt-4">{tournamentsCount.toLocaleString()}</div>
+                            <div className="text-stat text-foreground mt-4">{tournamentsCount.toLocaleString()}</div>
                             <div className="text-sm text-muted-foreground font-medium mt-1">Active Tournaments</div>
                         </div>
                     </GlassCard>
@@ -308,17 +308,17 @@ export const DashboardHome = () => {
                                             <ChartLineUp className="w-6 h-6" />
                                         </div>
                                         <div>
-                                            <p className="text-2xl font-bold">{myPlayerStats.matchesPlayed}</p>
+                                            <p className="text-h2 tabular-nums">{myPlayerStats.matchesPlayed}</p>
                                             <p className="text-xs text-muted-foreground">Matches Played</p>
                                         </div>
                                         <div className="w-px h-10 bg-border mx-2" />
                                         <div>
-                                            <p className="text-2xl font-bold">{myPlayerStats.totalPoints}</p>
+                                            <p className="text-h2 tabular-nums">{myPlayerStats.totalPoints}</p>
                                             <p className="text-xs text-muted-foreground">Total Points</p>
                                         </div>
                                         <div className="w-px h-10 bg-border mx-2" />
                                         <div>
-                                            <p className="text-2xl font-bold">{myPlayerStats.tries}</p>
+                                            <p className="text-h2 tabular-nums">{myPlayerStats.tries}</p>
                                             <p className="text-xs text-muted-foreground">Tries Scored</p>
                                         </div>
                                     </div>
@@ -362,11 +362,11 @@ export const DashboardHome = () => {
                             </div>
                             {activeTournamentId && tournamentSummary && (
                                 <div className="flex flex-col items-end gap-1">
-                                    <span className="text-[10px] font-bold text-content-secondary bg-surface-sunken px-2 py-0.5 rounded-full uppercase tracking-wider border border-line-subtle">
+                                    <span className="text-label text-content-secondary bg-surface-sunken px-2 py-0.5 rounded-full border border-line-subtle">
                                         {tournamentSummary.totalMatches - tournamentSummary.completedMatches} Scheduled
                                     </span>
                                     {tournamentSummary.completedMatches > 0 && (
-                                        <span className="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full uppercase tracking-wider border border-emerald-500/20">
+                                        <span className="text-label text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                                             {tournamentSummary.completedMatches} Completed
                                         </span>
                                     )}
@@ -374,7 +374,7 @@ export const DashboardHome = () => {
                             )}
                         </div>
                         <div>
-                            <div className="text-4xl font-bold text-foreground tracking-tight mt-4">
+                            <div className="text-stat text-foreground mt-4">
                                 {activeTournamentId && tournamentSummary
                                     ? tournamentSummary.totalMatches.toLocaleString()
                                     : globalStats?.upcomingMatches.toLocaleString()}
@@ -400,14 +400,14 @@ export const DashboardHome = () => {
                                 <UsersThree className="w-5 h-5" />
                             </div>
                             {tournamentSummary && (
-                                <div className="flex gap-1 text-[10px] font-bold uppercase tracking-wider">
+                                <div className="flex gap-1 text-label">
                                     <span className="bg-amber-500/20 text-amber-600 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-500/20">{tournamentSummary.totalYellowCards} YC</span>
                                     <span className="bg-red-500/20 text-red-600 dark:text-red-400 px-1.5 py-0.5 rounded border border-red-500/20">{tournamentSummary.totalRedCards} RC</span>
                                 </div>
                             )}
                         </div>
                         <div>
-                            <div className="text-4xl font-bold text-foreground tracking-tight mt-4">
+                            <div className="text-stat text-foreground mt-4">
                                 {tournamentSummary ? tournamentSummary.totalTries : globalStats?.totalTeams.toLocaleString()}
                             </div>
                             <div className="text-sm text-muted-foreground font-medium mt-1">
@@ -433,7 +433,7 @@ export const DashboardHome = () => {
                             {globalStats && <TrendBadge value={globalStats.organisationTrend} />}
                         </div>
                         <div>
-                            <div className="text-4xl font-bold text-foreground tracking-tight mt-4">{orgsCount.toLocaleString()}</div>
+                            <div className="text-stat text-foreground mt-4">{orgsCount.toLocaleString()}</div>
                             <div className="text-sm text-muted-foreground font-medium mt-1">Organisations</div>
                         </div>
                     </GlassCard>

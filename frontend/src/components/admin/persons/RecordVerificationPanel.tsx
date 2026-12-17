@@ -187,7 +187,7 @@ export const RecordVerificationPanel: React.FC<RecordVerificationPanelProps> = (
                     )}
                 </div>
             ) : (
-                <p className="text-[11px] text-muted-foreground italic">
+                <p className="text-xs text-muted-foreground italic">
                     Super Administrator privilege is required to verify or revoke attestations.
                 </p>
             )}

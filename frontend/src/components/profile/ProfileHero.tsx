@@ -322,11 +322,11 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                                 key={idx}
                                 className={`flex flex-col items-center sm:items-start ${idx > 0 ? 'sm:pl-8' : ''}`}
                             >
-                                <div className="text-lg sm:text-2xl font-bold text-white font-sans tracking-tight tabular-nums flex items-baseline gap-0.5">
+                                <div className="text-h2 tabular-nums text-white flex items-baseline gap-0.5">
                                     <span>{stat.value}</span>
                                     {stat.suffix && <span className="text-xs font-bold text-white/70">{stat.suffix}</span>}
                                 </div>
-                                <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-white/70 mt-0.5 text-center sm:text-left">
+                                <div className="text-label text-white/70 mt-0.5 text-center sm:text-left">
                                     {stat.label}
                                 </div>
                             </div>

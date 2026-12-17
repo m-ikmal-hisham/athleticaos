@@ -18,7 +18,7 @@ const OrgNode = ({ node }: { node: OrganisationTreeNode }) => {
                     {node.orgLevel === 'DISTRICT' && <MapPin className="w-6 h-6 text-navy dark:text-navy-tint" />}
                 </div>
                 <span className="font-semibold text-sm text-center">{node.name}</span>
-                <Badge variant="outline" className="mt-1 text-[10px] px-1 py-0 h-4">{node.orgLevel}</Badge>
+                <Badge variant="outline" className="mt-1 text-xs px-1.5">{node.orgLevel}</Badge>
             </div>
 
             {node.children && node.children.length > 0 && (

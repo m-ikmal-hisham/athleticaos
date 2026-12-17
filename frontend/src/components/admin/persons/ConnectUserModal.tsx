@@ -72,7 +72,7 @@ export const ConnectUserModal: React.FC<ConnectUserModalProps> = ({ isOpen, onCl
                 <div className="space-y-3">
                     <p className="text-sm font-semibold flex items-center gap-2">
                         Available Users in Organisation
-                        {users.length > 0 && <span className="bg-primary/10 text-brand-text px-2 py-0.5 rounded-full text-[10px]">{users.length}</span>}
+                        {users.length > 0 && <span className="bg-primary/10 text-brand-text px-2 py-0.5 rounded-full text-xs">{users.length}</span>}
                     </p>
                     
                     {loading ? (
@@ -81,7 +81,7 @@ export const ConnectUserModal: React.FC<ConnectUserModalProps> = ({ isOpen, onCl
                         <div className="text-sm text-center py-10 text-muted italic border-2 border-dashed rounded-2xl border-border/50">
                             No unlinked users found in this organisation. 
                             <br />
-                            <span className="text-[10px] mt-2 block opacity-60">Ensure the user has been invited via the Users section first.</span>
+                            <span className="text-xs mt-2 block opacity-60">Ensure the user has been invited via the Users section first.</span>
                         </div>
                     ) : (
                         <div className="max-h-[320px] overflow-y-auto space-y-2 pr-2 custom-scrollbar">
@@ -93,7 +93,7 @@ export const ConnectUserModal: React.FC<ConnectUserModalProps> = ({ isOpen, onCl
                                         </div>
                                         <div>
                                             <div className="text-sm font-semibold">{u.firstName} {u.lastName}</div>
-                                            <div className="text-[10px] text-muted flex items-center gap-1">
+                                            <div className="text-xs text-muted flex items-center gap-1">
                                                 <Envelope className="w-3 h-3" weight="bold" />
                                                 {u.email}
                                             </div>

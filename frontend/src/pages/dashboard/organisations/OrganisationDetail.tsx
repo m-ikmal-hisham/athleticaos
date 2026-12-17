@@ -83,7 +83,7 @@ const OrgTreeNodeView = ({ node }: { node: OrgTreeNode }) => {
                         >
                             {node.org.name}
                         </button>
-                        <Badge variant="outline" className="text-[10px] px-1.5 h-4 shrink-0">
+                        <Badge variant="outline" className="text-xs px-1.5 shrink-0">
                             {formatOrgType(node.org.orgType)}
                         </Badge>
                     </div>
@@ -105,7 +105,7 @@ const OrgTreeNodeView = ({ node }: { node: OrgTreeNode }) => {
                     {/* Render Teams of this node */}
                     {hasTeams && (
                         <div>
-                            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold block mb-1.5">Teams</span>
+                            <span className="text-label text-muted-foreground block mb-1.5">Teams</span>
                             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                                 {node.teams.map(team => (
                                     <div
@@ -113,11 +113,11 @@ const OrgTreeNodeView = ({ node }: { node: OrgTreeNode }) => {
                                         className="p-2.5 rounded-lg bg-white/5 border border-white/10 hover:border-primary-500/50 transition-all cursor-pointer group"
                                         onClick={() => navigate(`/dashboard/teams/${team.slug || team.id}`)}
                                     >
-                                        <div className="flex justify-between items-start mb-1">
+                                        <div className="flex justify-between items-start gap-2 mb-1">
                                             <span className="font-medium text-xs text-foreground group-hover:text-primary-500 transition-colors truncate">{team.name}</span>
-                                            <Badge variant="secondary" className="text-[9px] px-1 h-3.5">{team.status}</Badge>
+                                            <Badge variant="secondary" className="text-xs px-1.5 shrink-0">{team.status}</Badge>
                                         </div>
-                                        <p className="text-[10px] text-muted-foreground truncate">{team.category} • {team.division}</p>
+                                        <p className="text-xs text-muted-foreground truncate">{team.category} • {team.division}</p>
                                     </div>
                                 ))}
                             </div>
@@ -532,7 +532,7 @@ const OrganisationDetail = () => {
                                                     <div className="flex items-center gap-2">
                                                         <span className="font-semibold text-sm truncate">{group.orgName}</span>
                                                         {group.orgType && (
-                                                            <Badge variant="outline" className="text-[10px] px-1.5 h-4 shrink-0">
+                                                            <Badge variant="outline" className="text-xs px-1.5 shrink-0">
                                                                 {formatOrgType(group.orgType)}
                                                             </Badge>
                                                         )}
@@ -562,7 +562,7 @@ const OrganisationDetail = () => {
                                                             >
                                                                 <div className="flex justify-between items-start mb-1.5">
                                                                     <h4 className="font-medium text-sm text-foreground group-hover:text-primary-500 transition-colors">{team.name}</h4>
-                                                                    <Badge variant="secondary" className="text-[10px]">{team.status}</Badge>
+                                                                    <Badge variant="secondary" className="text-xs">{team.status}</Badge>
                                                                 </div>
                                                                 <p className="text-xs text-muted-foreground">{team.category} • {team.division}</p>
                                                                 <p className="text-xs text-muted-foreground">{team.ageGroup}</p>

@@ -83,7 +83,7 @@ const Officials: React.FC = () => {
                                                             alt="WR" 
                                                             className="h-3 w-3 object-contain"
                                                         />
-                                                        <span className="text-[10px] font-bold text-navy dark:text-navy-tint uppercase tracking-tight">Certified</span>
+                                                        <span className="text-label text-navy dark:text-navy-tint">Certified</span>
                                                     </div>
                                                 )}
                                             </div>

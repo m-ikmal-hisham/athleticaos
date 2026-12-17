@@ -79,7 +79,7 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
                             src={match.homeTeamLogoUrl}
                             name={homeDisplayName}
                             className="p-0.5"
-                            fallbackClassName="text-[11px]"
+                            fallbackClassName="text-xs"
                         />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -107,13 +107,13 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
                     )}
 
                     {renderShortTieBreak() && (
-                        <span className="text-[10px] sm:text-[11px] font-semibold text-content-secondary mt-0.5 leading-tight text-center">
+                        <span className="text-xs font-semibold text-content-secondary mt-0.5 leading-tight text-center max-w-[6.5rem]">
                             {renderShortTieBreak()}
                         </span>
                     )}
 
                     {match.resultType && match.resultType !== 'NORMAL' && (
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-accent-text mt-0.5">
+                        <span className="text-label text-accent-text mt-0.5">
                             {match.resultType === 'BYE'
                                 ? t('common:status.bye', { defaultValue: 'Bye' })
                                 : t('common:status.walkover', { defaultValue: 'W/O' })}
@@ -136,7 +136,7 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
                             src={match.awayTeamLogoUrl}
                             name={awayDisplayName}
                             className="p-0.5"
-                            fallbackClassName="text-[11px]"
+                            fallbackClassName="text-xs"
                         />
                     </div>
                 </div>
@@ -164,7 +164,7 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
                     </div>
 
                     {(match.stage || match.stageType || match.matchNumber || match.code) && (
-                        <span className="hidden sm:inline text-[11px] font-mono font-semibold text-content-tertiary shrink-0 uppercase">
+                        <span className="hidden sm:inline text-label font-mono text-content-tertiary shrink-0 truncate max-w-[10rem]">
                             {formatMatchLabel(match, { t })}
                         </span>
                     )}

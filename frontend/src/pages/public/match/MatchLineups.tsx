@@ -124,7 +124,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                             {player.playerName}
                         </span>
                         {player.captain && (
-                            <span className="flex-shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-[11px] font-bold uppercase tracking-wider border border-amber-200 dark:border-amber-800">
+                            <span className="flex-shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-label border border-amber-200 dark:border-amber-800">
                                 <Shield className="w-3 h-3" weight="fill" />
                                 {t('match:lineup.captain')}
                             </span>
@@ -219,7 +219,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                     {/* Forwards */}
                     {forwards.length > 0 && (
                         <div className="mb-4">
-                            <div className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2 px-1">
+                            <div className="text-label text-slate-400 dark:text-slate-500 mb-2 px-1">
                                 {t('match:lineup.forwards')}
                             </div>
                             <div className="space-y-1.5">
@@ -231,7 +231,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                     {/* Backs */}
                     {backs.length > 0 && (
                         <div className="mb-4">
-                            <div className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2 px-1">
+                            <div className="text-label text-slate-400 dark:text-slate-500 mb-2 px-1">
                                 {t('match:lineup.backs')}
                             </div>
                             <div className="space-y-1.5">

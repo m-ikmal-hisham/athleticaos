@@ -101,7 +101,7 @@ export const RecentActivityWidget = memo(({
                                         {log.entitySummary}
                                     </p>
                                     <div className="flex items-center gap-2 pt-1">
-                                        <Badge variant={getActionBadgeVariant(log.actionType) as any} className="text-[10px] px-1.5 py-0 h-5">
+                                        <Badge variant={getActionBadgeVariant(log.actionType) as any} className="text-xs px-1.5 py-0 h-5">
                                             {log.actorEmail}
                                         </Badge>
                                     </div>

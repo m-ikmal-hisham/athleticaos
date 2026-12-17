@@ -181,7 +181,7 @@ export function RosterManagement({ tournamentId, teamId, organisationLevel, isMo
                                                 </span>
                                                 {/* Distinguishes a number chosen for this tournament from one inherited from the club. */}
                                                 {player.tournamentJerseyNumber == null && player.playerNumber && (
-                                                    <span className="text-[10px] uppercase tracking-wider text-slate-400">club</span>
+                                                    <span className="text-label text-slate-400">club</span>
                                                 )}
                                                 {player.playerNumber && duplicateNumbers.has(player.playerNumber) && (
                                                     <Tooltip content="Another player in this squad has the same number" position="right">

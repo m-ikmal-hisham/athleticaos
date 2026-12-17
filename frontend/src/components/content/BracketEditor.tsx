@@ -996,17 +996,17 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                                                 </div>
                                                 )}
 
-                                                <div className="text-[10px] text-muted-foreground/80 px-3 py-1 bg-black/40 border-b border-white/5 uppercase tracking-wider flex justify-between font-mono">
+                                                <div className="text-label text-muted-foreground/80 px-3 py-1 bg-black/40 border-b border-white/5 flex justify-between gap-2 font-mono">
                                                     {/* Bracket cards are narrow: show the number and venue, and keep the long generated code in the tooltip. */}
                                                     <span
-                                                        className="truncate"
+                                                        className="truncate min-w-0"
                                                         title={[match.matchNumber ? `Match ${match.matchNumber}` : null, match.venue?.trim() || null, match.matchCode || null].filter(Boolean).join(' • ')}
                                                     >
                                                         {match.matchNumber
                                                             ? `M${match.matchNumber}${hasMultiVenues ? ` · ${match.venue?.trim() || 'Venue TBC'}` : ''}`
                                                             : (match.matchCode || 'MATCH')}
                                                     </span>
-                                                    <span className="truncate max-w-[100px]">
+                                                    <span className="truncate shrink-0 max-w-[100px]">
                                                         {match.matchDate ? match.matchDate.substring(5) : ''} {match.kickOffTime?.substring(0, 5)}
                                                     </span>
                                                 </div>
@@ -1155,11 +1155,11 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                                                     {t('bracket.slot', { number: sIdx + 1 })}
                                                 </span>
                                                 {slot.teamId ? (
-                                                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                                                         Team
                                                     </span>
                                                 ) : (
-                                                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                                                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
                                                         Placeholder
                                                     </span>
                                                 )}
@@ -1234,11 +1234,11 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                                                     </button>
                                                 </div>
                                             )}
-                                            <div className="text-[10px] text-muted-foreground/80 px-3 py-1 bg-black/40 border-b border-white/5 uppercase tracking-wider flex justify-between font-mono">
-                                                <span className="truncate">
+                                            <div className="text-label text-muted-foreground/80 px-3 py-1 bg-black/40 border-b border-white/5 flex justify-between gap-2 font-mono">
+                                                <span className="truncate min-w-0">
                                                     {match.matchNumber ? `M${match.matchNumber}` : (match.matchCode || 'MATCH')}
                                                 </span>
-                                                <span className="truncate">
+                                                <span className="truncate shrink-0">
                                                     {match.matchDate ? match.matchDate.substring(5) : ''} {match.kickOffTime?.substring(0, 5)}
                                                 </span>
                                             </div>

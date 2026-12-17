@@ -211,7 +211,7 @@ export const TeamStaffPanel: React.FC<TeamStaffPanelProps> = ({ teamId, organisa
                                         <button 
                                             type="button" 
                                             onClick={() => setIsRegistering(true)}
-                                            className="text-brand-text hover:underline text-[10px]"
+                                            className="text-brand-text hover:underline text-xs"
                                         >
                                             + Register New Person
                                         </button>
@@ -402,7 +402,7 @@ export const TeamStaffPanel: React.FC<TeamStaffPanelProps> = ({ teamId, organisa
                                                         alt="WR" 
                                                         className="h-3 w-3 object-contain"
                                                     />
-                                                    <span className="text-[10px] font-bold text-navy dark:text-navy-tint uppercase tracking-tight">Certified</span>
+                                                    <span className="text-label text-navy dark:text-navy-tint">Certified</span>
                                                 </div>
                                             )}
                                             <span className="text-xs text-muted-foreground">

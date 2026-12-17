@@ -309,7 +309,7 @@ export default function TournamentDetail() {
             <div className="flex flex-wrap gap-2 pt-1">
                 {match.officials.map((official, idx) => (
                     <div key={official.id || idx} className="flex flex-col flex-1 min-w-[100px] bg-surface-sunken rounded py-1.5 px-2 border border-line-subtle">
-                        <span className="text-[11px] uppercase font-bold text-content-tertiary mb-0.5">
+                        <span className="text-label text-content-tertiary mb-0.5">
                             {(official.officialRoleName || official.assignedRole || '').replace(/_/g, ' ')}
                         </span>
                         <span className="text-xs font-semibold text-content-primary truncate w-full" title={official.officialName}>
@@ -470,12 +470,12 @@ export default function TournamentDetail() {
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
                             aria-current={isActive ? 'page' : undefined}
-                            className={`flex-[1_0_auto] min-w-[4.5rem] min-h-[44px] flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap motion-safe:transition-colors ${isActive ? 'lg-thin text-navy dark:text-white' : 'border border-transparent text-content-secondary hover:bg-black/4 dark:hover:bg-white/6 hover:text-content-primary'}`}
+                            className={`flex-[1_0_auto] min-w-[4.5rem] min-h-[44px] flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl text-label whitespace-nowrap motion-safe:transition-colors ${isActive ? 'lg-thin text-navy dark:text-white' : 'border border-transparent text-content-secondary hover:bg-black/4 dark:hover:bg-white/6 hover:text-content-primary'}`}
                         >
                             <span className="relative">
                                 <tab.icon className="w-5 h-5" weight={isActive ? 'fill' : 'duotone'} />
                                 {tab.count !== null && (
-                                    <span className={`absolute -top-1.5 left-full -ml-1.5 min-w-[1.1rem] px-1 rounded-full text-[11px] font-bold leading-4 text-center ${isActive ? 'bg-navy/12 dark:bg-white/18 text-navy dark:text-white' : 'bg-black/8 dark:bg-white/10 text-black/70 dark:text-white/70'}`}>
+                                    <span className={`absolute -top-1.5 left-full -ml-1.5 min-w-[1.1rem] px-1 rounded-full text-xs font-bold leading-4 text-center ${isActive ? 'bg-navy/12 dark:bg-white/18 text-navy dark:text-white' : 'bg-black/8 dark:bg-white/10 text-black/70 dark:text-white/70'}`}>
                                         {tab.count}
                                     </span>
                                 )}

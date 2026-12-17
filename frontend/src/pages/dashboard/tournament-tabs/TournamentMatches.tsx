@@ -768,7 +768,7 @@ function TeamLogo({ url, name, className = '' }: { url?: string | null; name?: s
             {url ? (
                 <img src={getImageUrl(url)} alt={name || ''} className="w-full h-full object-contain p-0.5" />
             ) : (
-                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
+                <span className="text-xs font-bold text-slate-400 dark:text-slate-500">
                     {name?.slice(0, 2)?.toUpperCase() || '?'}
                 </span>
             )}
@@ -804,14 +804,14 @@ function MatchCard({ match, onClick, onEdit, onDelete, hasMultiVenues, canManage
 
             {/* Status Indicator */}
             {['LIVE', 'ONGOING'].includes(match.status) && (
-                <div className="absolute top-0 right-0 px-3 py-1 bg-red-600 text-white text-[10px] font-bold uppercase rounded-bl-xl shadow-lg animate-pulse z-0">
+                <div className="absolute top-0 right-0 px-3 py-1 bg-red-600 text-white text-label rounded-bl-xl shadow-lg animate-pulse z-0">
                     {formatMatchStatus(match.status)}
                 </div>
             )}
 
             {/* Completed Indicator */}
             {['COMPLETED'].includes(match.status) && (
-                <div className="absolute top-0 right-0 px-3 py-1 bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-300 text-[10px] font-bold uppercase rounded-bl-xl z-0">
+                <div className="absolute top-0 right-0 px-3 py-1 bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-300 text-label rounded-bl-xl z-0">
                     {formatMatchStatus(match.status)}
                 </div>
             )}
@@ -833,13 +833,13 @@ function MatchCard({ match, onClick, onEdit, onDelete, hasMultiVenues, canManage
                 */}
                 <div className="flex items-center justify-end gap-1.5 min-w-0">
                     {match.matchNumber !== undefined && match.matchNumber !== null && (
-                        <div className="text-[10px] font-mono text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-1.5 py-0.5 rounded font-bold shrink-0 whitespace-nowrap">
+                        <div className="text-xs font-mono text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-1.5 py-0.5 rounded font-bold shrink-0 whitespace-nowrap">
                             {formatMatchVenueLabel(match.matchNumber, match.venue, hasMultiVenues)}
                         </div>
                     )}
                     {match.matchCode && (
                         <div
-                            className="text-[10px] font-mono text-navy dark:text-navy-tint bg-blue-50 dark:bg-blue-900/30 px-1.5 py-0.5 rounded font-bold truncate max-w-[7rem]"
+                            className="text-xs font-mono text-navy dark:text-navy-tint bg-blue-50 dark:bg-blue-900/30 px-1.5 py-0.5 rounded font-bold truncate max-w-[7rem]"
                             title={match.matchCode}
                         >
                             {match.matchCode}
@@ -847,7 +847,7 @@ function MatchCard({ match, onClick, onEdit, onDelete, hasMultiVenues, canManage
                     )}
                     {match.stage?.name && (
                         <div
-                            className="text-[10px] font-mono text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded truncate max-w-[7rem]"
+                            className="text-xs font-mono text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded truncate max-w-[7rem]"
                             title={match.stage.name}
                         >
                             {match.stage.name}
@@ -865,7 +865,7 @@ function MatchCard({ match, onClick, onEdit, onDelete, hasMultiVenues, canManage
                         <span className="font-bold text-slate-900 dark:text-white text-base leading-tight group-hover:text-navy dark:group-hover:text-navy-tint transition-colors truncate" title={match.homeTeamName || formatPoolPositionPlaceholder(match.homeTeamPlaceholder)}>
                             {formatTeamShortName(match.homeTeamShortName, match.homeTeamName || formatPoolPositionPlaceholder(match.homeTeamPlaceholder))}
                         </span>
-                        <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Home</span>
+                        <span className="text-label text-slate-400">Home</span>
                     </div>
                 </div>
 
@@ -888,7 +888,7 @@ function MatchCard({ match, onClick, onEdit, onDelete, hasMultiVenues, canManage
                         <span className="font-bold text-slate-900 dark:text-white text-base leading-tight group-hover:text-navy dark:group-hover:text-navy-tint transition-colors truncate text-right" title={match.awayTeamName || formatPoolPositionPlaceholder(match.awayTeamPlaceholder)}>
                             {formatTeamShortName(match.awayTeamShortName, match.awayTeamName || formatPoolPositionPlaceholder(match.awayTeamPlaceholder))}
                         </span>
-                        <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Away</span>
+                        <span className="text-label text-slate-400">Away</span>
                     </div>
                     <TeamLogo url={match.awayTeamLogoUrl} name={match.awayTeamName || formatPoolPositionPlaceholder(match.awayTeamPlaceholder)} />
                 </div>

@@ -147,7 +147,7 @@ export function PublicTabBar() {
                                             </span>
                                         )}
                                     </span>
-                                    <span className="shrink-0 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-crimson text-white text-[11px] font-bold uppercase tracking-wider">
+                                    <span className="shrink-0 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-crimson text-white text-label">
                                         <span className="w-1.5 h-1.5 rounded-full bg-white" aria-hidden="true" />
                                         {t('status.live')}
                                     </span>

@@ -97,7 +97,7 @@ export function TournamentSwitcher({ isOpen, onClose }: TournamentSwitcherProps)
                                 {item.name}
                             </span>
                             {item.live && (
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-crimson text-white text-[10px] font-bold uppercase tracking-wider">
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-crimson text-white text-label">
                                     <span className="w-1 h-1 rounded-full bg-white animate-pulse" />
                                     {t('switcher.groups.live')}
                                 </span>

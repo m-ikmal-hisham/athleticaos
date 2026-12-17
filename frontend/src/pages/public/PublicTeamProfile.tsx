@@ -570,7 +570,7 @@ export function PublicTeamProfile() {
                                                     <div className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-navy dark:group-hover:text-navy-tint transition-colors">
                                                         {org.name}
                                                     </div>
-                                                    <div className="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                                                    <div className="text-label text-slate-500 dark:text-slate-400">
                                                         {formatTournamentLevel(org.level, t)}
                                                     </div>
                                                 </div>
@@ -594,7 +594,7 @@ export function PublicTeamProfile() {
                                         <div className="flex-1 p-3 rounded-xl bg-[#0D1B2A] text-white border border-white/10 shadow-sm flex items-center justify-between">
                                             <div className="min-w-0 pr-2">
                                                 <div className="text-xs font-black truncate">{team.name}</div>
-                                                <div className="text-[11px] uppercase font-bold tracking-wider text-white/60">
+                                                <div className="text-label text-white/60">
                                                     {t('teams:profile.thisTeam', { defaultValue: 'THIS TEAM' })}
                                                 </div>
                                             </div>
@@ -637,16 +637,16 @@ export function PublicTeamProfile() {
                                                     </div>
                                                     <div className="shrink-0">
                                                         {isLive ? (
-                                                            <span className="px-2 py-0.5 rounded text-[11px] font-black uppercase tracking-wider bg-[#C1121F] text-white shadow-sm flex items-center gap-1">
+                                                            <span className="px-2 py-0.5 rounded text-label bg-[#C1121F] text-white shadow-sm flex items-center gap-1">
                                                                 <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                                                                 {t('common:status.live', { defaultValue: 'LIVE' })}
                                                             </span>
                                                         ) : isUpcoming ? (
-                                                            <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300">
+                                                            <span className="px-2 py-0.5 rounded text-label border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300">
                                                                 {t('common:status.upcoming', { defaultValue: 'UPCOMING' })}
                                                             </span>
                                                         ) : (
-                                                            <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                                                            <span className="px-2 py-0.5 rounded text-label bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                                                                 {tourn.status ? t(`common:status.${tourn.status.toLowerCase()}`, { defaultValue: tourn.status }) : t('common:status.completed', { defaultValue: 'COMPLETED' })}
                                                             </span>
                                                         )}
