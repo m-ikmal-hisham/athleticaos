@@ -5,11 +5,12 @@ import { tournamentService, type TournamentReadinessResponse } from '@/services/
 import { exportMatches, exportResults, renumberMatches } from '@/api/tournaments.api';
 import { Match, MatchResponse, TournamentCategory, TournamentStageResponse, TournamentVenue } from '@/types';
 import { Button } from '@/components/Button';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { showToast } from '@/lib/customToast';
 import { formatMatchStatus, formatTeamShortName, formatPoolPositionPlaceholder } from '@/utils/formatters';
 import { getImageUrl } from '@/utils/image';
 import { formatMatchVenueLabel, hasMultipleVenues } from '@/utils/venue';
+import { groupByDate, parseFixturesView, type FixturesView } from '@/utils/fixtureGrouping';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { MatchModal } from '@/components/modals/MatchModal';
@@ -17,6 +18,7 @@ import { SearchableSelect } from '@/components/SearchableSelect';
 import { BracketEditor } from '@/components/content/BracketEditor';
 import { TournamentReadinessCard } from '@/components/content/TournamentReadinessCard';
 import { CollapsibleDateGroup, ExpandAllToggle } from '@/components/common/CollapsibleDateGroup';
+import { FixturesViewSwitch } from '@/components/common/FixturesViewSwitch';
 import { useCollapsibleDates } from '@/hooks/useCollapsibleDates';
 
 interface TournamentMatchesProps {
@@ -30,11 +32,6 @@ interface TournamentMatchesProps {
     onRefreshReadiness?: (isManual?: boolean) => Promise<void>;
 }
 
-interface VenueGroup {
-    venueName: string;
-    matches: MatchResponse[];
-}
-
 export function TournamentMatches({
     tournamentId,
     tournamentSlug,
@@ -46,6 +43,19 @@ export function TournamentMatches({
     onRefreshReadiness,
 }: TournamentMatchesProps) {
     const navigate = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const fixturesView: FixturesView = parseFixturesView(searchParams.get('view'));
+    const setFixturesView = (nextView: FixturesView) => {
+        setSearchParams(prev => {
+            const next = new URLSearchParams(prev);
+            if (nextView === 'order') {
+                next.set('view', 'order');
+            } else {
+                next.delete('view');
+            }
+            return next;
+        }, { replace: true, preventScrollReset: true });
+    };
     const { matches, loadMatchesByTournament, deleteMatch, loadingList } = useMatchesStore();
     const [categories, setCategories] = useState<TournamentCategory[]>([]);
     const [tournamentVenues, setTournamentVenues] = useState<TournamentVenue[]>([]);
@@ -317,63 +327,25 @@ export function TournamentMatches({
         setEditMatch(null);
     };
 
-    // Grouping Logic for Scheduled Matches (By Date)
-    const matchesByDate: { [key: string]: MatchResponse[] } = {};
-    scheduledMatches.forEach(match => {
-        const dateKey = match.matchDate; // Assuming YYYY-MM-DD
-        if (!matchesByDate[dateKey]) {
-            matchesByDate[dateKey] = [];
-        }
-        matchesByDate[dateKey].push(match);
-    });
-
-    // Sort dates (always earliest first)
-    const sortedDates = Object.keys(matchesByDate).sort((a, b) => a.localeCompare(b));
-    const dateGroups = useCollapsibleDates(sortedDates, selectedCategoryId ?? '');
-
-    function groupDateMatchesByVenue(dateMatches: MatchResponse[]): { hasMultipleVenues: boolean; groups: VenueGroup[] } {
-        const venues = new Set<string>();
-        let hasTbc = false;
-        dateMatches.forEach(m => {
-            if (m.venue && m.venue.trim()) {
-                venues.add(m.venue.trim());
-            } else {
-                hasTbc = true;
-            }
+    // Grouping Logic for Scheduled Matches (By Date & View)
+    const groupedSchedule = useMemo(() => {
+        return groupByDate(scheduledMatches, {
+            view: fixturesView,
+            newestFirst: false,
+            tbcLabel: 'Venue TBC',
+            getDate: (m) => m.matchDate,
+            getTime: (m) => m.kickOffTime,
+            getVenue: (m) => m.venue,
+            getNumber: (m) => m.matchNumber,
         });
+    }, [scheduledMatches, fixturesView]);
 
-        const totalVenues = venues.size + (hasTbc ? 1 : 0);
-
-        const sortMatches = (items: MatchResponse[]) => {
-            return [...items].sort((a, b) => {
-                const tA = a.kickOffTime || '';
-                const tB = b.kickOffTime || '';
-                return tA.localeCompare(tB);
-            });
-        };
-
-        if (totalVenues < 2) {
-            return {
-                hasMultipleVenues: false,
-                groups: [{ venueName: '', matches: sortMatches(dateMatches) }]
-            };
-        }
-
-        const sortedVenueNames = Array.from(venues).sort((a, b) => a.localeCompare(b));
-        const groups: VenueGroup[] = [];
-
-        sortedVenueNames.forEach(vName => {
-            const venueMatches = dateMatches.filter(m => m.venue?.trim() === vName);
-            groups.push({ venueName: vName, matches: sortMatches(venueMatches) });
-        });
-
-        if (hasTbc) {
-            const tbcMatches = dateMatches.filter(m => !m.venue || !m.venue.trim());
-            groups.push({ venueName: 'Venue TBC', matches: sortMatches(tbcMatches) });
-        }
-
-        return { hasMultipleVenues: true, groups };
-    }
+    const groupedDates = useMemo(() => groupedSchedule.map(g => g.date), [groupedSchedule]);
+    const dateGroups = useCollapsibleDates(groupedDates, selectedCategoryId ?? '');
+    const showViewSwitch = useMemo(
+        () => hasMultipleVenues(categoryFilteredMatches) && !selectedVenue,
+        [categoryFilteredMatches, selectedVenue],
+    );
 
     // Grouping for the Unscheduled panel — disabled with the panel itself; see the note in the
     // render below. Kept here so restoring the panel is a single uncomment in each place.
@@ -534,6 +506,15 @@ export function TournamentMatches({
                         />
                     </div>
                 )}
+                {showViewSwitch && (
+                    <FixturesViewSwitch
+                        value={fixturesView}
+                        onChange={setFixturesView}
+                        ariaLabel="Show fixtures"
+                        byVenueLabel="By venue"
+                        byOrderLabel="By match order"
+                    />
+                )}
             </div>
             </div>
 
@@ -614,66 +595,61 @@ export function TournamentMatches({
                                 <p className="text-slate-500">No scheduled matches{selectedCategoryId ? ' for this category' : ''}.</p>
                             </div>
                         )}
-                        {sortedDates.length > 1 && (
+                        {groupedSchedule.length > 1 && (
                             <div className="flex justify-end">
                                 <ExpandAllToggle allOpen={dateGroups.allOpen} onChange={dateGroups.setAll} />
                             </div>
                         )}
-                        {sortedDates.map(date => {
-                            const dateMatches = matchesByDate[date];
-                            const { hasMultipleVenues, groups } = groupDateMatchesByVenue(dateMatches);
-
-                            return (
-                                <CollapsibleDateGroup
-                                    key={date}
-                                    date={date}
-                                    matchCount={dateMatches.length}
-                                    open={dateGroups.isOpen(date)}
-                                    onToggle={() => dateGroups.toggle(date)}
-                                >
-                                    {hasMultipleVenues ? (
-                                        <div className="space-y-6">
-                                            {groups.map(group => (
-                                                <div key={group.venueName} className="space-y-3">
-                                                    <div className="flex items-center gap-2 px-1 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                                        <MapPin className="w-4 h-4 text-brand-text" />
-                                                        <span>{group.venueName}</span>
-                                                        <span className="text-xs font-normal text-slate-400">({group.matches.length})</span>
-                                                    </div>
-                                                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                                                        {group.matches.map(match => (
-                                                            <MatchCard
-                                                                key={match.id}
-                                                                match={match}
-                                                                onClick={() => navigate(`/dashboard/matches/${match.id}`)}
-                                                                onEdit={(e) => openEditModal(match, e)}
-                                                                onDelete={(e) => handleDeleteMatch(match.id, e)}
-                                                                hasMultiVenues={hasMultiVenues}
-                                                                canManage={canManage}
-                                                            />
-                                                        ))}
-                                                    </div>
+                        {groupedSchedule.map(({ date, hasMultipleVenues: dateHasMultiVenues, venueGroups }) => (
+                            <CollapsibleDateGroup
+                                key={date}
+                                date={date}
+                                matchCount={venueGroups.reduce((n, g) => n + g.matches.length, 0)}
+                                open={dateGroups.isOpen(date)}
+                                onToggle={() => dateGroups.toggle(date)}
+                            >
+                                {dateHasMultiVenues ? (
+                                    <div className="space-y-6">
+                                        {venueGroups.map(group => (
+                                            <div key={group.isTbc ? '__TBC__' : group.venueName} className="space-y-3">
+                                                <div className="flex items-center gap-2 px-1 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                                    <MapPin className="w-4 h-4 text-brand-text" />
+                                                    <span>{group.venueName}</span>
+                                                    <span className="text-xs font-normal text-slate-400">({group.matches.length})</span>
                                                 </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                                            {groups[0].matches.map(match => (
-                                                <MatchCard
-                                                    key={match.id}
-                                                    match={match}
-                                                    onClick={() => navigate(`/dashboard/matches/${match.id}`)}
-                                                    onEdit={(e) => openEditModal(match, e)}
-                                                    onDelete={(e) => handleDeleteMatch(match.id, e)}
-                                                    hasMultiVenues={hasMultiVenues}
-                                                    canManage={canManage}
-                                                />
-                                            ))}
-                                        </div>
-                                    )}
-                                </CollapsibleDateGroup>
-                            );
-                        })}
+                                                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                                                    {group.matches.map(match => (
+                                                        <MatchCard
+                                                            key={match.id}
+                                                            match={match}
+                                                            onClick={() => navigate(`/dashboard/matches/${match.id}`)}
+                                                            onEdit={(e) => openEditModal(match, e)}
+                                                            onDelete={(e) => handleDeleteMatch(match.id, e)}
+                                                            hasMultiVenues={hasMultiVenues}
+                                                            canManage={canManage}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                                        {venueGroups[0]?.matches.map(match => (
+                                            <MatchCard
+                                                key={match.id}
+                                                match={match}
+                                                onClick={() => navigate(`/dashboard/matches/${match.id}`)}
+                                                onEdit={(e) => openEditModal(match, e)}
+                                                onDelete={(e) => handleDeleteMatch(match.id, e)}
+                                                hasMultiVenues={hasMultiVenues}
+                                                canManage={canManage}
+                                            />
+                                        ))}
+                                    </div>
+                                )}
+                            </CollapsibleDateGroup>
+                        ))}
                     </div>
 
                     {/* Unscheduled panel — DISABLED.

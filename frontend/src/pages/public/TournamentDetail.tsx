@@ -28,85 +28,9 @@ import { formatTournamentLevel, formatTeamType } from '@/utils/formatters';
 import { formatCountryDisplay } from '@/constants/country-codes';
 import { MatchCard } from '@/components/public/match';
 import { GlassTabStrip } from '@/components/navigation/GlassTabStrip';
-
-interface PublicVenueGroup {
-    venueName: string;
-    matches: PublicMatchSummary[];
-}
-
-interface DateScheduleGroup {
-    date: string;
-    hasMultipleVenues: boolean;
-    venueGroups: PublicVenueGroup[];
-}
-
-const groupDateMatchesByVenue = (dateMatches: PublicMatchSummary[], isResults: boolean) => {
-    const venues = new Set<string>();
-    let hasTbc = false;
-    dateMatches.forEach(m => {
-        if (m.venue && m.venue.trim()) {
-            venues.add(m.venue.trim());
-        } else {
-            hasTbc = true;
-        }
-    });
-
-    const totalVenues = venues.size + (hasTbc ? 1 : 0);
-
-    const sortMatches = (items: PublicMatchSummary[]) => {
-        return [...items].sort((a, b) => {
-            const tA = a.matchTime || '';
-            const tB = b.matchTime || '';
-            return isResults ? tB.localeCompare(tA) : tA.localeCompare(tB);
-        });
-    };
-
-    if (totalVenues < 2) {
-        return {
-            hasMultipleVenues: false,
-            venueGroups: [{ venueName: '', matches: sortMatches(dateMatches) }]
-        };
-    }
-
-    const sortedVenueNames = Array.from(venues).sort((a, b) => a.localeCompare(b));
-    const venueGroups: PublicVenueGroup[] = [];
-
-    sortedVenueNames.forEach(vName => {
-        const vMatches = dateMatches.filter(m => m.venue?.trim() === vName);
-        venueGroups.push({ venueName: vName, matches: sortMatches(vMatches) });
-    });
-
-    if (hasTbc) {
-        const tbcMatches = dateMatches.filter(m => !m.venue || !m.venue.trim());
-        venueGroups.push({ venueName: 'Venue TBC', matches: sortMatches(tbcMatches) });
-    }
-
-    return { hasMultipleVenues: true, venueGroups };
-};
-
-// Helper: Group matches by date and venue
-const groupMatchesByDate = (matchList: PublicMatchSummary[], isResults: boolean): DateScheduleGroup[] => {
-    const grouped = new Map<string, PublicMatchSummary[]>();
-
-    matchList.forEach(match => {
-        const date = match.matchDate || '';
-        if (!grouped.has(date)) grouped.set(date, []);
-        grouped.get(date)!.push(match);
-    });
-
-    const sortedEntries = Array.from(grouped.entries()).sort((a, b) => {
-        return isResults ? b[0].localeCompare(a[0]) : a[0].localeCompare(b[0]);
-    });
-
-    return sortedEntries.map(([date, dMatches]) => {
-        const { hasMultipleVenues, venueGroups } = groupDateMatchesByVenue(dMatches, isResults);
-        return {
-            date,
-            hasMultipleVenues,
-            venueGroups
-        };
-    });
-};
+import { FixturesViewSwitch } from '@/components/common/FixturesViewSwitch';
+import { hasMultipleVenues } from '@/utils/venue';
+import { groupByDate, parseFixturesView, type FixturesView } from '@/utils/fixtureGrouping';
 
 type TabId = 'fixtures' | 'results' | 'standings' | 'bracket' | 'stats' | 'teams' | 'players';
 
@@ -291,6 +215,7 @@ export default function TournamentDetail() {
     ];
 
     const activeTab: TabId = tabs.find(tab => tab.id === requestedTab)?.id ?? 'fixtures';
+    const fixturesView: FixturesView = parseFixturesView(searchParams.get('view'));
     // URL-only change: replace keeps Back leaving the page, and no tournament / match data is refetched
     const setActiveTab = (tabId: TabId) => {
         setSearchParams(prev => {
@@ -299,13 +224,36 @@ export default function TournamentDetail() {
             return next;
         }, { replace: true, preventScrollReset: true });
     };
+    const setFixturesView = (nextView: FixturesView) => {
+        setSearchParams(prev => {
+            const next = new URLSearchParams(prev);
+            if (nextView === 'order') {
+                next.set('view', 'order');
+            } else {
+                next.delete('view');
+            }
+            return next;
+        }, { replace: true, preventScrollReset: true });
+    };
+
+    const hasMultiVenues = useMemo(() => hasMultipleVenues(matches), [matches]);
+    const showViewSwitch = (activeTab === 'fixtures' || activeTab === 'results') && hasMultiVenues && !selectedVenue;
 
     // Logic for Tabs
     const isResultsTab = activeTab === 'results';
     const displayMatches = isResultsTab ? resultsMatches : fixturesMatches;
+    const venueTbcLabel = t('tournament:detail.venueTbc');
     const groupedMatches = useMemo(() => {
-        return groupMatchesByDate(displayMatches, isResultsTab);
-    }, [displayMatches, isResultsTab]);
+        return groupByDate(displayMatches, {
+            view: fixturesView,
+            newestFirst: isResultsTab,
+            tbcLabel: venueTbcLabel,
+            getDate: (m) => m.matchDate,
+            getTime: (m) => m.matchTime,
+            getVenue: (m) => m.venue,
+            getNumber: (m) => m.matchNumber,
+        });
+    }, [displayMatches, fixturesView, isResultsTab, venueTbcLabel]);
     const groupedDates = useMemo(() => groupedMatches.map(g => g.date), [groupedMatches]);
     const dateGroups = useCollapsibleDates(groupedDates, `${activeTab}:${selectedCategoryId ?? ''}:${selectedVenue}`);
 
@@ -713,9 +661,20 @@ export default function TournamentDetail() {
                                     </div>
                                 )}
 
-                                {groupedMatches.length > 1 && (
-                                    <div className="flex justify-end">
-                                        <ExpandAllToggle allOpen={dateGroups.allOpen} onChange={dateGroups.setAll} />
+                                {(showViewSwitch || groupedMatches.length > 1) && (
+                                    <div className="flex flex-wrap items-center justify-between gap-3">
+                                        {showViewSwitch ? (
+                                            <FixturesViewSwitch
+                                                value={fixturesView}
+                                                onChange={setFixturesView}
+                                                ariaLabel={t('tournament:detail.fixturesView.label')}
+                                                byVenueLabel={t('tournament:detail.fixturesView.byVenue')}
+                                                byOrderLabel={t('tournament:detail.fixturesView.byOrder')}
+                                            />
+                                        ) : <div />}
+                                        {groupedMatches.length > 1 && (
+                                            <ExpandAllToggle allOpen={dateGroups.allOpen} onChange={dateGroups.setAll} />
+                                        )}
                                     </div>
                                 )}
 
@@ -725,7 +684,7 @@ export default function TournamentDetail() {
                                         <p className="text-slate-500 font-medium">{t('tournament:detail.noMatchesFound')}</p>
                                     </div>
                                 ) : (
-                                    groupedMatches.map(({ date, hasMultipleVenues, venueGroups }) => (
+                                    groupedMatches.map(({ date, hasMultipleVenues: dateHasMultiVenues, venueGroups }) => (
                                         <CollapsibleDateGroup
                                             key={date}
                                             date={date}
@@ -734,10 +693,10 @@ export default function TournamentDetail() {
                                             onToggle={() => dateGroups.toggle(date)}
                                         >
 
-                                            {hasMultipleVenues ? (
+                                            {dateHasMultiVenues ? (
                                                 <div className="space-y-6">
                                                     {venueGroups.map(group => (
-                                                        <div key={group.venueName} className="space-y-3">
+                                                        <div key={group.isTbc ? '__TBC__' : group.venueName} className="space-y-3">
                                                             <div className="flex items-center gap-2 px-1 text-sm font-semibold text-slate-700 dark:text-slate-300">
                                                                 <MapPin className="w-4 h-4 text-navy dark:text-navy-tint" />
                                                                 <span>{group.venueName}</span>
