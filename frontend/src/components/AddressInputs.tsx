@@ -229,7 +229,7 @@ export const AddressInputs = ({ data, onChange, errors = {}, disabled = false, s
             <div className="col-span-2">
                 <Select
                     label={showLabels ? "Country" : undefined}
-                    value={data.countryCode || 'MY'}
+                    value={data.countryCode ?? 'MY'}
                     onChange={(val) => handleCountryChange(String(val))}
                     disabled={disabled}
                     aria-label="Country"

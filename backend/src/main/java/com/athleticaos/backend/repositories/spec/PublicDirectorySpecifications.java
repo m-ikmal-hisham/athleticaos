@@ -5,6 +5,7 @@ import com.athleticaos.backend.entities.Person;
 import com.athleticaos.backend.entities.Player;
 import com.athleticaos.backend.entities.PlayerTeam;
 import com.athleticaos.backend.entities.Team;
+import com.athleticaos.backend.enums.TeamType;
 import com.athleticaos.backend.entities.TournamentPlayer;
 import com.athleticaos.backend.entities.TournamentTeam;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -134,6 +135,16 @@ public final class PublicDirectorySpecifications {
     }
 
     public static Specification<Team> publicTeams(String search, String category, String state, UUID tournamentId) {
+        return publicTeams(search, category, state, tournamentId, null, null);
+    }
+
+    public static Specification<Team> publicTeams(
+            String search,
+            String category,
+            String state,
+            UUID tournamentId,
+            TeamType teamType,
+            String countryCode) {
         return (root, query, cb) -> {
             boolean count = isCountQuery(query);
             Join<Team, Organisation> organisation = count
@@ -162,6 +173,15 @@ public final class PublicDirectorySpecifications {
             String st = normalizeOption(state);
             if (st != null) {
                 predicates.add(cb.equal(cb.lower(root.get("state")), st));
+            }
+
+            if (teamType != null) {
+                predicates.add(cb.equal(root.get("teamType"), teamType));
+            }
+
+            String cc = normalizeOption(countryCode);
+            if (cc != null) {
+                predicates.add(cb.equal(cb.upper(root.get("countryCode")), cc.toUpperCase(Locale.ROOT)));
             }
 
             if (tournamentId != null) {

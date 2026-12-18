@@ -1,6 +1,7 @@
 package com.athleticaos.backend.dtos.public_api;
 
 import com.athleticaos.backend.enums.OrganisationLevel;
+import com.athleticaos.backend.enums.TeamType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -45,6 +46,8 @@ public class PublicOrganisationTreeResponse {
         private String category;
         private String ageGroup;
         private String division;
+        private TeamType teamType;
+        private String countryCode;
         private int playerCount;
         private String logoUrl;
     }

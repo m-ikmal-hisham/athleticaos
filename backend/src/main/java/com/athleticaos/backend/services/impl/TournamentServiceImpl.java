@@ -775,8 +775,11 @@ public class TournamentServiceImpl implements TournamentService {
                         .division(tournamentTeam.getTeam().getDivision())
                         .level(tournamentTeam.getTeam().getDivision())
                         .state(tournamentTeam.getTeam().getState())
-                        .state(tournamentTeam.getTeam().getState())
                         .status(tournamentTeam.getTeam().getStatus())
+                        .teamType(tournamentTeam.getTeam().getTeamType() != null
+                            ? tournamentTeam.getTeam().getTeamType()
+                            : com.athleticaos.backend.enums.TeamType.CLUB)
+                        .countryCode(tournamentTeam.getTeam().getCountryCode())
                         .logoUrl(UrlSanitizer.sanitize(tournamentTeam.getTeam().getLogoUrl() != null 
                             ? tournamentTeam.getTeam().getLogoUrl() 
                             : (tournamentTeam.getTeam().getOrganisation() != null ? tournamentTeam.getTeam().getOrganisation().getLogoUrl() : null)))

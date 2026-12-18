@@ -139,6 +139,14 @@ export enum AgeGroup {
     O40 = 'O40',
 }
 
+export enum TeamType {
+    CLUB = 'CLUB',
+    SCHOOL = 'SCHOOL',
+    STATE = 'STATE',
+    NATIONAL = 'NATIONAL',
+    INVITATIONAL = 'INVITATIONAL',
+}
+
 export interface Team {
     id: string;
     organisationId: string;
@@ -149,6 +157,8 @@ export interface Team {
     ageGroup: string;
     division?: string;
     state?: string;
+    teamType?: TeamType | string;
+    countryCode?: string;
     organisationLevel?: string;
     status: string;
     // Tournament context fields (optional)
@@ -166,6 +176,8 @@ export interface TeamCreateRequest {
     ageGroup: AgeGroup;
     logoUrl?: string;
     shortName?: string;
+    teamType?: TeamType | string;
+    countryCode?: string;
 }
 
 // ============================================
@@ -296,6 +308,8 @@ export interface PlayerUpdateRequest {
 // ============================================
 
 export enum TournamentLevel {
+    INTERNATIONAL = 'INTERNATIONAL',
+    CONTINENTAL = 'CONTINENTAL',
     NATIONAL = 'NATIONAL',
     STATE = 'STATE',
     DISTRICT = 'DISTRICT',

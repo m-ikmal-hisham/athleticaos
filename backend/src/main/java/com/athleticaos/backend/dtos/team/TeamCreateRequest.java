@@ -1,7 +1,9 @@
 package com.athleticaos.backend.dtos.team;
 
+import com.athleticaos.backend.enums.TeamType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -33,4 +35,9 @@ public class TeamCreateRequest {
     private String state; // Optional
 
     private String logoUrl;
+
+    private TeamType teamType; // Optional, defaults to CLUB
+
+    @Pattern(regexp = "^[A-Z]{2}$", message = "Country code must be 2 uppercase letters (ISO 3166-1 alpha-2)")
+    private String countryCode; // Optional, defaults to organisation country or MY
 }

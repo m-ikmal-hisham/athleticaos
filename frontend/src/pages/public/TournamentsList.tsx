@@ -6,6 +6,7 @@ import { publicTournamentApi, PublicTournamentSummary } from '../../api/public.a
 import { LogoImage } from '@/components/public/LogoImage';
 import { PublicPageHeader } from '@/components/public/PublicPageHeader';
 import { GlassCard } from '@/components/GlassCard';
+import { Badge } from '@/components/Badge';
 import { SmartFilterPills } from '@/components/SmartFilterPills';
 import { formatCompetitionType, formatTournamentLevel } from '@/utils/formatters';
 import { sortTournamentsForList } from '@/utils/tournamentSort';
@@ -260,7 +261,14 @@ export default function TournamentsList() {
 
                                             {/* Tournament Info & Logo */}
                                             <div className="flex gap-4">
-                                                <div className="flex-1">
+                                                <div className="flex-1 min-w-0">
+                                                    {(tournament.level === 'CONTINENTAL' || tournament.level === 'INTERNATIONAL') && (
+                                                        <div className="mb-1.5">
+                                                            <Badge variant="primary">
+                                                                {formatTournamentLevel(tournament.level, t)}
+                                                            </Badge>
+                                                        </div>
+                                                    )}
                                                     <h3 className="text-h3 text-slate-900 dark:text-white group-hover:text-navy dark:group-hover:text-navy-tint transition-colors line-clamp-2">
                                                         {tournament.name}
                                                     </h3>

@@ -482,6 +482,8 @@ public class PublicTournamentController {
                             .slug(team.getSlug())
                             .shortName(team.getShortName())
                             .logoUrl(resolvedTeamLogo)
+                            .teamType(team.getTeamType() != null ? team.getTeamType() : com.athleticaos.backend.enums.TeamType.CLUB)
+                            .countryCode(team.getCountryCode())
                             .categoryId(tt.getCategory() != null ? tt.getCategory().getId() : null)
                             .categoryName(tt.getCategory() != null ? tt.getCategory().getName() : null)
                             .build();

@@ -719,6 +719,7 @@ export const CreateTournament = () => {
                                                 onChange={field.onChange}
                                                 options={[
                                                     'INTERNATIONAL',
+                                                    'CONTINENTAL',
                                                     'NATIONAL',
                                                     'STATE',
                                                     'DIVISION',

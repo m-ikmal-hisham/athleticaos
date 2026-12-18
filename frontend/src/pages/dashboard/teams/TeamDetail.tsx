@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../../components/Card';
@@ -13,7 +14,8 @@ import { Users, Trophy, Target, CaretDown, CaretUp, MagnifyingGlass, Trash, Arro
 import { RecentActivityWidget } from '@/components/RecentActivityWidget';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getImageUrl } from '@/utils/image';
-import { formatTeamCategory, formatAgeGroup, formatMatchStatus } from "@/utils/formatters";
+import { formatTeamCategory, formatAgeGroup, formatMatchStatus, formatTeamType } from "@/utils/formatters";
+import { formatCountryDisplay } from "@/constants/country-codes";
 import { TeamStaffPanel } from '@/components/admin/team/TeamStaffPanel';
 import { useAuthStore } from '../../../store/auth.store';
 import { BulkPasteRosterModal } from '@/components/modals/BulkPasteRosterModal';
@@ -30,6 +32,8 @@ interface TeamDetail {
     ageGroup: string;
     division: string;
     state: string;
+    teamType?: string;
+    countryCode?: string;
     status: string;
     organisationId: string;
     organisationName?: string;
@@ -70,6 +74,7 @@ interface Match {
 const COLLAPSED_LIMIT = 5;
 
 export default function TeamDetail() {
+    const { t } = useTranslation(['teams', 'common']);
     const { slug } = useParams<{ slug: string }>();
     const navigate = useNavigate();
     const { openPlayerDrawer } = usePlayersStore();
@@ -256,10 +261,11 @@ export default function TeamDetail() {
                     initials={team.shortName || team.name.split(/\s+/).map(n => n.charAt(0)).slice(0, 3).join('').toUpperCase()}
                     title={team.name}
                     chips={[
+                        team.teamType ? formatTeamType(team.teamType, t) : undefined,
                         formatTeamCategory(team.category),
                         formatAgeGroup(team.ageGroup),
                         team.division,
-                        team.state,
+                        formatCountryDisplay(team.countryCode) || team.state,
                     ].filter(Boolean) as string[]}
                     subtitleLinks={
                         team.organisationName

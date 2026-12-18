@@ -121,6 +121,23 @@ export const formatTeamCategory = (category: string | undefined | null): string 
 };
 
 /**
+ * Formats a team type enum string using common:teamType.* when t is provided.
+ * Example: 'INVITATIONAL' -> 'Invitational' / 'Jemputan'
+ */
+export const formatTeamType = (teamType: string | undefined | null, t?: TFunction): string => {
+    if (!teamType) return '';
+    const key = teamType.toString().toUpperCase();
+    if (t) {
+        const translated = t(`common:teamType.${key}`, { defaultValue: '' }) as string;
+        if (translated) return translated;
+    }
+    return key
+        .replace(/_/g, ' ')
+        .toLowerCase()
+        .replace(/\b\w/g, c => c.toUpperCase());
+};
+
+/**
  * Formats an age group string.
  * Example: 'UNDER_18' -> 'Under 18', 'OPEN' -> 'Open'
  */

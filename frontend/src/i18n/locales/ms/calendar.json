@@ -34,6 +34,7 @@
         "district": "Daerah",
         "school": "Sekolah",
         "club": "Kelab",
+        "continental": "Benua",
         "international": "Antarabangsa"
     },
     "competitionType": {

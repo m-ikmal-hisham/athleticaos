@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { formatGender } from '@/utils/formatters';
+import { formatGender, formatTournamentLevel } from '@/utils/formatters';
 import * as z from 'zod';
 import { Button } from '@/components/Button';
 import { SearchableSelect } from '@/components/SearchableSelect';
@@ -47,6 +48,7 @@ const tournamentSchema = z.object({
 type TournamentFormData = z.infer<typeof tournamentSchema>;
 
 export const EditTournament = () => {
+    const { t } = useTranslation(['tournament', 'common']);
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
@@ -427,13 +429,17 @@ export const EditTournament = () => {
                                             value={field.value}
                                             onChange={field.onChange}
                                             options={[
-                                                { value: 'INTERNATIONAL', label: 'International' },
-                                                { value: 'NATIONAL', label: 'National' },
-                                                { value: 'STATE', label: 'State' },
-                                                { value: 'DIVISION', label: 'Division' },
-                                                { value: 'CLUB', label: 'Club' },
-                                                { value: 'SCHOOL', label: 'School' }
-                                            ]}
+                                                'INTERNATIONAL',
+                                                'CONTINENTAL',
+                                                'NATIONAL',
+                                                'STATE',
+                                                'DIVISION',
+                                                'CLUB',
+                                                'SCHOOL',
+                                            ].map((value) => ({
+                                                value,
+                                                label: formatTournamentLevel(value, t),
+                                            }))}
                                         />
                                     )}
                                 />

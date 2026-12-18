@@ -6,6 +6,7 @@ import com.athleticaos.backend.dtos.team.TeamResponse;
 import com.athleticaos.backend.dtos.player.PlayerResponse;
 import com.athleticaos.backend.entities.Player;
 import com.athleticaos.backend.entities.Team;
+import com.athleticaos.backend.enums.TeamType;
 import com.athleticaos.backend.repositories.spec.PublicDirectorySpecifications;
 import com.athleticaos.backend.services.PlayerService;
 import com.athleticaos.backend.services.TeamService;
@@ -59,6 +60,37 @@ public class PublicProfileController {
 
     private static final int DEFAULT_PAGE_SIZE = 24;
     private static final int MAX_PAGE_SIZE = 100;
+    private static final java.util.regex.Pattern COUNTRY_CODE_PATTERN = java.util.regex.Pattern.compile("^[A-Z]{2}$");
+
+    private static TeamType parseTeamTypeParam(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty() || "all".equalsIgnoreCase(trimmed)) {
+            return null;
+        }
+        try {
+            return TeamType.valueOf(trimmed.toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid teamType: " + raw);
+        }
+    }
+
+    private static String parseCountryCodeParam(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty() || "all".equalsIgnoreCase(trimmed)) {
+            return null;
+        }
+        String upper = trimmed.toUpperCase(java.util.Locale.ROOT);
+        if (!COUNTRY_CODE_PATTERN.matcher(upper).matches()) {
+            throw new IllegalArgumentException("Country code must be 2 uppercase letters (ISO 3166-1 alpha-2)");
+        }
+        return upper;
+    }
 
     // ------------------------------------------------------------------
     // Teams directory
@@ -70,7 +102,11 @@ public class PublicProfileController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) UUID tournamentId,
             @RequestParam(required = false) String category,
-            @RequestParam(required = false) String state) {
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false) String teamType,
+            @RequestParam(required = false) String countryCode) {
+        TeamType parsedTeamType = parseTeamTypeParam(teamType);
+        String parsedCountryCode = parseCountryCodeParam(countryCode);
         List<Team> teams;
         if (tournamentId != null) {
             var ttList = tournamentTeamRepository.findByTournamentIdWithTeamAndOrganisation(tournamentId);
@@ -103,6 +139,14 @@ public class PublicProfileController {
             stream = stream.filter(t -> t.getState() != null && t.getState().equalsIgnoreCase(state));
         }
 
+        if (parsedTeamType != null) {
+            stream = stream.filter(t -> parsedTeamType.equals(t.getTeamType() != null ? t.getTeamType() : TeamType.CLUB));
+        }
+
+        if (parsedCountryCode != null) {
+            stream = stream.filter(t -> t.getCountryCode() != null && parsedCountryCode.equalsIgnoreCase(t.getCountryCode()));
+        }
+
         List<Team> filteredTeams = stream.collect(Collectors.toList());
 
         // Unpaged list covers (almost) every team, so load the extras for all teams at once.
@@ -123,10 +167,14 @@ public class PublicProfileController {
             @RequestParam(required = false) UUID tournamentId,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String state,
+            @RequestParam(required = false) String teamType,
+            @RequestParam(required = false) String countryCode,
             @RequestParam(required = false) String sort) {
+        TeamType parsedTeamType = parseTeamTypeParam(teamType);
+        String parsedCountryCode = parseCountryCodeParam(countryCode);
         // Only "name" exists for teams today; the parameter is accepted so the client can send it.
         Page<Team> result = teamRepository.findAll(
-                PublicDirectorySpecifications.publicTeams(search, category, state, tournamentId),
+                PublicDirectorySpecifications.publicTeams(search, category, state, tournamentId, parsedTeamType, parsedCountryCode),
                 pageRequest(page, size));
 
         return PublicHttpCache.ok(PublicPageResponse.of(result, teams -> {
@@ -176,6 +224,8 @@ public class PublicProfileController {
                     .ageGroup(t.getAgeGroup())
                     .division(t.getDivision())
                     .state(t.getState())
+                    .teamType(t.getTeamType() != null ? t.getTeamType() : TeamType.CLUB)
+                    .countryCode(t.getCountryCode())
                     .organisationName(t.getOrganisation() != null ? t.getOrganisation().getName() : null)
                     .playerCount(playerCount)
                     .tournaments(tournamentsList)
@@ -489,6 +539,8 @@ public class PublicProfileController {
                     .ageGroup(team.getAgeGroup())
                     .division(team.getDivision())
                     .state(team.getState())
+                    .teamType(team.getTeamType() != null ? team.getTeamType() : TeamType.CLUB)
+                    .countryCode(team.getCountryCode())
                     .organisationName(team.getOrganisationName())
                     .organisation(orgRef)
                     .affiliation(affiliation)
