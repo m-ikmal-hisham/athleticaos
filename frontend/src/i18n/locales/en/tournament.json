@@ -57,6 +57,11 @@
     "allVenues": "All venues",
     "venueLabel": "Venue:",
     "venueTbc": "Venue TBC",
+    "fixturesView": {
+      "label": "Show fixtures",
+      "byVenue": "By venue",
+      "byOrder": "By match order"
+    },
     "liveBadge": "LIVE NOW",
     "completedBadge": "Completed",
     "shareTitle": "{{name}} on AthleticaOS",

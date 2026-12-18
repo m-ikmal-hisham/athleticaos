@@ -57,6 +57,11 @@
     "allVenues": "Semua venue",
     "venueLabel": "Venue:",
     "venueTbc": "Venue akan ditentukan",
+    "fixturesView": {
+      "label": "Papar jadual perlawanan",
+      "byVenue": "Ikut venue",
+      "byOrder": "Ikut urutan perlawanan"
+    },
     "liveBadge": "LANGSUNG SEKARANG",
     "completedBadge": "Selesai",
     "shareTitle": "{{name}} di AthleticaOS",

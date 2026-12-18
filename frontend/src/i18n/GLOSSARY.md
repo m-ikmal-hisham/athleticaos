@@ -102,7 +102,7 @@
 | Final | Akhir | Akhir | no | Championship match |
 | 3rd place playoff | Penentuan tempat ke-3 | Penentuan tempat ke-3 | no | Bronze medal playoff |
 | Today | Hari ini | Hari ini | no | Calendar filter |
-| Venue TBC | Tempat akan ditentukan | Tempat akan ditentukan | no | Match schedule venue placeholder |
+| Venue TBC | Venue akan ditentukan | Venue akan ditentukan | no | matches 'Semua venue' on the tournament page |
 | Head Coach | Ketua jurulatih | Ketua jurulatih | no | Official role |
 | Assistant Coach | Penolong jurulatih | Penolong jurulatih | no | Official role |
 | Team Manager | Pengurus pasukan | Pengurus pasukan | no | Official role |
