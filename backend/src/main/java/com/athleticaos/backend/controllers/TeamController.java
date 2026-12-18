@@ -48,8 +48,9 @@ public class TeamController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String ageGroup,
             @RequestParam(required = false) String state,
+            @RequestParam(required = false) String teamType,
             @RequestParam(required = false) String sort) {
-        return ResponseEntity.ok(teamService.getTeamsPage(page, size, search, organisationId, category, ageGroup, state, sort));
+        return ResponseEntity.ok(teamService.getTeamsPage(page, size, search, organisationId, category, ageGroup, state, teamType, sort));
     }
 
     @PreAuthorize("isAuthenticated()")
@@ -64,8 +65,9 @@ public class TeamController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) UUID organisationId,
             @RequestParam(required = false) String ageGroup,
-            @RequestParam(required = false) String state) {
-        return ResponseEntity.ok(teamService.getTeamCategoryCounts(search, organisationId, ageGroup, state));
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false) String teamType) {
+        return ResponseEntity.ok(teamService.getTeamCategoryCounts(search, organisationId, ageGroup, state, teamType));
     }
 
     @PreAuthorize("isAuthenticated()")

@@ -18,6 +18,9 @@ import { ProfileHero } from '@/components/profile';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { LogoImage } from '@/components/public/LogoImage';
 import { enumLabel } from '@/utils/enumLabel';
+import { formatTeamType } from '@/utils/formatters';
+import { formatCountryDisplay } from '@/constants/country-codes';
+import { Badge } from '@/components/Badge';
 import { parseCalendarDate, getDateLocale } from '@/utils/malaysiaDate';
 import { format } from 'date-fns';
 
@@ -263,6 +266,13 @@ export function OrganisationDetail() {
                                                     />
                                                 </div>
                                                 <div className="min-w-0 flex-1">
+                                                    {team.teamType && ['NATIONAL', 'STATE', 'INVITATIONAL'].includes(team.teamType.toUpperCase()) && (
+                                                        <div className="mb-1">
+                                                            <Badge variant="primary">
+                                                                {formatTeamType(team.teamType, t)}
+                                                            </Badge>
+                                                        </div>
+                                                    )}
                                                     <h3 className="font-semibold text-content-primary group-hover:text-navy dark:group-hover:text-navy-tint transition-colors text-sm truncate">
                                                         {team.name}
                                                     </h3>
@@ -271,6 +281,7 @@ export function OrganisationDetail() {
                                                             enumLabel(t, 'category', team.category),
                                                             enumLabel(t, 'ageGroup', team.ageGroup),
                                                             enumLabel(t, 'tier', team.division),
+                                                            formatCountryDisplay(team.countryCode),
                                                         ]
                                                             .filter(Boolean)
                                                             .join(' · ')}

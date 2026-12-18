@@ -11,7 +11,8 @@ import { ProfileHero } from '../../components/profile/ProfileHero';
 import { pickOrgColours } from '../../components/profile/colours';
 import { GlassCard } from '../../components/GlassCard';
 import { LogoImage } from '@/components/public/LogoImage';
-import { formatTournamentLevel } from '@/utils/formatters';
+import { formatTournamentLevel, formatTeamType } from '@/utils/formatters';
+import { formatCountryDisplay } from '@/constants/country-codes';
 import { RosterList } from '../../components/RosterList';
 import { CompetitionFilterBar } from '../../components/common/CompetitionFilterBar';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
@@ -264,13 +265,23 @@ export function PublicTeamProfile() {
         });
     }
 
+    const countryDisplay = formatCountryDisplay(team.countryCode);
+    if (countryDisplay) {
+        subtitleLinks.push({
+            label: countryDisplay,
+        });
+    }
+
     // Build Chips
-    const chips: Array<{ label: string; variant?: 'default' | 'live' }> = [];
+    const chips: Array<{ label: string; variant?: 'default' | 'live' | 'primary' }> = [];
     if (liveCount > 0) {
         chips.push({
             label: t('liveBadge', { count: liveCount, defaultValue: `● ${liveCount} LIVE` }),
             variant: 'live',
         });
+    }
+    if (team.teamType && ['NATIONAL', 'STATE', 'INVITATIONAL'].includes(team.teamType.toUpperCase())) {
+        chips.push({ label: formatTeamType(team.teamType, t), variant: 'primary' });
     }
     if (team.category) chips.push({ label: enumLabel(t, 'category', team.category) });
     if (team.ageGroup) chips.push({ label: enumLabel(t, 'ageGroup', team.ageGroup) });

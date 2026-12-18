@@ -77,7 +77,7 @@ export const EditOrganisation = () => {
                         postcode: data.postcode || '',
                         city: data.city || '',
                         stateCode: data.stateCode || '',
-                        countryCode: data.countryCode || 'MY'
+                        countryCode: data.countryCode || ''
                     });
                     setLogoPreview(data.logoUrl || '');
                 }
@@ -264,7 +264,7 @@ export const EditOrganisation = () => {
                                     postcode: newData.postcode || '',
                                     state: newData.state || '',
                                     stateCode: newData.stateCode || '',
-                                    countryCode: newData.countryCode || 'MY'
+                                    countryCode: newData.countryCode ?? ''
                                 });
                             }}
                         />

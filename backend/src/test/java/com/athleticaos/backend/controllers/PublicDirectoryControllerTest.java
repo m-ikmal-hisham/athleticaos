@@ -214,4 +214,44 @@ public class PublicDirectoryControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "public, max-age=30, stale-while-revalidate=120"));
     }
+
+    @Test
+    @DisplayName("GET /api/public/teams returns teamType and countryCode and filters unpaged by teamType and countryCode")
+    void getPublicTeams_filtersByTeamTypeAndCountryCode() throws Exception {
+        Team sgNational = Team.builder()
+                .id(UUID.randomUUID())
+                .name("Singapore XV")
+                .slug("singapore-xv")
+                .teamType(com.athleticaos.backend.enums.TeamType.NATIONAL)
+                .countryCode("SG")
+                .build();
+        Team myClub = Team.builder()
+                .id(UUID.randomUUID())
+                .name("KL Tigers")
+                .slug("kl-tigers")
+                .teamType(com.athleticaos.backend.enums.TeamType.CLUB)
+                .countryCode("MY")
+                .build();
+
+        when(teamRepository.findAllActiveWithOrganisation()).thenReturn(List.of(sgNational, myClub));
+
+        mockMvc.perform(get("/api/public/teams")
+                        .param("teamType", "NATIONAL")
+                        .param("countryCode", "SG"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name").value("Singapore XV"))
+                .andExpect(jsonPath("$[0].teamType").value("NATIONAL"))
+                .andExpect(jsonPath("$[0].countryCode").value("SG"));
+    }
+
+    @Test
+    @DisplayName("GET /api/public/teams rejects invalid teamType or countryCode with 400")
+    void getPublicTeams_rejectsInvalidFilters() throws Exception {
+        mockMvc.perform(get("/api/public/teams").param("teamType", "INVALID"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/public/teams").param("countryCode", "MYS"))
+                .andExpect(status().isBadRequest());
+    }
 }

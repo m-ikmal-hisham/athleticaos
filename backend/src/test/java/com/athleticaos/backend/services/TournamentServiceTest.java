@@ -629,4 +629,71 @@ class TournamentServiceTest {
         assertNotNull(tournament.getSeason());
         assertNull(tournament.getSeason().getOrganiser());
     }
+
+    @Test
+    void getAllTournaments_withContinentalLevelFilter_returnsMatchingTournaments() {
+        UUID orgId = UUID.randomUUID();
+        Organisation org = Organisation.builder().id(orgId).name("Asia Rugby").build();
+        Tournament continental = Tournament.builder()
+                .id(UUID.randomUUID())
+                .name("Asia Rugby Championship")
+                .organiserOrg(org)
+                .level(com.athleticaos.backend.enums.TournamentLevel.CONTINENTAL.name())
+                .startDate(LocalDate.now())
+                .endDate(LocalDate.now().plusDays(3))
+                .status(TournamentStatus.PUBLISHED)
+                .categories(Collections.emptyList())
+                .deleted(false)
+                .build();
+        Tournament national = Tournament.builder()
+                .id(UUID.randomUUID())
+                .name("National 7s")
+                .organiserOrg(org)
+                .level(com.athleticaos.backend.enums.TournamentLevel.NATIONAL.name())
+                .startDate(LocalDate.now())
+                .endDate(LocalDate.now().plusDays(1))
+                .status(TournamentStatus.PUBLISHED)
+                .categories(Collections.emptyList())
+                .deleted(false)
+                .build();
+
+        when(accessScopeService.getAccessibleTournamentIds()).thenReturn(null);
+        when(tournamentRepository.findAll()).thenReturn(List.of(continental, national));
+
+        List<TournamentResponse> result = tournamentService.getAllTournaments("CONTINENTAL");
+
+        assertEquals(1, result.size());
+        assertEquals("Asia Rugby Championship", result.get(0).getName());
+        assertEquals("CONTINENTAL", result.get(0).getLevel());
+    }
+
+    @Test
+    void getTeamsByTournament_mapsTeamTypeAndCountryCode() {
+        UUID tournamentId = UUID.randomUUID();
+        Organisation org = Organisation.builder().id(UUID.randomUUID()).name("Malaysia Rugby").build();
+        Team team = Team.builder()
+                .id(UUID.randomUUID())
+                .name("Malaysia XV")
+                .slug("malaysia-xv")
+                .organisation(org)
+                .category("MENS")
+                .ageGroup("SENIOR")
+                .teamType(com.athleticaos.backend.enums.TeamType.NATIONAL)
+                .countryCode("MY")
+                .status("Active")
+                .build();
+        TournamentTeam tt = TournamentTeam.builder()
+                .id(UUID.randomUUID())
+                .team(team)
+                .isActive(true)
+                .build();
+
+        when(tournamentTeamRepository.findByTournamentId(tournamentId)).thenReturn(List.of(tt));
+
+        var teams = tournamentService.getTeamsByTournament(tournamentId);
+
+        assertEquals(1, teams.size());
+        assertEquals(com.athleticaos.backend.enums.TeamType.NATIONAL, teams.get(0).getTeamType());
+        assertEquals("MY", teams.get(0).getCountryCode());
+    }
 }

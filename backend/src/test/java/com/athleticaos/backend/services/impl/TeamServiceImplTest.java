@@ -458,12 +458,135 @@ class TeamServiceImplTest {
         );
         when(query.getResultList()).thenReturn(rows);
 
-        Map<String, Long> counts = teamService.getTeamCategoryCounts(null, null, null, null);
+        Map<String, Long> counts = teamService.getTeamCategoryCounts(null, null, null, null, null);
 
         assertThat(counts.get("MEN")).isEqualTo(8L);
         assertThat(counts.get("WOMEN")).isEqualTo(6L);
         assertThat(counts.get("ALL")).isEqualTo(14L);
         assertThat(counts).doesNotContainKey("Men");
         assertThat(counts).doesNotContainKey("Women");
+    }
+
+    @Test
+    void createTeam_whenTeamTypeAndCountryCodeMissing_defaultsToClubAndOrgCountry() {
+        Organisation sgOrg = Organisation.builder().id(UUID.randomUUID()).name("Singapore Rugby").countryCode("SG").build();
+        when(organisationRepository.findById(sgOrg.getId())).thenReturn(Optional.of(sgOrg));
+        when(teamRepository.existsBySlug(any())).thenReturn(false);
+        when(teamRepository.save(any(Team.class))).thenAnswer(inv -> {
+            Team t = inv.getArgument(0);
+            t.setId(UUID.randomUUID());
+            return t;
+        });
+        when(playerTeamService.getTeamRoster(any(), any())).thenReturn(Collections.emptyList());
+
+        com.athleticaos.backend.dtos.team.TeamCreateRequest request = com.athleticaos.backend.dtos.team.TeamCreateRequest.builder()
+                .organisationId(sgOrg.getId())
+                .name("Singapore Barbarians")
+                .category("MENS")
+                .ageGroup("SENIOR")
+                .build();
+
+        TeamResponse response = teamService.createTeam(request, null);
+
+        assertThat(response.getTeamType()).isEqualTo(com.athleticaos.backend.enums.TeamType.CLUB);
+        assertThat(response.getCountryCode()).isEqualTo("SG");
+    }
+
+    @Test
+    void createTeam_whenOrgHasNoCountryCode_defaultsCountryToMY() {
+        Organisation noCountryOrg = Organisation.builder().id(UUID.randomUUID()).name("Local Club").countryCode(null).build();
+        when(organisationRepository.findById(noCountryOrg.getId())).thenReturn(Optional.of(noCountryOrg));
+        when(teamRepository.existsBySlug(any())).thenReturn(false);
+        when(teamRepository.save(any(Team.class))).thenAnswer(inv -> {
+            Team t = inv.getArgument(0);
+            t.setId(UUID.randomUUID());
+            return t;
+        });
+        when(playerTeamService.getTeamRoster(any(), any())).thenReturn(Collections.emptyList());
+
+        com.athleticaos.backend.dtos.team.TeamCreateRequest request = com.athleticaos.backend.dtos.team.TeamCreateRequest.builder()
+                .organisationId(noCountryOrg.getId())
+                .name("Local RFC")
+                .category("MENS")
+                .ageGroup("SENIOR")
+                .build();
+
+        TeamResponse response = teamService.createTeam(request, null);
+
+        assertThat(response.getTeamType()).isEqualTo(com.athleticaos.backend.enums.TeamType.CLUB);
+        assertThat(response.getCountryCode()).isEqualTo("MY");
+    }
+
+    @Test
+    void createTeam_withExplicitTeamTypeAndCountryCode_persistsAndMapsThem() {
+        when(organisationRepository.findById(org.getId())).thenReturn(Optional.of(org));
+        when(teamRepository.existsBySlug(any())).thenReturn(false);
+        when(teamRepository.save(any(Team.class))).thenAnswer(inv -> {
+            Team t = inv.getArgument(0);
+            t.setId(UUID.randomUUID());
+            return t;
+        });
+        when(playerTeamService.getTeamRoster(any(), any())).thenReturn(Collections.emptyList());
+
+        com.athleticaos.backend.dtos.team.TeamCreateRequest request = com.athleticaos.backend.dtos.team.TeamCreateRequest.builder()
+                .organisationId(org.getId())
+                .name("Japan National XV")
+                .category("MENS")
+                .ageGroup("SENIOR")
+                .teamType(com.athleticaos.backend.enums.TeamType.NATIONAL)
+                .countryCode("JP")
+                .build();
+
+        TeamResponse response = teamService.createTeam(request, null);
+
+        assertThat(response.getTeamType()).isEqualTo(com.athleticaos.backend.enums.TeamType.NATIONAL);
+        assertThat(response.getCountryCode()).isEqualTo("JP");
+    }
+
+    @Test
+    void createTeam_withInvalidCountryCode_throwsIllegalArgumentAndNeverSaves() {
+        when(organisationRepository.findById(org.getId())).thenReturn(Optional.of(org));
+        when(teamRepository.existsBySlug(any())).thenReturn(false);
+
+        for (String badCode : List.of("sg", "MYS", "12", "")) {
+            com.athleticaos.backend.dtos.team.TeamCreateRequest request = com.athleticaos.backend.dtos.team.TeamCreateRequest.builder()
+                    .organisationId(org.getId())
+                    .name("Bad Country Team")
+                    .category("MENS")
+                    .ageGroup("SENIOR")
+                    .countryCode(badCode)
+                    .build();
+
+            assertThatThrownBy(() -> teamService.createTeam(request, null))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("Country code");
+        }
+        verify(teamRepository, never()).save(any());
+    }
+
+    @Test
+    void updateTeam_updatesTeamTypeAndCountryCode_andRejectsInvalidCountryCode() {
+        team.setTeamType(com.athleticaos.backend.enums.TeamType.CLUB);
+        team.setCountryCode("MY");
+        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.save(any(Team.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(playerTeamService.getTeamRoster(teamId, null)).thenReturn(Collections.emptyList());
+
+        com.athleticaos.backend.dtos.team.TeamUpdateRequest validReq = com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder()
+                .teamType(com.athleticaos.backend.enums.TeamType.INVITATIONAL)
+                .countryCode("HK")
+                .build();
+
+        TeamResponse updated = teamService.updateTeam(teamId, validReq, null);
+        assertThat(updated.getTeamType()).isEqualTo(com.athleticaos.backend.enums.TeamType.INVITATIONAL);
+        assertThat(updated.getCountryCode()).isEqualTo("HK");
+
+        com.athleticaos.backend.dtos.team.TeamUpdateRequest invalidReq = com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder()
+                .countryCode("hk")
+                .build();
+
+        assertThatThrownBy(() -> teamService.updateTeam(teamId, invalidReq, null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Country code");
     }
 }

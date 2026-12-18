@@ -58,6 +58,8 @@ export interface PublicTeamSummary {
     slug: string;
     shortName?: string;
     logoUrl?: string;
+    teamType?: string;
+    countryCode?: string;
     categoryId?: string | null;
     categoryName?: string | null;
 }
@@ -380,6 +382,8 @@ export interface PublicTeamDetailResponse {
     ageGroup: string;
     division?: string;
     state?: string;
+    teamType?: string;
+    countryCode?: string;
     organisationName?: string;
     organisation?: PublicOrganisationRef | null;
     affiliation?: PublicOrganisationRef[];
@@ -423,6 +427,8 @@ export interface PublicTeamDirectoryItem {
     ageGroup?: string;
     division?: string;
     state?: string;
+    teamType?: string;
+    countryCode?: string;
     organisationName?: string;
     playerCount: number;
     tournaments?: {
@@ -484,6 +490,8 @@ export interface GetPublicTeamsPageParams {
     search?: string;
     category?: string;
     state?: string;
+    teamType?: string;
+    countryCode?: string;
     tournamentId?: string;
     sort?: string;
 }
@@ -494,6 +502,8 @@ export const publicProfileApi = {
         tournamentId?: string;
         category?: string;
         state?: string;
+        teamType?: string;
+        countryCode?: string;
     }): Promise<PublicTeamDirectoryItem[]> => {
         const response = await publicApi.get('/teams', { params });
         return response.data;
@@ -612,6 +622,8 @@ export interface PublicOrganisationTreeTeam {
     category?: string | null;
     ageGroup?: string | null;
     division?: string | null;
+    teamType?: string | null;
+    countryCode?: string | null;
     playerCount: number;
     logoUrl?: string | null;
 }

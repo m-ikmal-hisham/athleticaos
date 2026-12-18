@@ -5,6 +5,7 @@
     "searchPlaceholder": "Cari pasukan mengikut nama, nama pendek, kelab atau negeri...",
     "categoryFilter": "Semua kategori",
     "stateFilter": "Semua negeri",
+    "typeFilter": "Semua jenis",
     "loading": "Memuatkan pasukan…",
     "showingCount": "Menunjukkan {{shown}} daripada {{total}} pasukan",
     "updating": "Mengemas kini…",
@@ -48,5 +49,9 @@
     "noTournaments": "Tiada rekod kejohanan untuk pasukan ini lagi.",
     "shareTitle": "{{name}} di AthleticaOS",
     "shareText": "Lihat skuad dan perlawanan untuk {{name}} di AthleticaOS!"
+  },
+  "form": {
+    "selectTeamType": "Pilih jenis pasukan",
+    "selectCountry": "Pilih negara"
   }
 }

@@ -123,7 +123,15 @@
     "DIVISION": "Bahagian",
     "CLUB": "Kelab",
     "SCHOOL": "Sekolah",
+    "CONTINENTAL": "Benua",
     "INTERNATIONAL": "Antarabangsa"
+  },
+  "teamType": {
+    "CLUB": "Kelab",
+    "SCHOOL": "Sekolah",
+    "STATE": "Negeri",
+    "NATIONAL": "Kebangsaan",
+    "INVITATIONAL": "Jemputan"
   },
   "competitionType": {
     "GROUP_KNOCKOUT": "Kumpulan + kalah mati",
@@ -232,7 +240,9 @@
     "all": "Semua",
     "category": "Kategori",
     "state": "Negeri",
-    "position": "Posisi"
+    "position": "Posisi",
+    "teamType": "Jenis pasukan",
+    "country": "Negara"
   },
   "visitorTour": {
     "chipRegion": "Panduan ringkas laman",

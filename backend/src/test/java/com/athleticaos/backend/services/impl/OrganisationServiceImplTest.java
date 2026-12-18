@@ -297,4 +297,137 @@ class OrganisationServiceImplTest {
         String slug4 = organisationService.generateUniqueSlug("---", null);
         assertThat(slug4).isEqualTo("org-1");
     }
+
+    @Test
+    void updateOrganisation_whenCountryCodeChanges_cascadesToMatchingAndNullTeamsOnly() {
+        UUID orgId = UUID.randomUUID();
+        Organisation org = Organisation.builder()
+                .id(orgId)
+                .name("Singapore Rugby")
+                .slug("singapore-rugby")
+                .countryCode("MY")
+                .build();
+
+        com.athleticaos.backend.entities.Team matchingTeam = com.athleticaos.backend.entities.Team.builder()
+                .id(UUID.randomUUID())
+                .name("Team Matching")
+                .organisation(org)
+                .countryCode("MY")
+                .teamType(com.athleticaos.backend.enums.TeamType.CLUB)
+                .build();
+        com.athleticaos.backend.entities.Team nullCountryTeam = com.athleticaos.backend.entities.Team.builder()
+                .id(UUID.randomUUID())
+                .name("Team Null")
+                .organisation(org)
+                .countryCode(null)
+                .teamType(com.athleticaos.backend.enums.TeamType.SCHOOL)
+                .build();
+        com.athleticaos.backend.entities.Team customCountryTeam = com.athleticaos.backend.entities.Team.builder()
+                .id(UUID.randomUUID())
+                .name("Team Custom")
+                .organisation(org)
+                .countryCode("JP")
+                .teamType(com.athleticaos.backend.enums.TeamType.INVITATIONAL)
+                .build();
+
+        when(organisationRepository.findById(orgId)).thenReturn(Optional.of(org));
+        when(organisationRepository.save(any(Organisation.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(teamRepository.findByOrganisationId(orgId))
+                .thenReturn(List.of(matchingTeam, nullCountryTeam, customCountryTeam));
+
+        OrganisationUpdateRequest request = OrganisationUpdateRequest.builder()
+                .countryCode("SG")
+                .build();
+
+        var response = organisationService.updateOrganisation(orgId, request);
+
+        assertThat(response.getCountryCode()).isEqualTo("SG");
+        assertThat(matchingTeam.getCountryCode()).isEqualTo("SG");
+        assertThat(nullCountryTeam.getCountryCode()).isEqualTo("SG");
+        assertThat(customCountryTeam.getCountryCode()).isEqualTo("JP");
+        // Team types are never changed automatically
+        assertThat(matchingTeam.getTeamType()).isEqualTo(com.athleticaos.backend.enums.TeamType.CLUB);
+        assertThat(nullCountryTeam.getTeamType()).isEqualTo(com.athleticaos.backend.enums.TeamType.SCHOOL);
+        assertThat(customCountryTeam.getTeamType()).isEqualTo(com.athleticaos.backend.enums.TeamType.INVITATIONAL);
+
+        verify(teamRepository).saveAll(List.of(matchingTeam, nullCountryTeam));
+    }
+
+    @Test
+    void updateOrganisation_whenCountryCodeClearedForContinentalOrg_doesNotChangeTeams() {
+        UUID orgId = UUID.randomUUID();
+        Organisation org = Organisation.builder()
+                .id(orgId)
+                .name("Asia Rugby")
+                .slug("asia-rugby")
+                .countryCode("MY")
+                .build();
+
+        when(organisationRepository.findById(orgId)).thenReturn(Optional.of(org));
+        when(organisationRepository.save(any(Organisation.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        OrganisationUpdateRequest request = OrganisationUpdateRequest.builder()
+                .countryCode("")
+                .build();
+
+        var response = organisationService.updateOrganisation(orgId, request);
+
+        assertThat(response.getCountryCode()).isNull();
+        verify(teamRepository, never()).findByOrganisationId(any());
+        verify(teamRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void updateOrganisation_whenOldCountryCodeIsNull_movesMYTeamsAndLeavesManualCountryAlone() {
+        UUID orgId = UUID.randomUUID();
+        Organisation org = Organisation.builder()
+                .id(orgId)
+                .name("Selangor Rugby")
+                .slug("selangor")
+                .countryCode(null)
+                .build();
+
+        com.athleticaos.backend.entities.Team myDefaultTeam = com.athleticaos.backend.entities.Team.builder()
+                .id(UUID.randomUUID())
+                .name("Team MY")
+                .organisation(org)
+                .countryCode("MY")
+                .teamType(com.athleticaos.backend.enums.TeamType.CLUB)
+                .build();
+        com.athleticaos.backend.entities.Team nullCountryTeam = com.athleticaos.backend.entities.Team.builder()
+                .id(UUID.randomUUID())
+                .name("Team Null")
+                .organisation(org)
+                .countryCode(null)
+                .teamType(com.athleticaos.backend.enums.TeamType.SCHOOL)
+                .build();
+        com.athleticaos.backend.entities.Team manualThTeam = com.athleticaos.backend.entities.Team.builder()
+                .id(UUID.randomUUID())
+                .name("Team TH")
+                .organisation(org)
+                .countryCode("TH")
+                .teamType(com.athleticaos.backend.enums.TeamType.INVITATIONAL)
+                .build();
+
+        when(organisationRepository.findById(orgId)).thenReturn(Optional.of(org));
+        when(organisationRepository.save(any(Organisation.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(teamRepository.findByOrganisationId(orgId))
+                .thenReturn(List.of(myDefaultTeam, nullCountryTeam, manualThTeam));
+
+        OrganisationUpdateRequest request = OrganisationUpdateRequest.builder()
+                .countryCode("SG")
+                .build();
+
+        var response = organisationService.updateOrganisation(orgId, request);
+
+        assertThat(response.getCountryCode()).isEqualTo("SG");
+        assertThat(myDefaultTeam.getCountryCode()).isEqualTo("SG");
+        assertThat(nullCountryTeam.getCountryCode()).isEqualTo("SG");
+        assertThat(manualThTeam.getCountryCode()).isEqualTo("TH");
+        assertThat(myDefaultTeam.getTeamType()).isEqualTo(com.athleticaos.backend.enums.TeamType.CLUB);
+        assertThat(nullCountryTeam.getTeamType()).isEqualTo(com.athleticaos.backend.enums.TeamType.SCHOOL);
+        assertThat(manualThTeam.getTeamType()).isEqualTo(com.athleticaos.backend.enums.TeamType.INVITATIONAL);
+
+        verify(teamRepository).saveAll(List.of(myDefaultTeam, nullCountryTeam));
+    }
 }

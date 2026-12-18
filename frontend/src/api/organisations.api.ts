@@ -44,10 +44,19 @@ export interface OrganisationCreateRequest {
     logoUrl?: string;
     accentColor?: string;
     coverImageUrl?: string;
+    state?: string;
+    addressLine1?: string;
+    addressLine2?: string;
+    postcode?: string;
+    city?: string;
+    stateCode?: string;
+    countryCode?: string;
 }
 
 export interface OrganisationUpdateRequest {
     name?: string;
+    orgType?: string;
+    parentOrgId?: string | null;
     state?: string;
     status?: string;
     orgLevel?: OrganisationLevel;
@@ -58,6 +67,12 @@ export interface OrganisationUpdateRequest {
     logoUrl?: string;
     accentColor?: string;
     coverImageUrl?: string;
+    addressLine1?: string;
+    addressLine2?: string;
+    postcode?: string;
+    city?: string;
+    stateCode?: string;
+    countryCode?: string;
 }
 
 export interface OrganisationOption {

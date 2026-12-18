@@ -124,4 +124,8 @@
 | Signatory | Penandatangan | Penandatangan | no | Certificate signing authority |
 | Issue date | Tarikh pengeluaran | Tarikh pengeluaran | no | Certificate issuance date |
 | Verification code | Kod semakan | Kod semakan | no | Unique 10-character code |
+| Continental (level) | Benua | Benua | no | Tournament & organisation regional level |
+| Invitational (team type) | Jemputan | Jemputan | no | Team type (alongside Kelab, Sekolah, Negeri, Kebangsaan) |
+| Team type | Jenis pasukan | Jenis pasukan | no | Team classification label & filter |
+| Country | Negara | Negara | no | Team & organisation country label |
 

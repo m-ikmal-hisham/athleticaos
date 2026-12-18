@@ -24,7 +24,8 @@ import {
 import { PublicTournamentPools } from './components/PublicTournamentPools';
 import { PublicTournamentBracket } from './components/PublicTournamentBracket';
 import { PublicStats } from './components/PublicStats';
-import { formatTournamentLevel } from '@/utils/formatters';
+import { formatTournamentLevel, formatTeamType } from '@/utils/formatters';
+import { formatCountryDisplay } from '@/constants/country-codes';
 import { MatchCard } from '@/components/public/match';
 import { GlassTabStrip } from '@/components/navigation/GlassTabStrip';
 
@@ -402,7 +403,14 @@ export default function TournamentDetail() {
                             {/* Text Info */}
                             <div className="flex-1 min-w-0">
                                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-1.5 md:mb-2">
-                                    <Badge variant="outline" className="bg-white/10 text-white border-white/20 backdrop-blur-md">
+                                    <Badge
+                                        variant={tournament.level === 'CONTINENTAL' || tournament.level === 'INTERNATIONAL' ? 'primary' : 'outline'}
+                                        className={
+                                            tournament.level === 'CONTINENTAL' || tournament.level === 'INTERNATIONAL'
+                                                ? 'bg-navy text-white border-white/30 font-semibold backdrop-blur-md'
+                                                : 'bg-white/10 text-white border-white/20 backdrop-blur-md'
+                                        }
+                                    >
                                         {formatTournamentLevel(tournament.level, t)}
                                     </Badge>
                                     {tournament.live && (
@@ -542,11 +550,20 @@ export default function TournamentDetail() {
                                                     />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
+                                                    {team.teamType && ['NATIONAL', 'STATE', 'INVITATIONAL'].includes(team.teamType.toUpperCase()) && (
+                                                        <div className="mb-1">
+                                                            <Badge variant="primary">
+                                                                {formatTeamType(team.teamType, t)}
+                                                            </Badge>
+                                                        </div>
+                                                    )}
                                                     <div className="font-bold text-slate-900 dark:text-white truncate group-hover:text-navy dark:group-hover:text-navy-tint transition-colors">
                                                         {team.name}
                                                     </div>
-                                                    {team.shortName && (
-                                                        <div className="text-xs text-slate-400 truncate">{team.shortName}</div>
+                                                    {(team.countryCode || team.shortName) && (
+                                                        <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                                            {[formatCountryDisplay(team.countryCode), team.shortName].filter(Boolean).join(' · ')}
+                                                        </div>
                                                     )}
                                                 </div>
                                                 <CaretRight className="w-4 h-4 text-black/60 dark:text-white/60 group-hover:text-navy dark:group-hover:text-navy-tint transition-colors" />
