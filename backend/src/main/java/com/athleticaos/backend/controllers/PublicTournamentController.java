@@ -633,6 +633,7 @@ public class PublicTournamentController {
 
         return PublicMatchDetailResponse.builder()
                 .matchNumber(m.getMatchNumber())
+                .fixtureRef(m.getFixtureRef())
                 .hasMultipleVenues(multipleVenues)
                 .id(m.getId())
                 .code(m.getMatchCode())

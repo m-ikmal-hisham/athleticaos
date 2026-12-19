@@ -638,7 +638,13 @@ export const MatchDetail = () => {
         }
 
         const hasMultiVenues = Boolean(selectedMatch?.hasMultipleVenues);
-        const matchVenueText = formatMatchVenueLabel(selectedMatch?.matchNumber, selectedMatch?.venue, hasMultiVenues);
+        const matchVenueText = formatMatchVenueLabel(
+            selectedMatch?.matchNumber,
+            selectedMatch?.venue,
+            hasMultiVenues,
+            'Match ',
+            selectedMatch?.fixtureRef
+        );
         const numPrefix = matchVenueText ? `${matchVenueText}: ` : '';
         const matchLabel = selectedMatch?.homeTeamName && selectedMatch?.awayTeamName
             ? `${numPrefix}${selectedMatch.homeTeamName} vs ${selectedMatch.awayTeamName}`

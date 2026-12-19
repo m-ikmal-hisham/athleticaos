@@ -504,7 +504,7 @@ export const MatchModal = ({ isOpen, onClose, onSuccess, mode = 'create', initia
     const availableMatchesOptions = matches
         .filter(m => m.id !== initialMatch?.id)
         .map(m => {
-            const numLabel = formatMatchVenueLabel(m.matchNumber, m.venue, hasMultiVenues) || (m.matchCode || 'Match');
+            const numLabel = formatMatchVenueLabel(m.matchNumber, m.venue, hasMultiVenues, 'Match ', m.fixtureRef) || (m.matchCode || 'Match');
             const homeName = m.homeTeamName || m.homeTeamPlaceholder || 'TBD';
             const awayName = m.awayTeamName || m.awayTeamPlaceholder || 'TBD';
             const stageName = m.stage?.name || 'Unassigned';

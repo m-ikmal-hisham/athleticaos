@@ -529,6 +529,8 @@ export interface Match {
     matchCode?: string;
     /** Sequential number within the tournament (1, 2, 3, …) for easy identification. */
     matchNumber?: number;
+    /** Calculated on read: human-readable fixture reference (e.g. D1-A01, D2-EVA-05). */
+    fixtureRef?: string | null;
     stage?: MatchStage; // Changed from enum
     phase?: string;
     status: MatchStatus;

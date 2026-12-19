@@ -6,6 +6,7 @@ export interface MatchLabelInput {
     phase?: string | null;
     round?: string | null;
     matchNumber?: number | null;
+    fixtureRef?: string | null;
     code?: string | null;
     matchCode?: string | null;
 }
@@ -126,6 +127,11 @@ export function formatStageShortName(input: MatchLabelInput): string {
     return cleanName.toUpperCase().slice(0, 14).trim();
 }
 
+function resolveFixtureRef(input: MatchLabelInput): string | null {
+    const ref = input.fixtureRef?.trim();
+    return ref && ref.length > 0 ? ref : null;
+}
+
 function resolveMatchNumber(input: MatchLabelInput): number | null {
     if (typeof input.matchNumber === 'number' && Number.isFinite(input.matchNumber) && input.matchNumber > 0) {
         return Math.trunc(input.matchNumber);
@@ -157,6 +163,12 @@ export function formatMatchLabel(
 ): string {
     const { t, includeStage = true } = options;
     const stageShort = includeStage ? formatStageShortName(input) : '';
+    const ref = resolveFixtureRef(input);
+
+    if (ref) {
+        return stageShort ? `${stageShort} · ${ref}` : ref;
+    }
+
     const num = resolveMatchNumber(input);
 
     if (stageShort && num !== null) {

@@ -9,6 +9,7 @@ import com.athleticaos.backend.repositories.MatchRepository;
 import com.athleticaos.backend.repositories.TournamentRepository;
 import com.athleticaos.backend.repositories.TournamentVenueRepository;
 import com.athleticaos.backend.services.TournamentVenueService;
+import com.athleticaos.backend.services.fixture.FixtureReferenceCalculator;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -64,11 +65,12 @@ public class TournamentVenueServiceImpl implements TournamentVenueService {
         }
 
         int displayOrder = request.getDisplayOrder() != null ? request.getDisplayOrder() : 0;
+        String normalizedShortName = normalizeAndValidateNewShortName(request.getShortName());
 
         TournamentVenue venue = TournamentVenue.builder()
                 .tournament(tournament)
                 .name(trimmedName)
-                .shortName(request.getShortName() != null && !request.getShortName().trim().isEmpty() ? request.getShortName().trim() : null)
+                .shortName(normalizedShortName)
                 .displayOrder(displayOrder)
                 .deleted(false)
                 .build();
@@ -94,7 +96,15 @@ public class TournamentVenueServiceImpl implements TournamentVenueService {
         }
 
         venue.setName(trimmedName);
-        venue.setShortName(request.getShortName() != null && !request.getShortName().trim().isEmpty() ? request.getShortName().trim() : null);
+        String incomingShortName = request.getShortName() != null && !request.getShortName().trim().isEmpty()
+                ? request.getShortName().trim()
+                : null;
+        String existingShortName = venue.getShortName() != null && !venue.getShortName().trim().isEmpty()
+                ? venue.getShortName().trim()
+                : null;
+        if (!java.util.Objects.equals(incomingShortName, existingShortName)) {
+            venue.setShortName(normalizeAndValidateNewShortName(incomingShortName));
+        }
         if (request.getDisplayOrder() != null) {
             venue.setDisplayOrder(request.getDisplayOrder());
         }
@@ -119,6 +129,17 @@ public class TournamentVenueServiceImpl implements TournamentVenueService {
         venue.setDeleted(true);
         venueRepository.save(venue);
         log.info("Soft-deleted venue '{}' (id: {}) for tournament {}", venue.getName(), venue.getId(), tournamentId);
+    }
+
+    private String normalizeAndValidateNewShortName(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return null;
+        }
+        String normalized = FixtureReferenceCalculator.normalizeValidFieldCode(raw);
+        if (normalized == null) {
+            throw new IllegalArgumentException(FixtureReferenceCalculator.INVALID_VENUE_CODE_MESSAGE);
+        }
+        return normalized;
     }
 
     private TournamentVenueDTO mapToDTO(TournamentVenue venue) {

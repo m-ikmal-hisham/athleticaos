@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { MatchResponse, TournamentStageResponse } from '../../types';
 import { Trophy, CaretRight } from '@phosphor-icons/react';
 import { buildBracketGroups, getWinningSide } from '@/utils/bracketUtils';
-import { hasMultipleVenues, formatFeederPlaceholder } from '@/utils/venue';
+import { hasMultipleVenues, formatFeederPlaceholder, formatMatchVenueLabel } from '@/utils/venue';
 
 interface BracketViewProps {
     stages: TournamentStageResponse[];
@@ -77,9 +77,9 @@ const BracketView: React.FC<BracketViewProps> = ({ stages, matches }) => {
                                                         <div className="flex justify-between items-center gap-2 mb-2 text-xs text-slate-500 dark:text-slate-400">
                                                             <span
                                                                 className="font-mono bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs truncate min-w-0"
-                                                                title={[match.matchNumber ? `Match ${match.matchNumber}` : null, match.venue?.trim() || null, match.matchCode || null].filter(Boolean).join(' • ')}
+                                                                title={[match.fixtureRef || (match.matchNumber ? `Match ${match.matchNumber}` : null), match.venue?.trim() || null, match.matchCode || null].filter(Boolean).join(' • ')}
                                                             >
-                                                                {match.matchNumber ? `Match ${match.matchNumber}${hasMultiVenues ? ` · ${match.venue?.trim() || 'Venue TBC'}` : ''}` : (match.matchCode && match.matchCode.length < 10 ? match.matchCode : 'Match')}
+                                                                {formatMatchVenueLabel(match.matchNumber, match.venue, hasMultiVenues, 'Match ', match.fixtureRef) || (match.matchCode && match.matchCode.length < 10 ? match.matchCode : 'Match')}
                                                             </span>
                                                             {match.decidedBy ? (
                                                                 <span className="text-label shrink-0 text-blue-600 dark:text-blue-400">

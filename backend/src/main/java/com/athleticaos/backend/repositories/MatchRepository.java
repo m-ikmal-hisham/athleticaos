@@ -266,6 +266,24 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
         long countDistinctVenuesByTournamentId(
                         @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId);
 
+        @org.springframework.data.jpa.repository.Query("SELECT new com.athleticaos.backend.services.fixture.FixtureMatchRow(" +
+                        "m.id, t.id, t.startDate, m.matchDate, m.kickOffTime, tv.id, m.venue, m.matchNumber) " +
+                        "FROM Match m " +
+                        "JOIN m.tournament t " +
+                        "LEFT JOIN m.tournamentVenue tv " +
+                        "WHERE t.id = :tournamentId AND m.deleted = false")
+        List<com.athleticaos.backend.services.fixture.FixtureMatchRow> findFixtureRowsByTournamentId(
+                        @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId);
+
+        @org.springframework.data.jpa.repository.Query("SELECT new com.athleticaos.backend.services.fixture.FixtureMatchRow(" +
+                        "m.id, t.id, t.startDate, m.matchDate, m.kickOffTime, tv.id, m.venue, m.matchNumber) " +
+                        "FROM Match m " +
+                        "JOIN m.tournament t " +
+                        "LEFT JOIN m.tournamentVenue tv " +
+                        "WHERE t.id IN :tournamentIds AND m.deleted = false")
+        List<com.athleticaos.backend.services.fixture.FixtureMatchRow> findFixtureRowsByTournamentIdIn(
+                        @org.springframework.data.repository.query.Param("tournamentIds") java.util.Collection<UUID> tournamentIds);
+
     // -------------------------------------------------------------------------
     // Public Match Feed queries
     // -------------------------------------------------------------------------

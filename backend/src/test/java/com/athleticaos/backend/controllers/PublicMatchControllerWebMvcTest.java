@@ -48,6 +48,9 @@ public class PublicMatchControllerWebMvcTest {
     private MatchRepository matchRepository;
 
     @MockBean
+    private TournamentVenueRepository venueRepository;
+
+    @MockBean
     private Clock clock;
 
     // PublicTournamentController dependencies
@@ -256,5 +259,61 @@ public class PublicMatchControllerWebMvcTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(slug))
                 .andExpect(jsonPath("$.homeTeamName").value("Tigers"));
+    }
+
+    @Test
+    @DisplayName("GET /api/public/matches?view=today populates fixtureRef via batch tournament queries")
+    void feedPopulatesFixtureRef() throws Exception {
+        UUID tournamentId = UUID.randomUUID();
+        UUID venueId = UUID.randomUUID();
+        UUID match1Id = UUID.randomUUID();
+        UUID match2Id = UUID.randomUUID();
+        LocalDate start = LocalDate.of(2026, 10, 24);
+
+        var tournament = com.athleticaos.backend.entities.Tournament.builder()
+                .id(tournamentId)
+                .name("KL 7s")
+                .slug("kl-7s")
+                .startDate(start)
+                .status(com.athleticaos.backend.enums.TournamentStatus.PUBLISHED)
+                .isPublished(true)
+                .build();
+        var venue = com.athleticaos.backend.entities.TournamentVenue.builder()
+                .id(venueId)
+                .tournament(tournament)
+                .name("Field A")
+                .shortName("A")
+                .displayOrder(0)
+                .deleted(false)
+                .build();
+        var m2 = com.athleticaos.backend.entities.Match.builder()
+                .id(match2Id)
+                .tournament(tournament)
+                .matchDate(start)
+                .kickOffTime(java.time.LocalTime.of(10, 0))
+                .tournamentVenue(venue)
+                .venue("Field A")
+                .matchNumber(2)
+                .status(com.athleticaos.backend.enums.MatchStatus.SCHEDULED)
+                .build();
+
+        when(matchRepository.findFeedToday(eq(start), eq(null), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(m2)));
+        when(matchRepository.countFeed(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new PublicMatchFeedCounts(0, 1, 0, 1));
+        when(matchRepository.findFixtureRowsByTournamentIdIn(eq(java.util.Set.of(tournamentId))))
+                .thenReturn(List.of(
+                        new com.athleticaos.backend.services.fixture.FixtureMatchRow(
+                                match1Id, tournamentId, start, start, java.time.LocalTime.of(9, 0), venueId, "Field A", 1),
+                        new com.athleticaos.backend.services.fixture.FixtureMatchRow(
+                                match2Id, tournamentId, start, start, java.time.LocalTime.of(10, 0), venueId, "Field A", 2)
+                ));
+        when(venueRepository.findByTournamentIdInAndDeletedFalseOrderByDisplayOrderAscNameAsc(eq(java.util.Set.of(tournamentId))))
+                .thenReturn(List.of(venue));
+
+        mockMvc.perform(get("/api/public/matches?view=today"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].id").value(match2Id.toString()))
+                .andExpect(jsonPath("$.items[0].fixtureRef").value("D1-A02"));
     }
 }

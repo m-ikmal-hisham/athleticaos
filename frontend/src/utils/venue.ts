@@ -31,20 +31,27 @@ export const hasMultipleVenues = (matches?: { venueId?: string | null; venue?: s
 };
 
 /**
- * Formats a match number label, appending the venue when the tournament uses multiple venues.
- * Example with multiple venues: "Match 12 · Venue B - Pitch A"
- * Example with single/no venue: "Match 12"
+ * Formats a match reference or number label, appending the venue when the tournament uses multiple venues.
+ * Example with fixtureRef & multiple venues: "D1-B12 · Venue B - Pitch A"
+ * Example without fixtureRef & multiple venues: "Match 12 · Venue B - Pitch A"
+ * Example with single/no venue: "D1-B12" or "Match 12"
  */
 export const formatMatchVenueLabel = (
     matchNumber?: number | null,
     venue?: string | null,
     multipleVenues: boolean = false,
-    prefix: string = 'Match '
+    prefix: string = 'Match ',
+    fixtureRef?: string | null
 ): string => {
-    if (matchNumber === undefined || matchNumber === null) {
+    const ref = fixtureRef?.trim();
+    let base: string;
+    if (ref) {
+        base = ref;
+    } else if (matchNumber !== undefined && matchNumber !== null) {
+        base = `${prefix}${matchNumber}`;
+    } else {
         return '';
     }
-    const base = `${prefix}${matchNumber}`;
     if (!multipleVenues) {
         return base;
     }

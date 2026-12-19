@@ -13,7 +13,7 @@ import { tournamentService, UnresolvedSlot } from '@/services/tournamentService'
 import { getTournamentTeams } from '@/api/tournaments.api';
 import { showToast } from '@/lib/customToast';
 import { buildBracketGroups, getBracketTypeId, getBracketTitle } from '@/utils/bracketUtils';
-import { hasMultipleVenues, formatFeederPlaceholder } from '@/utils/venue';
+import { hasMultipleVenues, formatFeederPlaceholder, formatMatchVenueLabel } from '@/utils/venue';
 
 interface BracketEditorProps {
     tournamentId: string;
@@ -660,7 +660,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                         {unresolvedSlots.map((slot, idx) => {
                             const targetMatch = matches.find(m => m.id === slot.matchId);
                             const sideLabel = slot.side === 'HOME' ? 'Home' : 'Away';
-                            const matchLabel = slot.matchNumber ? `Match ${slot.matchNumber}` : (slot.stageName || 'Match');
+                            const matchLabel = targetMatch?.fixtureRef || (slot.matchNumber ? `Match ${slot.matchNumber}` : (slot.stageName || 'Match'));
                             return (
                                 <div
                                     key={`${slot.matchId}-${slot.side}-${idx}`}
@@ -1000,11 +1000,10 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                                                     {/* Bracket cards are narrow: show the number and venue, and keep the long generated code in the tooltip. */}
                                                     <span
                                                         className="truncate min-w-0"
-                                                        title={[match.matchNumber ? `Match ${match.matchNumber}` : null, match.venue?.trim() || null, match.matchCode || null].filter(Boolean).join(' • ')}
+                                                        title={[match.fixtureRef || (match.matchNumber ? `Match ${match.matchNumber}` : null), match.venue?.trim() || null, match.matchCode || null].filter(Boolean).join(' • ')}
                                                     >
-                                                        {match.matchNumber
-                                                            ? `M${match.matchNumber}${hasMultiVenues ? ` · ${match.venue?.trim() || 'Venue TBC'}` : ''}`
-                                                            : (match.matchCode || 'MATCH')}
+                                                        {formatMatchVenueLabel(match.matchNumber, match.venue, hasMultiVenues, 'M', match.fixtureRef)
+                                                            || (match.matchCode || 'MATCH')}
                                                     </span>
                                                     <span className="truncate shrink-0 max-w-[100px]">
                                                         {match.matchDate ? match.matchDate.substring(5) : ''} {match.kickOffTime?.substring(0, 5)}
@@ -1236,7 +1235,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                                             )}
                                             <div className="text-label text-muted-foreground/80 px-3 py-1 bg-black/40 border-b border-white/5 flex justify-between gap-2 font-mono">
                                                 <span className="truncate min-w-0">
-                                                    {match.matchNumber ? `M${match.matchNumber}` : (match.matchCode || 'MATCH')}
+                                                    {match.fixtureRef || (match.matchNumber ? `M${match.matchNumber}` : (match.matchCode || 'MATCH'))}
                                                 </span>
                                                 <span className="truncate shrink-0">
                                                     {match.matchDate ? match.matchDate.substring(5) : ''} {match.kickOffTime?.substring(0, 5)}

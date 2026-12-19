@@ -292,10 +292,19 @@ public class TournamentServiceImpl implements TournamentService {
             int order = 0;
             for (com.athleticaos.backend.dtos.tournament.CreateVenueRequest vr : request.getVenues()) {
                 if (vr.getName() != null && !vr.getName().trim().isEmpty()) {
+                    String shortName = null;
+                    if (vr.getShortName() != null && !vr.getShortName().trim().isEmpty()) {
+                        shortName = com.athleticaos.backend.services.fixture.FixtureReferenceCalculator
+                                .normalizeValidFieldCode(vr.getShortName());
+                        if (shortName == null) {
+                            throw new IllegalArgumentException(
+                                    com.athleticaos.backend.services.fixture.FixtureReferenceCalculator.INVALID_VENUE_CODE_MESSAGE);
+                        }
+                    }
                     com.athleticaos.backend.entities.TournamentVenue v = com.athleticaos.backend.entities.TournamentVenue.builder()
                             .tournament(savedTournament)
                             .name(vr.getName().trim())
-                            .shortName(vr.getShortName() != null && !vr.getShortName().trim().isEmpty() ? vr.getShortName().trim() : null)
+                            .shortName(shortName)
                             .displayOrder(vr.getDisplayOrder() != null ? vr.getDisplayOrder() : order++)
                             .build();
                     venueRepository.save(v);
@@ -1104,6 +1113,15 @@ public class TournamentServiceImpl implements TournamentService {
         Match match = matchBuilder.build();
 
         Match savedMatch = matchRepository.save(match);
+        String fixtureRef = null;
+        if (savedMatch.getId() != null && savedMatch.getMatchDate() != null && savedMatch.getKickOffTime() != null
+                && (savedMatch.getVenueId() != null || (savedMatch.getVenue() != null && !savedMatch.getVenue().isBlank()))) {
+            var rows = matchRepository.findFixtureRowsByTournamentId(tournamentId);
+            var venues = venueRepository.findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId);
+            fixtureRef = com.athleticaos.backend.services.fixture.FixtureReferenceCalculator
+                    .calculateFromRows(tournament.getStartDate(), rows, venues)
+                    .get(savedMatch.getId());
+        }
         return com.athleticaos.backend.dtos.match.MatchResponse.builder()
                 .id(savedMatch.getId())
                 .tournamentId(savedMatch.getTournament().getId())
@@ -1114,6 +1132,7 @@ public class TournamentServiceImpl implements TournamentService {
                 .matchDate(savedMatch.getMatchDate())
                 .kickOffTime(savedMatch.getKickOffTime())
                 .status(savedMatch.getStatus().name())
+                .fixtureRef(fixtureRef)
                 .build();
     }
 
