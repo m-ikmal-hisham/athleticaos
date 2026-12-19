@@ -103,6 +103,7 @@ public class PublicMatchMapper {
                 .stageType(m.getStage() != null ? m.getStage().getStageType() : null)
                 .stageDisplayOrder(stageDisplayOrder)
                 .matchNumber(m.getMatchNumber())
+                .fixtureRef(m.getFixtureRef())
                 .build();
     }
 
@@ -111,6 +112,10 @@ public class PublicMatchMapper {
      * Implements feed-only defaults (e.g. placeholder fallback to "TBD", tournament branding, slugs).
      */
     public PublicMatchFeedItemResponse toFeedItem(Match m) {
+        return toFeedItem(m, null);
+    }
+
+    public PublicMatchFeedItemResponse toFeedItem(Match m, String fixtureRef) {
         String homeTeamName = null;
         String homeTeamSlug = null;
         String homeTeamShortName = null;
@@ -217,6 +222,7 @@ public class PublicMatchMapper {
                 .stageType(stageType)
                 .stageDisplayOrder(stageDisplayOrder)
                 .matchNumber(m.getMatchNumber())
+                .fixtureRef(fixtureRef)
                 .tournamentId(tournamentId)
                 .tournamentName(tournamentName)
                 .tournamentSlug(tournamentSlug)

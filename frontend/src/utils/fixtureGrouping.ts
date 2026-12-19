@@ -84,11 +84,6 @@ export function groupByDate<T>(
         newestFirst ? b[0].localeCompare(a[0]) : a[0].localeCompare(b[0]),
     );
 
-    const sortByTimeOnly = (items: T[]): T[] =>
-        [...items].sort((a, b) =>
-            compareTime(trimValue(getTime(a)), trimValue(getTime(b)), newestFirst),
-        );
-
     const sortByMatchOrder = (items: T[]): T[] =>
         [...items].sort((a, b) => {
             const timeCmp = compareTime(trimValue(getTime(a)), trimValue(getTime(b)), newestFirst);
@@ -137,7 +132,7 @@ export function groupByDate<T>(
                     {
                         venueName: '',
                         isTbc: false,
-                        matches: sortByTimeOnly(dateMatches),
+                        matches: sortByMatchOrder(dateMatches),
                     },
                 ],
             };
@@ -147,7 +142,7 @@ export function groupByDate<T>(
         const venueGroups: VenueScheduleGroup<T>[] = sortedVenueNames.map((vName) => ({
             venueName: vName,
             isTbc: false,
-            matches: sortByTimeOnly(
+            matches: sortByMatchOrder(
                 dateMatches.filter((m) => trimValue(getVenue(m)) === vName),
             ),
         }));
@@ -156,7 +151,7 @@ export function groupByDate<T>(
             venueGroups.push({
                 venueName: tbcLabel,
                 isTbc: true,
-                matches: sortByTimeOnly(dateMatches.filter((m) => !trimValue(getVenue(m)))),
+                matches: sortByMatchOrder(dateMatches.filter((m) => !trimValue(getVenue(m)))),
             });
         }
 

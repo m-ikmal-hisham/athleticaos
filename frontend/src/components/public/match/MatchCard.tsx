@@ -163,7 +163,7 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
                         )}
                     </div>
 
-                    {(match.stage || match.stageType || match.matchNumber || match.code) && (
+                    {(match.stage || match.stageType || match.fixtureRef || match.matchNumber || match.code) && (
                         <span className="hidden sm:inline text-label font-mono text-content-tertiary shrink-0 truncate max-w-[10rem]">
                             {formatMatchLabel(match, { t })}
                         </span>

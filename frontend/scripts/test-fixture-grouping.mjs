@@ -189,3 +189,26 @@ test('missing time sorts last in both directions and both views', () => {
         ['late', 'early', 'no-time', 'null-time'],
     );
 });
+
+test('venue view breaks same-time ties by matchNumber ascending even with newestFirst', () => {
+    const matches = [
+        { id: 'num-10', matchDate: '2026-05-01', matchTime: '09:00', venue: 'Pitch A', matchNumber: 10 },
+        { id: 'num-4', matchDate: '2026-05-01', matchTime: '09:00', venue: 'Pitch A', matchNumber: 4 },
+        { id: 'later', matchDate: '2026-05-01', matchTime: '11:00', venue: 'Pitch A', matchNumber: 12 },
+        { id: 'other-venue', matchDate: '2026-05-01', matchTime: '09:00', venue: 'Pitch B', matchNumber: 1 },
+    ];
+
+    const asc = groupByDate(matches, { view: 'venue', newestFirst: false, ...publicAccessors });
+    const ascPitchA = asc[0].venueGroups.find((g) => g.venueName === 'Pitch A');
+    assert.deepEqual(
+        ascPitchA.matches.map((m) => m.id),
+        ['num-4', 'num-10', 'later'],
+    );
+
+    const desc = groupByDate(matches, { view: 'venue', newestFirst: true, ...publicAccessors });
+    const descPitchA = desc[0].venueGroups.find((g) => g.venueName === 'Pitch A');
+    assert.deepEqual(
+        descPitchA.matches.map((m) => m.id),
+        ['later', 'num-4', 'num-10'],
+    );
+});

@@ -84,3 +84,49 @@ test('formatMatchLabel falls back to translated Match when nothing is provided',
     assert.equal(formatMatchLabel({}, { t: msT }), 'Perlawanan');
     assert.equal(formatMatchLabel({}), 'Match');
 });
+
+test('formatMatchLabel uses fixtureRef in place of matchNumber when present', () => {
+    assert.equal(
+        formatMatchLabel({ stage: 'Cup Semi Final', matchNumber: 5, fixtureRef: 'D2-A05' }, { t: enT }),
+        'CUP SF · D2-A05'
+    );
+    assert.equal(
+        formatMatchLabel({ stage: { name: 'Pool A', stageType: 'POOL' }, matchNumber: 3, fixtureRef: 'D1-EVA-03' }, { t: msT }),
+        'POOL A · D1-EVA-03'
+    );
+    assert.equal(
+        formatMatchLabel({ matchNumber: 5, fixtureRef: 'D2-A05' }, { t: enT }),
+        'D2-A05'
+    );
+    assert.equal(
+        formatMatchLabel({ matchNumber: 5, fixtureRef: 'D2-A05' }, { t: msT }),
+        'D2-A05'
+    );
+    assert.equal(
+        formatMatchLabel({ fixtureRef: 'D1-P1-01' }),
+        'D1-P1-01'
+    );
+    assert.equal(
+        formatMatchLabel({ stage: 'Cup Final', matchNumber: 5, fixtureRef: 'D2-A05' }, { t: enT, includeStage: false }),
+        'D2-A05'
+    );
+});
+
+test('formatMatchLabel falls back to existing behaviour when fixtureRef is empty or null', () => {
+    assert.equal(
+        formatMatchLabel({ stage: 'Cup Semi Final', matchNumber: 5, fixtureRef: '' }, { t: enT }),
+        'CUP SF · M5'
+    );
+    assert.equal(
+        formatMatchLabel({ stage: 'Cup Semi Final', matchNumber: 5, fixtureRef: '   ' }, { t: enT }),
+        'CUP SF · M5'
+    );
+    assert.equal(
+        formatMatchLabel({ matchNumber: 5, fixtureRef: null }, { t: enT }),
+        'Match 5'
+    );
+    assert.equal(
+        formatMatchLabel({ code: 'KSR26-U16-POOL-M17', fixtureRef: '' }, { t: enT }),
+        'Match 17'
+    );
+});

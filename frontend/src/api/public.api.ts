@@ -96,6 +96,7 @@ export interface PublicMatchSummary {
     round?: string;
     officials?: { id?: string, officialName?: string, assignedRole?: string, officialRoleName?: string }[];
     matchNumber?: number;
+    fixtureRef?: string | null;
     hasMultipleVenues?: boolean;
 }
 

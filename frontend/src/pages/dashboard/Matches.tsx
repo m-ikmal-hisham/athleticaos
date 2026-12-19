@@ -336,7 +336,7 @@ export const Matches = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {displayedMatches.map((m) => {
                             const isSelected = selectedIds.has(m.id);
-                            const matchLabel = (m.stage || m.phase || m.matchNumber || m.matchCode)
+                            const matchLabel = (m.stage || m.phase || m.fixtureRef || m.matchNumber || m.matchCode)
                                 ? formatMatchLabel(m, { t: tMatch })
                                 : null;
                             const formattedDate = formatCalendarDate(m.matchDate, 'd MMM', { locale: getDateLocale(i18n.language) }) || '—';

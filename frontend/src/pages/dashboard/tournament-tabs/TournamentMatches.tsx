@@ -808,9 +808,9 @@ function MatchCard({ match, onClick, onEdit, onDelete, hasMultiVenues, canManage
                   identifier and never truncates.
                 */}
                 <div className="flex items-center justify-end gap-1.5 min-w-0">
-                    {match.matchNumber !== undefined && match.matchNumber !== null && (
+                    {(match.fixtureRef || (match.matchNumber !== undefined && match.matchNumber !== null)) && (
                         <div className="text-xs font-mono text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-1.5 py-0.5 rounded font-bold shrink-0 whitespace-nowrap">
-                            {formatMatchVenueLabel(match.matchNumber, match.venue, hasMultiVenues)}
+                            {formatMatchVenueLabel(match.matchNumber, match.venue, hasMultiVenues, 'Match ', match.fixtureRef)}
                         </div>
                     )}
                     {match.matchCode && (
