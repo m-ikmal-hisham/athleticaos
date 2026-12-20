@@ -78,4 +78,56 @@ public interface MatchEventRepository extends JpaRepository<MatchEvent, UUID> {
 
         @org.springframework.data.jpa.repository.Query("SELECT e.eventType, COUNT(e) FROM MatchEvent e WHERE e.team.id = :teamId AND e.match.tournament.id = :tournamentId AND e.match.deleted = false GROUP BY e.eventType")
         List<Object[]> countEventsByTeamIdAndTournamentIdGroupByEventType(@org.springframework.data.repository.query.Param("teamId") java.util.UUID teamId, @org.springframework.data.repository.query.Param("tournamentId") java.util.UUID tournamentId);
+
+        @org.springframework.data.jpa.repository.Query(
+                "SELECT e FROM MatchEvent e " +
+                "JOIN e.match m " +
+                "JOIN m.tournament t " +
+                "WHERE e.player.id = :playerId " +
+                "AND m.deleted = false " +
+                "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE)")
+        List<MatchEvent> findPublicByPlayerId(@org.springframework.data.repository.query.Param("playerId") UUID playerId);
+
+        @org.springframework.data.jpa.repository.Query(
+                "SELECT new com.athleticaos.backend.dtos.stats.PlayerMatchEventRow(" +
+                "  e.match.id, e.eventType, p.id, rp.id, e.minute" +
+                ") FROM MatchEvent e " +
+                "LEFT JOIN e.player p " +
+                "LEFT JOIN e.relatedPlayer rp " +
+                "WHERE e.match.id IN :matchIds " +
+                "AND (p.id = :playerId OR (e.eventType = com.athleticaos.backend.enums.MatchEventType.SUBSTITUTION AND rp.id = :playerId))")
+        List<com.athleticaos.backend.dtos.stats.PlayerMatchEventRow> findPlayerEventRowsByMatchIdIn(
+                @org.springframework.data.repository.query.Param("playerId") UUID playerId,
+                @org.springframework.data.repository.query.Param("matchIds") java.util.Collection<UUID> matchIds);
+
+        @org.springframework.data.jpa.repository.Query(
+                "SELECT new com.athleticaos.backend.dtos.stats.PlayerCareerEventRow(" +
+                "  t.id, t.name, t.slug, t.isPublished, m.matchDate, e.eventType" +
+                ") FROM MatchEvent e " +
+                "JOIN e.match m " +
+                "JOIN m.tournament t " +
+                "WHERE e.player.id = :playerId " +
+                "AND m.deleted = false " +
+                "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE)")
+        List<com.athleticaos.backend.dtos.stats.PlayerCareerEventRow> findCareerEventsPublic(
+                @org.springframework.data.repository.query.Param("playerId") UUID playerId);
+
+        @org.springframework.data.jpa.repository.Query(
+                "SELECT new com.athleticaos.backend.dtos.stats.PlayerCareerEventRow(" +
+                "  t.id, t.name, t.slug, t.isPublished, m.matchDate, e.eventType" +
+                ") FROM MatchEvent e " +
+                "JOIN e.match m " +
+                "JOIN m.tournament t " +
+                "WHERE e.player.id = :playerId " +
+                "AND m.deleted = false " +
+                "AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND (t.isPublished = true OR :includeAllDrafts = true OR (:hasDraftTournamentIds = true AND t.id IN :draftTournamentIds)) " +
+                "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE)")
+        List<com.athleticaos.backend.dtos.stats.PlayerCareerEventRow> findCareerEventsAdmin(
+                @org.springframework.data.repository.query.Param("playerId") UUID playerId,
+                @org.springframework.data.repository.query.Param("includeAllDrafts") boolean includeAllDrafts,
+                @org.springframework.data.repository.query.Param("hasDraftTournamentIds") boolean hasDraftTournamentIds,
+                @org.springframework.data.repository.query.Param("draftTournamentIds") java.util.Collection<UUID> draftTournamentIds);
 }

@@ -812,7 +812,7 @@ public class PublicProfileController {
             @RequestParam(required = false) UUID tournamentId) {
         try {
             PlayerResponse player = fetchPlayer(idOrSlug);
-            var stats = statisticsService.getPlayerStats(player.id(), tournamentId);
+            var stats = statisticsService.getPublicPlayerStats(player.id(), tournamentId);
             if (stats == null) {
                 return ResponseEntity.ok(java.util.Map.of(
                     "matchesPlayed", 0, "tries", 0, "conversions", 0,

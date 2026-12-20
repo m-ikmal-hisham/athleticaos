@@ -13,6 +13,7 @@ import com.athleticaos.backend.exceptions.GlobalExceptionHandler;
 import com.athleticaos.backend.repositories.*;
 import com.athleticaos.backend.security.JwtAuthenticationFilter;
 import com.athleticaos.backend.security.SecurityConfig;
+import com.athleticaos.backend.services.PlayerMatchesService;
 import com.athleticaos.backend.services.PlayerService;
 import com.athleticaos.backend.services.PlayerTeamService;
 import com.athleticaos.backend.services.StatisticsService;
@@ -53,6 +54,9 @@ public class PublicDirectoryControllerTest {
 
     @MockBean
     private PlayerService playerService;
+
+    @MockBean
+    private PlayerMatchesService playerMatchesService;
 
     @MockBean
     private PlayerTeamRepository playerTeamRepository;

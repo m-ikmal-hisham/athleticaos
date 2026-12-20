@@ -92,5 +92,29 @@
     "outcomeLoss": "Kalah",
     "outcomeDrawShort": "S",
     "outcomeDraw": "Seri"
+  },
+  "playerHistory": {
+    "title": "Sejarah perlawanan",
+    "summaryTitle": "Mengikut kejohanan",
+    "allTournaments": "Semua kejohanan",
+    "tournament": "Kejohanan",
+    "appsShort": "Pen.",
+    "triesShort": "Try",
+    "ptsShort": "Mata",
+    "minsShort": "Min",
+    "triesCount": "{{count}} try",
+    "triesCount_one": "{{count}} try",
+    "ptsCount": "{{count}} mata",
+    "minsValue": "{{count}}'",
+    "subShort": "Ganti",
+    "dnp": "Tidak beraksi",
+    "vs": "lwn",
+    "forTeam": "Untuk {{team}}",
+    "noMatches": "Tiada perlawanan direkodkan lagi.",
+    "noMatchesInTournament": "Tiada perlawanan direkodkan untuk kejohanan ini.",
+    "loadError": "Tidak dapat memuatkan sejarah perlawanan.",
+    "yellowCard": "Kad kuning",
+    "redCard": "Kad merah",
+    "tbd": "Akan ditentukan"
   }
 }

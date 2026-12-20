@@ -27,6 +27,12 @@ public interface StatisticsService {
      */
     PlayerStatsResponse getPlayerStats(UUID playerId, UUID tournamentId);
 
+    /**
+     * Get public player stats restricted to published, non-deleted tournaments and
+     * non-deleted, non-BYE matches.
+     */
+    PlayerStatsResponse getPublicPlayerStats(UUID playerId, UUID tournamentId);
+
     TeamStatsResponse getTeamStats(UUID teamId, UUID tournamentId);
 
     // Centralized Scoring Logic

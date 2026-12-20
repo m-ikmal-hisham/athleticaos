@@ -22,6 +22,7 @@ import com.athleticaos.backend.services.StatisticsService;
 import com.athleticaos.backend.services.standings.MatchPointsCalculator;
 import com.athleticaos.backend.services.standings.MatchPointsResult;
 import com.athleticaos.backend.services.standings.ScoringRules;
+import com.athleticaos.backend.services.stats.PlayerStatsCalculator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -460,16 +461,47 @@ public class StatisticsServiceImpl implements StatisticsService {
 
         @Override
         public PlayerStatsResponse getPlayerStatsAcrossTournaments(UUID playerId) {
+                return computePlayerStats(playerId, null, false);
+        }
+
+        @Override
+        public PlayerStatsResponse getPlayerStats(UUID playerId, UUID tournamentId) {
+                return computePlayerStats(playerId, tournamentId, false);
+        }
+
+        @Override
+        public PlayerStatsResponse getPublicPlayerStats(UUID playerId, UUID tournamentId) {
+                return computePlayerStats(playerId, tournamentId, true);
+        }
+
+        private PlayerStatsResponse computePlayerStats(UUID playerId, UUID tournamentId, boolean publishedOnly) {
                 java.util.Objects.requireNonNull(playerId, "Player ID must not be null");
 
                 // 1. Fetch Lineups (Matches Played)
-                List<com.athleticaos.backend.entities.MatchLineup> lineups = matchLineupRepository
-                                .findByPlayerId(playerId);
+                List<com.athleticaos.backend.entities.MatchLineup> lineups = publishedOnly
+                                ? matchLineupRepository.findPublicByPlayerId(playerId)
+                                : matchLineupRepository.findByPlayerId(playerId);
+
+                if (tournamentId != null) {
+                        lineups = lineups.stream()
+                                        .filter(l -> l.getMatch() != null && l.getMatch().getTournament() != null
+                                                        && l.getMatch().getTournament().getId().equals(tournamentId))
+                                        .collect(Collectors.toList());
+                }
 
                 // 2. Fetch Events where this player is the primary player (for scoring stats)
-                List<MatchEvent> playerEvents = matchEventRepository.findByPlayer_Id(playerId);
+                List<MatchEvent> playerEvents = publishedOnly
+                                ? matchEventRepository.findPublicByPlayerId(playerId)
+                                : matchEventRepository.findByPlayer_Id(playerId);
 
-                // 3. Aggregate Career Stats (only count events where player is the primary actor)
+                if (tournamentId != null) {
+                        playerEvents = playerEvents.stream()
+                                        .filter(e -> e.getMatch() != null && e.getMatch().getTournament() != null
+                                                        && e.getMatch().getTournament().getId().equals(tournamentId))
+                                        .collect(Collectors.toList());
+                }
+
+                // 3. Aggregate Stats (only count events where player is the primary actor)
                 int tries = countTries(playerEvents);
                 int conversions = countEvents(playerEvents, MatchEventType.CONVERSION);
                 int penalties = countEvents(playerEvents, MatchEventType.PENALTY);
@@ -484,41 +516,52 @@ public class StatisticsServiceImpl implements StatisticsService {
                 String currentTeamName = null;
 
                 if (!lineups.isEmpty()) {
-                        Player p = lineups.get(0).getPlayer();
+                        final List<com.athleticaos.backend.entities.MatchLineup> effectiveLineups = lineups;
+                        Player p = effectiveLineups.get(0).getPlayer();
                         firstName = p.getPerson().getFirstName();
                         lastName = p.getPerson().getLastName();
-                        // Get the team from the most relevant tournament:
-                        // 1. Prefer teams from active (LIVE/PUBLISHED) tournaments
-                        // 2. Fall back to the most recent match date
-                        currentTeamName = lineups.stream()
-                                        .filter(l -> l.getMatch() != null && l.getMatch().getTournament() != null)
-                                        .filter(l -> {
-                                                var status = l.getMatch().getTournament().getStatus();
-                                                return status == com.athleticaos.backend.enums.TournamentStatus.LIVE
-                                                        || status == com.athleticaos.backend.enums.TournamentStatus.PUBLISHED;
-                                        })
-                                        .sorted((l1, l2) -> {
-                                                // Prefer LIVE over PUBLISHED
-                                                var s1 = l1.getMatch().getTournament().getStatus();
-                                                var s2 = l2.getMatch().getTournament().getStatus();
-                                                if (s1 == com.athleticaos.backend.enums.TournamentStatus.LIVE && s2 != com.athleticaos.backend.enums.TournamentStatus.LIVE) return -1;
-                                                if (s2 == com.athleticaos.backend.enums.TournamentStatus.LIVE && s1 != com.athleticaos.backend.enums.TournamentStatus.LIVE) return 1;
-                                                var d1 = l1.getMatch().getMatchDate();
-                                                var d2 = l2.getMatch().getMatchDate();
-                                                if (d1 == null || d2 == null) return 0;
-                                                return d2.compareTo(d1);
-                                        })
-                                        .findFirst()
-                                        .map(l -> l.getTeam().getName())
-                                        .orElseGet(() ->
-                                                // No active tournament — fall back to most recent match
-                                                lineups.stream()
-                                                        .filter(l -> l.getMatch() != null && l.getMatch().getMatchDate() != null)
-                                                        .sorted((l1, l2) -> l2.getMatch().getMatchDate().compareTo(l1.getMatch().getMatchDate()))
-                                                        .findFirst()
-                                                        .map(l -> l.getTeam().getName())
-                                                        .orElse(null)
-                                        );
+                        if (tournamentId != null) {
+                                currentTeamName = effectiveLineups.stream()
+                                                .filter(l -> l.getTeam() != null)
+                                                .findFirst()
+                                                .map(l -> l.getTeam().getName())
+                                                .orElse(null);
+                        } else {
+                                // Get the team from the most relevant tournament:
+                                // 1. Prefer teams from active (LIVE/PUBLISHED) tournaments
+                                // 2. Fall back to the most recent match date
+                                currentTeamName = effectiveLineups.stream()
+                                                .filter(l -> l.getMatch() != null && l.getMatch().getTournament() != null)
+                                                .filter(l -> {
+                                                        var status = l.getMatch().getTournament().getStatus();
+                                                        return status == com.athleticaos.backend.enums.TournamentStatus.LIVE
+                                                                        || status == com.athleticaos.backend.enums.TournamentStatus.PUBLISHED;
+                                                })
+                                                .sorted((l1, l2) -> {
+                                                        var s1 = l1.getMatch().getTournament().getStatus();
+                                                        var s2 = l2.getMatch().getTournament().getStatus();
+                                                        if (s1 == com.athleticaos.backend.enums.TournamentStatus.LIVE
+                                                                        && s2 != com.athleticaos.backend.enums.TournamentStatus.LIVE)
+                                                                return -1;
+                                                        if (s2 == com.athleticaos.backend.enums.TournamentStatus.LIVE
+                                                                        && s1 != com.athleticaos.backend.enums.TournamentStatus.LIVE)
+                                                                return 1;
+                                                        var d1 = l1.getMatch().getMatchDate();
+                                                        var d2 = l2.getMatch().getMatchDate();
+                                                        if (d1 == null || d2 == null)
+                                                                return 0;
+                                                        return d2.compareTo(d1);
+                                                })
+                                                .findFirst()
+                                                .map(l -> l.getTeam().getName())
+                                                .orElseGet(() -> effectiveLineups.stream()
+                                                                .filter(l -> l.getMatch() != null && l.getMatch().getMatchDate() != null)
+                                                                .sorted((l1, l2) -> l2.getMatch().getMatchDate()
+                                                                                .compareTo(l1.getMatch().getMatchDate()))
+                                                                .findFirst()
+                                                                .map(l -> l.getTeam().getName())
+                                                                .orElse(null));
+                        }
                 } else if (!playerEvents.isEmpty()) {
                         Player p = playerEvents.get(0).getPlayer();
                         firstName = p.getPerson().getFirstName();
@@ -526,219 +569,6 @@ public class StatisticsServiceImpl implements StatisticsService {
                 }
 
                 // 5. Generate Match History
-                // Group player events by Match (for scoring stats per match)
-                Map<UUID, List<MatchEvent>> playerEventsByMatch = playerEvents.stream()
-                                .collect(Collectors.groupingBy(e -> e.getMatch().getId()));
-
-                // Cache of all match events (including substitution events where player is relatedPlayer)
-                Map<UUID, List<MatchEvent>> allMatchEventsCache = new HashMap<>();
-
-                List<PlayerMatchStatsDTO> recentMatches = lineups.stream()
-                                .map(lineup -> {
-                                        Match match = lineup.getMatch();
-                                        // Player-specific events for scoring stats
-                                        List<MatchEvent> matchPlayerEvents = playerEventsByMatch
-                                                        .getOrDefault(match.getId(), new ArrayList<>());
-
-                                        // ALL events for this match (needed for correct minutes calculation)
-                                        List<MatchEvent> allMatchEvents = allMatchEventsCache.computeIfAbsent(
-                                                        match.getId(),
-                                                        id -> matchEventRepository.findAllByMatchIdIncludingDeleted(id));
-
-                                        int mPoints = matchPlayerEvents.stream()
-                                                        .mapToInt(this::getPointsForEvent).sum();
-                                        int mTries = (int) matchPlayerEvents.stream()
-                                                        .filter(e -> e.getEventType() == MatchEventType.TRY).count();
-                                        int mYellow = (int) matchPlayerEvents.stream()
-                                                        .filter(e -> e.getEventType() == MatchEventType.YELLOW_CARD)
-                                                        .count();
-                                        int mRed = (int) matchPlayerEvents.stream()
-                                                        .filter(e -> e.getEventType() == MatchEventType.RED_CARD)
-                                                        .count();
-
-                                        String opponentName = "Unknown";
-                                        String result = "N/A";
-
-                                        if (match.getHomeTeam() != null && match.getAwayTeam() != null) {
-                                                boolean isHome = match.getHomeTeam().getId()
-                                                                .equals(lineup.getTeam().getId());
-                                                opponentName = isHome ? match.getAwayTeam().getName()
-                                                                : match.getHomeTeam().getName();
-
-                                                if (match.getStatus() == MatchStatus.COMPLETED
-                                                                && match.getHomeScore() != null
-                                                                && match.getAwayScore() != null) {
-                                                        int myScore = isHome ? match.getHomeScore()
-                                                                        : match.getAwayScore();
-                                                        int opScore = isHome ? match.getAwayScore()
-                                                                        : match.getHomeScore();
-                                                        String winLoss = myScore > opScore ? "W"
-                                                                        : (myScore == opScore ? "D" : "L");
-                                                        result = winLoss + " " + myScore + "-" + opScore;
-                                                }
-                                        }
-
-                                        int duration = 80; // Default
-                                        if (match.getTournament() != null) {
-                                                UUID catId = (match.getStage() != null
-                                                                && match.getStage().getCategory() != null)
-                                                                                ? match.getStage().getCategory().getId()
-                                                                                : (match.getCategory() != null
-                                                                                                ? match.getCategory()
-                                                                                                                .getId()
-                                                                                                : null);
-                                                com.athleticaos.backend.entities.TournamentFormatConfig config = match
-                                                                .getTournament().getFormatConfig(catId);
-                                                if (config != null) {
-                                                        duration = config.getMatchDurationMinutes();
-                                                }
-                                        }
-
-                                        // Original role comes directly from the lineup (restored by V171)
-                                        com.athleticaos.backend.enums.LineupRole effectiveRole = lineup.getRole() != null
-                                                        ? lineup.getRole()
-                                                        : (lineup.isStarter()
-                                                                        ? com.athleticaos.backend.enums.LineupRole.STARTER
-                                                                        : com.athleticaos.backend.enums.LineupRole.BENCH);
-                                        boolean wasOriginallyStarter = effectiveRole == com.athleticaos.backend.enums.LineupRole.STARTER;
-
-                                        int minutesPlayedVal = calculateMinutesPlayed(match, playerId,
-                                                        effectiveRole, allMatchEvents, duration);
-                                        String minutesStr = String.valueOf(minutesPlayedVal);
-                                        if (!wasOriginallyStarter && minutesPlayedVal > 0) {
-                                                minutesStr += " (Sub)";
-                                        } else if (minutesPlayedVal == 0
-                                                        && effectiveRole == com.athleticaos.backend.enums.LineupRole.BENCH) {
-                                                minutesStr = "DNP";
-                                        }
-
-                                        // Team and tournament info
-                                        String teamName = lineup.getTeam() != null
-                                                        ? lineup.getTeam().getName()
-                                                        : null;
-                                        String tournamentName = match.getTournament() != null
-                                                        ? match.getTournament().getName()
-                                                        : null;
-                                        UUID tId = match.getTournament() != null
-                                                        ? match.getTournament().getId()
-                                                        : null;
-                                        String tStatus = match.getTournament() != null && match.getTournament().getStatus() != null
-                                                        ? match.getTournament().getStatus().name()
-                                                        : null;
-
-                                        return new PlayerMatchStatsDTO(
-                                                        match.getId(),
-                                                        match.getMatchDate(),
-                                                        opponentName,
-                                                        result,
-                                                        mTries,
-                                                        mPoints,
-                                                        mYellow,
-                                                        mRed,
-                                                        minutesStr,
-                                                        teamName,
-                                                        tournamentName,
-                                                        tId,
-                                                        tStatus);
-                                })
-                                .sorted((m1, m2) -> {
-                                        if (m1.matchDate() == null || m2.matchDate() == null)
-                                                return 0;
-                                        return m2.matchDate().compareTo(m1.matchDate()); // Descending
-                                })
-                                .collect(Collectors.toList());
-
-                // Calculate accurate matches played (excluding DNP)
-                int matchesPlayed = (int) recentMatches.stream()
-                                .filter(m -> !m.minutesPlayed().equals("DNP"))
-                                .count();
-
-                // Calculate total minutes played
-                int totalMinutesPlayed = recentMatches.stream()
-                                .mapToInt(m -> {
-                                        try {
-                                                String minStr = m.minutesPlayed().split(" ")[0]; // Handle "20 (Sub)" or
-                                                                                                 // "DNP"
-                                                if (minStr.equals("DNP"))
-                                                        return 0;
-                                                return Integer.parseInt(minStr);
-                                        } catch (NumberFormatException e) {
-                                                return 0;
-                                        }
-                                })
-                                .sum();
-
-                return new PlayerStatsResponse(
-                                playerId,
-                                firstName,
-                                lastName,
-                                currentTeamName,
-                                matchesPlayed,
-                                tries,
-                                conversions,
-                                penalties,
-                                dropGoals,
-                                yellowCards,
-                                redCards,
-                                totalPoints,
-                                totalMinutesPlayed,
-                                recentMatches);
-        }
-
-        @Override
-        public PlayerStatsResponse getPlayerStats(UUID playerId, UUID tournamentId) {
-                if (tournamentId == null) {
-                        return getPlayerStatsAcrossTournaments(playerId);
-                }
-
-                java.util.Objects.requireNonNull(playerId, "Player ID must not be null");
-
-                // 1. Fetch Lineups filtered to this tournament
-                List<com.athleticaos.backend.entities.MatchLineup> allLineups = matchLineupRepository
-                                .findByPlayerId(playerId);
-                List<com.athleticaos.backend.entities.MatchLineup> lineups = allLineups.stream()
-                                .filter(l -> l.getMatch() != null && l.getMatch().getTournament() != null
-                                                && l.getMatch().getTournament().getId().equals(tournamentId))
-                                .collect(Collectors.toList());
-
-                // 2. Fetch Events filtered to this tournament
-                List<MatchEvent> allPlayerEvents = matchEventRepository.findByPlayer_Id(playerId);
-                List<MatchEvent> playerEvents = allPlayerEvents.stream()
-                                .filter(e -> e.getMatch() != null && e.getMatch().getTournament() != null
-                                                && e.getMatch().getTournament().getId().equals(tournamentId))
-                                .collect(Collectors.toList());
-
-                // 3. Aggregate Stats
-                int tries = countTries(playerEvents);
-                int conversions = countEvents(playerEvents, MatchEventType.CONVERSION);
-                int penalties = countEvents(playerEvents, MatchEventType.PENALTY);
-                int dropGoals = countEvents(playerEvents, MatchEventType.DROP_GOAL);
-                int yellowCards = countEvents(playerEvents, MatchEventType.YELLOW_CARD);
-                int redCards = countEvents(playerEvents, MatchEventType.RED_CARD);
-                int totalPoints = playerEvents.stream().mapToInt(this::getPointsForEvent).sum();
-
-                // 4. Get Player Details
-                String firstName = "";
-                String lastName = "";
-                String currentTeamName = null;
-
-                if (!lineups.isEmpty()) {
-                        Player p = lineups.get(0).getPlayer();
-                        firstName = p.getPerson().getFirstName();
-                        lastName = p.getPerson().getLastName();
-                        // For tournament-scoped, use the team from this tournament's lineups
-                        currentTeamName = lineups.stream()
-                                        .filter(l -> l.getTeam() != null)
-                                        .findFirst()
-                                        .map(l -> l.getTeam().getName())
-                                        .orElse(null);
-                } else if (!playerEvents.isEmpty()) {
-                        Player p = playerEvents.get(0).getPlayer();
-                        firstName = p.getPerson().getFirstName();
-                        lastName = p.getPerson().getLastName();
-                }
-
-                // 5. Generate Match History (tournament-scoped)
                 Map<UUID, List<MatchEvent>> playerEventsByMatch = playerEvents.stream()
                                 .collect(Collectors.groupingBy(e -> e.getMatch().getId()));
 
@@ -787,7 +617,7 @@ public class StatisticsServiceImpl implements StatisticsService {
                                                 }
                                         }
 
-                                        int duration = 80;
+                                        int duration = PlayerStatsCalculator.DEFAULT_MATCH_DURATION_MINUTES;
                                         if (match.getTournament() != null) {
                                                 UUID catId = (match.getStage() != null
                                                                 && match.getStage().getCategory() != null)
@@ -803,21 +633,16 @@ public class StatisticsServiceImpl implements StatisticsService {
                                                 }
                                         }
 
-                                        // Original role comes directly from the lineup (restored by V171)
-                                        com.athleticaos.backend.enums.LineupRole effectiveRole = lineup.getRole() != null
-                                                        ? lineup.getRole()
-                                                        : (lineup.isStarter()
-                                                                        ? com.athleticaos.backend.enums.LineupRole.STARTER
-                                                                        : com.athleticaos.backend.enums.LineupRole.BENCH);
+                                        com.athleticaos.backend.enums.LineupRole effectiveRole = PlayerStatsCalculator
+                                                        .effectiveRole(lineup.getRole(), lineup.isStarter());
                                         boolean wasOriginallyStarter = effectiveRole == com.athleticaos.backend.enums.LineupRole.STARTER;
 
-                                        int minutesPlayedVal = calculateMinutesPlayed(match, playerId,
-                                                        effectiveRole, allMatchEvents, duration);
+                                        int minutesPlayedVal = PlayerStatsCalculator.calculateMinutesPlayedFromEntities(
+                                                        playerId, effectiveRole, allMatchEvents, duration);
                                         String minutesStr = String.valueOf(minutesPlayedVal);
                                         if (!wasOriginallyStarter && minutesPlayedVal > 0) {
                                                 minutesStr += " (Sub)";
-                                        } else if (minutesPlayedVal == 0
-                                                        && effectiveRole == com.athleticaos.backend.enums.LineupRole.BENCH) {
+                                        } else if (PlayerStatsCalculator.isDidNotPlay(effectiveRole, minutesPlayedVal)) {
                                                 minutesStr = "DNP";
                                         }
 
@@ -888,76 +713,6 @@ public class StatisticsServiceImpl implements StatisticsService {
                                 totalPoints,
                                 totalMinutesPlayed,
                                 recentMatches);
-        }
-
-        /**
-         * Calculates the actual minutes a player was on the field during a match.
-         * 
-         * This method processes ALL match events (not just player-specific ones) to
-         * correctly track when a player enters and leaves the field via substitutions
-         * or red cards.
-         * 
-         * For substitution events:
-         * - player (primary) = the player going OFF the field
-         * - relatedPlayer = the player coming ON the field
-         * 
-         * @param match         The match
-         * @param playerId      The player's ID
-         * @param originalRole  The player's original role (STARTER or BENCH) before any
-         *                      substitutions
-         * @param allMatchEvents ALL events for the match (not just this player's)
-         * @param matchDuration  Total match duration in minutes
-         * @return Minutes played on the field
-         */
-        private int calculateMinutesPlayed(Match match, UUID playerId,
-                        com.athleticaos.backend.enums.LineupRole originalRole,
-                        List<MatchEvent> allMatchEvents, int matchDuration) {
-                boolean isOn = originalRole == com.athleticaos.backend.enums.LineupRole.STARTER;
-                int lastTime = 0;
-                int totalMinutes = 0;
-
-                // Sort events by minute (create copy to avoid mutating original list)
-                List<MatchEvent> sortedEvents = new ArrayList<>(allMatchEvents);
-                sortedEvents.sort(Comparator.comparingInt(e -> e.getMinute() != null ? e.getMinute() : 0));
-
-                for (MatchEvent event : sortedEvents) {
-                        if (event.getMinute() == null)
-                                continue;
-                        int eventTime = event.getMinute();
-
-                        if (isOn) {
-                                // Check if player is coming OFF (primary player in substitution)
-                                if (event.getEventType() == MatchEventType.SUBSTITUTION && event.getPlayer() != null
-                                                && event.getPlayer().getId().equals(playerId)) {
-                                        totalMinutes += (eventTime - lastTime);
-                                        isOn = false;
-                                        lastTime = eventTime;
-                                } else if (event.getEventType() == MatchEventType.RED_CARD
-                                                && event.getPlayer() != null
-                                                && event.getPlayer().getId().equals(playerId)) {
-                                        totalMinutes += (eventTime - lastTime);
-                                        isOn = false;
-                                        lastTime = eventTime;
-                                }
-                        } else {
-                                // Check if player is coming ON (relatedPlayer in substitution)
-                                if (event.getEventType() == MatchEventType.SUBSTITUTION
-                                                && event.getRelatedPlayer() != null
-                                                && event.getRelatedPlayer().getId().equals(playerId)) {
-                                        isOn = true;
-                                        lastTime = eventTime;
-                                }
-                        }
-                }
-
-                // If still on at end of match
-                if (isOn) {
-                        totalMinutes += (matchDuration - lastTime);
-                        if (totalMinutes > matchDuration)
-                                totalMinutes = matchDuration; // Clamp
-                }
-
-                return totalMinutes;
         }
 
         @Override
@@ -1109,16 +864,8 @@ public class StatisticsServiceImpl implements StatisticsService {
         }
 
         @Override
-        public int getPointsForEventType(MatchEventType eventType) { // Changed signature to match Interface (public)
-                if (eventType == null)
-                        return 0;
-                if (eventType == MatchEventType.TRY) return 5;
-                if (eventType == MatchEventType.SUPER_TRY) return 7;
-                if (eventType == MatchEventType.PENALTY_TRY) return 7;
-                if (eventType == MatchEventType.CONVERSION) return 2;
-                if (eventType == MatchEventType.PENALTY) return 3;
-                if (eventType == MatchEventType.DROP_GOAL) return 3;
-                return 0;
+        public int getPointsForEventType(MatchEventType eventType) {
+                return PlayerStatsCalculator.pointsForEventType(eventType);
         }
 
         private int getPointsForEvent(MatchEvent event) {
