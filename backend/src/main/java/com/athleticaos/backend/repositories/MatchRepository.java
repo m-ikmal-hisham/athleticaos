@@ -489,4 +489,212 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
             @org.springframework.data.repository.query.Param("from") java.time.LocalDate from,
             @org.springframework.data.repository.query.Param("to") java.time.LocalDate to,
             @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId);
+
+    // -------------------------------------------------------------------------
+    // Team Matches (Public & Admin) queries
+    // -------------------------------------------------------------------------
+
+    @org.springframework.data.jpa.repository.Query(
+        value = "SELECT m FROM Match m " +
+                "JOIN FETCH m.tournament t " +
+                "LEFT JOIN FETCH m.homeTeam ht " +
+                "LEFT JOIN FETCH ht.organisation hto " +
+                "LEFT JOIN FETCH m.awayTeam at " +
+                "LEFT JOIN FETCH at.organisation ato " +
+                "LEFT JOIN FETCH m.stage s " +
+                "LEFT JOIN FETCH s.category sc " +
+                "LEFT JOIN FETCH m.category c " +
+                "LEFT JOIN FETCH m.tournamentVenue tv " +
+                "LEFT JOIN FETCH m.winnerTeam wt " +
+                "WHERE m.deleted = false " +
+                "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
+                "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
+                "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
+                "AND (" +
+                "  (m.status IN (com.athleticaos.backend.enums.MatchStatus.LIVE, com.athleticaos.backend.enums.MatchStatus.ONGOING) AND m.matchDate >= :liveFrom) " +
+                "  OR (m.status = com.athleticaos.backend.enums.MatchStatus.SCHEDULED AND (m.matchDate > :today OR (m.matchDate = :today AND (m.kickOffTime IS NULL OR m.kickOffTime >= :nowTime))))" +
+                ") " +
+                "ORDER BY CASE WHEN m.status IN (com.athleticaos.backend.enums.MatchStatus.LIVE, com.athleticaos.backend.enums.MatchStatus.ONGOING) THEN 0 ELSE 1 END ASC, " +
+                "m.matchDate ASC, m.kickOffTime ASC NULLS LAST, m.id ASC",
+        countQuery = "SELECT COUNT(m) FROM Match m JOIN m.tournament t " +
+                     "WHERE m.deleted = false " +
+                     "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
+                     "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                     "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
+                     "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
+                     "AND (" +
+                     "  (m.status IN (com.athleticaos.backend.enums.MatchStatus.LIVE, com.athleticaos.backend.enums.MatchStatus.ONGOING) AND m.matchDate >= :liveFrom) " +
+                     "  OR (m.status = com.athleticaos.backend.enums.MatchStatus.SCHEDULED AND (m.matchDate > :today OR (m.matchDate = :today AND (m.kickOffTime IS NULL OR m.kickOffTime >= :nowTime))))" +
+                     ")"
+    )
+    org.springframework.data.domain.Page<Match> findTeamMatchesUpcomingPublic(
+            @org.springframework.data.repository.query.Param("teamId") UUID teamId,
+            @org.springframework.data.repository.query.Param("liveFrom") java.time.LocalDate liveFrom,
+            @org.springframework.data.repository.query.Param("today") java.time.LocalDate today,
+            @org.springframework.data.repository.query.Param("nowTime") java.time.LocalTime nowTime,
+            @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId,
+            org.springframework.data.domain.Pageable pageable);
+
+    @org.springframework.data.jpa.repository.Query(
+        value = "SELECT m FROM Match m " +
+                "JOIN FETCH m.tournament t " +
+                "LEFT JOIN FETCH m.homeTeam ht " +
+                "LEFT JOIN FETCH ht.organisation hto " +
+                "LEFT JOIN FETCH m.awayTeam at " +
+                "LEFT JOIN FETCH at.organisation ato " +
+                "LEFT JOIN FETCH m.stage s " +
+                "LEFT JOIN FETCH s.category sc " +
+                "LEFT JOIN FETCH m.category c " +
+                "LEFT JOIN FETCH m.tournamentVenue tv " +
+                "LEFT JOIN FETCH m.winnerTeam wt " +
+                "WHERE m.deleted = false " +
+                "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
+                "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
+                "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
+                "AND m.status = com.athleticaos.backend.enums.MatchStatus.COMPLETED " +
+                "ORDER BY m.matchDate DESC NULLS LAST, m.kickOffTime DESC NULLS LAST, m.id DESC",
+        countQuery = "SELECT COUNT(m) FROM Match m JOIN m.tournament t " +
+                     "WHERE m.deleted = false " +
+                     "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
+                     "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                     "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
+                     "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
+                     "AND m.status = com.athleticaos.backend.enums.MatchStatus.COMPLETED"
+    )
+    org.springframework.data.domain.Page<Match> findTeamMatchesResultsPublic(
+            @org.springframework.data.repository.query.Param("teamId") UUID teamId,
+            @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId,
+            org.springframework.data.domain.Pageable pageable);
+
+    @org.springframework.data.jpa.repository.Query(
+        "SELECT new com.athleticaos.backend.dtos.public_api.TeamMatchCounts(" +
+        "  COALESCE(SUM(CASE WHEN (" +
+        "    (m.status IN (com.athleticaos.backend.enums.MatchStatus.LIVE, com.athleticaos.backend.enums.MatchStatus.ONGOING) AND m.matchDate >= :liveFrom) " +
+        "    OR (m.status = com.athleticaos.backend.enums.MatchStatus.SCHEDULED AND (m.matchDate > :today OR (m.matchDate = :today AND (m.kickOffTime IS NULL OR m.kickOffTime >= :nowTime))))" +
+        "  ) THEN 1L ELSE 0L END), 0L), " +
+        "  COALESCE(SUM(CASE WHEN m.status = com.athleticaos.backend.enums.MatchStatus.COMPLETED THEN 1L ELSE 0L END), 0L)" +
+        ") FROM Match m JOIN m.tournament t " +
+        "WHERE m.deleted = false " +
+        "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
+        "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+        "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
+        "AND (:tournamentId IS NULL OR t.id = :tournamentId)"
+    )
+    com.athleticaos.backend.dtos.public_api.TeamMatchCounts countTeamMatchesPublic(
+            @org.springframework.data.repository.query.Param("teamId") UUID teamId,
+            @org.springframework.data.repository.query.Param("liveFrom") java.time.LocalDate liveFrom,
+            @org.springframework.data.repository.query.Param("today") java.time.LocalDate today,
+            @org.springframework.data.repository.query.Param("nowTime") java.time.LocalTime nowTime,
+            @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId);
+
+    @org.springframework.data.jpa.repository.Query(
+        value = "SELECT m FROM Match m " +
+                "JOIN FETCH m.tournament t " +
+                "LEFT JOIN FETCH m.homeTeam ht " +
+                "LEFT JOIN FETCH ht.organisation hto " +
+                "LEFT JOIN FETCH m.awayTeam at " +
+                "LEFT JOIN FETCH at.organisation ato " +
+                "LEFT JOIN FETCH m.stage s " +
+                "LEFT JOIN FETCH s.category sc " +
+                "LEFT JOIN FETCH m.category c " +
+                "LEFT JOIN FETCH m.tournamentVenue tv " +
+                "LEFT JOIN FETCH m.winnerTeam wt " +
+                "WHERE m.deleted = false " +
+                "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
+                "AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND (t.isPublished = true OR :includeAllDrafts = true OR (:hasDraftTournamentIds = true AND t.id IN :draftTournamentIds)) " +
+                "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
+                "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
+                "AND (" +
+                "  (m.status IN (com.athleticaos.backend.enums.MatchStatus.LIVE, com.athleticaos.backend.enums.MatchStatus.ONGOING) AND m.matchDate >= :liveFrom) " +
+                "  OR (m.status = com.athleticaos.backend.enums.MatchStatus.SCHEDULED AND (m.matchDate > :today OR (m.matchDate = :today AND (m.kickOffTime IS NULL OR m.kickOffTime >= :nowTime))))" +
+                ") " +
+                "ORDER BY CASE WHEN m.status IN (com.athleticaos.backend.enums.MatchStatus.LIVE, com.athleticaos.backend.enums.MatchStatus.ONGOING) THEN 0 ELSE 1 END ASC, " +
+                "m.matchDate ASC, m.kickOffTime ASC NULLS LAST, m.id ASC",
+        countQuery = "SELECT COUNT(m) FROM Match m JOIN m.tournament t " +
+                     "WHERE m.deleted = false " +
+                     "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
+                     "AND (t.deleted IS NULL OR t.deleted = false) " +
+                     "AND (t.isPublished = true OR :includeAllDrafts = true OR (:hasDraftTournamentIds = true AND t.id IN :draftTournamentIds)) " +
+                     "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
+                     "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
+                     "AND (" +
+                     "  (m.status IN (com.athleticaos.backend.enums.MatchStatus.LIVE, com.athleticaos.backend.enums.MatchStatus.ONGOING) AND m.matchDate >= :liveFrom) " +
+                     "  OR (m.status = com.athleticaos.backend.enums.MatchStatus.SCHEDULED AND (m.matchDate > :today OR (m.matchDate = :today AND (m.kickOffTime IS NULL OR m.kickOffTime >= :nowTime))))" +
+                     ")"
+    )
+    org.springframework.data.domain.Page<Match> findTeamMatchesUpcomingAdmin(
+            @org.springframework.data.repository.query.Param("teamId") UUID teamId,
+            @org.springframework.data.repository.query.Param("liveFrom") java.time.LocalDate liveFrom,
+            @org.springframework.data.repository.query.Param("today") java.time.LocalDate today,
+            @org.springframework.data.repository.query.Param("nowTime") java.time.LocalTime nowTime,
+            @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId,
+            @org.springframework.data.repository.query.Param("includeAllDrafts") boolean includeAllDrafts,
+            @org.springframework.data.repository.query.Param("hasDraftTournamentIds") boolean hasDraftTournamentIds,
+            @org.springframework.data.repository.query.Param("draftTournamentIds") java.util.Collection<UUID> draftTournamentIds,
+            org.springframework.data.domain.Pageable pageable);
+
+    @org.springframework.data.jpa.repository.Query(
+        value = "SELECT m FROM Match m " +
+                "JOIN FETCH m.tournament t " +
+                "LEFT JOIN FETCH m.homeTeam ht " +
+                "LEFT JOIN FETCH ht.organisation hto " +
+                "LEFT JOIN FETCH m.awayTeam at " +
+                "LEFT JOIN FETCH at.organisation ato " +
+                "LEFT JOIN FETCH m.stage s " +
+                "LEFT JOIN FETCH s.category sc " +
+                "LEFT JOIN FETCH m.category c " +
+                "LEFT JOIN FETCH m.tournamentVenue tv " +
+                "LEFT JOIN FETCH m.winnerTeam wt " +
+                "WHERE m.deleted = false " +
+                "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
+                "AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND (t.isPublished = true OR :includeAllDrafts = true OR (:hasDraftTournamentIds = true AND t.id IN :draftTournamentIds)) " +
+                "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
+                "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
+                "AND m.status = com.athleticaos.backend.enums.MatchStatus.COMPLETED " +
+                "ORDER BY m.matchDate DESC NULLS LAST, m.kickOffTime DESC NULLS LAST, m.id DESC",
+        countQuery = "SELECT COUNT(m) FROM Match m JOIN m.tournament t " +
+                     "WHERE m.deleted = false " +
+                     "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
+                     "AND (t.deleted IS NULL OR t.deleted = false) " +
+                     "AND (t.isPublished = true OR :includeAllDrafts = true OR (:hasDraftTournamentIds = true AND t.id IN :draftTournamentIds)) " +
+                     "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
+                     "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
+                     "AND m.status = com.athleticaos.backend.enums.MatchStatus.COMPLETED"
+    )
+    org.springframework.data.domain.Page<Match> findTeamMatchesResultsAdmin(
+            @org.springframework.data.repository.query.Param("teamId") UUID teamId,
+            @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId,
+            @org.springframework.data.repository.query.Param("includeAllDrafts") boolean includeAllDrafts,
+            @org.springframework.data.repository.query.Param("hasDraftTournamentIds") boolean hasDraftTournamentIds,
+            @org.springframework.data.repository.query.Param("draftTournamentIds") java.util.Collection<UUID> draftTournamentIds,
+            org.springframework.data.domain.Pageable pageable);
+
+    @org.springframework.data.jpa.repository.Query(
+        "SELECT new com.athleticaos.backend.dtos.public_api.TeamMatchCounts(" +
+        "  COALESCE(SUM(CASE WHEN (" +
+        "    (m.status IN (com.athleticaos.backend.enums.MatchStatus.LIVE, com.athleticaos.backend.enums.MatchStatus.ONGOING) AND m.matchDate >= :liveFrom) " +
+        "    OR (m.status = com.athleticaos.backend.enums.MatchStatus.SCHEDULED AND (m.matchDate > :today OR (m.matchDate = :today AND (m.kickOffTime IS NULL OR m.kickOffTime >= :nowTime))))" +
+        "  ) THEN 1L ELSE 0L END), 0L), " +
+        "  COALESCE(SUM(CASE WHEN m.status = com.athleticaos.backend.enums.MatchStatus.COMPLETED THEN 1L ELSE 0L END), 0L)" +
+        ") FROM Match m JOIN m.tournament t " +
+        "WHERE m.deleted = false " +
+        "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
+        "AND (t.deleted IS NULL OR t.deleted = false) " +
+        "AND (t.isPublished = true OR :includeAllDrafts = true OR (:hasDraftTournamentIds = true AND t.id IN :draftTournamentIds)) " +
+        "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
+        "AND (:tournamentId IS NULL OR t.id = :tournamentId)"
+    )
+    com.athleticaos.backend.dtos.public_api.TeamMatchCounts countTeamMatchesAdmin(
+            @org.springframework.data.repository.query.Param("teamId") UUID teamId,
+            @org.springframework.data.repository.query.Param("liveFrom") java.time.LocalDate liveFrom,
+            @org.springframework.data.repository.query.Param("today") java.time.LocalDate today,
+            @org.springframework.data.repository.query.Param("nowTime") java.time.LocalTime nowTime,
+            @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId,
+            @org.springframework.data.repository.query.Param("includeAllDrafts") boolean includeAllDrafts,
+            @org.springframework.data.repository.query.Param("hasDraftTournamentIds") boolean hasDraftTournamentIds,
+            @org.springframework.data.repository.query.Param("draftTournamentIds") java.util.Collection<UUID> draftTournamentIds);
 }

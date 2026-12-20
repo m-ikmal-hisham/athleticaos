@@ -116,6 +116,10 @@ public class PublicMatchMapper {
     }
 
     public PublicMatchFeedItemResponse toFeedItem(Match m, String fixtureRef) {
+        return toFeedItem(m, fixtureRef, null);
+    }
+
+    public PublicMatchFeedItemResponse toFeedItem(Match m, String fixtureRef, Boolean tournamentPublished) {
         String homeTeamName = null;
         String homeTeamSlug = null;
         String homeTeamShortName = null;
@@ -228,6 +232,7 @@ public class PublicMatchMapper {
                 .tournamentSlug(tournamentSlug)
                 .tournamentLogoUrl(tournamentLogoUrl)
                 .tournamentStatus(tournamentStatus)
+                .tournamentPublished(tournamentPublished)
                 .categoryName(categoryName)
                 .homeTeamSlug(homeTeamSlug)
                 .awayTeamSlug(awayTeamSlug)
