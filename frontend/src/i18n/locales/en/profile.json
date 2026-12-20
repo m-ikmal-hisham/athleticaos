@@ -69,7 +69,28 @@
   },
   "tabs": {
     "squad": "Squad",
+    "matches": "Matches",
     "tournaments": "Tournaments",
     "club": "Club"
+  },
+  "matches": {
+    "title": "Fixtures and results",
+    "upcoming": "Upcoming",
+    "results": "Results",
+    "viewAria": "Match list view",
+    "allTournaments": "All tournaments",
+    "filterByTournament": "Filter by tournament",
+    "noUpcoming": "No upcoming matches",
+    "noResults": "No results yet",
+    "loadError": "Could not load matches.",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{total}}",
+    "outcomeWinShort": "W",
+    "outcomeWin": "Win",
+    "outcomeLossShort": "L",
+    "outcomeLoss": "Loss",
+    "outcomeDrawShort": "D",
+    "outcomeDraw": "Draw"
   }
 }

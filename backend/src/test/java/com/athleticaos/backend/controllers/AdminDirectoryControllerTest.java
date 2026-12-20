@@ -11,6 +11,7 @@ import com.athleticaos.backend.repositories.TeamRepository;
 import com.athleticaos.backend.security.JwtAuthenticationFilter;
 import com.athleticaos.backend.security.SecurityConfig;
 import com.athleticaos.backend.services.PlayerService;
+import com.athleticaos.backend.services.TeamMatchesService;
 import com.athleticaos.backend.services.TeamService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -47,6 +48,9 @@ public class AdminDirectoryControllerTest {
 
     @MockBean
     private TeamService teamService;
+
+    @MockBean
+    private TeamMatchesService teamMatchesService;
 
     @MockBean
     private PlayerRepository playerRepository;

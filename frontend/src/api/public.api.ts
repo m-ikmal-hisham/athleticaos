@@ -106,12 +106,39 @@ export type PublicMatchFeedItem = PublicMatchSummary & {
     tournamentSlug?: string;
     tournamentLogoUrl?: string;
     tournamentStatus: string;
+    /** Present only on the admin team matches endpoint. */
+    tournamentPublished?: boolean;
     categoryName?: string | null;
     homeTeamSlug?: string | null;
     awayTeamSlug?: string | null;
     livestreamUrl?: string | null;
     updatedAt?: string | null;
 };
+
+export type TeamMatchView = 'upcoming' | 'results';
+
+export interface TeamMatchCounts {
+    upcoming: number;
+    results: number;
+}
+
+export interface TeamMatchesPageResponse {
+    items: PublicMatchFeedItem[];
+    view: TeamMatchView;
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+    hasNext: boolean;
+    counts: TeamMatchCounts;
+}
+
+export interface GetTeamMatchesParams {
+    view?: TeamMatchView;
+    tournamentId?: string;
+    page?: number;
+    size?: number;
+}
 
 export interface PublicMatchFeedCounts {
     live: number;
@@ -558,6 +585,10 @@ export const publicProfileApi = {
         const response = await publicApi.get(`/teams/${idOrSlug}/stats`, {
             params: { tournamentId }
         });
+        return response.data;
+    },
+    getTeamMatches: async (idOrSlug: string, params?: GetTeamMatchesParams): Promise<TeamMatchesPageResponse> => {
+        const response = await publicApi.get<TeamMatchesPageResponse>(`/teams/${idOrSlug}/matches`, { params });
         return response.data;
     }
 };

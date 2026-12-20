@@ -15,6 +15,7 @@ import { formatTournamentLevel, formatTeamType } from '@/utils/formatters';
 import { formatCountryDisplay } from '@/constants/country-codes';
 import { RosterList } from '../../components/RosterList';
 import { CompetitionFilterBar } from '../../components/common/CompetitionFilterBar';
+import { TeamMatchList } from '@/components/team/TeamMatchList';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import {
     Users,
@@ -24,6 +25,7 @@ import {
     X,
     BuildingOffice,
     CaretDown,
+    CalendarBlank,
 } from '@phosphor-icons/react';
 import { enumLabel } from '@/utils/enumLabel';
 
@@ -73,9 +75,22 @@ export function PublicTeamProfile() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    const [searchParams, setSearchParams] = useSearchParams();
+    const initialTournamentId = searchParams.get('tournamentId') || '';
+    const [selectedTournamentId, setSelectedTournamentId] = useState<string>(initialTournamentId);
+
     const [playerSearch, setPlayerSearch] = useState('');
     const [rosterView, setRosterView] = useState<'position' | 'stats'>('position');
-    const [mobileTab, setMobileTab] = useState<'squad' | 'tournaments' | 'club'>('squad');
+    const [mobileTab, setMobileTab] = useState<'squad' | 'matches' | 'tournaments' | 'club'>(() => {
+        const tabParam = searchParams.get('tab');
+        if (tabParam === 'squad' || tabParam === 'matches' || tabParam === 'tournaments' || tabParam === 'club') {
+            return tabParam;
+        }
+        if (searchParams.has('matches') || searchParams.has('mpage')) {
+            return 'matches';
+        }
+        return 'squad';
+    });
     const [openPositionGroups, setOpenPositionGroups] = useState<Record<string, boolean>>({});
 
     const togglePositionGroup = (key: string, defaultOpen: boolean) => {
@@ -84,10 +99,6 @@ export function PublicTeamProfile() {
             [key]: !(prev[key] ?? defaultOpen),
         }));
     };
-
-    const [searchParams, setSearchParams] = useSearchParams();
-    const initialTournamentId = searchParams.get('tournamentId') || '';
-    const [selectedTournamentId, setSelectedTournamentId] = useState<string>(initialTournamentId);
 
     useEffect(() => {
         const fetchTeam = async () => {
@@ -112,11 +123,13 @@ export function PublicTeamProfile() {
     const handleTournamentSelect = (tournamentId: string | null) => {
         const val = tournamentId || '';
         setSelectedTournamentId(val);
+        const next = new URLSearchParams(searchParams);
         if (val) {
-            setSearchParams({ tournamentId: val }, { preventScrollReset: true });
+            next.set('tournamentId', val);
         } else {
-            setSearchParams({}, { preventScrollReset: true });
+            next.delete('tournamentId');
         }
+        setSearchParams(next, { replace: true, preventScrollReset: true });
     };
 
     // Filter players by search query
@@ -332,10 +345,11 @@ export function PublicTeamProfile() {
 
             {/* Mobile Tab Selector (< lg) */}
             <div className="mb-6 lg:hidden">
-                <div className="grid grid-cols-3 gap-1 bg-slate-200/70 dark:bg-slate-800 p-1 rounded-2xl">
+                <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-slate-200/70 dark:bg-slate-800 p-1 rounded-2xl">
                     <button
+                        type="button"
                         onClick={() => setMobileTab('squad')}
-                        className={`min-h-[44px] flex items-center justify-center py-2 text-xs font-bold rounded-xl transition-all ${
+                        className={`min-h-[44px] flex-1 shrink-0 whitespace-nowrap flex items-center justify-center px-3 py-2 text-xs font-bold rounded-xl transition-all ${
                             mobileTab === 'squad'
                                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -344,8 +358,20 @@ export function PublicTeamProfile() {
                         {t('tabs.squad', 'Squad')} ({team.players?.length || 0})
                     </button>
                     <button
+                        type="button"
+                        onClick={() => setMobileTab('matches')}
+                        className={`min-h-[44px] flex-1 shrink-0 whitespace-nowrap flex items-center justify-center px-3 py-2 text-xs font-bold rounded-xl transition-all ${
+                            mobileTab === 'matches'
+                                ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                        }`}
+                    >
+                        {t('tabs.matches', 'Matches')}
+                    </button>
+                    <button
+                        type="button"
                         onClick={() => setMobileTab('tournaments')}
-                        className={`min-h-[44px] flex items-center justify-center py-2 text-xs font-bold rounded-xl transition-all ${
+                        className={`min-h-[44px] flex-1 shrink-0 whitespace-nowrap flex items-center justify-center px-3 py-2 text-xs font-bold rounded-xl transition-all ${
                             mobileTab === 'tournaments'
                                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -354,8 +380,9 @@ export function PublicTeamProfile() {
                         {t('tabs.tournaments', 'Tournaments')} ({team.tournaments?.length || 0})
                     </button>
                     <button
+                        type="button"
                         onClick={() => setMobileTab('club')}
-                        className={`min-h-[44px] flex items-center justify-center py-2 text-xs font-bold rounded-xl transition-all ${
+                        className={`min-h-[44px] flex-1 shrink-0 whitespace-nowrap flex items-center justify-center px-3 py-2 text-xs font-bold rounded-xl transition-all ${
                             mobileTab === 'club'
                                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -369,8 +396,9 @@ export function PublicTeamProfile() {
             {/* Main Content Grid */}
             <div>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Left 2 Columns: Squad View */}
-                    <div className={`lg:col-span-2 space-y-6 ${mobileTab !== 'squad' ? 'hidden lg:block' : ''}`}>
+                    {/* Left 2 Columns: Active Squad + Fixtures and Results */}
+                    <div className="lg:col-span-2 space-y-6">
+                        <div className={mobileTab !== 'squad' ? 'hidden lg:block' : ''}>
                         <GlassCard surface="glass" className="p-6 sm:p-8 rounded-3xl">
                             {/* Roster Header */}
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
@@ -552,6 +580,25 @@ export function PublicTeamProfile() {
                                 </div>
                             )}
                         </GlassCard>
+                        </div>
+
+                        {/* Fixtures and results */}
+                        <div className={mobileTab !== 'matches' ? 'hidden lg:block' : ''}>
+                            <GlassCard surface="glass" className="p-6 sm:p-8 rounded-3xl">
+                                <div className="flex items-center gap-2 mb-6">
+                                    <CalendarBlank className="w-5 h-5 text-navy dark:text-navy-tint" aria-hidden="true" />
+                                    <h2 className="text-h2 text-slate-900 dark:text-white">
+                                        {t('matches.title', 'Fixtures and results')}
+                                    </h2>
+                                </div>
+                                <TeamMatchList
+                                    mode="public"
+                                    teamId={team.id}
+                                    teamIdOrSlug={team.slug || team.id}
+                                    tournaments={team.tournaments}
+                                />
+                            </GlassCard>
+                        </div>
                     </div>
 
                     {/* Right 1 Column: Side Column (Ladder + Tournaments) */}

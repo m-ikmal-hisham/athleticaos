@@ -69,7 +69,28 @@
   },
   "tabs": {
     "squad": "Skuad",
+    "matches": "Perlawanan",
     "tournaments": "Kejohanan",
     "club": "Kelab"
+  },
+  "matches": {
+    "title": "Jadual dan keputusan",
+    "upcoming": "Akan datang",
+    "results": "Keputusan",
+    "viewAria": "Paparan senarai perlawanan",
+    "allTournaments": "Semua kejohanan",
+    "filterByTournament": "Tapis mengikut kejohanan",
+    "noUpcoming": "Tiada perlawanan akan datang",
+    "noResults": "Tiada keputusan lagi",
+    "loadError": "Tidak dapat memuatkan perlawanan.",
+    "previous": "Sebelumnya",
+    "next": "Seterusnya",
+    "pageOf": "Halaman {{page}} daripada {{total}}",
+    "outcomeWinShort": "M",
+    "outcomeWin": "Menang",
+    "outcomeLossShort": "K",
+    "outcomeLoss": "Kalah",
+    "outcomeDrawShort": "S",
+    "outcomeDraw": "Seri"
   }
 }

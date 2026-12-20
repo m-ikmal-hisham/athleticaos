@@ -14,9 +14,26 @@ export interface MatchCardProps {
     compact?: boolean;
     footer?: React.ReactNode;
     className?: string;
+    /** Override the link target (defaults to `/matches/${match.id}`). */
+    to?: string;
+    /** Card surface style for full variant (defaults to `'glass'`). */
+    surface?: 'glass' | 'solid';
+    /** Highlights the matching team side (home or away) when viewing a specific team's matches. */
+    highlightTeamId?: string;
+    /** Optional extra badges rendered at the start of the meta line (e.g. W/L/D chip, Not published tag). */
+    metaExtra?: React.ReactNode;
 }
 
-export function MatchCard({ match, compact = false, footer, className = '' }: MatchCardProps) {
+export function MatchCard({
+    match,
+    compact = false,
+    footer,
+    className = '',
+    to,
+    surface = 'glass',
+    highlightTeamId,
+    metaExtra,
+}: MatchCardProps) {
     const { t, i18n } = useTranslation(['calendar', 'common', 'match']);
 
     const hasScores = match.homeScore !== undefined && match.awayScore !== undefined && match.homeScore !== null && match.awayScore !== null;
@@ -34,8 +51,11 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
     );
     const isTie = hasScores && homeScore === awayScore && !match.winnerTeamId;
 
-    const homeOpacity = isTie || isHomeWinner || !hasScores ? 'opacity-100' : 'opacity-70';
-    const awayOpacity = isTie || isAwayWinner || !hasScores ? 'opacity-100' : 'opacity-70';
+    const isHomeHighlighted = Boolean(highlightTeamId && match.homeTeamId === highlightTeamId);
+    const isAwayHighlighted = Boolean(highlightTeamId && match.awayTeamId === highlightTeamId);
+    const homeOpacity = isHomeHighlighted || isTie || isHomeWinner || !hasScores ? 'opacity-100' : 'opacity-70';
+    const awayOpacity = isAwayHighlighted || isTie || isAwayWinner || !hasScores ? 'opacity-100' : 'opacity-70';
+    const matchLink = to ?? `/matches/${match.id}`;
 
     const renderShortTieBreak = () => {
         if (!match.decidedBy) return null;
@@ -74,7 +94,13 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
             <div className="flex items-center justify-between gap-2.5 sm:gap-4 min-w-0">
                 {/* Home Team */}
                 <div className="flex-1 flex items-center gap-2 min-w-0">
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface-sunken border border-line-subtle shrink-0 flex items-center justify-center overflow-hidden">
+                    <div
+                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface-sunken shrink-0 flex items-center justify-center overflow-hidden ${
+                            isHomeHighlighted
+                                ? 'border-2 border-navy dark:border-navy-tint'
+                                : 'border border-line-subtle'
+                        }`}
+                    >
                         <LogoImage
                             src={match.homeTeamLogoUrl}
                             name={homeDisplayName}
@@ -84,7 +110,11 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
                     </div>
                     <div className="min-w-0 flex-1">
                         <span
-                            className={`block text-xs sm:text-sm font-bold text-content-primary break-words leading-tight ${homeOpacity}`}
+                            className={`block text-xs sm:text-sm break-words leading-tight ${
+                                isHomeHighlighted
+                                    ? 'font-extrabold text-navy dark:text-navy-tint'
+                                    : 'font-bold text-content-primary'
+                            } ${homeOpacity}`}
                             title={match.homeTeamName}
                         >
                             {homeDisplayName}
@@ -125,13 +155,23 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
                 <div className="flex-1 flex items-center justify-end gap-2 min-w-0 text-right">
                     <div className="min-w-0 flex-1">
                         <span
-                            className={`block text-xs sm:text-sm font-bold text-content-primary break-words leading-tight ${awayOpacity}`}
+                            className={`block text-xs sm:text-sm break-words leading-tight ${
+                                isAwayHighlighted
+                                    ? 'font-extrabold text-navy dark:text-navy-tint'
+                                    : 'font-bold text-content-primary'
+                            } ${awayOpacity}`}
                             title={match.awayTeamName}
                         >
                             {awayDisplayName}
                         </span>
                     </div>
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface-sunken border border-line-subtle shrink-0 flex items-center justify-center overflow-hidden">
+                    <div
+                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface-sunken shrink-0 flex items-center justify-center overflow-hidden ${
+                            isAwayHighlighted
+                                ? 'border-2 border-navy dark:border-navy-tint'
+                                : 'border border-line-subtle'
+                        }`}
+                    >
                         <LogoImage
                             src={match.awayTeamLogoUrl}
                             name={awayDisplayName}
@@ -153,6 +193,7 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
             {!compact && (
                 <div className="flex items-center justify-between gap-2 text-xs text-content-secondary pt-2 border-t border-line-subtle/50">
                     <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                        {metaExtra}
                         {showStatusBadge && <MatchStatusBadge match={match} />}
                         {match.venue && (
                             <span className="flex items-center gap-1 truncate text-content-tertiary">
@@ -184,7 +225,7 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
     if (compact) {
         return (
             <Link
-                to={`/matches/${match.id}`}
+                to={matchLink}
                 className={`block p-3 rounded-[10px] bg-surface-card border border-line-subtle hover:bg-black/4 dark:hover:bg-white/6 transition-colors group text-content-primary no-underline outline-none focus-visible:ring-2 focus-visible:ring-brand min-h-[44px] ${className}`}
             >
                 {cardContent}
@@ -192,13 +233,13 @@ export function MatchCard({ match, compact = false, footer, className = '' }: Ma
         );
     }
 
-    // Full variant: public glass surface
+    // Full variant: public glass surface (or solid surface inside admin cards)
     return (
         <Link
-            to={`/matches/${match.id}`}
+            to={matchLink}
             className="block group text-content-primary no-underline outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-[14px]"
         >
-            <GlassCard surface="glass" hover className={`p-4 rounded-[14px] min-h-[44px] ${className}`}>
+            <GlassCard surface={surface} hover className={`p-4 rounded-[14px] min-h-[44px] ${className}`}>
                 {cardContent}
             </GlassCard>
         </Link>

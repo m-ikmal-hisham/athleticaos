@@ -52,7 +52,11 @@ export const fetchTeamBySlug = (slug: string) => api.get(`/teams/slug/${slug}`);
 
 export const fetchTeamStats = (teamId: string, tournamentId?: string) => api.get(`/stats/teams/${teamId}`, { params: { tournamentId } });
 
-export const fetchTeamMatches = (teamId: string) => api.get(`/matches`, { params: { teamId } });
+export const fetchAdminTeamMatches = (
+    teamId: string,
+    params?: import("./public.api").GetTeamMatchesParams,
+): Promise<import("./public.api").TeamMatchesPageResponse> =>
+    api.get<import("./public.api").TeamMatchesPageResponse>(`/teams/${teamId}/matches`, { params }).then(res => res.data);
 
 export const fetchTeamPlayers = (teamId: string, tournamentId?: string) => api.get(`/teams/${teamId}/players`, { params: { tournamentId } });
 
