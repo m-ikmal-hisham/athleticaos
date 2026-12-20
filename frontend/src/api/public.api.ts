@@ -140,6 +140,77 @@ export interface GetTeamMatchesParams {
     size?: number;
 }
 
+export interface PlayerMatchTeamRef {
+    id?: string | null;
+    name: string;
+    shortName?: string | null;
+    logoUrl?: string | null;
+}
+
+export interface PlayerMatchTournamentRef {
+    id: string;
+    name: string;
+    slug?: string | null;
+}
+
+export interface PlayerMatchHistoryItem {
+    matchId: string;
+    matchDate?: string | null;
+    kickOffTime?: string | null;
+    status?: string | null;
+    resultType?: 'NORMAL' | 'WALKOVER' | 'BYE' | string | null;
+    decidedBy?: string | null;
+    team?: PlayerMatchTeamRef | null;
+    opponent?: PlayerMatchTeamRef | null;
+    scoreFor?: number | null;
+    scoreAgainst?: number | null;
+    outcome?: 'W' | 'L' | 'D' | null;
+    tries: number;
+    points: number;
+    yellowCards: number;
+    redCards: number;
+    minutes: number;
+    role?: string | null;
+    didNotPlay?: boolean;
+    tournament?: PlayerMatchTournamentRef | null;
+    stageLabel?: string | null;
+    fixtureRef?: string | null;
+    /** Present only on the admin player matches endpoint. */
+    tournamentPublished?: boolean;
+}
+
+export interface PlayerTournamentSummary {
+    tournamentId: string;
+    name: string;
+    slug?: string | null;
+    firstMatchDate?: string | null;
+    lastMatchDate?: string | null;
+    appearances: number;
+    tries: number;
+    points: number;
+    minutes: number;
+    yellowCards: number;
+    redCards: number;
+    /** Present only on the admin player matches endpoint. */
+    tournamentPublished?: boolean;
+}
+
+export interface PlayerMatchesPageResponse {
+    items: PlayerMatchHistoryItem[];
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+    hasNext: boolean;
+    summary: PlayerTournamentSummary[];
+}
+
+export interface GetPlayerMatchesParams {
+    tournamentId?: string;
+    page?: number;
+    size?: number;
+}
+
 export interface PublicMatchFeedCounts {
     live: number;
     today: number;
@@ -589,6 +660,10 @@ export const publicProfileApi = {
     },
     getTeamMatches: async (idOrSlug: string, params?: GetTeamMatchesParams): Promise<TeamMatchesPageResponse> => {
         const response = await publicApi.get<TeamMatchesPageResponse>(`/teams/${idOrSlug}/matches`, { params });
+        return response.data;
+    },
+    getPlayerMatches: async (idOrSlug: string, params?: GetPlayerMatchesParams): Promise<PlayerMatchesPageResponse> => {
+        const response = await publicApi.get<PlayerMatchesPageResponse>(`/players/${idOrSlug}/matches`, { params });
         return response.data;
     }
 };

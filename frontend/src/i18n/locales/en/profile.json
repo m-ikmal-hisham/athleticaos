@@ -92,5 +92,29 @@
     "outcomeLoss": "Loss",
     "outcomeDrawShort": "D",
     "outcomeDraw": "Draw"
+  },
+  "playerHistory": {
+    "title": "Match history",
+    "summaryTitle": "By tournament",
+    "allTournaments": "All tournaments",
+    "tournament": "Tournament",
+    "appsShort": "Apps",
+    "triesShort": "Tries",
+    "ptsShort": "Pts",
+    "minsShort": "Mins",
+    "triesCount": "{{count}} tries",
+    "triesCount_one": "{{count}} try",
+    "ptsCount": "{{count}} pts",
+    "minsValue": "{{count}}'",
+    "subShort": "Sub",
+    "dnp": "DNP",
+    "vs": "vs",
+    "forTeam": "For {{team}}",
+    "noMatches": "No matches recorded yet.",
+    "noMatchesInTournament": "No matches recorded for this tournament.",
+    "loadError": "Could not load match history.",
+    "yellowCard": "Yellow card",
+    "redCard": "Red card",
+    "tbd": "TBD"
   }
 }

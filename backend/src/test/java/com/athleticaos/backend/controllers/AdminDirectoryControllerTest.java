@@ -10,6 +10,7 @@ import com.athleticaos.backend.repositories.PlayerRepository;
 import com.athleticaos.backend.repositories.TeamRepository;
 import com.athleticaos.backend.security.JwtAuthenticationFilter;
 import com.athleticaos.backend.security.SecurityConfig;
+import com.athleticaos.backend.services.PlayerMatchesService;
 import com.athleticaos.backend.services.PlayerService;
 import com.athleticaos.backend.services.TeamMatchesService;
 import com.athleticaos.backend.services.TeamService;
@@ -45,6 +46,9 @@ public class AdminDirectoryControllerTest {
 
     @MockBean
     private PlayerService playerService;
+
+    @MockBean
+    private PlayerMatchesService playerMatchesService;
 
     @MockBean
     private TeamService teamService;
