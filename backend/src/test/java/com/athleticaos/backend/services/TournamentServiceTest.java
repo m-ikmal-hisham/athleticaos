@@ -67,6 +67,8 @@ class TournamentServiceTest {
     @Mock
     private TournamentPlayerRepository tournamentPlayerRepository;
     @Mock
+    private com.athleticaos.backend.repositories.TournamentVenueRepository venueRepository;
+    @Mock
     private com.athleticaos.backend.services.AccessScopeService accessScopeService;
 
     @InjectMocks
@@ -695,5 +697,140 @@ class TournamentServiceTest {
         assertEquals(1, teams.size());
         assertEquals(com.athleticaos.backend.enums.TeamType.NATIONAL, teams.get(0).getTeamType());
         assertEquals("MY", teams.get(0).getCountryCode());
+    }
+
+    @Test
+    void exportMatchesAndResults_includeFixtureRefColumnAndUseFeederRefs() {
+        UUID tournamentId = UUID.randomUUID();
+        LocalDate day1 = LocalDate.of(2026, 9, 10);
+        Tournament tournament = Tournament.builder()
+                .id(tournamentId)
+                .name("KL 7s")
+                .startDate(day1)
+                .endDate(day1.plusDays(1))
+                .build();
+
+        com.athleticaos.backend.entities.TournamentVenue venueA = com.athleticaos.backend.entities.TournamentVenue.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .name("Pitch A")
+                .shortName("A")
+                .displayOrder(0)
+                .deleted(false)
+                .build();
+        com.athleticaos.backend.entities.TournamentVenue venueB = com.athleticaos.backend.entities.TournamentVenue.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .name("Eva Field")
+                .shortName("EVA")
+                .displayOrder(1)
+                .deleted(false)
+                .build();
+
+        TournamentStage stage = TournamentStage.builder()
+                .id(UUID.randomUUID())
+                .name("Knockout")
+                .stageType(TournamentStageType.SEMI_FINAL)
+                .build();
+
+        Team tigers = Team.builder().id(UUID.randomUUID()).name("Tigers").build();
+        Team lions = Team.builder().id(UUID.randomUUID()).name("Lions").build();
+
+        UUID finalId = UUID.randomUUID();
+        com.athleticaos.backend.entities.Match sf1 = com.athleticaos.backend.entities.Match.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .stage(stage)
+                .homeTeam(tigers)
+                .awayTeam(lions)
+                .matchNumber(1)
+                .matchCode("SF-1")
+                .matchDate(day1)
+                .kickOffTime(java.time.LocalTime.of(9, 0))
+                .tournamentVenue(venueB)
+                .venue("Eva Field")
+                .status(com.athleticaos.backend.enums.MatchStatus.COMPLETED)
+                .homeScore(14)
+                .awayScore(7)
+                .nextMatchIdForWinner(finalId)
+                .winnerSlot("HOME")
+                .build();
+
+        com.athleticaos.backend.entities.Match unscheduledFeeder = com.athleticaos.backend.entities.Match.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .stage(stage)
+                .homeTeam(lions)
+                .awayTeam(tigers)
+                .matchNumber(2)
+                .matchCode("SF-2")
+                .matchDate(null)
+                .kickOffTime(null)
+                .tournamentVenue(venueB)
+                .venue("Eva Field")
+                .status(com.athleticaos.backend.enums.MatchStatus.SCHEDULED)
+                .nextMatchIdForLoser(finalId)
+                .loserSlot("AWAY")
+                .build();
+
+        com.athleticaos.backend.entities.Match finalMatch = com.athleticaos.backend.entities.Match.builder()
+                .id(finalId)
+                .tournament(tournament)
+                .stage(stage)
+                .matchNumber(3)
+                .matchCode("FINAL")
+                .homeTeamPlaceholder("Winner SF-1")
+                .awayTeamPlaceholder("Lose SF-2")
+                .matchDate(day1)
+                .kickOffTime(java.time.LocalTime.of(14, 0))
+                .tournamentVenue(venueA)
+                .venue("Pitch A")
+                .status(com.athleticaos.backend.enums.MatchStatus.SCHEDULED)
+                .build();
+
+        when(tournamentRepository.findById(tournamentId)).thenReturn(Optional.of(tournament));
+        when(accessScopeService.isTournamentInScope(tournament)).thenReturn(true);
+        when(matchRepository.findByTournamentIdWithTeams(tournamentId))
+                .thenReturn(List.of(sf1, unscheduledFeeder, finalMatch));
+        when(venueRepository.findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId))
+                .thenReturn(List.of(venueA, venueB));
+
+        String matchesCsv = new String(tournamentService.exportMatches(tournamentId), java.nio.charset.StandardCharsets.UTF_8);
+        String[] matchLines = matchesCsv.split("\n");
+        assertEquals(4, matchLines.length);
+        assertEquals("MatchNumber,FixtureRef,TournamentName,Category,Stage,HomeTeam,AwayTeam,Date,Time,Venue,Status", matchLines[0]);
+
+        // Row 1: sf1 (09:00) -> D1-EVA-01
+        String[] sf1Row = matchLines[1].split(",", -1);
+        assertEquals(11, sf1Row.length);
+        assertEquals("1", sf1Row[0]);
+        assertEquals("D1-EVA-01", sf1Row[1]);
+
+        // Row 2: finalMatch (14:00) -> D1-A01, Home uses ref without venue brackets, Away falls back to number + cross-venue
+        String[] finalRow = matchLines[2].split(",", -1);
+        assertEquals(11, finalRow.length);
+        assertEquals("3", finalRow[0]);
+        assertEquals("D1-A01", finalRow[1]);
+        assertEquals("Winner D1-EVA-01", finalRow[5]);
+        assertEquals("Lose 2 (Eva Field)", finalRow[6]);
+
+        // Row 3: unscheduledFeeder (null date -> last) -> empty FixtureRef
+        String[] unscheduledRow = matchLines[3].split(",", -1);
+        assertEquals(11, unscheduledRow.length);
+        assertEquals("2", unscheduledRow[0]);
+        assertEquals("", unscheduledRow[1]);
+
+        String resultsCsv = new String(tournamentService.exportResults(tournamentId), java.nio.charset.StandardCharsets.UTF_8);
+        String[] resultLines = resultsCsv.split("\n");
+        assertEquals("MatchNumber,FixtureRef,TournamentName,Category,Stage,HomeTeam,AwayTeam,Date,Time,Venue,Status,HomeScore,AwayScore", resultLines[0]);
+        String[] sf1ResultRow = resultLines[1].split(",", -1);
+        assertEquals(13, sf1ResultRow.length);
+        assertEquals("D1-EVA-01", sf1ResultRow[1]);
+        assertEquals("14", sf1ResultRow[11]);
+        assertEquals("7", sf1ResultRow[12]);
+
+        // One venue query per export (2 exports = 2 calls)
+        verify(venueRepository, times(2))
+                .findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId);
     }
 }

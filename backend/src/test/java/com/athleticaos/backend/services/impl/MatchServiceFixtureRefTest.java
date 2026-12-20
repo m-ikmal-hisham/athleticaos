@@ -175,4 +175,100 @@ class MatchServiceFixtureRefTest {
         verify(matchRepository, never()).findFixtureRowsByTournamentIdIn(any());
         verify(matchRepository, never()).findById(any());
     }
+
+    @Test
+    @DisplayName("getMatchesByTournament and getMatchById format feeder placeholders with feeder fixtureRef without extra queries")
+    void feederPlaceholdersUseFixtureRefInListAndSingleMatchPaths() {
+        UUID tournamentId = UUID.randomUUID();
+        LocalDate start = LocalDate.of(2026, 7, 10);
+        Tournament tournament = Tournament.builder()
+                .id(tournamentId)
+                .name("KL 7s")
+                .slug("kl-7s")
+                .startDate(start)
+                .endDate(start.plusDays(1))
+                .build();
+
+        TournamentVenue venueA = TournamentVenue.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .name("Pitch A")
+                .shortName("A")
+                .displayOrder(0)
+                .deleted(false)
+                .build();
+        TournamentVenue venueB = TournamentVenue.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .name("Eva Field")
+                .shortName("EVA")
+                .displayOrder(1)
+                .deleted(false)
+                .build();
+
+        UUID targetId = UUID.randomUUID();
+        Match feeder1 = Match.builder()
+                .id(UUID.randomUUID()).tournament(tournament)
+                .matchDate(start).kickOffTime(LocalTime.of(9, 0))
+                .tournamentVenue(venueB).venue("Eva Field")
+                .matchNumber(1).matchCode("SF-1")
+                .nextMatchIdForWinner(targetId).winnerSlot("HOME")
+                .status(MatchStatus.SCHEDULED).deleted(false).build();
+        Match feeder2Unscheduled = Match.builder()
+                .id(UUID.randomUUID()).tournament(tournament)
+                .matchDate(null).kickOffTime(null)
+                .tournamentVenue(venueB).venue("Eva Field")
+                .matchNumber(2).matchCode("SF-2")
+                .nextMatchIdForLoser(targetId).loserSlot("AWAY")
+                .status(MatchStatus.SCHEDULED).deleted(false).build();
+        Match target = Match.builder()
+                .id(targetId).tournament(tournament)
+                .matchDate(start).kickOffTime(LocalTime.of(14, 0))
+                .tournamentVenue(venueA).venue("Pitch A")
+                .matchNumber(3).matchCode("FINAL")
+                .homeTeamPlaceholder("Winner SF-1")
+                .awayTeamPlaceholder("Lose SF-2")
+                .status(MatchStatus.SCHEDULED).deleted(false).build();
+
+        when(tournamentRepository.findById(tournamentId)).thenReturn(Optional.of(tournament));
+        when(matchRepository.findByTournamentId(tournamentId)).thenReturn(List.of(feeder1, feeder2Unscheduled, target));
+        when(venueRepository.findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId))
+                .thenReturn(List.of(venueA, venueB));
+
+        // 1. List path
+        List<MatchResponse> listResponses = matchService.getMatchesByTournament(tournamentId);
+        MatchResponse listTarget = listResponses.stream()
+                .filter(r -> targetId.equals(r.getId()))
+                .findFirst()
+                .orElseThrow();
+        assertThat(listTarget.getFixtureRef()).isEqualTo("D1-A01");
+        assertThat(listTarget.getHomeTeamPlaceholder()).isEqualTo("Winner D1-EVA-01");
+        assertThat(listTarget.getHomeTeamName()).isEqualTo("Winner D1-EVA-01");
+        // Unscheduled feeder has no ref -> falls back to match number + cross-venue name
+        assertThat(listTarget.getAwayTeamPlaceholder()).isEqualTo("Lose 2 (Eva Field)");
+
+        // 2. Single-match path reuses one tournament fixture-row query + one venue query
+        when(matchRepository.findById(targetId)).thenReturn(Optional.of(target));
+        when(matchRepository.findByNextMatchIdForWinnerAndWinnerSlot(targetId, "HOME")).thenReturn(List.of(feeder1));
+        when(matchRepository.findByNextMatchIdForWinnerAndWinnerSlot(targetId, "AWAY")).thenReturn(List.of());
+        when(matchRepository.findByNextMatchIdForLoserAndLoserSlot(targetId, "AWAY")).thenReturn(List.of(feeder2Unscheduled));
+        when(matchRepository.findFixtureRowsByTournamentId(tournamentId)).thenReturn(List.of(
+                new com.athleticaos.backend.services.fixture.FixtureMatchRow(
+                        feeder1.getId(), tournamentId, start, start, LocalTime.of(9, 0), venueB.getId(), "Eva Field", 1),
+                new com.athleticaos.backend.services.fixture.FixtureMatchRow(
+                        feeder2Unscheduled.getId(), tournamentId, start, null, null, venueB.getId(), "Eva Field", 2),
+                new com.athleticaos.backend.services.fixture.FixtureMatchRow(
+                        target.getId(), tournamentId, start, start, LocalTime.of(14, 0), venueA.getId(), "Pitch A", 3)
+        ));
+
+        MatchResponse singleTarget = matchService.getMatchById(targetId);
+        assertThat(singleTarget.getFixtureRef()).isEqualTo("D1-A01");
+        assertThat(singleTarget.getHomeTeamPlaceholder()).isEqualTo("Winner D1-EVA-01");
+        assertThat(singleTarget.getAwayTeamPlaceholder()).isEqualTo("Lose 2 (Eva Field)");
+
+        verify(matchRepository, times(1)).findFixtureRowsByTournamentId(tournamentId);
+        // Once for list path + once for single-match path = 2 total
+        verify(venueRepository, times(2))
+                .findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId);
+    }
 }

@@ -4,7 +4,7 @@ import type { TFunction } from 'i18next';
  * Formatting utilities for displaying enum values and other data types user-friendly.
  */
 
-import { TournamentLevel } from "@/types";
+import type { TournamentLevel } from "@/types";
 
 /**
  * Formats a competition type enum string into a user-friendly label.

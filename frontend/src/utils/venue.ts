@@ -1,4 +1,4 @@
-import { formatPoolPositionPlaceholder } from './formatters';
+import { formatPoolPositionPlaceholder } from './formatters.ts';
 
 /**
  * Utility functions for tournament venue handling and match numbering labels.
@@ -68,7 +68,7 @@ export const formatMatchVenueLabel = (
 export const formatFeederPlaceholder = (
     placeholder?: string | null,
     targetVenue?: string | null,
-    matches?: { id?: string; matchNumber?: number | null; matchCode?: string | null; venueId?: string | null; venueName?: string | null; venue?: string | null }[] | null,
+    matches?: { id?: string; matchNumber?: number | null; matchCode?: string | null; fixtureRef?: string | null; venueId?: string | null; venueName?: string | null; venue?: string | null }[] | null,
     feederMatchId?: string | null,
     targetVenueId?: string | null
 ): string => {
@@ -95,6 +95,16 @@ export const formatFeederPlaceholder = (
         return formatPoolPositionPlaceholder(raw);
     }
 
+    const outcome = /^(Lose|Loser|Win|Winner)\b/i.exec(raw);
+    const prefix = outcome ? outcome[1] : 'Winner';
+
+    // When the feeder has a fixture reference (e.g. "D1-B03"), use it directly without a venue
+    // suffix — the reference already carries the field code.
+    const feederRef = feederMatch.fixtureRef?.trim();
+    if (feederRef) {
+        return `${prefix} ${feederRef}`;
+    }
+
     const feederVenueName = feederMatch.venueName || normalizeVenue(feederMatch.venue);
     let isCrossVenue = false;
     if (feederMatch.venueId && targetVenueId) {
@@ -107,8 +117,6 @@ export const formatFeederPlaceholder = (
 
     // Always rebuild from the feeder's CURRENT number. Stored placeholders carry the feeder's match
     // code, which never changes; numbers run per venue and move whenever a tournament is renumbered.
-    const outcome = /^(Lose|Loser|Win|Winner)\b/i.exec(raw);
-    const prefix = outcome ? outcome[1] : 'Winner';
     const id = feederMatch.matchNumber != null ? String(feederMatch.matchNumber) : (feederMatch.matchCode || '');
     const base = id ? `${prefix} ${id}` : prefix;
 
