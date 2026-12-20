@@ -5,6 +5,7 @@ import com.athleticaos.backend.dtos.tournament.TournamentReadinessResponse;
 import com.athleticaos.backend.entities.*;
 import com.athleticaos.backend.repositories.*;
 import com.athleticaos.backend.services.TournamentReadinessService;
+import com.athleticaos.backend.services.fixture.FixtureReferenceCalculator;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +24,7 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
     private final MatchRepository matchRepository;
     private final TournamentTeamRepository tournamentTeamRepository;
     private final TournamentPlayerRepository tournamentPlayerRepository;
+    private final TournamentVenueRepository venueRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -36,6 +38,11 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
                 .filter(m -> !m.isDeleted())
                 .toList();
         List<TournamentTeam> tournamentTeams = tournamentTeamRepository.findByTournamentId(tournamentId);
+        List<TournamentVenue> venues = allMatches.isEmpty()
+                ? Collections.emptyList()
+                : venueRepository.findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId);
+        Map<UUID, String> fixtureRefs = FixtureReferenceCalculator.calculate(
+                tournament.getStartDate(), allMatches, venues);
 
         List<TournamentReadinessIssue> issues = new ArrayList<>();
 
@@ -133,11 +140,11 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
 
             // HOME side
             checkKnockoutSlot(match, "HOME", match.getHomeTeam(), match.getHomeTeamPlaceholder(),
-                    allMatches, validPlaceholders, issues);
+                    allMatches, validPlaceholders, fixtureRefs, issues);
 
             // AWAY side
             checkKnockoutSlot(match, "AWAY", match.getAwayTeam(), match.getAwayTeamPlaceholder(),
-                    allMatches, validPlaceholders, issues);
+                    allMatches, validPlaceholders, fixtureRefs, issues);
         }
 
         // 4. LOSER_WINNER_LINK_DUPLICATE (WARNING):
@@ -168,7 +175,7 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
                 issues.add(TournamentReadinessIssue.builder()
                         .severity("WARNING")
                         .code("LOSER_WINNER_LINK_DUPLICATE")
-                        .message("Match " + (target != null ? target.getMatchNumber() : "?") + " "
+                        .message(matchLabel(target, fixtureRefs) + " "
                                 + parts[1] + " slot is fed by multiple match results.")
                         .matchId(targetId)
                         .matchNumber(target != null ? target.getMatchNumber() : null)
@@ -180,8 +187,8 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
 
         // Check if a slot is fed by a later-scheduled match
         for (Match feeder : allMatches) {
-            checkFeederSchedule(feeder, feeder.getNextMatchIdForWinner(), matchesById, issues);
-            checkFeederSchedule(feeder, feeder.getNextMatchIdForLoser(), matchesById, issues);
+            checkFeederSchedule(feeder, feeder.getNextMatchIdForWinner(), matchesById, fixtureRefs, issues);
+            checkFeederSchedule(feeder, feeder.getNextMatchIdForLoser(), matchesById, fixtureRefs, issues);
         }
 
         // 5. MATCH_WITHOUT_TIME (WARNING): match with no date or kick-off time
@@ -190,7 +197,7 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
                 issues.add(TournamentReadinessIssue.builder()
                         .severity("WARNING")
                         .code("MATCH_WITHOUT_TIME")
-                        .message("Match " + m.getMatchNumber() + " has no scheduled date or kick-off time.")
+                        .message(matchLabel(m, fixtureRefs) + " has no scheduled date or kick-off time.")
                         .matchId(m.getId())
                         .matchNumber(m.getMatchNumber())
                         .stageId(m.getStage() != null ? m.getStage().getId() : null)
@@ -234,7 +241,7 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
                             issues.add(TournamentReadinessIssue.builder()
                                     .severity("WARNING")
                                     .code("MATCH_TIME_CLASH")
-                                    .message("Match " + m1.getMatchNumber() + " and Match " + m2.getMatchNumber()
+                                    .message(matchLabel(m1, fixtureRefs) + " and " + matchLabel(m2, fixtureRefs)
                                             + " are on the same pitch (" + p1 + ") at the same time.")
                                     .matchId(m1.getId())
                                     .matchNumber(m1.getMatchNumber())
@@ -314,8 +321,22 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
                 .build();
     }
 
+    private static String matchLabel(Match match, Map<UUID, String> fixtureRefs) {
+        if (match == null) {
+            return "Match ?";
+        }
+        if (match.getId() != null && fixtureRefs != null) {
+            String ref = fixtureRefs.get(match.getId());
+            if (ref != null && !ref.isBlank()) {
+                return ref;
+            }
+        }
+        return match.getMatchNumber() != null ? "Match " + match.getMatchNumber() : "Match ?";
+    }
+
     private void checkKnockoutSlot(Match match, String side, Team team, String placeholder,
-            List<Match> allMatches, Set<String> validPlaceholders, List<TournamentReadinessIssue> issues) {
+            List<Match> allMatches, Set<String> validPlaceholders, Map<UUID, String> fixtureRefs,
+            List<TournamentReadinessIssue> issues) {
         if (team != null) {
             return; // Filled with a team
         }
@@ -328,7 +349,7 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
             issues.add(TournamentReadinessIssue.builder()
                     .severity("ERROR")
                     .code("SLOT_EMPTY")
-                    .message("Match " + match.getMatchNumber() + " | " + sideLabel + " slot is not set yet. Choose a team,"
+                    .message(matchLabel(match, fixtureRefs) + " | " + sideLabel + " slot is not set yet. Choose a team,"
                             + " a group position, or the winner/loser of another match.")
                     .matchId(match.getId())
                     .matchNumber(match.getMatchNumber())
@@ -341,7 +362,7 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
                 issues.add(TournamentReadinessIssue.builder()
                         .severity("ERROR")
                         .code("SLOT_WILL_NOT_SEED")
-                        .message("Match " + match.getMatchNumber() + " | " + sideLabel + " slot says '" + placeholder.trim()
+                        .message(matchLabel(match, fixtureRefs) + " | " + sideLabel + " slot says '" + placeholder.trim()
                                 + "', which does not match any group position, so it will not fill in automatically.")
                         .matchId(match.getId())
                         .matchNumber(match.getMatchNumber())
@@ -362,7 +383,7 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
     }
 
     private void checkFeederSchedule(Match feeder, UUID targetMatchId, Map<UUID, Match> matchesById,
-            List<TournamentReadinessIssue> issues) {
+            Map<UUID, String> fixtureRefs, List<TournamentReadinessIssue> issues) {
         if (targetMatchId == null) return;
         Match target = matchesById.get(targetMatchId);
         if (target == null) return;
@@ -371,7 +392,7 @@ public class TournamentReadinessServiceImpl implements TournamentReadinessServic
             issues.add(TournamentReadinessIssue.builder()
                     .severity("WARNING")
                     .code("LOSER_WINNER_LINK_DUPLICATE")
-                    .message("Match " + target.getMatchNumber() + " is fed by Match " + feeder.getMatchNumber() + " which is scheduled later.")
+                    .message(matchLabel(target, fixtureRefs) + " is fed by " + matchLabel(feeder, fixtureRefs) + " which is scheduled later.")
                     .matchId(target.getId())
                     .matchNumber(target.getMatchNumber())
                     .stageId(target.getStage() != null ? target.getStage().getId() : null)

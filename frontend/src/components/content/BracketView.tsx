@@ -97,7 +97,7 @@ const BracketView: React.FC<BracketViewProps> = ({ stages, matches }) => {
                                                         <div className="space-y-2">
                                                             <div className="flex justify-between items-center gap-2">
                                                                 <span className={`font-medium truncate min-w-0 flex-1 ${winningSide === 'home' ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-600 dark:text-slate-400'}`}>
-                                                                    {match.homeTeamName || formatFeederPlaceholder(match.homeTeamPlaceholder, match.venue, matches, match.homeFromWinnerOfMatchId || match.homeFromLoserOfMatchId) || 'TBD'}
+                                                                    {match.homeTeamId ? match.homeTeamName : (formatFeederPlaceholder(match.homeTeamPlaceholder, match.venue, matches, match.homeFromWinnerOfMatchId || match.homeFromLoserOfMatchId, match.venueId) || match.homeTeamName || 'TBD')}
                                                                 </span>
                                                                 <span className="font-mono text-slate-900 dark:text-slate-200">
                                                                     {isDecided && match.homeScore != null ? match.homeScore : '-'}
@@ -106,7 +106,7 @@ const BracketView: React.FC<BracketViewProps> = ({ stages, matches }) => {
 
                                                             <div className="flex justify-between items-center gap-2">
                                                                 <span className={`font-medium truncate min-w-0 flex-1 ${winningSide === 'away' ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-600 dark:text-slate-400'}`}>
-                                                                    {match.awayTeamName || formatFeederPlaceholder(match.awayTeamPlaceholder, match.venue, matches, match.awayFromWinnerOfMatchId || match.awayFromLoserOfMatchId) || 'TBD'}
+                                                                    {match.awayTeamId ? match.awayTeamName : (formatFeederPlaceholder(match.awayTeamPlaceholder, match.venue, matches, match.awayFromWinnerOfMatchId || match.awayFromLoserOfMatchId, match.venueId) || match.awayTeamName || 'TBD')}
                                                                 </span>
                                                                 <span className="font-mono text-slate-900 dark:text-slate-200">
                                                                     {isDecided && match.awayScore != null ? match.awayScore : '-'}

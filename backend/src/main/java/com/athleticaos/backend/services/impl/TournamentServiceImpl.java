@@ -580,10 +580,16 @@ public class TournamentServiceImpl implements TournamentService {
 
         StringBuilder csv = new StringBuilder();
         if (includeResults) {
-            csv.append("MatchNumber,TournamentName,Category,Stage,HomeTeam,AwayTeam,Date,Time,Venue,Status,HomeScore,AwayScore\n");
+            csv.append("MatchNumber,FixtureRef,TournamentName,Category,Stage,HomeTeam,AwayTeam,Date,Time,Venue,Status,HomeScore,AwayScore\n");
         } else {
-            csv.append("MatchNumber,TournamentName,Category,Stage,HomeTeam,AwayTeam,Date,Time,Venue,Status\n");
+            csv.append("MatchNumber,FixtureRef,TournamentName,Category,Stage,HomeTeam,AwayTeam,Date,Time,Venue,Status\n");
         }
+
+        java.util.List<com.athleticaos.backend.entities.TournamentVenue> venues = matches.isEmpty()
+                ? java.util.Collections.emptyList()
+                : venueRepository.findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId);
+        java.util.Map<UUID, String> fixtureRefs = com.athleticaos.backend.services.fixture.FixtureReferenceCalculator.calculate(
+                tournament.getStartDate(), matches, venues);
 
         java.util.Map<UUID, Match> matchesById = new java.util.HashMap<>();
         java.util.Map<Integer, Match> matchesByNumber = new java.util.HashMap<>();
@@ -603,6 +609,8 @@ public class TournamentServiceImpl implements TournamentService {
                 matchIdentifier = escape(match.getMatchCode());
             }
             row.add(matchIdentifier);
+            String fixtureRef = match.getId() != null ? fixtureRefs.get(match.getId()) : null;
+            row.add(escape(fixtureRef != null ? fixtureRef : ""));
             row.add(escape(tournament.getName()));
             String resolvedCategory = resolveCategoryName(match);
             row.add(escape(resolvedCategory != null ? resolvedCategory : ""));
@@ -611,7 +619,7 @@ public class TournamentServiceImpl implements TournamentService {
             String homeDisplay = match.getHomeTeam() != null
                     ? match.getHomeTeam().getName()
                     : com.athleticaos.backend.utils.VenueUtils.formatFeederPlaceholder(
-                            match, match.getHomeTeamPlaceholder(), "HOME", matchesById, matchesByNumber, matchesByCode);
+                            match, match.getHomeTeamPlaceholder(), "HOME", matchesById, matchesByNumber, matchesByCode, fixtureRefs);
             if (homeDisplay == null || homeDisplay.trim().isEmpty()) {
                 homeDisplay = "TBD";
             }
@@ -620,7 +628,7 @@ public class TournamentServiceImpl implements TournamentService {
             String awayDisplay = match.getAwayTeam() != null
                     ? match.getAwayTeam().getName()
                     : com.athleticaos.backend.utils.VenueUtils.formatFeederPlaceholder(
-                            match, match.getAwayTeamPlaceholder(), "AWAY", matchesById, matchesByNumber, matchesByCode);
+                            match, match.getAwayTeamPlaceholder(), "AWAY", matchesById, matchesByNumber, matchesByCode, fixtureRefs);
             if (awayDisplay == null || awayDisplay.trim().isEmpty()) {
                 awayDisplay = "TBD";
             }
