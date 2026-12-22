@@ -113,6 +113,7 @@ export function PlayerSelectionModal({
                     <div className="relative">
                         <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60 dark:text-white/60" />
                         <input
+                            enterKeyHint="search"
                             type="text"
                             placeholder="Search players by name or number..."
                             value={searchQuery}
@@ -170,6 +171,7 @@ export function PlayerSelectionModal({
                                     {selectedPlayerIds.has(player.playerId) && (
                                         <input
                                             type="number"
+                                            inputMode="numeric"
                                             min={1}
                                             value={numberDrafts[player.playerId] ?? (player.jerseyNumber?.toString() || '')}
                                             onClick={(e) => e.stopPropagation()}

@@ -58,10 +58,12 @@ const PlayerListSection: React.FC<PlayerListSectionProps> = ({
             <div className="relative">
                 <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-skin-muted pointer-events-none" />
                 <input
+                    enterKeyHint="search"
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder={t('stats.searchPlaceholder')}
+                    aria-label={t('stats.searchPlaceholder')}
                     className="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-white/30 dark:bg-white/5 border border-white/20 dark:border-white/10 text-skin-base placeholder:text-skin-muted/60 focus:outline-none focus:ring-2 focus:ring-blue-400/40 dark:focus:ring-cyan-400/40 transition-all"
                 />
             </div>

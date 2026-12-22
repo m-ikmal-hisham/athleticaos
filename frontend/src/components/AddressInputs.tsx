@@ -266,6 +266,7 @@ export const AddressInputs = ({ data, onChange, errors = {}, disabled = false, s
                 <Input
                     value={data.postcode || ''}
                     onChange={handlePostcodeChange}
+                    inputMode={(data.countryCode ?? 'MY') === 'MY' ? 'numeric' : undefined}
                     placeholder="e.g. 96400"
                     disabled={disabled}
                 />

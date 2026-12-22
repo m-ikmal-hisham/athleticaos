@@ -388,6 +388,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                                 <label className="text-sm font-medium">Pool Count {currentCategory ? `(${currentCategory.name})` : ''}</label>
                                 <Input
                                     type="number"
+                                    inputMode="numeric"
                                     min={1}
                                     max={16}
                                     value={config.poolCount || 1}
@@ -462,6 +463,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                                 <label className="text-sm font-medium">Match Duration (Total Mins)</label>
                                 <Input
                                     type="number"
+                                    inputMode="numeric"
                                     min={0}
                                     value={config.matchDurationMinutes || 0}
                                     onChange={(e) => setConfig({ ...config, matchDurationMinutes: parseInt(e.target.value) || 0 })}
@@ -486,6 +488,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                                 <label className="text-sm font-medium">Buffer Time (Mins)</label>
                                 <Input
                                     type="number"
+                                    inputMode="numeric"
                                     min={0}
                                     value={config.bufferTimeMinutes || 0}
                                     onChange={(e) => setConfig({ ...config, bufferTimeMinutes: parseInt(e.target.value) || 0 })}
@@ -524,6 +527,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                                 <label className="text-sm font-medium">Win Points</label>
                                 <Input
                                     type="number"
+                                    inputMode="numeric"
                                     min={0}
                                     value={config.pointsWin !== undefined ? config.pointsWin : 4}
                                     onChange={(e) => setConfig({ ...config, pointsWin: parseInt(e.target.value) || 0 })}
@@ -533,6 +537,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                                 <label className="text-sm font-medium">Draw Points</label>
                                 <Input
                                     type="number"
+                                    inputMode="numeric"
                                     min={0}
                                     value={config.pointsDraw !== undefined ? config.pointsDraw : 2}
                                     onChange={(e) => setConfig({ ...config, pointsDraw: parseInt(e.target.value) || 0 })}
@@ -542,6 +547,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                                 <label className="text-sm font-medium">Loss Points</label>
                                 <Input
                                     type="number"
+                                    inputMode="numeric"
                                     min={0}
                                     value={config.pointsLoss !== undefined ? config.pointsLoss : 0}
                                     onChange={(e) => setConfig({ ...config, pointsLoss: parseInt(e.target.value) || 0 })}
@@ -572,6 +578,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                                         <label className="text-sm font-medium">Try bonus points</label>
                                         <Input
                                             type="number"
+                                            inputMode="numeric"
                                             min={0}
                                             max={5}
                                             value={config.pointsBonusTry !== undefined ? config.pointsBonusTry : 1}
@@ -583,6 +590,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                                         <label className="text-sm font-medium">Try threshold</label>
                                         <Input
                                             type="number"
+                                            inputMode="numeric"
                                             min={1}
                                             max={20}
                                             value={config.bonusTryThreshold !== undefined ? config.bonusTryThreshold : 4}
@@ -594,6 +602,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                                         <label className="text-sm font-medium">Losing bonus points</label>
                                         <Input
                                             type="number"
+                                            inputMode="numeric"
                                             min={0}
                                             max={5}
                                             value={config.pointsBonusLoss !== undefined ? config.pointsBonusLoss : 1}
@@ -605,6 +614,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                                         <label className="text-sm font-medium">Losing margin</label>
                                         <Input
                                             type="number"
+                                            inputMode="numeric"
                                             min={0}
                                             max={50}
                                             value={config.bonusLosingMargin !== undefined ? config.bonusLosingMargin : 7}
@@ -659,6 +669,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                                     </label>
                                     <Input
                                         type="number"
+                                        inputMode="numeric"
                                         min={1}
                                         max={60}
                                         value={config.extraTimeMinutes !== undefined ? config.extraTimeMinutes : (config.rugbyFormat === 'XV' ? 15 : 5)}

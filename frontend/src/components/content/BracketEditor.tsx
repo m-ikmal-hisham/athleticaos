@@ -1320,6 +1320,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                             <Label>{t('bracket.firstPlaceLabel')}</Label>
                             <Input
                                 type="number"
+                                inputMode="numeric"
                                 min={1}
                                 max={99}
                                 value={newPlacementFirstPlace}

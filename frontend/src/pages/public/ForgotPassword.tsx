@@ -108,6 +108,7 @@ export const ForgotPassword = () => {
                             <div className="space-y-1">
                                 <Input
                                     type="email"
+                                    autoComplete="email"
                                     placeholder={t('forgotPassword.emailPlaceholder')}
                                     error={errors.email?.message}
                                     {...register('email')}

@@ -11,6 +11,7 @@ import { Select } from '@/components/Select';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/Button';
 import { usePublicPlayers, usePlayerFilters } from '@/hooks/public';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
 
 function PlayerCardSkeleton({ className }: { className?: string }) {
     return (
@@ -40,6 +41,7 @@ function PlayerCardSkeleton({ className }: { className?: string }) {
 
 export default function PlayersList() {
     const { t } = useTranslation(['players', 'common']);
+    const isCompact = useIsCompactViewport();
     const [searchParams, setSearchParams] = useSearchParams();
 
     const urlSearch = searchParams.get('search') || '';
@@ -243,10 +245,14 @@ export default function PlayersList() {
             <div className="flex items-center gap-2 md:gap-4">
                 {/* Search Input */}
                 <div className="flex-1 relative">
-                    <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-black/60 dark:text-white/60 pointer-events-none" />
+                    <MagnifyingGlass className="absolute z-10 left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-black/60 dark:text-white/60 pointer-events-none" />
                     <input
+                        enterKeyHint="search"
                         type="text"
-                        placeholder={t('players:list.searchPlaceholder', { defaultValue: 'Search players by name, team, or position...' })}
+                        placeholder={isCompact
+                            ? t('players:list.searchPlaceholderShort')
+                            : t('players:list.searchPlaceholder', { defaultValue: 'Search players by name, team, or position...' })}
+                        aria-label={t('players:list.searchPlaceholder', { defaultValue: 'Search players by name, team, or position...' })}
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
                         className="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint text-slate-900 dark:text-white placeholder-slate-400 text-sm"
@@ -256,7 +262,7 @@ export default function PlayersList() {
                             type="button"
                             aria-label={t('players:list.clearSearch', { defaultValue: 'Clear search' })}
                             onClick={handleClearSearch}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                            className="absolute z-10 right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                         >
                             <X className="w-4 h-4" />
                         </button>

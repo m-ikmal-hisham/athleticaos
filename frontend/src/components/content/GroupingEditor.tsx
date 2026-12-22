@@ -246,6 +246,7 @@ export function GroupingEditor({ teams, stages, categoryId, onAssign, readonly =
                             <div className="relative mt-3">
                                 <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                 <input
+                                    enterKeyHint="search"
                                     type="text"
                                     placeholder="Search teams..."
                                     value={searchQuery}

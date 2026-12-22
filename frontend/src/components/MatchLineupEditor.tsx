@@ -518,6 +518,7 @@ export function MatchLineupEditor({ matchId, teamId, homeTeamId, matchStatus, is
                             <div className="relative">
                                 <UserIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60 dark:text-white/60" />
                                 <input
+                                    enterKeyHint="search"
                                     type="text"
                                     placeholder="Search squad..."
                                     value={searchQuery}
@@ -673,6 +674,7 @@ function SortableItem({
                 {onUpdateNumber && !isLocked && (isStarter || isBench) ? (
                     <input
                         type="number"
+                        inputMode="numeric"
                         value={item.jerseyNumber || ''}
                         onChange={handleNumberChange}
                         className="w-full h-full text-center bg-transparent border-none focus:ring-2 focus:ring-navy rounded-full appearance-none p-0"

@@ -126,6 +126,7 @@ export function TournamentSwitcher({ isOpen, onClose }: TournamentSwitcherProps)
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-content-tertiary"
                 />
                 <input
+                    enterKeyHint="search"
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}

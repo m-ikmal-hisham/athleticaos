@@ -128,6 +128,7 @@ export const Signup = () => {
 
                         <Input
                             type="email"
+                            autoComplete="email"
                             placeholder={t('signup.emailPlaceholder')}
                             error={errors.email?.message}
                             {...register('email')}

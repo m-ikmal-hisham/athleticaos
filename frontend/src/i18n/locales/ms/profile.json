@@ -8,6 +8,7 @@
   "activeRoster": "Skuad aktif",
   "playersCount": "{{count}} pemain",
   "searchPlayerPlaceholder": "Cari skuad mengikut nama, posisi atau jersi...",
+  "searchPlayerPlaceholderShort": "Cari skuad...",
   "noPlayersFound": "Tiada pemain sepadan dengan \"{{search}}\"",
   "noRosterData": "Tiada data skuad tersedia untuk pasukan ini.",
   "positionGroups": {

@@ -200,6 +200,7 @@ export const EditUser = () => {
                     <Input
                         label="Email"
                         type="email"
+                        autoComplete="off"
                         value={formData.email}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, email: e.target.value })}
                         required

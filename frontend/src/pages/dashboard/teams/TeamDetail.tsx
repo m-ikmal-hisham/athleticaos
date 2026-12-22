@@ -445,6 +445,7 @@ export default function TeamDetail() {
                                     <div className="relative mb-4">
                                         <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                         <input
+                                            enterKeyHint="search"
                                             type="text"
                                             placeholder="Search players..."
                                             value={rosterSearch}

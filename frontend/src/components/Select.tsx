@@ -474,6 +474,7 @@ export const Select = ({
                                     <div className="relative">
                                         <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60 dark:text-white/60" />
                                         <input
+                                            enterKeyHint="search"
                                             ref={searchInputRef}
                                             type="text"
                                             value={searchQuery}
@@ -510,6 +511,7 @@ export const Select = ({
                                 <div className="relative">
                                     <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60 dark:text-white/60" />
                                     <input
+                                        enterKeyHint="search"
                                         ref={searchInputRef}
                                         type="text"
                                         value={searchQuery}
