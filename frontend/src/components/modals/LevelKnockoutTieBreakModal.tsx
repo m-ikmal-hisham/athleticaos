@@ -414,6 +414,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                                     <label className="text-xs font-semibold">{homeName}</label>
                                     <Input
                                         type="number"
+                                        inputMode="numeric"
                                         min={0}
                                         max={20}
                                         value={dropKicksHome}
@@ -424,6 +425,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                                     <label className="text-xs font-semibold">{awayName}</label>
                                     <Input
                                         type="number"
+                                        inputMode="numeric"
                                         min={0}
                                         max={20}
                                         value={dropKicksAway}

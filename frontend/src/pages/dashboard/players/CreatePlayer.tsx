@@ -231,6 +231,7 @@ export const CreatePlayer = () => {
                                 <label className="text-sm font-medium text-muted-foreground">Email *</label>
                                 <input
                                     type="email"
+                                    autoComplete="off"
                                     required
                                     value={email}
                                     onChange={(e) => {
@@ -248,6 +249,7 @@ export const CreatePlayer = () => {
                                 <label className="text-sm font-medium text-muted-foreground">Phone</label>
                                 <input
                                     type="tel"
+                                    autoComplete="off"
                                     value={phone}
                                     onChange={(e) => setPhone(e.target.value)}
                                     className="input-base w-full"
@@ -354,6 +356,7 @@ export const CreatePlayer = () => {
                                 <label className="text-sm font-medium text-muted-foreground">Height (cm)</label>
                                 <input
                                     type="number"
+                                    inputMode="numeric"
                                     value={heightCm}
                                     onChange={(e) => setHeightCm(e.target.value)}
                                     className="input-base w-full"
@@ -365,6 +368,7 @@ export const CreatePlayer = () => {
                                 <label className="text-sm font-medium text-muted-foreground">Weight (kg)</label>
                                 <input
                                     type="number"
+                                    inputMode="numeric"
                                     value={weightKg}
                                     onChange={(e) => setWeightKg(e.target.value)}
                                     className="input-base w-full"

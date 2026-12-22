@@ -88,8 +88,9 @@ export const MatchControls = ({
                         <div className="flex items-center justify-center bg-white/50 dark:bg-black/20 rounded px-2 py-1 border border-slate-200/50 dark:border-white/5">
                             <input
                                 type="number"
+                                inputMode="numeric"
                                 min="0"
-                                className="w-8 bg-transparent text-right font-mono font-bold text-lg text-slate-700 dark:text-white focus:outline-none focus:ring-0 appearance-none m-0 p-0 leading-none"
+                                className="w-10 bg-transparent text-right font-mono font-bold text-lg text-slate-700 dark:text-white focus:outline-none focus:ring-0 appearance-none m-0 p-0 leading-none"
                                 value={Math.floor(matchTimeSeconds / 60)}
                                 onChange={(e) => {
                                     const newMin = parseInt(e.target.value) || 0;

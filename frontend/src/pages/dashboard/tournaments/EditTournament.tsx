@@ -551,6 +551,7 @@ export const EditTournament = () => {
                                 </div>
                                 <Input
                                     type="number"
+                                    inputMode="numeric"
                                     value={newCategory.minYear || ''}
                                     onChange={(e) => setNewCategory(prev => ({ ...prev, minYear: e.target.value ? parseInt(e.target.value) : undefined }))}
                                     placeholder="e.g. 2008"
@@ -572,6 +573,7 @@ export const EditTournament = () => {
                                 </div>
                                 <Input
                                     type="number"
+                                    inputMode="numeric"
                                     value={newCategory.maxYear || ''}
                                     onChange={(e) => setNewCategory(prev => ({ ...prev, maxYear: e.target.value ? parseInt(e.target.value) : undefined }))}
                                     placeholder="e.g. 2006"

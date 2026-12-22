@@ -155,6 +155,7 @@ export function RosterManagement({ tournamentId, teamId, organisationLevel, isMo
                                         {editingNumberFor === player.playerId ? (
                                             <input
                                                 type="number"
+                                                inputMode="numeric"
                                                 min={1}
                                                 autoFocus
                                                 value={numberDraft}
@@ -165,7 +166,7 @@ export function RosterManagement({ tournamentId, teamId, organisationLevel, isMo
                                                     if (e.key === 'Escape') setEditingNumberFor(null);
                                                 }}
                                                 className="w-16 px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-transparent"
-                                                placeholder="—"
+                                                placeholder="No."
                                             />
                                         ) : (
                                             <button

@@ -345,6 +345,7 @@ export function TournamentTeams({ tournamentId, canManage = false, onTeamsChange
                             <div className="relative">
                                 <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60 dark:text-white/60" />
                                 <input
+                                    enterKeyHint="search"
                                     type="text"
                                     placeholder="Search teams..."
                                     value={searchTerm}

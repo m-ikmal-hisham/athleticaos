@@ -439,7 +439,7 @@ export const BulkPasteRosterModal: React.FC<BulkPasteRosterModalProps> = ({
                                                                 value={(row[fieldName] as string) || ''}
                                                                 onChange={e => handleCellChange(rIdx, fieldName, e.target.value)}
                                                                 onKeyDown={e => handleKeyDown(e, rIdx, col.colIdx)}
-                                                                className={`w-full px-2 py-1.5 bg-transparent text-xs text-foreground focus:outline-none focus:bg-white/5 border rounded transition-all placeholder-white/20 ${fieldErr ? 'border-red-500/50 focus:border-red-500' : 'border-transparent focus:border-white/20'}`}
+                                                                className={`w-full px-2 py-1.5 bg-transparent text-xs leading-normal sm:leading-4 text-foreground focus:outline-none focus:bg-white/5 border rounded transition-all placeholder-white/20 ${fieldErr ? 'border-red-500/50 focus:border-red-500' : 'border-transparent focus:border-white/20'}`}
                                                                 placeholder="Enter value"
                                                             />
                                                         </td>
@@ -474,7 +474,7 @@ export const BulkPasteRosterModal: React.FC<BulkPasteRosterModalProps> = ({
                                                         onChange={e => handleCellChange(rIdx, 'dob', e.target.value)}
                                                         onKeyDown={e => handleKeyDown(e, rIdx, 3)}
                                                         placeholder="YYYY-MM-DD"
-                                                        className={`w-full px-2 py-1.5 bg-transparent text-xs text-foreground focus:outline-none focus:bg-white/5 border rounded transition-all placeholder-white/20 ${errors[rIdx]?.dob ? 'border-red-500/50 focus:border-red-500' : 'border-transparent focus:border-white/20'}`}
+                                                        className={`w-full px-2 py-1.5 bg-transparent text-xs leading-normal sm:leading-4 text-foreground focus:outline-none focus:bg-white/5 border rounded transition-all placeholder-white/20 ${errors[rIdx]?.dob ? 'border-red-500/50 focus:border-red-500' : 'border-transparent focus:border-white/20'}`}
                                                     />
                                                 </td>
 
@@ -496,7 +496,7 @@ export const BulkPasteRosterModal: React.FC<BulkPasteRosterModalProps> = ({
                                                                 onChange={e => handleCellChange(rIdx, fieldName, e.target.value)}
                                                                 onKeyDown={e => handleKeyDown(e, rIdx, col.colIdx)}
                                                                 placeholder={col.placeholder}
-                                                                className={`w-full px-2 py-1.5 bg-transparent text-xs text-foreground focus:outline-none focus:bg-white/5 border rounded transition-all placeholder-white/20 ${fieldErr ? 'border-red-500/50 focus:border-red-500' : 'border-transparent focus:border-white/20'}`}
+                                                                className={`w-full px-2 py-1.5 bg-transparent text-xs leading-normal sm:leading-4 text-foreground focus:outline-none focus:bg-white/5 border rounded transition-all placeholder-white/20 ${fieldErr ? 'border-red-500/50 focus:border-red-500' : 'border-transparent focus:border-white/20'}`}
                                                             />
                                                         </td>
                                                     );

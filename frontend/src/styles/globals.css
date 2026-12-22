@@ -24,6 +24,11 @@
     transition: color 0.3s ease-in-out;
   }
 
+  /* Long hints end in an ellipsis instead of being cut mid-word (#198) */
+  input:placeholder-shown {
+    text-overflow: ellipsis;
+  }
+
 }
 
 
@@ -751,5 +756,30 @@
   .text-stat,
   .text-score {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+ * Phones and touch tablets (#198): iOS Safari zooms the page when a focused field is under 16px.
+ * Unlayered and specificity (0,1,1), so it beats single-class utilities such as .text-sm, .text-xs
+ * and sm:text-sm. Fields set larger on purpose (text-lg and up, display type classes) are excluded,
+ * so this never shrinks a field. Desktop (wider than 639px with a fine pointer) is unaffected.
+ */
+@media (max-width: 639px), (pointer: coarse) {
+  input:not(
+    [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"],
+    [type="hidden"], [type="submit"], [type="button"], [type="reset"],
+    .text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl, .text-8xl, .text-9xl,
+    .text-h1, .text-h2, .text-h3, .text-display, .text-stat, .text-score, .text-lead
+  ),
+  textarea:not(
+    .text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl, .text-8xl, .text-9xl,
+    .text-h1, .text-h2, .text-h3, .text-display, .text-stat, .text-score, .text-lead
+  ),
+  select:not(
+    .text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl, .text-8xl, .text-9xl,
+    .text-h1, .text-h2, .text-h3, .text-display, .text-stat, .text-score, .text-lead
+  ) {
+    font-size: 16px;
   }
 }

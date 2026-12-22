@@ -230,6 +230,7 @@ export const Matches = () => {
                     <div className="relative flex-1">
                         <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-line-subtle" />
                         <Input
+                            enterKeyHint="search"
                             placeholder="Search matches by team or venue..."
                             className="pl-9 bg-glass-bg border-line-subtle focus:border-primary-500/50 transition-colors"
                             value={searchTerm}

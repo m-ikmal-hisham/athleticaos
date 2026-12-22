@@ -303,6 +303,7 @@ export const TeamStaffPanel: React.FC<TeamStaffPanelProps> = ({ teamId, organisa
                                     <label className="text-xs text-muted-foreground mb-1 block">Email *</label>
                                     <Input 
                                         type="email"
+                                        autoComplete="off"
                                         required 
                                         value={newPerson.email} 
                                         onChange={e => {
@@ -317,7 +318,7 @@ export const TeamStaffPanel: React.FC<TeamStaffPanelProps> = ({ teamId, organisa
                                     )}
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-2">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     <div>
                                         <Select 
                                             required 

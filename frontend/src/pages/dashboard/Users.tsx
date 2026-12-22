@@ -167,6 +167,7 @@ export default function Users() {
                 <div className="relative w-full md:w-96">
                     <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-line-subtle" />
                     <Input
+                        enterKeyHint="search"
                         placeholder="Search users..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}

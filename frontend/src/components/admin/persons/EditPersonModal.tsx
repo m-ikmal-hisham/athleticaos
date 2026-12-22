@@ -169,7 +169,7 @@ export const EditPersonModal: React.FC<EditPersonModalProps> = ({ isOpen, onClos
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label className="text-sm font-medium mb-1 block">Date of Birth</label>
                         <Input
@@ -242,11 +242,12 @@ export const EditPersonModal: React.FC<EditPersonModalProps> = ({ isOpen, onClos
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label className="text-sm font-medium mb-1 block">Email *</label>
                         <Input
                             type="email"
+                            autoComplete="off"
                             required
                             value={formData.email}
                             onChange={(e) => {
@@ -265,6 +266,7 @@ export const EditPersonModal: React.FC<EditPersonModalProps> = ({ isOpen, onClos
                         <label className="text-sm font-medium mb-1 block">Phone</label>
                         <Input
                             type="tel"
+                            autoComplete="off"
                             value={formData.phone}
                             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         />

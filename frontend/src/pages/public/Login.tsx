@@ -157,6 +157,7 @@ export const Login = () => {
                         <div className="space-y-1">
                             <Input
                                 type="email"
+                                autoComplete="username"
                                 placeholder={t('login.emailPlaceholder')}
                                 error={errors.email?.message}
                                 {...register('email')}

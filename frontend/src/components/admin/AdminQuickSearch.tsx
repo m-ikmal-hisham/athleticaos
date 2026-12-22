@@ -211,6 +211,7 @@ export function AdminQuickSearch({
                         Search navigation
                     </label>
                     <input
+                        enterKeyHint="search"
                         id={inputId}
                         ref={inputRef}
                         type="text"

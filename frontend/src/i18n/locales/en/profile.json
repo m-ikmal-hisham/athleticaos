@@ -8,6 +8,7 @@
   "activeRoster": "Active squad",
   "playersCount": "{{count}} players",
   "searchPlayerPlaceholder": "Search squad by name, position or jersey...",
+  "searchPlayerPlaceholderShort": "Search squad...",
   "noPlayersFound": "No players matching \"{{search}}\"",
   "noRosterData": "No squad data available for this team.",
   "positionGroups": {

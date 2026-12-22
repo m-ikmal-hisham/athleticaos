@@ -82,7 +82,7 @@ export function CalendarFilters({
     const renderFilterControls = (isMobile = false) => (
         <div className={isMobile ? 'space-y-4 p-2' : 'flex flex-wrap items-center gap-2'}>
             {/* Status Selector */}
-            <div className={isMobile ? 'space-y-1.5' : ''}>
+            <div className={isMobile ? 'flex flex-col gap-1.5' : ''}>
                 {isMobile && (
                     <label className="text-xs font-semibold text-content-secondary uppercase tracking-wider">
                         {t('calendar:filterByStatus')}
@@ -92,7 +92,7 @@ export function CalendarFilters({
                     value={filters.status ?? ''}
                     onChange={e => onChange({ ...filters, status: (e.target.value as CalendarFilterState['status']) || null })}
                     aria-label={t('calendar:filterByStatus')}
-                    className="h-9 px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary focus:outline-none focus:ring-2 focus:ring-brand/50"
+                    className={`${isMobile ? 'w-full h-11 leading-normal' : 'h-9'} px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary focus:outline-none focus:ring-2 focus:ring-brand/50`}
                 >
                     <option value="">{t('calendar:allStatuses')}</option>
                     <option value="live">{t('calendar:status.live')}</option>
@@ -103,7 +103,7 @@ export function CalendarFilters({
 
             {/* Level Selector */}
             {distinctLevels.length > 0 && (
-                <div className={isMobile ? 'space-y-1.5' : ''}>
+                <div className={isMobile ? 'flex flex-col gap-1.5' : ''}>
                     {isMobile && (
                         <label className="text-xs font-semibold text-content-secondary uppercase tracking-wider">
                             {t('calendar:filterByLevel')}
@@ -113,7 +113,7 @@ export function CalendarFilters({
                         value={filters.level ?? ''}
                         onChange={e => onChange({ ...filters, level: e.target.value || null })}
                         aria-label={t('calendar:filterByLevel')}
-                        className="h-9 px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary focus:outline-none focus:ring-2 focus:ring-brand/50"
+                        className={`${isMobile ? 'w-full h-11 leading-normal' : 'h-9'} px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary focus:outline-none focus:ring-2 focus:ring-brand/50`}
                     >
                         <option value="">{t('calendar:allLevels')}</option>
                         {distinctLevels.map(lvl => (
@@ -127,7 +127,7 @@ export function CalendarFilters({
 
             {/* Competition Type Selector */}
             {distinctCompetitionTypes.length > 0 && (
-                <div className={isMobile ? 'space-y-1.5' : ''}>
+                <div className={isMobile ? 'flex flex-col gap-1.5' : ''}>
                     {isMobile && (
                         <label className="text-xs font-semibold text-content-secondary uppercase tracking-wider">
                             {t('calendar:filterByType')}
@@ -137,7 +137,7 @@ export function CalendarFilters({
                         value={filters.competitionType ?? ''}
                         onChange={e => onChange({ ...filters, competitionType: e.target.value || null })}
                         aria-label={t('calendar:filterByType')}
-                        className="h-9 px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary focus:outline-none focus:ring-2 focus:ring-brand/50"
+                        className={`${isMobile ? 'w-full h-11 leading-normal' : 'h-9'} px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary focus:outline-none focus:ring-2 focus:ring-brand/50`}
                     >
                         <option value="">{t('calendar:allTypes')}</option>
                         {distinctCompetitionTypes.map(ct => (
@@ -151,7 +151,7 @@ export function CalendarFilters({
 
             {/* Organiser Selector */}
             {distinctOrganisers.length > 0 && (
-                <div className={isMobile ? 'space-y-1.5' : ''}>
+                <div className={isMobile ? 'flex flex-col gap-1.5' : ''}>
                     {isMobile && (
                         <label className="text-xs font-semibold text-content-secondary uppercase tracking-wider">
                             {t('calendar:filterByOrganiser')}
@@ -161,7 +161,7 @@ export function CalendarFilters({
                         value={filters.organiser ?? ''}
                         onChange={e => onChange({ ...filters, organiser: e.target.value || null })}
                         aria-label={t('calendar:filterByOrganiser')}
-                        className="h-9 px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary focus:outline-none focus:ring-2 focus:ring-brand/50 max-w-[200px] truncate"
+                        className={`${isMobile ? 'w-full h-11 leading-normal max-w-none' : 'h-9 max-w-[200px]'} px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary focus:outline-none focus:ring-2 focus:ring-brand/50 truncate`}
                     >
                         <option value="">{t('calendar:allOrganisers')}</option>
                         {distinctOrganisers.map(org => (

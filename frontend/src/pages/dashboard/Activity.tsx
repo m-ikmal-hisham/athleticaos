@@ -124,6 +124,7 @@ export default function Activity() {
                         <div className="relative w-full max-w-md">
                             <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
                             <Input
+                                enterKeyHint="search"
                                 placeholder="Search logs..."
                                 className="pl-9 bg-glass-bg/50"
                                 value={searchQuery}

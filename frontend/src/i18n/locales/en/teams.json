@@ -3,6 +3,7 @@
     "title": "Teams & Clubs",
     "subtitle": "Explore rugby teams, clubs, and academies across Malaysia",
     "searchPlaceholder": "Search teams by name, short name, club, or state...",
+    "searchPlaceholderShort": "Search teams...",
     "categoryFilter": "All Categories",
     "stateFilter": "All States",
     "typeFilter": "All types",

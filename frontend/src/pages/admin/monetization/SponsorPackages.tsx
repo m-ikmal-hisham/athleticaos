@@ -147,6 +147,7 @@ export const SponsorPackages = () => {
                                     <label className="block text-sm font-medium mb-1">Price</label>
                                     <input
                                         type="number"
+                                        inputMode="decimal"
                                         required
                                         step="0.01"
                                         aria-label="Package Price"

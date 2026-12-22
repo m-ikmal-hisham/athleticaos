@@ -196,7 +196,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                 </div>
 
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label className="text-sm font-medium mb-1 block">Date of Birth</label>
                         <Input
@@ -240,7 +240,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                             {!hasAnyRole && <span className="text-xs text-muted font-normal ml-1">(Optional)</span>}
                             {hasAnyRole && <span className="text-xs text-amber-500 font-normal ml-1">| Organisation required</span>}
                         </label>
-                        <div className="flex gap-6">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:gap-6">
                             <label className="flex items-center gap-2 cursor-pointer group">
                                 <input
                                     type="checkbox"
@@ -306,11 +306,12 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                                                 <div className="relative">
                                                     <MagnifyingGlass className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
                                                     <input
+                                                        enterKeyHint="search"
                                                         type="text"
                                                         placeholder="Search organisations..."
                                                         value={orgSearchQuery}
                                                         onChange={(e) => setOrgSearchQuery(e.target.value)}
-                                                        className="w-full h-8 pl-8 pr-3 text-xs bg-black/5 dark:bg-white/5 rounded-lg border-0 focus:ring-1 focus:ring-primary-500/30 outline-none"
+                                                        className="w-full h-9 sm:h-8 pl-8 pr-3 text-xs leading-snug sm:leading-4 bg-black/5 dark:bg-white/5 rounded-lg border-0 focus:ring-1 focus:ring-primary-500/30 outline-none"
                                                         autoFocus
                                                     />
                                                 </div>
@@ -364,11 +365,12 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                     )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label className="text-sm font-medium mb-1 block">Email *</label>
                         <Input
                             type="email"
+                            autoComplete="off"
                             required
                             value={formData.email}
                             onChange={(e) => {
@@ -384,6 +386,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                         <label className="text-sm font-medium mb-1 block">Phone</label>
                         <Input
                             type="tel"
+                            autoComplete="off"
                             value={formData.phone}
                             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         />

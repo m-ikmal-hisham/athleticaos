@@ -866,6 +866,7 @@ export const CreateTournament = () => {
                                     </div>
                                     <Input
                                         type="number"
+                                        inputMode="numeric"
                                         value={newCategory.minYear || ''}
                                         onChange={(e) =>
                                             setNewCategory((prev) => ({
@@ -898,6 +899,7 @@ export const CreateTournament = () => {
                                     </div>
                                     <Input
                                         type="number"
+                                        inputMode="numeric"
                                         value={newCategory.maxYear || ''}
                                         onChange={(e) =>
                                             setNewCategory((prev) => ({

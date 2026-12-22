@@ -1074,6 +1074,7 @@ export const MatchDetail = () => {
                                                                 {editingEvent?.id === event.id ? (
                                                                     <input
                                                                         type="number"
+                                                                        inputMode="numeric"
                                                                         aria-label="Edit match minute"
                                                                         className="w-12 px-1 py-0.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded text-center text-sm"
                                                                         value={editingEvent.minute}

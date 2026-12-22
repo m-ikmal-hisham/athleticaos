@@ -28,6 +28,7 @@ import {
     CalendarBlank,
 } from '@phosphor-icons/react';
 import { enumLabel } from '@/utils/enumLabel';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
 
 interface PositionGroup {
     key: string;
@@ -71,6 +72,7 @@ export function PublicTeamProfile() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const { t } = useTranslation(['profile', 'teams', 'common']);
+    const isCompact = useIsCompactViewport();
     const [team, setTeam] = useState<PublicTeamDetailResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -418,8 +420,12 @@ export function PublicTeamProfile() {
                                 <div className="relative mb-5">
                                     <MagnifyingGlass className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                                     <input
+                                        enterKeyHint="search"
                                         type="text"
-                                        placeholder={t('searchPlayerPlaceholder', 'Search squad by name, position or jersey...')}
+                                        placeholder={isCompact
+                                            ? t('searchPlayerPlaceholderShort')
+                                            : t('searchPlayerPlaceholder', 'Search squad by name, position or jersey...')}
+                                        aria-label={t('searchPlayerPlaceholder', 'Search squad by name, position or jersey...')}
                                         value={playerSearch}
                                         onChange={(e) => setPlayerSearch(e.target.value)}
                                         className="w-full pl-10 pr-10 min-h-[44px] py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-navy transition-all"
