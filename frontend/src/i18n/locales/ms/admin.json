@@ -81,7 +81,16 @@
   },
   "matches": {
     "filterChip": "Kejohanan: {{name}}",
-    "clearFilter": "Kosongkan penapis kejohanan"
+    "clearFilter": "Kosongkan penapis kejohanan",
+    "statusFullTime": "Masa penuh",
+    "venueTba": "Tempat akan ditentukan",
+    "teamTbc": "Akan ditentukan",
+    "start": "Mula",
+    "openMatchAria": "Buka perlawanan: {{home}} lwn {{away}}",
+    "selectMatchAria": "Pilih perlawanan: {{home}} lwn {{away}}",
+    "startMatchAria": "Mulakan perlawanan: {{home}} lwn {{away}}",
+    "editMatchAria": "Sunting perlawanan: {{home}} lwn {{away}}",
+    "deleteMatchAria": "Padam perlawanan: {{home}} lwn {{away}}"
   },
   "accessory": {
     "openSwitcher": "Tukar kejohanan"

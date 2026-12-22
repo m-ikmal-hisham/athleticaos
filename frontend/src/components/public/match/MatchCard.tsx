@@ -7,6 +7,7 @@ import { GlassCard } from '@/components/GlassCard';
 import { LogoImage } from '@/components/public/LogoImage';
 import { formatKickOff, formatTeamShortName } from '@/utils/formatters';
 import { formatMatchLabel } from '@/utils/matchLabel';
+import { formatShortTieBreak, getMatchOutcome } from '@/utils/matchOutcome';
 import { MatchStatusBadge } from './MatchStatusBadge';
 
 export interface MatchCardProps {
@@ -36,47 +37,21 @@ export function MatchCard({
 }: MatchCardProps) {
     const { t, i18n } = useTranslation(['calendar', 'common', 'match']);
 
-    const hasScores = match.homeScore !== undefined && match.awayScore !== undefined && match.homeScore !== null && match.awayScore !== null;
-    const homeScore = match.homeScore ?? 0;
-    const awayScore = match.awayScore ?? 0;
-
-    const isJointWinner = match.status === 'COMPLETED' && match.decidedBy === 'JOINT_WINNERS';
-    const isHomeWinner = isJointWinner || hasScores && (
-        homeScore > awayScore ||
-        (homeScore === awayScore && Boolean(match.winnerTeamId && match.homeTeamId && match.winnerTeamId === match.homeTeamId))
-    );
-    const isAwayWinner = isJointWinner || hasScores && (
-        awayScore > homeScore ||
-        (homeScore === awayScore && Boolean(match.winnerTeamId && match.awayTeamId && match.winnerTeamId === match.awayTeamId))
-    );
-    const isTie = hasScores && homeScore === awayScore && !match.winnerTeamId;
+    const {
+        hasScores,
+        homeScore,
+        awayScore,
+        isHomeWinner,
+        isAwayWinner,
+        isTie,
+    } = getMatchOutcome(match);
 
     const isHomeHighlighted = Boolean(highlightTeamId && match.homeTeamId === highlightTeamId);
     const isAwayHighlighted = Boolean(highlightTeamId && match.awayTeamId === highlightTeamId);
     const homeOpacity = isHomeHighlighted || isTie || isHomeWinner || !hasScores ? 'opacity-100' : 'opacity-70';
     const awayOpacity = isAwayHighlighted || isTie || isAwayWinner || !hasScores ? 'opacity-100' : 'opacity-70';
     const matchLink = to ?? `/matches/${match.id}`;
-
-    const renderShortTieBreak = () => {
-        if (!match.decidedBy) return null;
-        if (match.decidedBy === 'JOINT_WINNERS') return t('match:tieBreak.jointWinners');
-        if (match.decidedBy === 'FIRST_TRY') {
-            return t('match:tieBreak.shortFirstTry');
-        }
-        if (match.decidedBy === 'EXTRA_TIME') {
-            return t('match:tieBreak.shortExtraTime');
-        }
-        if (match.decidedBy === 'DROP_KICKS') {
-            return t('match:tieBreak.shortDropKicks', {
-                home: match.dropKicksHome ?? 0,
-                away: match.dropKicksAway ?? 0
-            });
-        }
-        if (match.decidedBy === 'COIN_TOSS') {
-            return t('match:tieBreak.shortCoinToss');
-        }
-        return null;
-    };
+    const shortTieBreak = formatShortTieBreak(match, t);
 
     const homeDisplayName = formatTeamShortName(match.homeTeamShortName, match.homeTeamName);
     const awayDisplayName = formatTeamShortName(match.awayTeamShortName, match.awayTeamName);
@@ -136,9 +111,9 @@ export function MatchCard({
                         </span>
                     )}
 
-                    {renderShortTieBreak() && (
+                    {shortTieBreak && (
                         <span className="text-xs font-semibold text-content-secondary mt-0.5 leading-tight text-center max-w-[6.5rem]">
-                            {renderShortTieBreak()}
+                            {shortTieBreak}
                         </span>
                     )}
 

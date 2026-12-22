@@ -6,7 +6,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import { GlassCard } from "../../components/GlassCard";
-import { Badge } from "../../components/Badge";
+import { Badge, type BadgeVariant } from "../../components/Badge";
 import { useOrganisationsStore } from "../../store/organisations.store";
 import { getCountries, getStates, getDivisions, getDistricts, Organisation, deleteOrganisation, createBulkOrganisations } from "../../api/organisations.api";
 import { BulkUploadModal } from "../../components/modals/BulkUploadModal";
@@ -225,8 +225,8 @@ export default function Organisations() {
         navigate(`/dashboard/organisations/${orgId}/edit`);
     };
 
-    const getStatusVariant = (status: string) => {
-        return status === 'Active' ? 'green' : 'secondary';
+    const getStatusVariant = (status: string): BadgeVariant => {
+        return status === 'Active' ? 'success' : 'secondary';
     };
 
 
@@ -381,7 +381,7 @@ export default function Organisations() {
                                     )}
                                 </div>
                                 <div className="flex gap-1 items-center">
-                                    <Badge variant={getStatusVariant(org.status ||'Active') as any} className="text-xs px-1.5 h-5">
+                                    <Badge variant={getStatusVariant(org.status ||'Active')} className="text-xs px-1.5 h-5">
                                         {org.status || 'Active'}
                                     </Badge>
                                     <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatMatchLabel, formatStageShortName } from '../src/utils/matchLabel.ts';
+import { formatMatchLabel, formatStageShortName, getMatchLabelParts } from '../src/utils/matchLabel.ts';
 
 const enT = (key, opts = {}) => {
     if (key === 'match:hero.match') return `Match ${opts.number}`;
@@ -128,5 +128,28 @@ test('formatMatchLabel falls back to existing behaviour when fixtureRef is empty
     assert.equal(
         formatMatchLabel({ code: 'KSR26-U16-POOL-M17', fixtureRef: '' }, { t: enT }),
         'Match 17'
+    );
+});
+
+test('getMatchLabelParts separates fixtureRef or match number from stage without dot separator', () => {
+    assert.deepEqual(
+        getMatchLabelParts({ stage: 'Cup Semi Final', matchNumber: 5, fixtureRef: 'D1-A22' }, { t: enT }),
+        { ref: 'D1-A22', stage: 'CUP SF' }
+    );
+    assert.deepEqual(
+        getMatchLabelParts({ stage: { name: 'Pool A', stageType: 'POOL' }, matchNumber: 3 }, { t: enT }),
+        { ref: 'M3', stage: 'POOL A' }
+    );
+    assert.deepEqual(
+        getMatchLabelParts({ matchNumber: 7 }, { t: enT }),
+        { ref: 'Match 7', stage: null }
+    );
+    assert.deepEqual(
+        getMatchLabelParts({ stage: 'Plate Final', code: 'LEGACY-XYZ' }, { t: enT }),
+        { ref: null, stage: 'PLATE F' }
+    );
+    assert.deepEqual(
+        getMatchLabelParts({}, { t: enT }),
+        { ref: null, stage: null }
     );
 });
