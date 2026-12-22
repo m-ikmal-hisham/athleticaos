@@ -113,7 +113,7 @@ export const Signup = () => {
                                 placeholder={t('signup.firstNamePlaceholder')}
                                 error={errors.firstName?.message}
                                 {...register('firstName')}
-                                className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:border-navy focus:ring-navy dark:focus:border-navy-tint dark:focus:ring-navy-tint rounded-lg p-3"
+                                className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 rounded-lg p-3"
                                 disabled={true}
                             />
 
@@ -121,7 +121,7 @@ export const Signup = () => {
                                 placeholder={t('signup.lastNamePlaceholder')}
                                 error={errors.lastName?.message}
                                 {...register('lastName')}
-                                className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:border-navy focus:ring-navy dark:focus:border-navy-tint dark:focus:ring-navy-tint rounded-lg p-3"
+                                className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 rounded-lg p-3"
                                 disabled={true}
                             />
                         </div>
@@ -132,7 +132,7 @@ export const Signup = () => {
                             placeholder={t('signup.emailPlaceholder')}
                             error={errors.email?.message}
                             {...register('email')}
-                            className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:border-navy focus:ring-navy dark:focus:border-navy-tint dark:focus:ring-navy-tint rounded-lg p-3"
+                            className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 rounded-lg p-3"
                             disabled={true}
                         />
 
@@ -141,7 +141,7 @@ export const Signup = () => {
                             placeholder={t('signup.passwordPlaceholder')}
                             error={errors.password?.message}
                             {...register('password')}
-                            className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:border-navy focus:ring-navy dark:focus:border-navy-tint dark:focus:ring-navy-tint rounded-lg p-3"
+                            className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 rounded-lg p-3"
                             disabled={true}
                         />
 
@@ -150,7 +150,7 @@ export const Signup = () => {
                             placeholder={t('signup.confirmPasswordPlaceholder')}
                             error={errors.confirmPassword?.message}
                             {...register('confirmPassword')}
-                            className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:border-navy focus:ring-navy dark:focus:border-navy-tint dark:focus:ring-navy-tint rounded-lg p-3"
+                            className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 rounded-lg p-3"
                             disabled={true}
                         />
 

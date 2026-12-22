@@ -117,7 +117,7 @@ export const ShareMatchCard = ({ match, tournamentName }: ShareMatchCardProps) =
                     value={url}
                     readOnly
                     aria-label={t('match:share.matchUrl')}
-                    className="w-full pl-3 pr-10 py-2 text-xs rounded-lg bg-slate-50 dark:bg-black/20 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 outline-none"
+                    className="w-full pl-3 pr-10 py-2 text-xs rounded-lg bg-slate-50 dark:bg-black/20 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400"
                 />
                 <button
                     onClick={handleCopy}

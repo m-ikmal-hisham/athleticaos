@@ -92,7 +92,7 @@ export function CalendarFilters({
                     value={filters.status ?? ''}
                     onChange={e => onChange({ ...filters, status: (e.target.value as CalendarFilterState['status']) || null })}
                     aria-label={t('calendar:filterByStatus')}
-                    className={`${isMobile ? 'w-full h-11 leading-normal' : 'h-9'} px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary focus:outline-none focus:ring-2 focus:ring-brand/50`}
+                    className={`${isMobile ? 'w-full h-11 leading-normal' : 'h-9'} px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary`}
                 >
                     <option value="">{t('calendar:allStatuses')}</option>
                     <option value="live">{t('calendar:status.live')}</option>
@@ -113,7 +113,7 @@ export function CalendarFilters({
                         value={filters.level ?? ''}
                         onChange={e => onChange({ ...filters, level: e.target.value || null })}
                         aria-label={t('calendar:filterByLevel')}
-                        className={`${isMobile ? 'w-full h-11 leading-normal' : 'h-9'} px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary focus:outline-none focus:ring-2 focus:ring-brand/50`}
+                        className={`${isMobile ? 'w-full h-11 leading-normal' : 'h-9'} px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary`}
                     >
                         <option value="">{t('calendar:allLevels')}</option>
                         {distinctLevels.map(lvl => (
@@ -137,7 +137,7 @@ export function CalendarFilters({
                         value={filters.competitionType ?? ''}
                         onChange={e => onChange({ ...filters, competitionType: e.target.value || null })}
                         aria-label={t('calendar:filterByType')}
-                        className={`${isMobile ? 'w-full h-11 leading-normal' : 'h-9'} px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary focus:outline-none focus:ring-2 focus:ring-brand/50`}
+                        className={`${isMobile ? 'w-full h-11 leading-normal' : 'h-9'} px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary`}
                     >
                         <option value="">{t('calendar:allTypes')}</option>
                         {distinctCompetitionTypes.map(ct => (
@@ -161,7 +161,7 @@ export function CalendarFilters({
                         value={filters.organiser ?? ''}
                         onChange={e => onChange({ ...filters, organiser: e.target.value || null })}
                         aria-label={t('calendar:filterByOrganiser')}
-                        className={`${isMobile ? 'w-full h-11 leading-normal max-w-none' : 'h-9 max-w-[200px]'} px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary focus:outline-none focus:ring-2 focus:ring-brand/50 truncate`}
+                        className={`${isMobile ? 'w-full h-11 leading-normal max-w-none' : 'h-9 max-w-[200px]'} px-3 rounded-[10px] bg-surface-card border border-line-subtle text-xs font-medium text-content-primary truncate`}
                     >
                         <option value="">{t('calendar:allOrganisers')}</option>
                         {distinctOrganisers.map(org => (

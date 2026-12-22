@@ -239,7 +239,7 @@ const PeopleDirectory: React.FC = () => {
                             enterKeyHint="search"
                             type="text"
                             placeholder="Search by name, email, registration number (AOS-...)..."
-                            className="w-full h-[44px] bg-background border border-border rounded-xl px-10 py-2 text-sm focus:ring-2 focus:ring-primary-500/20 outline-none hover:border-primary-500 transition-all font-medium"
+                            className="w-full h-[44px] bg-background border border-border rounded-xl px-10 py-2 text-sm hover:border-primary-500 transition-all font-medium"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />

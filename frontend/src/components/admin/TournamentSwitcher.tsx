@@ -131,7 +131,7 @@ export function TournamentSwitcher({ isOpen, onClose }: TournamentSwitcherProps)
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder={t('switcher.searchPlaceholder')}
-                    className="w-full pl-9 pr-3 py-2 bg-surface-sunken border border-line-subtle rounded-xl text-sm text-content-primary placeholder:text-content-tertiary focus:outline-none focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint"
+                    className="w-full pl-9 pr-3 py-2 bg-surface-sunken border border-line-subtle rounded-xl text-sm text-content-primary placeholder:text-content-tertiary"
                 />
             </div>
 

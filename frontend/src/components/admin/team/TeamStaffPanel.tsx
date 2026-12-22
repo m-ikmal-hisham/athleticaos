@@ -304,7 +304,8 @@ export const TeamStaffPanel: React.FC<TeamStaffPanelProps> = ({ teamId, organisa
                                     <Input 
                                         type="email"
                                         autoComplete="off"
-                                        required 
+                                        required
+                                        aria-invalid={Boolean(emailError)}
                                         value={newPerson.email} 
                                         onChange={e => {
                                             setNewPerson({...newPerson, email: e.target.value});

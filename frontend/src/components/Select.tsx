@@ -394,6 +394,7 @@ export const Select = ({
                 aria-controls={listboxId}
                 aria-activedescendant={isOpen && focusedIndex >= 0 ? `${selectId}-opt-${focusedIndex}` : undefined}
                 aria-label={ariaLabel || label}
+                aria-invalid={error ? true : undefined}
                 disabled={disabled}
                 title={disabled && disabledReason ? disabledReason : undefined}
                 onClick={() => {
@@ -403,14 +404,17 @@ export const Select = ({
                 }}
                 onKeyDown={handleKeyDown}
                 className={clsx(
-                    "w-full rounded-[10px] min-h-[44px] px-3 py-2 text-base sm:text-sm font-normal text-left transition-colors flex items-center justify-between gap-2 outline-none",
+                    "w-full rounded-[10px] min-h-[44px] px-3 py-2 text-base sm:text-sm font-normal text-left transition-colors flex items-center justify-between gap-2",
                     // Input-like styling
                     "bg-black/4 dark:bg-white/6 border border-black/24 dark:border-white/28",
-                    // Focus and open rings
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint focus-visible:ring-offset-2",
-                    isOpen && "ring-2 ring-navy dark:ring-navy-tint border-navy dark:border-navy-tint",
-                    // Error state
-                    error && "border-crimson dark:border-crimson-tint focus-visible:ring-crimson dark:focus-visible:ring-crimson-tint",
+                    // Focus and open rings (matches unified field focus style, no offset gap)
+                    "focus:outline focus:outline-2 focus:outline-transparent focus:outline-offset-2",
+                    error
+                        ? "border-crimson dark:border-crimson-tint focus:border-crimson dark:focus:border-crimson-tint focus:ring-2 focus:ring-crimson dark:focus:ring-crimson-tint"
+                        : "focus:border-navy dark:focus:border-navy-tint focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint",
+                    isOpen && (error
+                        ? "ring-2 ring-crimson dark:ring-crimson-tint border-crimson dark:border-crimson-tint"
+                        : "ring-2 ring-navy dark:ring-navy-tint border-navy dark:border-navy-tint"),
                     // Disabled state
                     disabled && "bg-black/6 dark:bg-white/8 text-black/40 dark:text-white/40 border-transparent shadow-none cursor-not-allowed pointer-events-none",
                     triggerClassName
@@ -481,7 +485,7 @@ export const Select = ({
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             onKeyDown={handleKeyDown}
                                             placeholder="Search..."
-                                            className="w-full bg-black/4 dark:bg-white/6 border border-black/10 dark:border-white/12 rounded-[8px] py-2 pl-9 pr-3 text-sm text-black/90 dark:text-white/92 placeholder:text-black/60 dark:placeholder:text-white/60 focus:outline-none focus:ring-1 focus:ring-navy dark:focus:ring-navy-tint"
+                                            className="w-full bg-black/4 dark:bg-white/6 border border-black/10 dark:border-white/12 rounded-[8px] py-2 pl-9 pr-3 text-sm text-black/90 dark:text-white/92 placeholder:text-black/60 dark:placeholder:text-white/60"
                                         />
                                     </div>
                                 </div>
@@ -518,7 +522,7 @@ export const Select = ({
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                         onKeyDown={handleKeyDown}
                                         placeholder="Search..."
-                                        className="w-full bg-black/4 dark:bg-white/6 border border-black/10 dark:border-white/12 rounded-[8px] py-2 pl-9 pr-3 text-sm text-black/90 dark:text-white/92 placeholder:text-black/60 dark:placeholder:text-white/60 focus:outline-none focus:ring-1 focus:ring-navy dark:focus:ring-navy-tint"
+                                        className="w-full bg-black/4 dark:bg-white/6 border border-black/10 dark:border-white/12 rounded-[8px] py-2 pl-9 pr-3 text-sm text-black/90 dark:text-white/92 placeholder:text-black/60 dark:placeholder:text-white/60"
                                     />
                                 </div>
                             </div>

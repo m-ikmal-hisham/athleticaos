@@ -25,12 +25,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                     className={clsx(
                         'input-base',
                         error
-                            ? 'border-crimson dark:border-crimson-tint focus:border-crimson focus:ring-crimson/20'
+                            ? 'border-crimson dark:border-crimson-tint'
                             : '',
                         'disabled:opacity-50 disabled:cursor-not-allowed',
                         className
                     )}
                     {...props}
+                    aria-invalid={props['aria-invalid'] ?? (error ? true : undefined)}
                 />
                 {error && (
                     <p className="mt-1.5 text-xs text-crimson dark:text-crimson-tint">{error}</p>

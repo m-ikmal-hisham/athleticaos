@@ -251,7 +251,7 @@ export function GroupingEditor({ teams, stages, categoryId, onAssign, readonly =
                                     placeholder="Search teams..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full pl-9 pr-3 py-1.5 text-sm bg-background border border-input rounded-lg focus:ring-2 focus:ring-primary outline-none"
+                                    className="w-full pl-9 pr-3 py-1.5 text-sm bg-background border border-input rounded-lg"
                                 />
                             </div>
                         </GlassCardHeader>
@@ -302,7 +302,7 @@ export function GroupingEditor({ teams, stages, categoryId, onAssign, readonly =
                                                             if (e.key === 'Enter') handleSaveRename(stage.id);
                                                             if (e.key === 'Escape') handleCancelRename();
                                                         }}
-                                                        className="px-2 py-1 text-sm font-semibold border border-primary rounded focus:outline-none focus:ring-2 focus:ring-primary"
+                                                        className="px-2 py-1 text-sm font-semibold border border-primary rounded"
                                                         placeholder="Enter pool name"
                                                         aria-label="Pool name"
                                                         autoFocus

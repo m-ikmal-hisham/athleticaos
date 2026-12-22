@@ -240,6 +240,7 @@ export const CreatePlayer = () => {
                                     }}
                                     className="input-base w-full"
                                     aria-label="Email"
+                                    aria-invalid={Boolean(emailError)}
                                 />
                                 {emailError && (
                                     <p className="text-xs text-red-500 mt-1">{emailError}</p>

@@ -361,7 +361,7 @@ export default function Teams() {
                             <Input
                                 enterKeyHint="search"
                                 placeholder="Search by name, organisation..."
-                                className="pl-9 pr-9 bg-glass-bg border-line-subtle focus:border-primary-500/50 transition-colors"
+                                className="pl-9 pr-9 bg-glass-bg border-line-subtle transition-colors"
                                 value={searchInput}
                                 onChange={(e) => setSearchInput(e.target.value)}
                             />

@@ -476,7 +476,7 @@ export default function TournamentDetail() {
                                                 aria-label={t('tournament:detail.searchTeams')}
                                                 value={teamSearch}
                                                 onChange={(e) => setTeamSearch(e.target.value)}
-                                                className="w-full pl-9 pr-4 min-h-[44px] py-2 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-all"
+                                                className="w-full pl-9 pr-4 min-h-[44px] py-2 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 transition-all"
                                             />
                                         </div>
                                     )}
