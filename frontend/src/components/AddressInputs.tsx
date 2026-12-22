@@ -248,6 +248,7 @@ export const AddressInputs = ({ data, onChange, errors = {}, disabled = false, s
                     onChange={(e) => onChange({ ...data, addressLine1: e.target.value })}
                     placeholder="Unit No, Building Name"
                     disabled={disabled}
+                    aria-invalid={Boolean(errors.addressLine1)}
                     className={errors.addressLine1 ? 'border-red-500' : ''}
                 />
             </div>

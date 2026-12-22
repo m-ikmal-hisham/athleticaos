@@ -315,7 +315,7 @@ export default function TeamsList() {
                         aria-label={t('teams:list.searchPlaceholder', { defaultValue: 'Search teams by name, short name, club, or state...' })}
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
-                        className="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint text-slate-900 dark:text-white placeholder-slate-400 text-sm"
+                        className="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 text-slate-900 dark:text-white placeholder-slate-400 text-sm"
                     />
                     {searchInput && (
                         <button

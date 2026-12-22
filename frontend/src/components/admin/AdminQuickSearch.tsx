@@ -202,7 +202,7 @@ export function AdminQuickSearch({
         >
             <div className="flex flex-col max-h-[70vh]">
                 {/* Search Input */}
-                <div className="flex items-center gap-3 px-4 py-3.5 border-b border-line-subtle">
+                <div className="flex items-center gap-3 px-4 py-3.5 border-b border-line-subtle rounded-t-[20px] focus-within:outline focus-within:outline-2 focus-within:outline-transparent focus-within:border-b-navy dark:focus-within:border-b-navy-tint focus-within:ring-2 focus-within:ring-inset focus-within:ring-navy dark:focus-within:ring-navy-tint">
                     <MagnifyingGlass
                         className="w-5 h-5 text-content-tertiary shrink-0"
                         aria-hidden="true"
@@ -224,7 +224,7 @@ export function AdminQuickSearch({
                         onChange={(e) => setQuery(e.target.value)}
                         onKeyDown={handleInputKeyDown}
                         placeholder="Jump to a page…"
-                        className="flex-1 bg-transparent text-sm text-content-primary placeholder:text-content-tertiary focus:outline-none"
+                        className="focus-plain flex-1 bg-transparent text-sm text-content-primary placeholder:text-content-tertiary"
                     />
                     <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-xs font-medium text-content-tertiary bg-surface-sunken border border-line-subtle rounded-md">
                         Esc

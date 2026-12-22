@@ -286,7 +286,7 @@ export default function Tournaments() {
                             <Input
                                 enterKeyHint="search"
                                 placeholder="Search tournaments..."
-                                className="pl-9 bg-glass-bg border-line-subtle focus:border-primary-500/50 transition-colors"
+                                className="pl-9 bg-glass-bg border-line-subtle transition-colors"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />

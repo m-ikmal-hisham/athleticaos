@@ -197,6 +197,7 @@ export const EditOrganisation = () => {
                             <Input
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                aria-invalid={Boolean(errors.name)}
                                 className={errors.name ? 'border-red-500' : ''}
                             />
                             {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}

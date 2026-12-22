@@ -631,6 +631,7 @@ export const EditTournament = () => {
                                                                 if (editingVenueCodeError) setEditingVenueCodeError(null);
                                                             }}
                                                             placeholder="Code (opt)"
+                                                            aria-invalid={Boolean(editingVenueCodeError)}
                                                             className="h-8 text-sm w-28"
                                                         />
                                                         <button
@@ -727,6 +728,7 @@ export const EditTournament = () => {
                                                 if (newVenueCodeError) setNewVenueCodeError(null);
                                             }}
                                             placeholder="Code (opt)"
+                                            aria-invalid={Boolean(newVenueCodeError)}
                                             className="h-9 text-sm w-36"
                                         />
                                         <Button

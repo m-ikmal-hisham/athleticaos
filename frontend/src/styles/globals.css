@@ -78,18 +78,6 @@
     color: var(--content-tertiary);
   }
 
-  .input-base:focus {
-    outline: none;
-    border-color: #0047AB;
-    box-shadow: 0 0 0 2px rgba(0, 71, 171, 0.2);
-  }
-
-  [data-theme="dark"] .input-base:focus,
-  .dark .input-base:focus {
-    border-color: #8CACD9;
-    box-shadow: 0 0 0 2px rgba(140, 172, 217, 0.2);
-  }
-
   /* Apple-style Table */
   .glass-table {
     width: 100%;
@@ -782,4 +770,57 @@
   ) {
     font-size: 16px;
   }
+}
+
+/*
+ * Unified field focus style (#258): solid 2px navy ring + navy border (navy-tint in dark,
+ * crimson / crimson-tint when aria-invalid="true"). Unlayered with specificity (0,2,1) light
+ * and (0,3,1) dark, beating Tailwind focus:* (0,2,0) and dark:focus:* (0,3,0) without !important.
+ */
+input:not(
+  [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"],
+  [type="hidden"], [type="submit"], [type="button"], [type="reset"], .focus-plain
+):focus,
+textarea:not(.focus-plain):focus,
+select:not(.focus-plain):focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  border-color: rgb(var(--brand));
+  box-shadow: 0 0 0 2px rgb(var(--brand));
+}
+
+:is([data-theme="dark"], .dark) input:not(
+  [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"],
+  [type="hidden"], [type="submit"], [type="button"], [type="reset"], .focus-plain
+):focus,
+:is([data-theme="dark"], .dark) textarea:not(.focus-plain):focus,
+:is([data-theme="dark"], .dark) select:not(.focus-plain):focus {
+  border-color: rgb(var(--brand-text));
+  box-shadow: 0 0 0 2px rgb(var(--brand-text));
+}
+
+input:not(
+  [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"],
+  [type="hidden"], [type="submit"], [type="button"], [type="reset"], .focus-plain
+)[aria-invalid="true"]:focus,
+textarea:not(.focus-plain)[aria-invalid="true"]:focus,
+select:not(.focus-plain)[aria-invalid="true"]:focus {
+  border-color: rgb(var(--accent));
+  box-shadow: 0 0 0 2px rgb(var(--accent));
+}
+
+:is([data-theme="dark"], .dark) input:not(
+  [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"],
+  [type="hidden"], [type="submit"], [type="button"], [type="reset"], .focus-plain
+)[aria-invalid="true"]:focus,
+:is([data-theme="dark"], .dark) textarea:not(.focus-plain)[aria-invalid="true"]:focus,
+:is([data-theme="dark"], .dark) select:not(.focus-plain)[aria-invalid="true"]:focus {
+  border-color: rgb(var(--accent-text));
+  box-shadow: 0 0 0 2px rgb(var(--accent-text));
+}
+
+/* Framed inputs that delegate focus styling to a focus-within parent */
+.focus-plain:focus {
+  outline: none;
+  box-shadow: none;
 }

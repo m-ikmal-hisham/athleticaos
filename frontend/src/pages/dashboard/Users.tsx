@@ -171,7 +171,7 @@ export default function Users() {
                         placeholder="Search users..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-9 bg-glass-bg border-line-subtle focus:border-primary-500/50 transition-colors"
+                        className="pl-9 bg-glass-bg border-line-subtle transition-colors"
                     />
                 </div>
                 <div className="text-sm text-muted-foreground hidden sm:block">

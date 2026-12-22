@@ -283,7 +283,7 @@ export default function Organisations() {
                             <Input
                                 enterKeyHint="search"
                                 placeholder="Search organisations..."
-                                className="pl-9 bg-glass-bg border-line-subtle focus:border-primary-500/50 transition-colors"
+                                className="pl-9 bg-glass-bg border-line-subtle transition-colors"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />

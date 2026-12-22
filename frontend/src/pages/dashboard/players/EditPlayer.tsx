@@ -392,6 +392,7 @@ export const EditPlayer = () => {
                                     }}
                                     className="input-base w-full"
                                     aria-label="Email"
+                                    aria-invalid={Boolean(emailError)}
                                 />
                                 {isPlaceholderEmail(email) && (
                                     <p className="text-xs text-amber-500 mt-1">Placeholder address on file. Replace it with a real one when you have it.</p>

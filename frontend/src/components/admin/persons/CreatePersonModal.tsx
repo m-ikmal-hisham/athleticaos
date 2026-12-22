@@ -282,11 +282,16 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                             {isSuperAdmin ? (
                                 /* Super Admin: searchable dropdown of all orgs */
                                 <div className="relative">
-                                    <div
-                                        className={`flex items-center h-10 w-full rounded-lg border bg-background px-3 py-2 text-sm cursor-pointer transition-all ${
-                                            selectedOrgId 
-                                                ? 'border-primary-500/50 ring-1 ring-primary-500/20' 
-                                                : 'border-input hover:border-primary-500/40'
+                                    <button
+                                        type="button"
+                                        aria-expanded={isOrgDropdownOpen}
+                                        aria-label={selectedOrgId ? `Assign to Organisation: ${selectedOrgName}` : 'Assign to Organisation'}
+                                        className={`flex items-center h-10 w-full rounded-lg border bg-background px-3 py-2 text-sm text-left cursor-pointer transition-all focus:outline focus:outline-2 focus:outline-transparent focus:outline-offset-2 focus:border-navy dark:focus:border-navy-tint focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint ${
+                                            isOrgDropdownOpen
+                                                ? 'border-navy dark:border-navy-tint ring-2 ring-navy dark:ring-navy-tint'
+                                                : selectedOrgId
+                                                    ? 'border-primary-500/50'
+                                                    : 'border-input hover:border-primary-500/40'
                                         }`}
                                         onClick={() => setIsOrgDropdownOpen(!isOrgDropdownOpen)}
                                     >
@@ -298,7 +303,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                                         <svg className={`ml-auto h-4 w-4 text-muted transition-transform ${isOrgDropdownOpen ? 'rotate-180' : ''}`} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                                             <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                                         </svg>
-                                    </div>
+                                    </button>
 
                                     {isOrgDropdownOpen && (
                                         <div className="absolute z-50 mt-1 w-full max-h-48 overflow-hidden rounded-xl border border-border bg-background shadow-xl">
@@ -311,7 +316,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                                                         placeholder="Search organisations..."
                                                         value={orgSearchQuery}
                                                         onChange={(e) => setOrgSearchQuery(e.target.value)}
-                                                        className="w-full h-9 sm:h-8 pl-8 pr-3 text-xs leading-snug sm:leading-4 bg-black/5 dark:bg-white/5 rounded-lg border-0 focus:ring-1 focus:ring-primary-500/30 outline-none"
+                                                        className="w-full h-9 sm:h-8 pl-8 pr-3 text-xs leading-snug sm:leading-4 bg-black/5 dark:bg-white/5 rounded-lg border-0"
                                                         autoFocus
                                                     />
                                                 </div>
@@ -372,6 +377,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                             type="email"
                             autoComplete="off"
                             required
+                            aria-invalid={Boolean(emailError)}
                             value={formData.email}
                             onChange={(e) => {
                                 setFormData({ ...formData, email: e.target.value });

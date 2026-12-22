@@ -523,7 +523,7 @@ export function MatchLineupEditor({ matchId, teamId, homeTeamId, matchStatus, is
                                     placeholder="Search squad..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full pl-9 pr-3 py-1.5 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-navy outline-none"
+                                    className="w-full pl-9 pr-3 py-1.5 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg"
                                 />
                             </div>
                         </div>
@@ -677,7 +677,7 @@ function SortableItem({
                         inputMode="numeric"
                         value={item.jerseyNumber || ''}
                         onChange={handleNumberChange}
-                        className="w-full h-full text-center bg-transparent border-none focus:ring-2 focus:ring-navy rounded-full appearance-none p-0"
+                        className="w-full h-full text-center bg-transparent border-none rounded-full appearance-none p-0"
                         onKeyDown={(e) => e.stopPropagation()} // Prevent drag trigger on input
                         onPointerDown={(e) => e.stopPropagation()} // Prevent drag trigger
                         placeholder="#"

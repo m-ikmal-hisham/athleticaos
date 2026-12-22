@@ -1290,7 +1290,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                 title={t('bracket.addPlacementRoundRobin')}
                 size="md"
             >
-                <div className="space-y-4 max-h-[75vh] overflow-y-auto pr-1">
+                <div className="space-y-4 max-h-[75vh] overflow-y-auto p-1">
                     {hasCategories && (
                         <div className="space-y-2">
                             <Label>Category <span className="text-[var(--accent-text)]">*</span></Label>

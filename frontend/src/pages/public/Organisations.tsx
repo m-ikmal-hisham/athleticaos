@@ -632,7 +632,7 @@ export function Organisations() {
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder={t('organisations:searchPlaceholder')}
                             aria-label={t('organisations:searchPlaceholder')}
-                            className="w-full min-h-[44px] pl-10 pr-9 py-2.5 rounded-[10px] border border-line-subtle bg-surface-card text-content-primary placeholder:text-content-secondary text-sm focus:outline-none focus:ring-2 focus:ring-navy"
+                            className="w-full min-h-[44px] pl-10 pr-9 py-2.5 rounded-[10px] border border-line-subtle bg-surface-card text-content-primary placeholder:text-content-secondary text-sm"
                         />
                         {searchQuery && (
                             <button

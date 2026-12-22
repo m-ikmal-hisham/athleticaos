@@ -428,7 +428,7 @@ export function PublicTeamProfile() {
                                         aria-label={t('searchPlayerPlaceholder', 'Search squad by name, position or jersey...')}
                                         value={playerSearch}
                                         onChange={(e) => setPlayerSearch(e.target.value)}
-                                        className="w-full pl-10 pr-10 min-h-[44px] py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-navy transition-all"
+                                        className="w-full pl-10 pr-10 min-h-[44px] py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 transition-all"
                                     />
                                     {playerSearch && (
                                         <button

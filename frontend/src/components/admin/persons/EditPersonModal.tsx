@@ -249,6 +249,7 @@ export const EditPersonModal: React.FC<EditPersonModalProps> = ({ isOpen, onClos
                             type="email"
                             autoComplete="off"
                             required
+                            aria-invalid={Boolean(emailError)}
                             value={formData.email}
                             onChange={(e) => {
                                 setFormData({ ...formData, email: e.target.value });
