@@ -147,6 +147,40 @@ function resolveMatchNumber(input: MatchLabelInput): number | null {
     return null;
 }
 
+export interface MatchLabelParts {
+    ref: string | null;
+    stage: string | null;
+}
+
+/**
+ * Splits a match label into its fixture reference (or match number) and short stage name,
+ * without a dot separator. Never returns the raw matchCode/code.
+ */
+export function getMatchLabelParts(
+    input: MatchLabelInput,
+    options: FormatMatchLabelOptions = {}
+): MatchLabelParts {
+    const { t, includeStage = true } = options;
+    const stageShort = includeStage ? formatStageShortName(input) : '';
+    const ref = resolveFixtureRef(input);
+
+    if (ref) {
+        return { ref, stage: stageShort || null };
+    }
+
+    const num = resolveMatchNumber(input);
+    if (num !== null) {
+        const numLabel = stageShort
+            ? `M${num}`
+            : t
+                ? t('match:hero.match', { number: num, defaultValue: `Match ${num}` })
+                : `M${num}`;
+        return { ref: numLabel, stage: stageShort || null };
+    }
+
+    return { ref: null, stage: stageShort || null };
+}
+
 /**
  * Formats a short, human-readable match label for UI display.
  * Never returns the raw matchCode/code.

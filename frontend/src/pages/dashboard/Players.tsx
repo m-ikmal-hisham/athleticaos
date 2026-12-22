@@ -7,7 +7,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import { GlassCard } from "../../components/GlassCard";
-import { Badge } from "../../components/Badge";
+import { Badge, type BadgeVariant } from "../../components/Badge";
 import { useAuthStore } from "../../store/auth.store";
 import { Player } from "../../types";
 import { calculateAge } from "../../utils/date";
@@ -179,9 +179,9 @@ export default function Players() {
         );
     };
 
-    const getStatusVariant = (status: string) => {
+    const getStatusVariant = (status: string): BadgeVariant => {
         switch (status) {
-            case 'ACTIVE': return 'green';
+            case 'ACTIVE': return 'success';
             case 'INACTIVE': return 'secondary';
             case 'BANNED': return 'destructive';
             default: return 'secondary';
@@ -308,7 +308,7 @@ export default function Players() {
                                         )}
                                     </div>
                                     <div className="flex gap-1">
-                                        <Badge variant={getStatusVariant(p.status) as any} className="text-xs px-1.5 h-5">
+                                        <Badge variant={getStatusVariant(p.status)} className="text-xs px-1.5 h-5">
                                             {p.status}
                                         </Badge>
                                         {isAdmin && (
