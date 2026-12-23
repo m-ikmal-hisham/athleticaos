@@ -11,7 +11,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
-    "lint:ci": "eslint . --report-unused-disable-directives --max-warnings 188 && node scripts/check-i18n.mjs && node scripts/check-public-text.mjs",
+    "lint:ci": "eslint . --report-unused-disable-directives --max-warnings 168 && node scripts/check-i18n.mjs && node scripts/check-public-text.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
     "check:public-text": "node scripts/check-public-text.mjs",
     "geo:build": "node scripts/build-geo-data.mjs"

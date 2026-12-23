@@ -5,6 +5,8 @@ import { WarningCircle, CheckCircle, ShieldWarning, X, Question } from '@phospho
 import { PlayerSelectionModal } from './PlayerSelectionModal';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { showToast } from '@/lib/customToast';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
+import { RecordCard, RecordCardList } from '@/components/RecordCard';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
 
@@ -19,6 +21,7 @@ interface RosterManagementProps {
 }
 
 export function RosterManagement({ tournamentId, teamId, organisationLevel, isModalOpen, onModalClose, onRosterChanged }: RosterManagementProps) {
+    const isCompact = useIsCompactViewport();
     const [roster, setRoster] = useState<TournamentPlayerDTO[]>([]);
     const [editingNumberFor, setEditingNumberFor] = useState<string | null>(null);
     const [numberDraft, setNumberDraft] = useState('');
@@ -125,9 +128,156 @@ export function RosterManagement({ tournamentId, teamId, organisationLevel, isMo
         }
     };
 
+    const renderNumberControl = (player: TournamentPlayerDTO, compact: boolean) => {
+        const isDuplicate = Boolean(player.playerNumber && duplicateNumbers.has(player.playerNumber));
+        if (editingNumberFor === player.playerId) {
+            return (
+                <input
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    aria-label={`Jersey number for ${player.playerName}`}
+                    autoFocus
+                    value={numberDraft}
+                    onChange={(e) => setNumberDraft(e.target.value)}
+                    onBlur={() => saveNumber(player)}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') saveNumber(player);
+                        if (e.key === 'Escape') setEditingNumberFor(null);
+                    }}
+                    className={compact
+                        ? 'w-20 min-h-[44px] px-2.5 py-1 text-base rounded border border-line-strong bg-transparent'
+                        : 'w-16 px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-transparent'}
+                    placeholder="No."
+                />
+            );
+        }
+
+        return (
+            <div className="flex flex-col items-start gap-1">
+                <button
+                    type="button"
+                    onClick={() => startEditingNumber(player)}
+                    aria-label={`Edit jersey number for ${player.playerName}`}
+                    className={compact
+                        ? 'inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] -my-2 py-2 hover:underline text-left'
+                        : 'inline-flex items-center gap-1.5 hover:underline'}
+                    title="Click to set this player's number for this tournament"
+                >
+                    <span className={isDuplicate
+                        ? 'text-red-600 dark:text-red-400 font-bold'
+                        : ''}>
+                        {player.playerNumber || (compact ? 'Set number' : '—')}
+                    </span>
+                    {/* Distinguishes a number chosen for this tournament from one inherited from the club. */}
+                    {player.tournamentJerseyNumber == null && player.playerNumber && (
+                        <span className="text-label text-content-tertiary">club</span>
+                    )}
+                    {isDuplicate && !compact && (
+                        <Tooltip content="Another player in this squad has the same number" position="right">
+                            <WarningCircle className="w-4 h-4 text-crimson dark:text-crimson-tint" />
+                        </Tooltip>
+                    )}
+                    {isDuplicate && compact && (
+                        <WarningCircle className="w-4 h-4 text-crimson dark:text-crimson-tint shrink-0" />
+                    )}
+                </button>
+                {isDuplicate && compact && (
+                    <span className="text-xs text-crimson dark:text-crimson-tint">
+                        Duplicate number in this squad
+                    </span>
+                )}
+            </div>
+        );
+    };
+
+    const renderEligibility = (player: TournamentPlayerDTO, compact: boolean) => {
+        if (player.isEligible) {
+            return (
+                <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400 text-sm">
+                    <CheckCircle className="w-4 h-4 shrink-0" />
+                    Eligible
+                </span>
+            );
+        }
+        if (compact) {
+            return (
+                <div className="space-y-1">
+                    <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400 text-sm">
+                        <WarningCircle className="w-4 h-4 shrink-0" />
+                        Ineligible
+                    </span>
+                    {player.eligibilityNote && (
+                        <p className="text-xs text-content-secondary break-words [overflow-wrap:anywhere]">
+                            {player.eligibilityNote}
+                        </p>
+                    )}
+                </div>
+            );
+        }
+        return (
+            <div className="inline-flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400 text-sm">
+                    <WarningCircle className="w-4 h-4" />
+                    Ineligible
+                </span>
+                {player.eligibilityNote && (
+                    <Tooltip content={player.eligibilityNote} position="right">
+                        <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-help">
+                            <Question className="w-3 h-3" weight="bold" />
+                        </span>
+                    </Tooltip>
+                )}
+            </div>
+        );
+    };
+
+    const renderStatus = (player: TournamentPlayerDTO) => (
+        player.hasActiveSuspension ? (
+            <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400 text-sm font-medium bg-red-50 dark:bg-red-900/20 px-2 py-1 rounded">
+                <ShieldWarning className="w-4 h-4 shrink-0" />
+                Suspended ({player.suspensionMatchesRemaining} matches)
+            </span>
+        ) : (
+            <span className="text-content-secondary text-sm">Active</span>
+        )
+    );
+
     return (
         <div className="space-y-6">
-
+            {isCompact ? (
+                roster.length === 0 ? (
+                    <div className="py-8 text-center text-content-secondary">
+                        No players in roster. Add players to get started.
+                    </div>
+                ) : (
+                    <RecordCardList aria-label="Tournament squad roster">
+                        {roster.map((player) => (
+                            <RecordCard
+                                key={player.id}
+                                title={player.playerName}
+                                status={renderStatus(player)}
+                                fields={[
+                                    { label: 'Number', value: renderNumberControl(player, true) },
+                                    { label: 'Position', value: player.position || undefined },
+                                    { label: 'Eligibility', value: renderEligibility(player, true), fullWidth: true },
+                                ]}
+                                actions={
+                                    <button
+                                        type="button"
+                                        onClick={() => handleRemovePlayer(player.id)}
+                                        aria-label={`Remove ${player.playerName} from roster`}
+                                        className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3 rounded-[10px] text-sm font-medium text-crimson dark:text-crimson-tint hover:bg-crimson/10 transition-colors"
+                                    >
+                                        <X className="w-4 h-4" />
+                                        <span>Remove</span>
+                                    </button>
+                                }
+                            />
+                        ))}
+                    </RecordCardList>
+                )
+            ) : (
             <div className="w-full max-w-full overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-lg max-h-[600px] overflow-y-auto custom-scrollbar relative">
                 <table className="w-full text-left border-collapse min-w-[600px]">
                     <thead className="bg-slate-50 dark:bg-slate-800/50 sticky top-0 z-10 shadow-sm">
@@ -152,82 +302,20 @@ export function RosterManagement({ tournamentId, teamId, organisationLevel, isMo
                                 <tr key={player.id} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                     <td className="py-3 px-4 font-medium">{player.playerName}</td>
                                     <td className="py-3 px-4">
-                                        {editingNumberFor === player.playerId ? (
-                                            <input
-                                                type="number"
-                                                inputMode="numeric"
-                                                min={1}
-                                                autoFocus
-                                                value={numberDraft}
-                                                onChange={(e) => setNumberDraft(e.target.value)}
-                                                onBlur={() => saveNumber(player)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter') saveNumber(player);
-                                                    if (e.key === 'Escape') setEditingNumberFor(null);
-                                                }}
-                                                className="w-16 px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-transparent"
-                                                placeholder="No."
-                                            />
-                                        ) : (
-                                            <button
-                                                type="button"
-                                                onClick={() => startEditingNumber(player)}
-                                                className="inline-flex items-center gap-1.5 hover:underline"
-                                                title="Click to set this player's number for this tournament"
-                                            >
-                                                <span className={player.playerNumber && duplicateNumbers.has(player.playerNumber)
-                                                    ? 'text-red-600 dark:text-red-400 font-bold'
-                                                    : ''}>
-                                                    {player.playerNumber || '—'}
-                                                </span>
-                                                {/* Distinguishes a number chosen for this tournament from one inherited from the club. */}
-                                                {player.tournamentJerseyNumber == null && player.playerNumber && (
-                                                    <span className="text-label text-slate-400">club</span>
-                                                )}
-                                                {player.playerNumber && duplicateNumbers.has(player.playerNumber) && (
-                                                    <Tooltip content="Another player in this squad has the same number" position="right">
-                                                        <WarningCircle className="w-4 h-4 text-crimson dark:text-crimson-tint" />
-                                                    </Tooltip>
-                                                )}
-                                            </button>
-                                        )}
+                                        {renderNumberControl(player, false)}
                                     </td>
                                     <td className="py-3 px-4 text-sm text-slate-600 dark:text-slate-400">{player.position || '-'}</td>
                                     <td className="py-3 px-4">
-                                        {player.isEligible ? (
-                                            <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400 text-sm">
-                                                <CheckCircle className="w-4 h-4" />
-                                                Eligible
-                                            </span>
-                                        ) : (
-                                            <div className="inline-flex items-center gap-2">
-                                                <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400 text-sm">
-                                                    <WarningCircle className="w-4 h-4" />
-                                                    Ineligible
-                                                </span>
-                                                {player.eligibilityNote && (
-                                                    <Tooltip content={player.eligibilityNote} position="right">
-                                                        <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-help">
-                                                            <Question className="w-3 h-3" weight="bold" />
-                                                        </span>
-                                                    </Tooltip>
-                                                )}
-                                            </div>
-                                        )}
+                                        {renderEligibility(player, false)}
                                     </td>
                                     <td className="py-3 px-4">
-                                        {player.hasActiveSuspension ? (
-                                            <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400 text-sm font-medium bg-red-50 dark:bg-red-900/20 px-2 py-1 rounded">
-                                                <ShieldWarning className="w-4 h-4" />
-                                                Suspended ({player.suspensionMatchesRemaining} matches)
-                                            </span>
-                                        ) : (
-                                            <span className="text-slate-500 text-sm">Active</span>
-                                        )}
+                                        {renderStatus(player)}
                                     </td>
                                     <td className="py-3 px-4 text-right">
                                         <button
+                                            type="button"
                                             onClick={() => handleRemovePlayer(player.id)}
+                                            aria-label={`Remove ${player.playerName} from roster`}
                                             className="text-slate-400 hover:text-red-500 transition-colors"
                                             title="Remove from roster"
                                         >
@@ -240,6 +328,7 @@ export function RosterManagement({ tournamentId, teamId, organisationLevel, isMo
                     </tbody>
                 </table>
             </div>
+            )}
 
             {isModalOpen && (
                 <PlayerSelectionModal

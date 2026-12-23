@@ -94,6 +94,21 @@
     "outcomeDrawShort": "S",
     "outcomeDraw": "Seri"
   },
+  "roster": {
+    "listLabel": "Skuad",
+    "name": "Nama",
+    "loading": "Memuatkan skuad...",
+    "empty": "Tiada pemain ditugaskan ke pasukan ini",
+    "statShort": {
+      "app": "Main",
+      "try": "Try",
+      "con": "Con",
+      "pen": "Pen",
+      "dg": "DG",
+      "yc": "YC",
+      "rc": "RC"
+    }
+  },
   "playerHistory": {
     "title": "Sejarah perlawanan",
     "summaryTitle": "Mengikut kejohanan",

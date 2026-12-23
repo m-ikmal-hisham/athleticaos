@@ -15,6 +15,8 @@ import { getImageUrl } from '../../../utils/image';
 import { MALAYSIA_STATES } from '../../../constants/malaysia-geo';
 import { RosterList } from '../../../components/RosterList';
 import { LoadingSkeleton } from '../../../components/LoadingSkeleton';
+import { RecordCard, RecordCardList } from '@/components/RecordCard';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
 import { useNavigate, useParams } from 'react-router-dom';
 
 interface ChildOrgTeamGroup {
@@ -164,6 +166,7 @@ const TabLoadState = ({ state, onRetry, children }: { state?: TabLoad; onRetry: 
 };
 
 const OrganisationDetail = () => {
+    const isCompact = useIsCompactViewport();
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [organisation, setOrganisation] = useState<Organisation | null>(null);
@@ -596,6 +599,26 @@ const OrganisationDetail = () => {
                                 <div className="text-center py-8 text-muted-foreground text-sm border border-dashed border-white/10 rounded-lg">
                                     No users found.
                                 </div>
+                            ) : isCompact ? (
+                                <RecordCardList aria-label="Users and managers">
+                                    {users.map((user) => {
+                                        const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+                                        return (
+                                            <RecordCard
+                                                key={user.id}
+                                                title={fullName || user.email}
+                                                status={
+                                                    user.role
+                                                        ? <Badge variant="outline">{user.role.replace('ROLE_', '')}</Badge>
+                                                        : undefined
+                                                }
+                                                fields={[
+                                                    { label: 'Email', value: user.email, fullWidth: true },
+                                                ]}
+                                            />
+                                        );
+                                    })}
+                                </RecordCardList>
                             ) : (
                                 <div className="overflow-x-auto">
                                     <table className="glass-table w-full">

@@ -11,10 +11,13 @@ import { showToast } from '@/lib/customToast';
 import { formatDate } from '@/utils/date';
 import { formatTournamentStatus, formatTournamentLevel } from '@/utils/formatters';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { RecordCard, RecordCardList } from '@/components/RecordCard';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
 
 import { ConfirmModal } from '@/components/ConfirmModal';
 
 export const SeasonDetail = () => {
+    const isCompact = useIsCompactViewport();
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [season, setSeason] = useState<Season | null>(null);
@@ -198,6 +201,38 @@ export const SeasonDetail = () => {
                         </div>
 
                         {tournaments.length > 0 ? (
+                            isCompact ? (
+                                <RecordCardList aria-label="Season tournaments">
+                                    {tournaments.map((tournament) => {
+                                        const dates = [
+                                            tournament.startDate ? formatDate(tournament.startDate) : '',
+                                            tournament.endDate ? formatDate(tournament.endDate) : '',
+                                        ].filter(Boolean).join(' - ');
+
+                                        return (
+                                            <RecordCard
+                                                key={tournament.id}
+                                                to={`/dashboard/tournaments/${tournament.id}`}
+                                                title={tournament.name}
+                                                status={
+                                                    <Badge variant={tournament.status === 'Ongoing' ? 'success' : 'default'}>
+                                                        {formatTournamentStatus(tournament.status)}
+                                                    </Badge>
+                                                }
+                                                fields={[
+                                                    { label: 'Dates', value: dates || undefined, fullWidth: true },
+                                                    {
+                                                        label: 'Level',
+                                                        value: tournament.level
+                                                            ? <Badge variant="outline">{formatTournamentLevel(tournament.level)}</Badge>
+                                                            : undefined,
+                                                    },
+                                                ]}
+                                            />
+                                        );
+                                    })}
+                                </RecordCardList>
+                            ) : (
                             <div className="relative overflow-x-auto">
                                 <table className="w-full text-left text-sm">
                                     <thead className="text-xs uppercase bg-black/5 dark:bg-white/5 text-muted-foreground">
@@ -236,6 +271,7 @@ export const SeasonDetail = () => {
                                     </tbody>
                                 </table>
                             </div>
+                            )
                         ) : (
                             <div className="text-center py-8 text-muted-foreground text-sm">
                                 No tournaments linked to this season yet.

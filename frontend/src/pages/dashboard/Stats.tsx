@@ -7,6 +7,7 @@ import { Trophy, Users, Pulse, WarningCircle, Flag, Medal, CaretUp, CaretDown, T
 import { BentoGrid, BentoItem } from '@/components/dashboard/BentoGrid';
 import { GlassCard } from '@/components/GlassCard';
 import { SearchableSelect } from '@/components/SearchableSelect';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
 
 interface Tournament {
     id: string;
@@ -120,6 +121,7 @@ export default function Stats() {
 // Sub-component to handle sorting logic cleanly
 function StatsContent({ summary, loading, playerStats, disciplineStats, teamStats }: any) {
     const navigate = useNavigate();
+    const isCompact = useIsCompactViewport();
     const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc'; type: 'scorers' | 'discipline' | 'teams' } | null>(null);
 
     const handleSort = (key: string, type: 'scorers' | 'discipline' | 'teams') => {
@@ -154,12 +156,39 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
         });
     };
 
-    const SortIcon = ({ columnKey, type }: { columnKey: string, type: 'scorers' | 'discipline' | 'teams' }) => {
-        if (!sortConfig || sortConfig.key !== columnKey || sortConfig.type !== type) {
-            return <div className="w-4 h-4 inline-block" />; // Placeholder
+    const getAriaSort = (
+        keys: string[],
+        type: 'scorers' | 'discipline' | 'teams'
+    ): 'ascending' | 'descending' | undefined => {
+        if (!sortConfig || sortConfig.type !== type || !keys.includes(sortConfig.key)) {
+            return undefined;
         }
-        return sortConfig.direction === 'asc' ? <CaretUp className="w-4 h-4 inline ml-1" /> : <CaretDown className="w-4 h-4 inline ml-1" />;
+        return sortConfig.direction === 'asc' ? 'ascending' : 'descending';
     };
+
+    const SortIcon = ({ columnKey, type }: { columnKey: string; type: 'scorers' | 'discipline' | 'teams' }) => {
+        if (!sortConfig || sortConfig.key !== columnKey || sortConfig.type !== type) {
+            return isCompact ? null : <div className="w-4 h-4 inline-block" />; // Placeholder on desktop
+        }
+        const iconClass = isCompact ? 'w-3 h-3 inline ml-0.5 shrink-0' : 'w-4 h-4 inline ml-1';
+        return sortConfig.direction === 'asc'
+            ? <CaretUp className={iconClass} />
+            : <CaretDown className={iconClass} />;
+    };
+
+    const compactRankHead = isCompact ? 'pl-2 pr-1 py-2 w-7' : 'px-6 py-3 w-12';
+    const compactNameHead = isCompact ? 'px-1.5 py-2' : 'px-6 py-3';
+    const compactNumHead = isCompact ? 'px-1 py-2 text-right whitespace-nowrap' : 'px-6 py-3 text-right';
+    const compactLastHead = isCompact ? 'pl-1 pr-2 py-2 text-right whitespace-nowrap' : 'px-6 py-3 text-right';
+    const scorersNumHead = isCompact ? compactNumHead : 'px-3 py-3 text-right';
+    const scorersLastHead = isCompact ? compactLastHead : 'px-3 py-3 text-right';
+
+    const compactRankCell = isCompact ? 'pl-2 pr-1 py-2.5 tabular-nums' : 'px-6 py-3.5';
+    const compactNameCell = isCompact ? 'px-1.5 py-2.5 min-w-0' : 'px-6 py-3.5';
+    const compactNumCell = isCompact ? 'px-1 py-2.5 text-right tabular-nums whitespace-nowrap' : 'px-6 py-3.5 text-right';
+    const compactLastCell = isCompact ? 'pl-1 pr-2 py-2.5 text-right tabular-nums whitespace-nowrap' : 'px-6 py-3.5 text-right';
+    const scorersNumCell = isCompact ? compactNumCell : 'px-3 py-3.5 text-right';
+    const scorersLastCell = isCompact ? compactLastCell : 'px-3 py-3.5 text-right';
 
     const sortedScorers = getSortedData(playerStats, 'scorers');
     const sortedDiscipline = getSortedData(disciplineStats, 'discipline');
@@ -270,19 +299,81 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                         <table className="w-full text-left text-sm">
                             <thead>
                                 <tr className="border-b border-white/5 text-muted-foreground/70 bg-white/[0.01]">
-                                    <th className="px-6 py-3 font-medium w-12 text-xs uppercase tracking-wider">#</th>
-                                    <th className="px-6 py-3 font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('firstName', 'scorers')}>Player <SortIcon columnKey="firstName" type="scorers" /></th>
-                                    <th className="px-6 py-3 font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('teamName', 'scorers')}>Team <SortIcon columnKey="teamName" type="scorers" /></th>
-                                    <th className="px-6 py-3 font-medium text-right cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('tries', 'scorers')}>Tries <SortIcon columnKey="tries" type="scorers" /></th>
-                                    <th className="px-6 py-3 font-medium text-right cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('conversions', 'scorers')}>Con <SortIcon columnKey="conversions" type="scorers" /></th>
-                                    <th className="px-6 py-3 font-medium text-right cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('penalties', 'scorers')}>Pen <SortIcon columnKey="penalties" type="scorers" /></th>
-                                    <th className="px-6 py-3 font-medium text-right cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('totalPoints', 'scorers')}>Pts <SortIcon columnKey="totalPoints" type="scorers" /></th>
+                                    <th className={`${compactRankHead} font-medium text-xs uppercase tracking-wider`}>#</th>
+                                    <th
+                                        className={`${compactNameHead} font-medium ${isCompact ? '' : 'cursor-pointer hover:text-foreground transition-colors'} text-xs uppercase tracking-wider`}
+                                        aria-sort={getAriaSort(isCompact ? ['firstName', 'teamName'] : ['firstName'], 'scorers')}
+                                        onClick={isCompact ? undefined : () => handleSort('firstName', 'scorers')}
+                                    >
+                                        {isCompact ? (
+                                            <div className="inline-flex flex-wrap items-center gap-x-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleSort('firstName', 'scorers')}
+                                                    aria-label="Sort by player"
+                                                    className="inline-flex items-center min-h-[44px] hover:text-foreground transition-colors uppercase"
+                                                >
+                                                    Player
+                                                    <SortIcon columnKey="firstName" type="scorers" />
+                                                </button>
+                                                <span aria-hidden="true">/</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleSort('teamName', 'scorers')}
+                                                    aria-label="Sort by team"
+                                                    className="inline-flex items-center min-h-[44px] hover:text-foreground transition-colors uppercase"
+                                                >
+                                                    Team
+                                                    <SortIcon columnKey="teamName" type="scorers" />
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <>Player <SortIcon columnKey="firstName" type="scorers" /></>
+                                        )}
+                                    </th>
+                                    {!isCompact && (
+                                        <th
+                                            className="px-6 py-3 font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider"
+                                            aria-sort={getAriaSort(['teamName'], 'scorers')}
+                                            onClick={() => handleSort('teamName', 'scorers')}
+                                        >
+                                            Team <SortIcon columnKey="teamName" type="scorers" />
+                                        </th>
+                                    )}
+                                    <th
+                                        className={`${scorersNumHead} font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider`}
+                                        aria-sort={getAriaSort(['tries'], 'scorers')}
+                                        onClick={() => handleSort('tries', 'scorers')}
+                                    >
+                                        Tries <SortIcon columnKey="tries" type="scorers" />
+                                    </th>
+                                    <th
+                                        className={`${scorersNumHead} font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider`}
+                                        aria-sort={getAriaSort(['conversions'], 'scorers')}
+                                        onClick={() => handleSort('conversions', 'scorers')}
+                                    >
+                                        Con <SortIcon columnKey="conversions" type="scorers" />
+                                    </th>
+                                    <th
+                                        className={`${scorersNumHead} font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider`}
+                                        aria-sort={getAriaSort(['penalties'], 'scorers')}
+                                        onClick={() => handleSort('penalties', 'scorers')}
+                                    >
+                                        Pen <SortIcon columnKey="penalties" type="scorers" />
+                                    </th>
+                                    <th
+                                        className={`${scorersLastHead} font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider`}
+                                        aria-sort={getAriaSort(['totalPoints'], 'scorers')}
+                                        onClick={() => handleSort('totalPoints', 'scorers')}
+                                    >
+                                        Pts <SortIcon columnKey="totalPoints" type="scorers" />
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-white/5">
                                 {sortedScorers.length === 0 ? (
                                     <tr>
-                                        <td colSpan={7} className="px-6 py-12 text-center text-muted-foreground italic">
+                                        <td colSpan={isCompact ? 6 : 7} className="px-6 py-12 text-center text-muted-foreground italic">
                                             No scoring stats available.
                                         </td>
                                     </tr>
@@ -293,25 +384,40 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                                             className="hover:bg-white/5 transition-colors cursor-pointer group"
                                             onClick={() => navigate(`/dashboard/players/${player.playerId}`)}
                                         >
-                                            <td className="px-6 py-3.5 font-medium text-muted-foreground group-hover:text-foreground transition-colors">
+                                            <td className={`${compactRankCell} font-medium text-muted-foreground group-hover:text-foreground transition-colors`}>
                                                 {idx + 1}
                                             </td>
-                                            <td className="px-6 py-3.5 font-medium text-foreground group-hover:text-brand-text transition-colors">
-                                                {player.firstName} {player.lastName}
+                                            <td className={`${compactNameCell} font-medium text-foreground group-hover:text-brand-text transition-colors`}>
+                                                {isCompact ? (
+                                                    <>
+                                                        <div className="break-words">
+                                                            {player.firstName} {player.lastName}
+                                                        </div>
+                                                        {player.teamName && (
+                                                            <div className="text-xs font-normal text-muted-foreground mt-0.5 break-words">
+                                                                {player.teamName}
+                                                            </div>
+                                                        )}
+                                                    </>
+                                                ) : (
+                                                    `${player.firstName} ${player.lastName}`
+                                                )}
                                             </td>
-                                            <td className="px-6 py-3.5 text-muted-foreground text-xs">
-                                                {player.teamName || '-'}
-                                            </td>
-                                            <td className="px-6 py-3.5 text-right text-foreground/80 font-medium">
+                                            {!isCompact && (
+                                                <td className="px-6 py-3.5 text-muted-foreground text-xs">
+                                                    {player.teamName || '-'}
+                                                </td>
+                                            )}
+                                            <td className={`${scorersNumCell} text-foreground/80 font-medium`}>
                                                 {player.tries}
                                             </td>
-                                            <td className="px-6 py-3.5 text-right text-green-500 font-medium">
+                                            <td className={`${scorersNumCell} text-green-500 font-medium`}>
                                                 {player.conversions}
                                             </td>
-                                            <td className="px-6 py-3.5 text-right text-orange-500 font-medium">
+                                            <td className={`${scorersNumCell} text-orange-500 font-medium`}>
                                                 {player.penalties}
                                             </td>
-                                            <td className="px-6 py-3.5 text-right text-brand-text font-bold">
+                                            <td className={`${scorersLastCell} text-brand-text font-bold`}>
                                                 {player.totalPoints}
                                             </td>
                                         </tr>
@@ -356,17 +462,67 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                         <table className="w-full text-left text-sm">
                             <thead>
                                 <tr className="border-b border-white/5 text-muted-foreground/70 bg-white/[0.01]">
-                                    <th className="px-6 py-3 font-medium w-12 text-xs uppercase tracking-wider">#</th>
-                                    <th className="px-6 py-3 font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('firstName', 'discipline')}>Player <SortIcon columnKey="firstName" type="discipline" /></th>
-                                    <th className="px-6 py-3 font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('teamName', 'discipline')}>Team <SortIcon columnKey="teamName" type="discipline" /></th>
-                                    <th className="px-6 py-3 font-medium text-right cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('yellowCards', 'discipline')}>YC <SortIcon columnKey="yellowCards" type="discipline" /></th>
-                                    <th className="px-6 py-3 font-medium text-right cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('redCards', 'discipline')}>RC <SortIcon columnKey="redCards" type="discipline" /></th>
+                                    <th className={`${compactRankHead} font-medium text-xs uppercase tracking-wider`}>#</th>
+                                    <th
+                                        className={`${compactNameHead} font-medium ${isCompact ? '' : 'cursor-pointer hover:text-foreground transition-colors'} text-xs uppercase tracking-wider`}
+                                        aria-sort={getAriaSort(isCompact ? ['firstName', 'teamName'] : ['firstName'], 'discipline')}
+                                        onClick={isCompact ? undefined : () => handleSort('firstName', 'discipline')}
+                                    >
+                                        {isCompact ? (
+                                            <div className="inline-flex flex-wrap items-center gap-x-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleSort('firstName', 'discipline')}
+                                                    aria-label="Sort by player"
+                                                    className="inline-flex items-center min-h-[44px] hover:text-foreground transition-colors uppercase"
+                                                >
+                                                    Player
+                                                    <SortIcon columnKey="firstName" type="discipline" />
+                                                </button>
+                                                <span aria-hidden="true">/</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleSort('teamName', 'discipline')}
+                                                    aria-label="Sort by team"
+                                                    className="inline-flex items-center min-h-[44px] hover:text-foreground transition-colors uppercase"
+                                                >
+                                                    Team
+                                                    <SortIcon columnKey="teamName" type="discipline" />
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <>Player <SortIcon columnKey="firstName" type="discipline" /></>
+                                        )}
+                                    </th>
+                                    {!isCompact && (
+                                        <th
+                                            className="px-6 py-3 font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider"
+                                            aria-sort={getAriaSort(['teamName'], 'discipline')}
+                                            onClick={() => handleSort('teamName', 'discipline')}
+                                        >
+                                            Team <SortIcon columnKey="teamName" type="discipline" />
+                                        </th>
+                                    )}
+                                    <th
+                                        className={`${compactNumHead} font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider`}
+                                        aria-sort={getAriaSort(['yellowCards'], 'discipline')}
+                                        onClick={() => handleSort('yellowCards', 'discipline')}
+                                    >
+                                        YC <SortIcon columnKey="yellowCards" type="discipline" />
+                                    </th>
+                                    <th
+                                        className={`${compactLastHead} font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider`}
+                                        aria-sort={getAriaSort(['redCards'], 'discipline')}
+                                        onClick={() => handleSort('redCards', 'discipline')}
+                                    >
+                                        RC <SortIcon columnKey="redCards" type="discipline" />
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-white/5">
                                 {sortedDiscipline.length === 0 ? (
                                     <tr>
-                                        <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground italic">
+                                        <td colSpan={isCompact ? 4 : 5} className="px-6 py-12 text-center text-muted-foreground italic">
                                             No discipline stats available.
                                         </td>
                                     </tr>
@@ -377,19 +533,34 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                                             className="hover:bg-white/5 transition-colors cursor-pointer group"
                                             onClick={() => navigate(`/dashboard/players/${player.playerId}`)}
                                         >
-                                            <td className="px-6 py-3.5 font-medium text-muted-foreground group-hover:text-foreground transition-colors">
+                                            <td className={`${compactRankCell} font-medium text-muted-foreground group-hover:text-foreground transition-colors`}>
                                                 {idx + 1}
                                             </td>
-                                            <td className="px-6 py-3.5 font-medium text-foreground group-hover:text-brand-text transition-colors">
-                                                {player.firstName} {player.lastName}
+                                            <td className={`${compactNameCell} font-medium text-foreground group-hover:text-brand-text transition-colors`}>
+                                                {isCompact ? (
+                                                    <>
+                                                        <div className="break-words">
+                                                            {player.firstName} {player.lastName}
+                                                        </div>
+                                                        {player.teamName && (
+                                                            <div className="text-xs font-normal text-muted-foreground mt-0.5 break-words">
+                                                                {player.teamName}
+                                                            </div>
+                                                        )}
+                                                    </>
+                                                ) : (
+                                                    `${player.firstName} ${player.lastName}`
+                                                )}
                                             </td>
-                                            <td className="px-6 py-3.5 text-muted-foreground text-xs">
-                                                {player.teamName || '-'}
-                                            </td>
-                                            <td className="px-6 py-3.5 text-right text-yellow-500 font-bold">
+                                            {!isCompact && (
+                                                <td className="px-6 py-3.5 text-muted-foreground text-xs">
+                                                    {player.teamName || '-'}
+                                                </td>
+                                            )}
+                                            <td className={`${compactNumCell} text-yellow-500 font-bold`}>
                                                 {player.yellowCards}
                                             </td>
-                                            <td className="px-6 py-3.5 text-right text-red-500 font-bold">
+                                            <td className={`${compactLastCell} text-red-500 font-bold`}>
                                                 {player.redCards}
                                             </td>
                                         </tr>
@@ -416,40 +587,105 @@ function StatsContent({ summary, loading, playerStats, disciplineStats, teamStat
                         <table className="w-full text-left text-sm">
                             <thead>
                                 <tr className="border-b border-white/5 text-muted-foreground/70 bg-white/[0.01]">
-                                    <th className="px-6 py-3 font-medium w-12 text-xs uppercase tracking-wider">#</th>
-                                    <th className="px-6 py-3 font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('teamName', 'teams')}>Team <SortIcon columnKey="teamName" type="teams" /></th>
-                                    <th className="px-6 py-3 font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('organisationName', 'teams')}>Org <SortIcon columnKey="organisationName" type="teams" /></th>
-                                    <th className="px-6 py-3 font-medium text-right cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('wins', 'teams')}>Wins <SortIcon columnKey="wins" type="teams" /></th>
-                                    <th className="px-6 py-3 font-medium text-right cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider" onClick={() => handleSort('tablePoints', 'teams')}>Pts <SortIcon columnKey="tablePoints" type="teams" /></th>
+                                    <th className={`${compactRankHead} font-medium text-xs uppercase tracking-wider`}>#</th>
+                                    <th
+                                        className={`${compactNameHead} font-medium ${isCompact ? '' : 'cursor-pointer hover:text-foreground transition-colors'} text-xs uppercase tracking-wider`}
+                                        aria-sort={getAriaSort(isCompact ? ['teamName', 'organisationName'] : ['teamName'], 'teams')}
+                                        onClick={isCompact ? undefined : () => handleSort('teamName', 'teams')}
+                                    >
+                                        {isCompact ? (
+                                            <div className="inline-flex flex-wrap items-center gap-x-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleSort('teamName', 'teams')}
+                                                    aria-label="Sort by team"
+                                                    className="inline-flex items-center min-h-[44px] hover:text-foreground transition-colors uppercase"
+                                                >
+                                                    Team
+                                                    <SortIcon columnKey="teamName" type="teams" />
+                                                </button>
+                                                <span aria-hidden="true">/</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleSort('organisationName', 'teams')}
+                                                    aria-label="Sort by organisation"
+                                                    className="inline-flex items-center min-h-[44px] hover:text-foreground transition-colors uppercase"
+                                                >
+                                                    Org
+                                                    <SortIcon columnKey="organisationName" type="teams" />
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <>Team <SortIcon columnKey="teamName" type="teams" /></>
+                                        )}
+                                    </th>
+                                    {!isCompact && (
+                                        <th
+                                            className="px-6 py-3 font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider"
+                                            aria-sort={getAriaSort(['organisationName'], 'teams')}
+                                            onClick={() => handleSort('organisationName', 'teams')}
+                                        >
+                                            Org <SortIcon columnKey="organisationName" type="teams" />
+                                        </th>
+                                    )}
+                                    <th
+                                        className={`${compactNumHead} font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider`}
+                                        aria-sort={getAriaSort(['wins'], 'teams')}
+                                        onClick={() => handleSort('wins', 'teams')}
+                                    >
+                                        Wins <SortIcon columnKey="wins" type="teams" />
+                                    </th>
+                                    <th
+                                        className={`${compactLastHead} font-medium cursor-pointer hover:text-foreground transition-colors text-xs uppercase tracking-wider`}
+                                        aria-sort={getAriaSort(['tablePoints'], 'teams')}
+                                        onClick={() => handleSort('tablePoints', 'teams')}
+                                    >
+                                        Pts <SortIcon columnKey="tablePoints" type="teams" />
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-white/5">
                                 {sortedTeams.length === 0 ? (
                                     <tr>
-                                        <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground italic">
+                                        <td colSpan={isCompact ? 4 : 5} className="px-6 py-12 text-center text-muted-foreground italic">
                                             No team stats available.
                                         </td>
                                     </tr>
                                 ) : (
                                     sortedTeams.slice(0, 10).map((team: any, idx: number) => (
-                                        <tr 
-                                            key={team.teamId} 
+                                        <tr
+                                            key={team.teamId}
                                             className="hover:bg-white/5 transition-colors cursor-pointer group"
                                             onClick={() => navigate(`/dashboard/teams/${team.teamId}`)}
                                         >
-                                            <td className="px-6 py-3.5 font-medium text-muted-foreground">
+                                            <td className={`${compactRankCell} font-medium text-muted-foreground`}>
                                                 {idx + 1}
                                             </td>
-                                            <td className="px-6 py-3.5 font-medium text-foreground text-base">
-                                                {team.teamName}
+                                            <td className={`${compactNameCell} font-medium text-foreground ${isCompact ? 'text-sm' : 'text-base'}`}>
+                                                {isCompact ? (
+                                                    <>
+                                                        <div className="break-words">
+                                                            {team.teamName}
+                                                        </div>
+                                                        {team.organisationName && (
+                                                            <div className="text-xs font-normal text-muted-foreground mt-0.5 break-words">
+                                                                {team.organisationName}
+                                                            </div>
+                                                        )}
+                                                    </>
+                                                ) : (
+                                                    team.teamName
+                                                )}
                                             </td>
-                                            <td className="px-6 py-3.5 text-muted-foreground text-sm">
-                                                {team.organisationName || '-'}
-                                            </td>
-                                            <td className="px-6 py-3.5 text-right text-foreground/80 font-medium">
+                                            {!isCompact && (
+                                                <td className="px-6 py-3.5 text-muted-foreground text-sm">
+                                                    {team.organisationName || '-'}
+                                                </td>
+                                            )}
+                                            <td className={`${compactNumCell} text-foreground/80 font-medium`}>
                                                 {team.wins}
                                             </td>
-                                            <td className="px-6 py-3.5 text-right text-navy dark:text-navy-tint font-bold text-base">
+                                            <td className={`${compactLastCell} text-navy dark:text-navy-tint font-bold ${isCompact ? 'text-sm' : 'text-base'}`}>
                                                 {team.tablePoints}
                                             </td>
                                         </tr>
