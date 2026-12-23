@@ -94,6 +94,21 @@
     "outcomeDrawShort": "D",
     "outcomeDraw": "Draw"
   },
+  "roster": {
+    "listLabel": "Roster",
+    "name": "Name",
+    "loading": "Loading roster...",
+    "empty": "No players assigned to this team",
+    "statShort": {
+      "app": "App",
+      "try": "Try",
+      "con": "Con",
+      "pen": "Pen",
+      "dg": "DG",
+      "yc": "YC",
+      "rc": "RC"
+    }
+  },
   "playerHistory": {
     "title": "Match history",
     "summaryTitle": "By tournament",

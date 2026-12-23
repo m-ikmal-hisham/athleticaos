@@ -13,9 +13,12 @@ import { ConnectUserModal } from '@/components/admin/persons/ConnectUserModal';
 import { CreatePersonModal } from '@/components/admin/persons/CreatePersonModal';
 import { showToast } from '@/lib/customToast';
 import { WORLD_RUGBY_LOGO_SRC } from '@/config/brand';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
+import { RecordCard, RecordCardList } from '@/components/RecordCard';
 
 const PeopleDirectory: React.FC = () => {
     const { user } = useAuthStore();
+    const isCompact = useIsCompactViewport();
     const [persons, setPersons] = useState<PersonResponseDTO[]>([]);
     const [pagination, setPagination] = useState({
         currentPage: 0,
@@ -123,10 +126,108 @@ const PeopleDirectory: React.FC = () => {
         setIsEditModalOpen(true);
     };
 
+    const handleConnect = (person: PersonResponseDTO) => {
+        setSelectedPerson(person);
+        setIsConnectModalOpen(true);
+    };
+
+    const renderAvatar = (p: PersonResponseDTO) => (
+        <div className="relative">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 flex items-center justify-center font-bold text-slate-500">
+                {p.firstName[0]}{p.lastName[0]}
+            </div>
+            {p.nationalOrganisationLogoUrl && (
+                <img
+                    src={p.nationalOrganisationLogoUrl}
+                    alt="National Logo"
+                    className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full object-contain bg-white border border-border p-0.5"
+                    title="National Organisation Association"
+                />
+            )}
+        </div>
+    );
+
+    const renderVerificationBadge = (p: PersonResponseDTO) => (
+        p.recordVerification?.status === 'VERIFIED' ? (
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-label bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                VERIFIED
+            </span>
+        ) : (
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-label bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20">
+                UNVERIFIED
+            </span>
+        )
+    );
+
+    const renderRoleBadges = (p: PersonResponseDTO) => (
+        <div className="flex gap-1.5 flex-wrap">
+            {p.isPlayer && (
+                <Badge variant="outline" className="text-label bg-blue-50 text-navy dark:text-navy-tint border-blue-200 dark:bg-blue-900/20 dark:text-navy-tint">
+                    Player
+                </Badge>
+            )}
+            {p.isStaff && (
+                <Badge variant="outline" className="text-label bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400">
+                    Staff
+                </Badge>
+            )}
+            {p.isOfficial && (
+                <Badge variant="outline" className="text-label bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400">
+                    Official
+                </Badge>
+            )}
+            {p.isWorldRugbyCertified && (
+                <Badge variant="outline" className="text-label bg-blue-50 text-navy dark:text-navy-tint border-blue-200 dark:bg-blue-900/20 dark:text-navy-tint flex items-center gap-1">
+                    <img
+                        src={WORLD_RUGBY_LOGO_SRC}
+                        alt="WR"
+                        className="h-3 w-auto"
+                    />
+                    Certified
+                </Badge>
+            )}
+            {p.nationalPlayerStatus && p.nationalPlayerStatus !== 'NONE' && (
+                <Badge variant="outline" className={`text-label ${p.nationalPlayerStatus === 'ACTIVE' ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400' : 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-900/20 dark:text-slate-400'}`}>
+                    {p.nationalPlayerStatus} National
+                </Badge>
+            )}
+            {!p.isPlayer && !p.isStaff && !p.isOfficial && (
+                <span className="text-xs text-muted italic">Independent</span>
+            )}
+        </div>
+    );
+
+    const renderUserLink = (p: PersonResponseDTO, compact: boolean) => {
+        const fullName = `${p.firstName} ${p.lastName}`.trim();
+        if (p.userId) {
+            return (
+                <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium text-sm">
+                    <CheckCircle className="w-4 h-4" />
+                    <span>Linked</span>
+                </div>
+            );
+        }
+        return (
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-label={`Connect user account for ${fullName}`}
+                className={compact
+                    ? 'min-h-[44px] min-w-[44px] gap-2 text-primary-600 hover:text-primary-700 hover:bg-primary-50 dark:text-navy-tint dark:hover:bg-blue-900/20 px-3'
+                    : 'h-8 gap-2 text-primary-600 hover:text-primary-700 hover:bg-primary-50 dark:text-navy-tint dark:hover:bg-blue-900/20 px-2'}
+                onClick={() => handleConnect(p)}
+            >
+                <LinkIcon className="w-4 h-4" />
+                <span className="text-xs">Connect</span>
+            </Button>
+        );
+    };
+
     if (initialLoading) return <div className="p-8 text-center text-muted-foreground">Loading People Directory...</div>;
 
     return (
-        <div className="space-y-8 p-6">
+        <div className="space-y-8 sm:p-6">
             <header className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
                 <div className="flex flex-col gap-2">
                     <h1 className="text-h1 text-foreground">People Directory</h1>
@@ -284,8 +385,88 @@ const PeopleDirectory: React.FC = () => {
                 </div>
             )}
 
-            <Card className={`border-none shadow-xl bg-glass-bg backdrop-blur-xl transition-opacity duration-200 ${loading ? 'opacity-60 pointer-events-none' : ''}`}>
+            <Card className={`border-none shadow-xl bg-glass-bg backdrop-blur-xl transition-opacity duration-200 p-4 sm:p-6 ${loading ? 'opacity-60 pointer-events-none' : ''}`}>
                 <CardContent className="p-0">
+                    {isCompact ? (
+                        filteredPersons.length === 0 ? (
+                            <div className="text-center py-16 px-4 text-muted-foreground">
+                                <div className="flex flex-col items-center gap-2">
+                                    <UsersThree className="w-12 h-12 opacity-20" />
+                                    <p className="text-lg">No records matching this category.</p>
+                                </div>
+                            </div>
+                        ) : (
+                            <RecordCardList aria-label="People directory">
+                                {filteredPersons.map((p) => {
+                                    const fullName = `${p.firstName} ${p.lastName}`.trim();
+                                    const subtitle = [p.gender, p.dob].filter(Boolean).join(' · ');
+                                    const emailValue = p.email
+                                        ? (isPlaceholderEmail(p.email)
+                                            ? <span className="text-amber-500 italic text-xs">No email (placeholder)</span>
+                                            : p.email)
+                                        : undefined;
+
+                                    return (
+                                        <RecordCard
+                                            key={p.id}
+                                            leading={renderAvatar(p)}
+                                            title={fullName}
+                                            subtitle={subtitle || undefined}
+                                            status={renderVerificationBadge(p)}
+                                            fields={[
+                                                { label: 'Reg No.', value: p.registrationNo || undefined },
+                                                { label: 'Phone', value: p.phone || undefined },
+                                                { label: 'Email', value: emailValue, fullWidth: true },
+                                                { label: 'Roles', value: renderRoleBadges(p), fullWidth: true },
+                                                ...(p.userId
+                                                    ? [{ label: 'User Link', value: renderUserLink(p, true) }]
+                                                    : []),
+                                            ]}
+                                            actions={
+                                                <div className="flex w-full flex-wrap justify-end gap-1">
+                                                    {!p.userId && (
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            className="min-w-[44px] min-h-[44px] px-2 text-primary-600 hover:text-primary-700 hover:bg-primary-50 dark:text-navy-tint dark:hover:bg-blue-900/20"
+                                                            aria-label={`Connect user account for ${fullName}`}
+                                                            onClick={() => handleConnect(p)}
+                                                        >
+                                                            <LinkIcon className="w-4 h-4" />
+                                                            <span>Connect</span>
+                                                        </Button>
+                                                    )}
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        className="min-w-[44px] min-h-[44px] px-2"
+                                                        aria-label={`Edit ${fullName}`}
+                                                        onClick={() => handleEdit(p)}
+                                                    >
+                                                        <PencilSimple className="w-4 h-4" />
+                                                        <span>Edit</span>
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        className="min-w-[44px] min-h-[44px] px-2 text-crimson dark:text-crimson-tint hover:bg-crimson/10"
+                                                        aria-label={`Delete ${fullName}`}
+                                                        onClick={() => handleDelete(p.id, fullName)}
+                                                    >
+                                                        <Trash className="w-4 h-4" />
+                                                        <span>Delete</span>
+                                                    </Button>
+                                                </div>
+                                            }
+                                        />
+                                    );
+                                })}
+                            </RecordCardList>
+                        )
+                    ) : (
                     <Table>
                         <TableHeader>
                             <TableRow className="border-b-0 hover:bg-transparent">
@@ -309,25 +490,15 @@ const PeopleDirectory: React.FC = () => {
                                     </TableCell>
                                 </TableRow>
                             ) : (
-                                filteredPersons.map((p) => (
+                                filteredPersons.map((p) => {
+                                    const fullName = `${p.firstName} ${p.lastName}`.trim();
+                                    return (
                                     <TableRow key={p.id} className="group hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
                                         <TableCell className="pl-6 py-4">
                                             <div className="flex items-center gap-3">
-                                                <div className="relative">
-                                                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 flex items-center justify-center font-bold text-slate-500">
-                                                        {p.firstName[0]}{p.lastName[0]}
-                                                    </div>
-                                                    {p.nationalOrganisationLogoUrl && (
-                                                        <img 
-                                                            src={p.nationalOrganisationLogoUrl} 
-                                                            alt="National Logo" 
-                                                            className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full object-contain bg-white border border-border p-0.5"
-                                                            title="National Organisation Association"
-                                                        />
-                                                    )}
-                                                </div>
+                                                {renderAvatar(p)}
                                                 <div>
-                                                    <div className="font-semibold text-foreground">{p.firstName} {p.lastName}</div>
+                                                    <div className="font-semibold text-foreground">{fullName}</div>
                                                     <div className="text-xs text-muted font-medium">{p.gender} • {p.dob}</div>
                                                 </div>
                                             </div>
@@ -345,15 +516,7 @@ const PeopleDirectory: React.FC = () => {
                                         </TableCell>
                                         <TableCell className="font-mono text-xs text-muted">
                                             <div className="flex flex-col gap-1 items-start">
-                                                {p.recordVerification?.status === 'VERIFIED' ? (
-                                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-label bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                                                        VERIFIED
-                                                    </span>
-                                                ) : (
-                                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-label bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20">
-                                                        UNVERIFIED
-                                                    </span>
-                                                )}
+                                                {renderVerificationBadge(p)}
                                             </div>
                                         </TableCell>
                                         <TableCell>
@@ -368,101 +531,65 @@ const PeopleDirectory: React.FC = () => {
                                             </div>
                                         </TableCell>
                                         <TableCell>
-                                            <div className="flex gap-1.5 flex-wrap">
-                                                {p.isPlayer && (
-                                                    <Badge variant="outline" className="text-label bg-blue-50 text-navy dark:text-navy-tint border-blue-200 dark:bg-blue-900/20 dark:text-navy-tint">
-                                                        Player
-                                                    </Badge>
-                                                )}
-                                                {p.isStaff && (
-                                                    <Badge variant="outline" className="text-label bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400">
-                                                        Staff
-                                                    </Badge>
-                                                )}
-                                                {p.isOfficial && (
-                                                    <Badge variant="outline" className="text-label bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400">
-                                                        Official
-                                                    </Badge>
-                                                )}
-                                                {p.isWorldRugbyCertified && (
-                                                    <Badge variant="outline" className="text-label bg-blue-50 text-navy dark:text-navy-tint border-blue-200 dark:bg-blue-900/20 dark:text-navy-tint flex items-center gap-1">
-                                                        <img 
-                                                            src={WORLD_RUGBY_LOGO_SRC} 
-                                                            alt="WR" 
-                                                            className="h-3 w-auto"
-                                                        />
-                                                        Certified
-                                                    </Badge>
-                                                )}
-                                                {p.nationalPlayerStatus && p.nationalPlayerStatus !== 'NONE' && (
-                                                    <Badge variant="outline" className={`text-label ${p.nationalPlayerStatus === 'ACTIVE' ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400' : 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-900/20 dark:text-slate-400'}`}>
-                                                        {p.nationalPlayerStatus} National
-                                                    </Badge>
-                                                )}
-                                                {!p.isPlayer && !p.isStaff && !p.isOfficial && (
-                                                    <span className="text-xs text-muted italic">Independent</span>
-                                                )}
-                                            </div>
+                                            {renderRoleBadges(p)}
                                         </TableCell>
                                         <TableCell>
-                                            {p.userId ? (
-                                                <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium text-sm">
-                                                    <CheckCircle className="w-4 h-4" />
-                                                    <span>Linked</span>
-                                                </div>
-                                            ) : (
-                                                <Button 
-                                                    variant="ghost" 
-                                                    size="sm" 
-                                                    className="h-8 gap-2 text-primary-600 hover:text-primary-700 hover:bg-primary-50 dark:text-navy-tint dark:hover:bg-blue-900/20 px-2"
-                                                    onClick={() => {
-                                                        setSelectedPerson(p);
-                                                        setIsConnectModalOpen(true);
-                                                    }}
-                                                >
-                                                    <LinkIcon className="w-4 h-4" />
-                                                    <span className="text-xs">Connect</span>
-                                                </Button>
-                                            )}
+                                            {renderUserLink(p, false)}
                                         </TableCell>
                                         <TableCell className="pr-6 text-right">
-                                            <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleEdit(p)}>
+                                            <div className="flex justify-end gap-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 transition-opacity">
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="h-8 w-8 p-0 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px]"
+                                                    aria-label={`Edit ${fullName}`}
+                                                    onClick={() => handleEdit(p)}
+                                                >
                                                     <PencilSimple className="w-4 h-4" />
                                                 </Button>
-                                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => handleDelete(p.id, `${p.firstName} ${p.lastName}`)}>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="h-8 w-8 p-0 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] text-destructive hover:text-destructive hover:bg-destructive/10"
+                                                    aria-label={`Delete ${fullName}`}
+                                                    onClick={() => handleDelete(p.id, fullName)}
+                                                >
                                                     <Trash className="w-4 h-4" />
                                                 </Button>
                                             </div>
                                         </TableCell>
                                     </TableRow>
-                                ))
+                                    );
+                                })
                             )}
                         </TableBody>
                     </Table>
+                    )}
 
                     {/* Pagination Controls */}
-                    <div className="p-4 border-t border-border flex items-center justify-between bg-glass-bg/50">
+                    <div className="pt-4 mt-4 sm:mt-0 sm:p-4 border-t border-border flex flex-wrap items-center justify-between gap-3 bg-glass-bg/50">
                         <div className="text-sm text-muted font-medium">
                             Showing <span className="text-foreground">{persons.length}</span> of <span className="text-foreground">{pagination.totalElements}</span> people
                         </div>
-                        <div className="flex gap-2">
-                            <Button 
-                                variant="outline" 
-                                size="sm" 
-                                className="h-9 px-4 rounded-lg font-semibold"
+                        <div className="flex items-center gap-2">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-9 px-3 sm:px-4 rounded-lg font-semibold"
                                 disabled={pagination.currentPage === 0 || loading}
                                 onClick={() => loadPersons(pagination.currentPage - 1)}
                             >
                                 Previous
                             </Button>
-                            <div className="flex items-center px-4 text-sm font-bold text-primary-600 bg-primary-50 rounded-lg">
+                            <div className="flex items-center px-3 sm:px-4 h-9 text-sm font-bold text-primary-600 bg-primary-50 rounded-lg whitespace-nowrap shrink-0 tabular-nums">
                                 {pagination.currentPage + 1} / {pagination.totalPages || 1}
                             </div>
-                            <Button 
-                                variant="outline" 
-                                size="sm" 
-                                className="h-9 px-4 rounded-lg font-semibold"
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-9 px-3 sm:px-4 rounded-lg font-semibold"
                                 disabled={pagination.currentPage >= pagination.totalPages - 1 || loading}
                                 onClick={() => loadPersons(pagination.currentPage + 1)}
                             >

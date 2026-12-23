@@ -560,21 +560,27 @@ export function PublicTeamProfile() {
                                     </div>
                                 ) : (
                                     /* Standard Stats View */
-                                    <div className="overflow-x-auto">
-                                        <RosterList
-                                            players={filteredPlayers as unknown as import('../../types').Player[]}
-                                            onPlayerClick={(playerId) =>
-                                                navigate(
-                                                    `/players/${playerId}${
-                                                        selectedTournamentId
-                                                            ? `?tournamentId=${selectedTournamentId}`
-                                                            : ''
-                                                    }`
-                                                )
-                                            }
-                                            showStats={true}
-                                        />
-                                    </div>
+                                    <RosterList
+                                        players={filteredPlayers as unknown as import('../../types').Player[]}
+                                        getPlayerHref={(playerId) =>
+                                            `/players/${playerId}${
+                                                selectedTournamentId
+                                                    ? `?tournamentId=${selectedTournamentId}`
+                                                    : ''
+                                            }`
+                                        }
+                                        onPlayerClick={(playerId) =>
+                                            navigate(
+                                                `/players/${playerId}${
+                                                    selectedTournamentId
+                                                        ? `?tournamentId=${selectedTournamentId}`
+                                                        : ''
+                                                }`
+                                            )
+                                        }
+                                        showStats={true}
+                                        localized={true}
+                                    />
                                 )
                             ) : playerSearch ? (
                                 <div className="text-center py-12 text-slate-500 text-sm">

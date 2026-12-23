@@ -289,7 +289,7 @@ export default function TeamDetail() {
             {/* Desktop 2-column layout, Mobile stacked */}
             <div className="grid grid-cols-1 md:grid-cols-[minmax(300px,1fr)] lg:grid-cols-[1fr,1.5fr] gap-6">
                 {/* Left Column */}
-                <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-6 min-w-0">
                     {/* Team Info */}
                     <Card>
                         <CardHeader>
@@ -410,7 +410,7 @@ export default function TeamDetail() {
                 </div>
 
                 {/* Right Column */}
-                <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-6 min-w-0">
                     {/* Roster (collapsible + searchable) */}
                     <Card>
                         <CardHeader
@@ -451,7 +451,7 @@ export default function TeamDetail() {
                                             value={rosterSearch}
                                             onChange={(e) => setRosterSearch(e.target.value)}
                                             onClick={(e) => e.stopPropagation()}
-                                            className="w-full pl-9 pr-4 py-2 text-sm bg-muted/30 border border-border rounded-lg text-foreground placeholder:text-muted-foreground"
+                                            className="w-full pl-9 pr-4 py-2 text-sm bg-surface-page border border-border rounded-lg text-foreground placeholder:text-muted-foreground"
                                         />
                                     </div>
                                 )}
