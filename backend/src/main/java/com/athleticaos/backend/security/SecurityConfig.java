@@ -3,6 +3,7 @@ package com.athleticaos.backend.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -64,14 +65,15 @@ public class SecurityConfig {
                                 "/api/v1/auth/logout",
                                 "/api/v1/auth/me",
                                 "/api/public/**",
-                                "/api/v1/uploads/**",
-                                "/uploads/**",
                                 "/actuator/health",
                                 "/actuator/info",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
                                 "/api/v1/system/**")
                         .permitAll()
+                        // Media files are public to read; every other method falls through to authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/uploads/**", "/uploads/**").permitAll()
+                        .requestMatchers(HttpMethod.HEAD, "/api/v1/uploads/**", "/uploads/**").permitAll()
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
