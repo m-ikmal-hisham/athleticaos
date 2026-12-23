@@ -22,6 +22,7 @@ public class FileUploadController {
     private final ImageDerivativeService imageDerivativeService;
 
     @PostMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Map<String, String>> uploadFile(@RequestParam("file") MultipartFile file) {
         String fileUrl = fileStorageService.storeFile(file);
         return ResponseEntity.ok(Map.of("url", fileUrl));
