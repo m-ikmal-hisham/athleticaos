@@ -5,16 +5,20 @@ import com.athleticaos.backend.dtos.match.MatchResponse;
 import com.athleticaos.backend.dtos.public_api.*;
 import com.athleticaos.backend.dtos.standing.StandingsResponse;
 import com.athleticaos.backend.dtos.tournament.TournamentResponse;
+import com.athleticaos.backend.enums.MatchEventType;
 import com.athleticaos.backend.services.MatchService;
 import com.athleticaos.backend.services.StandingsService;
 import com.athleticaos.backend.services.TournamentService;
+import com.athleticaos.backend.utils.MatchEventNotes;
 import lombok.RequiredArgsConstructor;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -23,6 +27,20 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @lombok.extern.slf4j.Slf4j
 public class PublicTournamentController {
+
+    private static final Set<MatchEventType> PUBLIC_EVENT_TYPES = Collections.unmodifiableSet(EnumSet.of(
+            MatchEventType.TRY,
+            MatchEventType.SUPER_TRY,
+            MatchEventType.CONVERSION,
+            MatchEventType.PENALTY,
+            MatchEventType.DROP_GOAL,
+            MatchEventType.PENALTY_TRY,
+            MatchEventType.YELLOW_CARD,
+            MatchEventType.RED_CARD,
+            MatchEventType.SUBSTITUTION,
+            MatchEventType.SCRUM,
+            MatchEventType.LINEOUT
+    ));
 
     private final TournamentService tournamentService;
     private final MatchService matchService;
@@ -579,22 +597,38 @@ public class PublicTournamentController {
         // Fetch match events
         List<com.athleticaos.backend.entities.MatchEvent> matchEvents = matchEventRepository.findByMatchId(m.getId());
 
-        // Map events to public response
+        // Map match-fact events to public response (excluding INJURY, OTHER, and future unapproved types)
         List<PublicMatchEventResponse> events = matchEvents.stream()
+                .filter(event -> event.getEventType() != null && PUBLIC_EVENT_TYPES.contains(event.getEventType()))
                 .map(event -> {
                     String playerName = null;
-                    if (event.getPlayer() != null) {
+                    if (event.getPlayer() != null && event.getPlayer().getPerson() != null) {
                         com.athleticaos.backend.entities.Player player = event.getPlayer();
                         playerName = player.getPerson().getFirstName() + " " + player.getPerson().getLastName();
                     }
+
+                    String playerInName = null;
+                    if (event.getEventType() == MatchEventType.SUBSTITUTION) {
+                        if (event.getRelatedPlayer() != null && event.getRelatedPlayer().getPerson() != null) {
+                            com.athleticaos.backend.entities.Player relatedPlayer = event.getRelatedPlayer();
+                            playerInName = relatedPlayer.getPerson().getFirstName() + " "
+                                    + relatedPlayer.getPerson().getLastName();
+                        } else {
+                            playerInName = MatchEventNotes.substitutedOnName(event.getNotes());
+                        }
+                    }
+
+                    boolean secondYellow = event.getEventType() == MatchEventType.RED_CARD
+                            && MatchEventNotes.isAutomaticRedCard(event.getNotes());
 
                     return PublicMatchEventResponse.builder()
                             .minute(event.getMinute())
                             .teamName(event.getTeam().getName())
                             .playerName(playerName)
+                            .playerInName(playerInName)
+                            .secondYellow(secondYellow)
                             .eventType(event.getEventType().name())
                             .points(statisticsService.getPointsForEventType(event.getEventType()))
-                            .notes(event.getNotes())
                             .build();
                 })
                 .collect(Collectors.toList());

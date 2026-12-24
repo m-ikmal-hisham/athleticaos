@@ -53,6 +53,9 @@ class MatchLineupServiceImplTest {
     private com.athleticaos.backend.repositories.TournamentPlayerRepository tournamentPlayerRepository;
 
     @Mock
+    private com.athleticaos.backend.repositories.MatchEventRepository matchEventRepository;
+
+    @Mock
     private com.athleticaos.backend.services.AccessScopeService accessScopeService;
 
     @InjectMocks
@@ -219,5 +222,44 @@ class MatchLineupServiceImplTest {
         assertThatThrownBy(() -> matchLineupService.updateLineup(matchId, request))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Too many starters: 16. Maximum allowed is 15");
+    }
+
+    @Test
+    @DisplayName("getLineup resolves legacy substitution incoming player name from notes via shared helper")
+    void getLineup_resolvesSubstitutedOnNameFromLegacyNotes() {
+        UUID starterId = UUID.randomUUID();
+        Player starter = Player.builder()
+                .id(starterId)
+                .person(com.athleticaos.backend.entities.Person.builder()
+                        .firstName("Ali")
+                        .lastName("Ahmad")
+                        .build())
+                .build();
+        com.athleticaos.backend.entities.MatchLineup starterEntry = com.athleticaos.backend.entities.MatchLineup.builder()
+                .player(starter)
+                .team(team)
+                .role(LineupRole.STARTER)
+                .isStarter(true)
+                .jerseyNumber(10)
+                .orderIndex(10)
+                .build();
+        com.athleticaos.backend.entities.MatchEvent legacySub = com.athleticaos.backend.entities.MatchEvent.builder()
+                .player(starter)
+                .team(team)
+                .eventType(com.athleticaos.backend.enums.MatchEventType.SUBSTITUTION)
+                .minute(55)
+                .notes("OUT: Ali Ahmad | IN: Bala Subra")
+                .build();
+
+        when(matchLineupRepository.findByMatchIdAndTeamId(matchId, teamId)).thenReturn(List.of(starterEntry));
+        when(matchEventRepository.findByMatchIdAndTeamIdAndEventType(
+                matchId, teamId, com.athleticaos.backend.enums.MatchEventType.SUBSTITUTION))
+                .thenReturn(List.of(legacySub));
+
+        List<MatchLineupEntryDTO> result = matchLineupService.getLineup(matchId, teamId);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getSubstitutions()).hasSize(1);
+        assertThat(result.get(0).getSubstitutions().get(0).getOtherPlayerName()).isEqualTo("Bala Subra");
     }
 }
