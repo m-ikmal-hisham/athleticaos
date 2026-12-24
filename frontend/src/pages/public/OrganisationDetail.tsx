@@ -247,16 +247,7 @@ export function OrganisationDetail() {
                                             to={`/teams/${team.slug || team.id}`}
                                             className="group relative overflow-hidden bg-surface-card border border-line-subtle rounded-[14px] p-4 hover:border-navy/30 dark:hover:border-navy-tint/30 hover:bg-surface-sunken transition-all shadow-xs flex flex-col justify-between"
                                         >
-                                            {/* Jersey-Hoop Stripes Accent Bar at Top */}
-                                            <div
-                                                aria-hidden="true"
-                                                className="absolute top-0 left-0 right-0 h-1.5"
-                                                style={{
-                                                    background: `repeating-linear-gradient(90deg, ${primaryColor} 0px, ${primaryColor} 12px, ${secondaryColor} 12px, ${secondaryColor} 24px)`,
-                                                }}
-                                            />
-
-                                            <div className="flex items-start gap-3 pt-1">
+                                            <div className="flex items-start gap-3">
                                                 <div className="w-10 h-10 rounded-xl bg-surface-sunken border border-line-subtle flex items-center justify-center shrink-0 overflow-hidden text-content-secondary">
                                                     <LogoImage
                                                         src={team.logoUrl}

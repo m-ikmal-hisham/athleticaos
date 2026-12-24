@@ -84,8 +84,6 @@ export const ShareMatchCard = ({ match, tournamentName }: ShareMatchCardProps) =
                             </div>
                         </div>
                     </div>
-
-                    <div className="w-full h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-20 mt-2" />
                 </div>
             </div>
 

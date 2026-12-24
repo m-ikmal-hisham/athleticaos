@@ -872,7 +872,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                 );
 
                 return (
-                <GlassCard key={bracket.id} className="border-t-4 border-t-primary transition-all duration-300">
+                <GlassCard key={bracket.id} className="transition-all duration-300">
                     <GlassCardHeader
                         className={`py-3 px-3 md:py-3.5 md:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${isExpanded ? 'border-b border-white/10' : ''}`}
                     >
@@ -1074,7 +1074,7 @@ export function BracketEditor({ tournamentId, stages, matches, onMatchEdit, onRe
                 const isExpanded = expandedBrackets.has(stage.id);
 
                 return (
-                    <GlassCard key={stage.id} className="border-t-4 border-t-emerald-500 transition-all duration-300">
+                    <GlassCard key={stage.id} className="transition-all duration-300">
                         <GlassCardHeader
                             className={`py-3 px-3 md:py-3.5 md:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${isExpanded ? 'border-b border-white/10' : ''}`}
                         >

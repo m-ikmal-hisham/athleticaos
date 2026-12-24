@@ -647,7 +647,6 @@ function SortableItem({
             {...{ style }}
             className={`
                 flex items-center gap-2 p-2 rounded-lg border bg-card hover:border-primary/50 transition-colors group
-                ${isStarter ? 'border-l-4 border-l-blue-500' : ''}
                 ${isLocked ? 'opacity-70 cursor-not-allowed' : ''}
                 ${isSelected ? 'ring-2 ring-navy border-navy' : ''}
             `}

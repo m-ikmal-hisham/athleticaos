@@ -188,8 +188,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
     };
 
     const renderTeamLineup = (
-        teamLineup: PublicLineupEntry[],
-        accentColor: string
+        teamLineup: PublicLineupEntry[]
     ) => {
         const starters = teamLineup
             .filter(p => p.role === 'STARTER')
@@ -210,8 +209,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                 {/* Starters */}
                 <div>
                     <div className="flex items-center gap-2 mb-3">
-                        <div className={`w-1 h-5 rounded-full ${accentColor}`} />
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                        <h4 className="text-sm font-bold text-content-primary uppercase tracking-wider">
                             {getStartingTitle(teamFormat)}
                         </h4>
                         <span className="text-xs text-slate-400 font-medium">
@@ -255,8 +253,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                 {bench.length > 0 && (
                     <div>
                         <div className="flex items-center gap-2 mb-3">
-                            <div className="w-1 h-5 rounded-full bg-slate-300 dark:bg-slate-600" />
-                            <h4 className="text-sm font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                            <h4 className="text-sm font-bold text-content-secondary uppercase tracking-wider">
                                 {t('match:lineup.replacements')}
                             </h4>
                             <span className="text-xs text-slate-400 font-medium">
@@ -312,21 +309,20 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                 {/* Home Team */}
                 <div className={`${activeTeam !== 'home' ? 'hidden lg:block' : ''}`}>
                     <GlassCard className="p-5 md:p-6">
-                        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-slate-200/50 dark:border-white/10">
-                            <div className="w-1.5 h-8 rounded-full bg-navy" />
+                        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-line-subtle">
                             <div>
-                                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                                <h3 className="text-base font-bold text-content-primary">
                                     {match.homeTeamName}
                                 </h3>
-                                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider">
+                                <span className="text-xs text-content-secondary font-medium uppercase tracking-wider">
                                     {t('match:lineup.home')}
                                 </span>
                             </div>
                         </div>
                         {homeLineup.length > 0 ? (
-                            renderTeamLineup(homeLineup, 'bg-navy')
+                            renderTeamLineup(homeLineup)
                         ) : (
-                            <p className="text-sm text-slate-400 text-center py-8">{t('match:lineup.notSubmitted')}</p>
+                            <p className="text-sm text-content-tertiary text-center py-8">{t('match:lineup.notSubmitted')}</p>
                         )}
                     </GlassCard>
                 </div>
@@ -334,21 +330,20 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                 {/* Away Team */}
                 <div className={`${activeTeam !== 'away' ? 'hidden lg:block' : ''}`}>
                     <GlassCard className="p-5 md:p-6">
-                        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-slate-200/50 dark:border-white/10">
-                            <div className="w-1.5 h-8 rounded-full bg-red-500" />
+                        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-line-subtle">
                             <div>
-                                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                                <h3 className="text-base font-bold text-content-primary">
                                     {match.awayTeamName}
                                 </h3>
-                                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider">
+                                <span className="text-xs text-content-secondary font-medium uppercase tracking-wider">
                                     {t('match:lineup.away')}
                                 </span>
                             </div>
                         </div>
                         {awayLineup.length > 0 ? (
-                            renderTeamLineup(awayLineup, 'bg-red-500')
+                            renderTeamLineup(awayLineup)
                         ) : (
-                            <p className="text-sm text-slate-400 text-center py-8">{t('match:lineup.notSubmitted')}</p>
+                            <p className="text-sm text-content-tertiary text-center py-8">{t('match:lineup.notSubmitted')}</p>
                         )}
                     </GlassCard>
                 </div>
