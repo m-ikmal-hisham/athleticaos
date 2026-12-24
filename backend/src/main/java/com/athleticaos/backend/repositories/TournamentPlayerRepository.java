@@ -26,6 +26,9 @@ public interface TournamentPlayerRepository extends JpaRepository<TournamentPlay
     @org.springframework.data.jpa.repository.Query("SELECT tp FROM TournamentPlayer tp JOIN FETCH tp.player p JOIN FETCH p.person WHERE tp.tournament.id = :tournamentId AND tp.isActive = true AND p.deleted = false")
     List<TournamentPlayer> findByTournamentIdAndIsActiveTrueWithPlayerAndPerson(@org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId);
 
+    @org.springframework.data.jpa.repository.Query("SELECT tp FROM TournamentPlayer tp JOIN FETCH tp.tournament t JOIN FETCH tp.player p JOIN FETCH p.person WHERE t.id = :tournamentId AND tp.isActive = true AND p.deleted = false AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T)
+    List<TournamentPlayer> findPublicByTournamentIdAndIsActiveTrueWithPlayerAndPerson(@org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId);
+
     @org.springframework.data.jpa.repository.Query("SELECT tp FROM TournamentPlayer tp WHERE tp.tournament.id = :tournamentId AND tp.team.id = :teamId AND tp.isActive = true AND tp.player.deleted = false")
     List<TournamentPlayer> findByTournamentIdAndTeamIdAndIsActiveTrue(@org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId, @org.springframework.data.repository.query.Param("teamId") UUID teamId);
 
@@ -37,9 +40,9 @@ public interface TournamentPlayerRepository extends JpaRepository<TournamentPlay
     @org.springframework.data.jpa.repository.Query("SELECT CASE WHEN COUNT(tp) > 0 THEN TRUE ELSE FALSE END FROM TournamentPlayer tp WHERE tp.player.person.id = :personId AND tp.player.deleted = false")
     boolean existsByPlayerPersonId(@org.springframework.data.repository.query.Param("personId") UUID personId);
 
-    @org.springframework.data.jpa.repository.Query("SELECT DISTINCT tp.tournament FROM TournamentPlayer tp WHERE tp.player.id = :playerId AND tp.isActive = true AND tp.tournament.deleted = false AND tp.player.deleted = false")
+    @org.springframework.data.jpa.repository.Query("SELECT DISTINCT t FROM TournamentPlayer tp JOIN tp.tournament t WHERE tp.player.id = :playerId AND tp.isActive = true AND tp.player.deleted = false AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T)
     List<com.athleticaos.backend.entities.Tournament> findActiveTournamentsByPlayerId(@org.springframework.data.repository.query.Param("playerId") UUID playerId);
 
-    @org.springframework.data.jpa.repository.Query("SELECT tp.player.id, COUNT(DISTINCT tp.tournament.id) FROM TournamentPlayer tp WHERE tp.player.id IN :playerIds AND tp.isActive = true AND tp.tournament.deleted = false AND tp.player.deleted = false GROUP BY tp.player.id")
+    @org.springframework.data.jpa.repository.Query("SELECT tp.player.id, COUNT(DISTINCT t.id) FROM TournamentPlayer tp JOIN tp.tournament t WHERE tp.player.id IN :playerIds AND tp.isActive = true AND tp.player.deleted = false AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " GROUP BY tp.player.id")
     List<Object[]> countActiveTournamentsGroupedByPlayerIds(@org.springframework.data.repository.query.Param("playerIds") java.util.Collection<UUID> playerIds);
 }

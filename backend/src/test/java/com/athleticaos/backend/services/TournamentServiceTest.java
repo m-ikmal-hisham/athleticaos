@@ -423,10 +423,17 @@ class TournamentServiceTest {
 
     @Test
     void getFeaturedTournaments_returnsMax6Ordered() {
-        Tournament t1 = Tournament.builder().id(UUID.randomUUID()).name("T1").isPublished(true).featured(true).featuredOrder(1).categories(Collections.emptyList()).build();
-        Tournament t2 = Tournament.builder().id(UUID.randomUUID()).name("T2").isPublished(true).featured(true).featuredOrder(2).categories(Collections.emptyList()).build();
+        Tournament t1 = Tournament.builder().id(UUID.randomUUID()).name("T1").isPublished(true)
+                .status(com.athleticaos.backend.enums.TournamentStatus.PUBLISHED).featured(true).featuredOrder(1)
+                .categories(Collections.emptyList()).build();
+        Tournament t2 = Tournament.builder().id(UUID.randomUUID()).name("T2").isPublished(true)
+                .status(com.athleticaos.backend.enums.TournamentStatus.LIVE).featured(true).featuredOrder(2)
+                .categories(Collections.emptyList()).build();
+        Tournament tDraft = Tournament.builder().id(UUID.randomUUID()).name("TDraft").isPublished(true)
+                .status(com.athleticaos.backend.enums.TournamentStatus.DRAFT).featured(true).featuredOrder(3)
+                .categories(Collections.emptyList()).build();
 
-        when(tournamentRepository.findFeaturedPublished()).thenReturn(List.of(t1, t2));
+        when(tournamentRepository.findFeaturedPublished()).thenReturn(List.of(t1, t2, tDraft));
 
         List<TournamentResponse> results = tournamentService.getFeaturedTournaments();
 

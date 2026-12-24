@@ -274,10 +274,14 @@ export interface PublicMatchDetail extends PublicMatchSummary {
 export interface PublicMatchEvent {
     minute?: number;
     teamName: string;
-    playerName?: string;
+    playerName?: string | null;
+    playerRemoved?: boolean;
+    playerInName?: string | null;
+    playerInRemoved?: boolean;
+    secondYellow?: boolean;
     eventType: string;
     points?: number;
-    notes?: string; // Added for substitutions validation
+    notes?: string; // Used by the admin Moments tab and as a fallback for an older backend
 }
 
 export interface PublicTeamStats {
@@ -310,8 +314,9 @@ export interface PublicStanding {
 }
 
 export interface PublicPlayerStatEntry {
-    playerId: string;
-    name: string;
+    playerId?: string | null;
+    name?: string | null;
+    playerRemoved?: boolean;
     teamName: string;
     tries: number;
     conversions: number;
@@ -423,12 +428,14 @@ export const publicMatchApi = {
 export interface PublicSubstitutionEntry {
     minute: number;
     direction: 'OFF' | 'ON';
-    otherPlayerName?: string;
+    otherPlayerName?: string | null;
+    otherPlayerRemoved?: boolean;
     otherJerseyNumber?: number;
 }
 
 export interface PublicLineupEntry {
-    playerName: string;
+    playerName?: string | null;
+    playerRemoved?: boolean;
     jerseyNumber?: number;
     captain: boolean;
     role: string; // 'STARTER' | 'BENCH' | 'RESERVE'

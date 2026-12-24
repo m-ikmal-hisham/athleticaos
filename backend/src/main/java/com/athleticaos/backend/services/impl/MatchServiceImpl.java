@@ -214,6 +214,37 @@ public class MatchServiceImpl implements MatchService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public MatchResponse getPublicMatchByIdOrCode(String idOrSlug) {
+        if (idOrSlug == null || idOrSlug.isBlank()) {
+            throw new EntityNotFoundException("Match not found");
+        }
+        try {
+            UUID matchId = UUID.fromString(idOrSlug);
+            Match match = matchRepository.findPublicById(matchId)
+                    .filter(m -> !m.isDeleted() && com.athleticaos.backend.utils.PublicTournamentRules.isPublic(m.getTournament()))
+                    .orElseThrow(() -> new EntityNotFoundException("Match not found with ID: " + matchId));
+            return mapToResponse(match);
+        } catch (IllegalArgumentException e) {
+            List<Match> matches = matchRepository.findPublicByMatchCode(idOrSlug).stream()
+                    .filter(m -> !m.isDeleted() && com.athleticaos.backend.utils.PublicTournamentRules.isPublic(m.getTournament()))
+                    .toList();
+            if (matches.isEmpty()) {
+                throw new EntityNotFoundException("Match not found with code: " + idOrSlug);
+            }
+            Match match = matches.size() == 1
+                    ? matches.get(0)
+                    : matches.stream()
+                            .filter(m -> m.getTournament() != null && m.getTournament().getStatus() != null &&
+                                    ("LIVE".equalsIgnoreCase(m.getTournament().getStatus().name()) ||
+                                            "ONGOING".equalsIgnoreCase(m.getTournament().getStatus().name())))
+                            .findFirst()
+                            .orElse(matches.get(0));
+            return mapToResponse(match);
+        }
+    }
+
+    @Override
     @Transactional
     public MatchResponse createMatch(MatchCreateRequest request, HttpServletRequest httpRequest) {
         UUID tournamentId = request.getTournamentId();

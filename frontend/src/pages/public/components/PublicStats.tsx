@@ -25,19 +25,21 @@ const PlayerListSection: React.FC<PlayerListSectionProps> = ({
     emptyMessage,
     defaultVisible = 5,
 }) => {
-    const { t } = useTranslation('tournament');
+    const { t } = useTranslation(['tournament', 'common']);
     const [search, setSearch] = useState('');
     const [expanded, setExpanded] = useState(false);
 
     const filtered = useMemo(() => {
         if (!search.trim()) return players;
         const q = search.toLowerCase();
+        const removedLabel = t('common:player.removed').toLowerCase();
         return players.filter(
-            (p) =>
-                p.name.toLowerCase().includes(q) ||
-                (p.teamName && p.teamName.toLowerCase().includes(q))
+            (p) => {
+                const nameText = p.playerRemoved ? removedLabel : (p.name || '').toLowerCase();
+                return nameText.includes(q) || (p.teamName && p.teamName.toLowerCase().includes(q));
+            }
         );
-    }, [players, search]);
+    }, [players, search, t]);
 
     const isSearchActive = search.trim().length > 0;
     const visible = isSearchActive || expanded ? filtered : filtered.slice(0, defaultVisible);
@@ -71,7 +73,7 @@ const PlayerListSection: React.FC<PlayerListSectionProps> = ({
             {/* Player rows */}
             <div className="space-y-2">
                 {visible.map((player, idx) => (
-                    <React.Fragment key={player.playerId + '-' + idx}>
+                    <React.Fragment key={`${player.playerId ?? 'removed'}-${idx}`}>
                         {renderRow(player, idx)}
                     </React.Fragment>
                 ))}
@@ -109,7 +111,7 @@ const PlayerListSection: React.FC<PlayerListSectionProps> = ({
 
 // ─── Main Component ────────────────────────────────────────────────────────
 export const PublicStats: React.FC<PublicStatsProps> = ({ tournamentId, categoryId }) => {
-    const { t } = useTranslation('tournament');
+    const { t } = useTranslation(['tournament', 'common']);
     const navigate = useNavigate();
     const [stats, setStats] = useState<PublicTournamentStats | null>(null);
     const [loading, setLoading] = useState(true);
@@ -214,29 +216,33 @@ export const PublicStats: React.FC<PublicStatsProps> = ({ tournamentId, category
                     <PlayerListSection
                         players={stats.topScorers}
                         emptyMessage={t('stats.noScoringData')}
-                        renderRow={(player) => (
-                            <div
-                                className="flex items-center gap-4 p-3 rounded-xl bg-white/30 dark:bg-white/5 border border-white/10 hover:bg-white/40 dark:hover:bg-white/10 transition-colors cursor-pointer group"
-                                onClick={() => navigate(`/players/${player.playerId}`)}
-                            >
-                                <div className="flex-1 min-w-0">
-                                    <div className="font-semibold text-skin-base truncate">{player.name}</div>
-                                    <div className="text-xs text-skin-muted truncate">{player.teamName}</div>
-                                    <div className="flex gap-3 mt-1.5 text-label text-skin-muted">
-                                        <span>{player.tries} T</span>
-                                        <span className="text-green-500 dark:text-green-400">{player.conversions} C</span>
-                                        <span className="text-orange-500 dark:text-orange-400">{player.penalties} P</span>
-                                        {player.dropGoals > 0 && (
-                                            <span className="text-purple-500 dark:text-purple-400">{player.dropGoals} DG</span>
-                                        )}
+                        renderRow={(player) => {
+                            const isLinked = !player.playerRemoved && Boolean(player.playerId);
+                            const displayName = player.playerRemoved ? t('common:player.removed') : player.name;
+                            return (
+                                <div
+                                    className={`flex items-center gap-4 p-3 rounded-xl bg-white/30 dark:bg-white/5 border border-white/10 transition-colors ${isLinked ? 'hover:bg-white/40 dark:hover:bg-white/10 cursor-pointer group' : ''}`}
+                                    onClick={isLinked ? () => navigate(`/players/${player.playerId}`) : undefined}
+                                >
+                                    <div className="flex-1 min-w-0">
+                                        <div className="font-semibold text-skin-base truncate">{displayName}</div>
+                                        <div className="text-xs text-skin-muted truncate">{player.teamName}</div>
+                                        <div className="flex gap-3 mt-1.5 text-label text-skin-muted">
+                                            <span>{player.tries} T</span>
+                                            <span className="text-green-500 dark:text-green-400">{player.conversions} C</span>
+                                            <span className="text-orange-500 dark:text-orange-400">{player.penalties} P</span>
+                                            {player.dropGoals > 0 && (
+                                                <span className="text-purple-500 dark:text-purple-400">{player.dropGoals} DG</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className="text-right">
+                                        <div className="text-lg font-bold text-skin-base">{player.totalPoints}</div>
+                                        <div className="text-label text-skin-muted">{t('stats.pts')}</div>
                                     </div>
                                 </div>
-                                <div className="text-right">
-                                    <div className="text-lg font-bold text-skin-base">{player.totalPoints}</div>
-                                    <div className="text-label text-skin-muted">{t('stats.pts')}</div>
-                                </div>
-                            </div>
-                        )}
+                            );
+                        }}
                     />
                 </div>
             </div>
@@ -274,29 +280,33 @@ export const PublicStats: React.FC<PublicStatsProps> = ({ tournamentId, category
                             players={stats.topOffenders}
                             emptyIcon={<Shield className="w-8 h-8 mb-2" />}
                             emptyMessage={t('stats.cleanPlay')}
-                            renderRow={(player) => (
-                                <div
-                                    className="flex items-center justify-between text-sm p-2.5 rounded-xl bg-white/20 dark:bg-white/5 border border-white/10 hover:bg-white/30 dark:hover:bg-white/10 transition-colors cursor-pointer group"
-                                    onClick={() => navigate(`/players/${player.playerId}`)}
-                                >
-                                    <div className="truncate pr-2">
-                                        <div className="font-medium text-skin-base">{player.name}</div>
-                                        <div className="text-xs text-skin-muted truncate">{player.teamName}</div>
+                            renderRow={(player) => {
+                                const isLinked = !player.playerRemoved && Boolean(player.playerId);
+                                const displayName = player.playerRemoved ? t('common:player.removed') : player.name;
+                                return (
+                                    <div
+                                        className={`flex items-center justify-between text-sm p-2.5 rounded-xl bg-white/20 dark:bg-white/5 border border-white/10 transition-colors ${isLinked ? 'hover:bg-white/30 dark:hover:bg-white/10 cursor-pointer group' : ''}`}
+                                        onClick={isLinked ? () => navigate(`/players/${player.playerId}`) : undefined}
+                                    >
+                                        <div className="truncate pr-2">
+                                            <div className="font-medium text-skin-base">{displayName}</div>
+                                            <div className="text-xs text-skin-muted truncate">{player.teamName}</div>
+                                        </div>
+                                        <div className="flex gap-2 shrink-0">
+                                            {player.redCards > 0 && (
+                                                <span className="flex items-center justify-center w-6 h-8 bg-red-600 text-white text-xs font-bold rounded-sm shadow-sm" title={t('stats.redCards')}>
+                                                    {player.redCards}
+                                                </span>
+                                            )}
+                                            {player.yellowCards > 0 && (
+                                                <span className="flex items-center justify-center w-6 h-8 bg-yellow-400 text-yellow-900 text-xs font-bold rounded-sm shadow-sm" title={t('stats.yellowCards')}>
+                                                    {player.yellowCards}
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
-                                    <div className="flex gap-2 shrink-0">
-                                        {player.redCards > 0 && (
-                                            <span className="flex items-center justify-center w-6 h-8 bg-red-600 text-white text-xs font-bold rounded-sm shadow-sm" title={t('stats.redCards')}>
-                                                {player.redCards}
-                                            </span>
-                                        )}
-                                        {player.yellowCards > 0 && (
-                                            <span className="flex items-center justify-center w-6 h-8 bg-yellow-400 text-yellow-900 text-xs font-bold rounded-sm shadow-sm" title={t('stats.yellowCards')}>
-                                                {player.yellowCards}
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
+                                );
+                            }}
                         />
                     </div>
                 </div>
@@ -313,20 +323,24 @@ export const PublicStats: React.FC<PublicStatsProps> = ({ tournamentId, category
                         <PlayerListSection
                             players={tryScorers}
                             emptyMessage={t('stats.noTriesScored')}
-                            renderRow={(player) => (
-                                <div
-                                    className="flex items-center justify-between text-sm p-2.5 rounded-xl bg-white/20 dark:bg-white/5 border border-white/10 hover:bg-white/30 dark:hover:bg-white/10 transition-colors cursor-pointer group"
-                                    onClick={() => navigate(`/players/${player.playerId}`)}
-                                >
-                                    <div className="truncate pr-2">
-                                        <div className="font-medium text-skin-base">{player.name}</div>
-                                        <div className="text-xs text-skin-muted truncate">{player.teamName}</div>
+                            renderRow={(player) => {
+                                const isLinked = !player.playerRemoved && Boolean(player.playerId);
+                                const displayName = player.playerRemoved ? t('common:player.removed') : player.name;
+                                return (
+                                    <div
+                                        className={`flex items-center justify-between text-sm p-2.5 rounded-xl bg-white/20 dark:bg-white/5 border border-white/10 transition-colors ${isLinked ? 'hover:bg-white/30 dark:hover:bg-white/10 cursor-pointer group' : ''}`}
+                                        onClick={isLinked ? () => navigate(`/players/${player.playerId}`) : undefined}
+                                    >
+                                        <div className="truncate pr-2">
+                                            <div className="font-medium text-skin-base">{displayName}</div>
+                                            <div className="text-xs text-skin-muted truncate">{player.teamName}</div>
+                                        </div>
+                                        <div className="font-bold text-lg text-emerald-600 dark:text-emerald-400 shrink-0">
+                                            {player.tries}
+                                        </div>
                                     </div>
-                                    <div className="font-bold text-lg text-emerald-600 dark:text-emerald-400 shrink-0">
-                                        {player.tries}
-                                    </div>
-                                </div>
-                            )}
+                                );
+                            }}
                         />
                     </div>
                 </div>

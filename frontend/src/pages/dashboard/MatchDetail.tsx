@@ -37,6 +37,7 @@ import { getPositionName, RugbyFormat } from '@/utils/rugbyPositions';
 import { formatMatchVenueLabel } from '@/utils/venue';
 import { SCORING_RULES } from '@/constants/scoring';
 import { computeSubstitutionTimeline } from '@/utils/substitutions';
+import { isSecondYellowRedCard, resolveSubstitutionInName } from '@/utils/matchMoments';
 import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
 import { RecordCard, RecordCardList } from '@/components/RecordCard';
 
@@ -1042,13 +1043,12 @@ export const MatchDetail = () => {
                                     {(() => {
                                         const reversedEvents = [...events].reverse();
 
-                                        const parseSubInName = (event: (typeof events)[number]) => {
-                                            if (event.eventType === 'SUBSTITUTION' && event.notes?.includes(' | IN: ')) {
-                                                const parts = event.notes.split(' | IN: ');
-                                                if (parts.length === 2) return parts[1];
-                                            }
-                                            return '';
-                                        };
+                                        const parseSubInName = (event: (typeof events)[number]) =>
+                                            resolveSubstitutionInName({
+                                                eventType: event.eventType,
+                                                playerInName: event.playerInName ?? event.relatedPlayerName ?? null,
+                                                notes: event.notes ?? undefined,
+                                            });
 
                                         const renderEventAction = (event: (typeof events)[number]) => (
                                             <div className="flex items-center gap-2 min-w-0">
@@ -1060,7 +1060,11 @@ export const MatchDetail = () => {
                                                             +{SCORING_RULES[event.eventType]}
                                                         </span>
                                                     )}
-                                                    {event.eventType === 'RED_CARD' && event.notes?.includes('Automatic red card') && (
+                                                    {isSecondYellowRedCard({
+                                                        eventType: event.eventType,
+                                                        secondYellow: event.secondYellow,
+                                                        notes: event.notes ?? undefined,
+                                                    }) && (
                                                         <span className="text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800 font-bold whitespace-nowrap">
                                                             2nd YC
                                                         </span>
@@ -1494,6 +1498,8 @@ export const MatchDetail = () => {
                             teamName: e.teamName,
                             playerId: e.playerId || undefined,
                             playerName: e.playerName || undefined,
+                            playerInName: e.playerInName ?? e.relatedPlayerName ?? undefined,
+                            secondYellow: e.secondYellow,
                             eventType: e.eventType,
                             minute: e.minute === null ? undefined : e.minute,
                             notes: e.notes || undefined,
