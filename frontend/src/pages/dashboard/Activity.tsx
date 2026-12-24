@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MagnifyingGlass, Funnel, ArrowsClockwise } from '@phosphor-icons/react';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/Button';
@@ -17,12 +17,16 @@ import { RecordCard, RecordCardList } from '@/components/RecordCard';
 import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
 import { useAuditStore } from '@/store/audit.store';
 import { useAuthStore } from '@/store/auth.store';
+import { formatActivitySummary } from '@/utils/activitySummary';
 import { format } from 'date-fns';
+
+const ACTIVITY_PAGE = 0;
+const ACTIVITY_PAGE_SIZE = 20;
 
 export default function Activity() {
     const isCompact = useIsCompactViewport();
     const { user: currentUser } = useAuthStore();
-    const { logs, isLoading, fetchGlobalLogs, fetchOrgLogs, fetchUserLogs, currentPage, pageSize } = useAuditStore();
+    const { logs, isLoading, totalElements, fetchGlobalLogs, fetchOrgLogs, fetchUserLogs } = useAuditStore();
 
     const isSuperAdmin = currentUser?.roles?.includes('ROLE_SUPER_ADMIN');
     const isOrgAdmin = currentUser?.roles?.includes('ROLE_ORG_ADMIN');
@@ -37,23 +41,29 @@ export default function Activity() {
     const [activeTab, setActiveTab] = useState<'global' | 'org' | 'user'>(getDefaultTab());
     const [searchQuery, setSearchQuery] = useState('');
 
-    useEffect(() => {
-        loadLogs();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTab, currentPage]);
-
-    const loadLogs = () => {
-        const params = { page: currentPage, size: pageSize };
+    const loadLogs = useCallback(() => {
+        const params = { page: ACTIVITY_PAGE, size: ACTIVITY_PAGE_SIZE };
         if (activeTab === 'global' && isSuperAdmin) {
             fetchGlobalLogs(params);
         } else if (activeTab === 'org' && (isOrgAdmin || isSuperAdmin) && currentUser?.organisationId) {
             fetchOrgLogs(currentUser.organisationId, params);
-        } else {
-            if (currentUser?.id) {
-                fetchUserLogs(currentUser.id, params);
-            }
+        } else if (currentUser?.id) {
+            fetchUserLogs(currentUser.id, params);
         }
-    };
+    }, [
+        activeTab,
+        isSuperAdmin,
+        isOrgAdmin,
+        currentUser?.organisationId,
+        currentUser?.id,
+        fetchGlobalLogs,
+        fetchOrgLogs,
+        fetchUserLogs,
+    ]);
+
+    useEffect(() => {
+        loadLogs();
+    }, [loadLogs]);
 
     const handleTabChange = (tab: 'global' | 'org' | 'user') => {
         setActiveTab(tab);
@@ -70,11 +80,21 @@ export default function Activity() {
     const formatTimestamp = (timestamp: string) =>
         format(new Date(timestamp), 'MMM d, yyyy HH:mm:ss');
 
-    const filteredLogs = logs.filter(log =>
-        log.entitySummary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        log.actionType.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        log.actorEmail.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const trimmedSearch = searchQuery.trim().toLowerCase();
+    const filteredLogs = trimmedSearch
+        ? logs.filter(log =>
+            log.entitySummary.toLowerCase().includes(trimmedSearch) ||
+            log.actionType.toLowerCase().includes(trimmedSearch) ||
+            log.actorEmail.toLowerCase().includes(trimmedSearch)
+        )
+        : logs;
+
+    const summaryText = formatActivitySummary({
+        shownCount: filteredLogs.length,
+        loadedCount: logs.length,
+        totalCount: totalElements,
+        hasSearch: trimmedSearch.length > 0,
+    });
 
     return (
         <div className="space-y-6">
@@ -240,10 +260,8 @@ export default function Activity() {
                     </Table>
                     )}
 
-                    {/* Pagination (Simple implementation for now) */}
                     <div className="p-4 border-t border-line-subtle flex justify-between items-center text-sm text-muted-foreground">
-                        <span>Showing {filteredLogs.length} of {activeTab === 'user' ? 'recent' : 'many'} logs</span>
-                        {/* Add pagination controls if needed later */}
+                        <span>{summaryText}</span>
                     </div>
                 </CardContent>
             </Card>
