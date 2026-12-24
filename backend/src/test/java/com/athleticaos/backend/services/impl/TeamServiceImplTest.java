@@ -589,4 +589,79 @@ class TeamServiceImplTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Country code");
     }
+
+    @Test
+    void updateTeam_whenStateIsBlank_clearsStateToNull() {
+        team.setState("Selangor");
+        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.save(any(Team.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(playerTeamService.getTeamRoster(teamId, null)).thenReturn(Collections.emptyList());
+
+        com.athleticaos.backend.dtos.team.TeamUpdateRequest req = com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder()
+                .state("")
+                .build();
+
+        TeamResponse updated = teamService.updateTeam(teamId, req, null);
+
+        assertThat(team.getState()).isNull();
+        assertThat(updated.getState()).isNull();
+    }
+
+    @Test
+    void updateTeam_whenStateIsSpaces_clearsStateToNull() {
+        team.setState("Selangor");
+        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.save(any(Team.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(playerTeamService.getTeamRoster(teamId, null)).thenReturn(Collections.emptyList());
+
+        com.athleticaos.backend.dtos.team.TeamUpdateRequest req = com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder()
+                .state("   ")
+                .build();
+
+        TeamResponse updated = teamService.updateTeam(teamId, req, null);
+
+        assertThat(team.getState()).isNull();
+        assertThat(updated.getState()).isNull();
+    }
+
+    @Test
+    void updateTeam_whenStateIsMissing_keepsExistingState() {
+        team.setState("Selangor");
+        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.save(any(Team.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(playerTeamService.getTeamRoster(teamId, null)).thenReturn(Collections.emptyList());
+
+        com.athleticaos.backend.dtos.team.TeamUpdateRequest req = com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder()
+                .name("Team Alpha Renamed")
+                .build();
+
+        TeamResponse updated = teamService.updateTeam(teamId, req, null);
+
+        assertThat(team.getState()).isEqualTo("Selangor");
+        assertThat(updated.getState()).isEqualTo("Selangor");
+    }
+
+    @Test
+    void updateTeam_whenStateHasValue_trimsAndSavesState() {
+        team.setState("Selangor");
+        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.save(any(Team.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(playerTeamService.getTeamRoster(teamId, null)).thenReturn(Collections.emptyList());
+
+        com.athleticaos.backend.dtos.team.TeamUpdateRequest paddedReq = com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder()
+                .state("  Johor  ")
+                .build();
+
+        TeamResponse updatedPadded = teamService.updateTeam(teamId, paddedReq, null);
+        assertThat(team.getState()).isEqualTo("Johor");
+        assertThat(updatedPadded.getState()).isEqualTo("Johor");
+
+        com.athleticaos.backend.dtos.team.TeamUpdateRequest normalReq = com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder()
+                .state("Penang")
+                .build();
+
+        TeamResponse updatedNormal = teamService.updateTeam(teamId, normalReq, null);
+        assertThat(team.getState()).isEqualTo("Penang");
+        assertThat(updatedNormal.getState()).isEqualTo("Penang");
+    }
 }
