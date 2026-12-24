@@ -95,7 +95,7 @@ class PublicMatchDetailEventsWebMvcTest {
         homeTeam = Team.builder().id(UUID.randomUUID()).name("Home XV").build();
         awayTeam = Team.builder().id(UUID.randomUUID()).name("Away XV").build();
 
-        when(matchService.getMatchById(matchId)).thenReturn(MatchResponse.builder()
+        when(matchService.getPublicMatchByIdOrCode(matchId.toString())).thenReturn(MatchResponse.builder()
                 .id(matchId)
                 .tournamentId(tournamentId)
                 .homeTeamId(homeTeam.getId())
@@ -107,6 +107,7 @@ class PublicMatchDetailEventsWebMvcTest {
                 .build());
         when(tournamentService.getTournamentById(tournamentId)).thenReturn(TournamentResponse.builder()
                 .id(tournamentId)
+                .isPublished(true)
                 .status("PUBLISHED")
                 .build());
         when(matchOfficialRepository.findByMatchId(matchId)).thenReturn(List.of());

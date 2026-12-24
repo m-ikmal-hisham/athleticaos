@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { ShareNetwork, Check, FacebookLogo, XLogo, WhatsappLogo, Link as LinkIcon, TiktokLogo, InstagramLogo } from '@phosphor-icons/react';
 import { Button } from '@/components/Button';
@@ -13,6 +13,8 @@ interface ShareButtonProps {
     variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'tertiary';
     size?: 'sm' | 'md' | 'lg';
     direction?: 'up' | 'down';
+    disabled?: boolean;
+    disabledReason?: string;
 }
 
 export const ShareButton = ({
@@ -22,12 +24,15 @@ export const ShareButton = ({
     className,
     variant = 'secondary',
     size = 'sm',
-    direction = 'down'
+    direction = 'down',
+    disabled = false,
+    disabledReason,
 }: ShareButtonProps) => {
     const [isOpen, setIsOpen] = useState(false);
     const [copied, setCopied] = useState(false);
     const buttonRef = useRef<HTMLDivElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const reasonId = useId();
 
     useEffect(() => {
         if (isOpen && buttonRef.current) {
@@ -205,6 +210,40 @@ export const ShareButton = ({
             </div>
         </div>
     );
+
+    if (disabled) {
+        return (
+            <div className="relative group inline-flex">
+                <Button
+                    variant={variant}
+                    size={size}
+                    aria-disabled="true"
+                    aria-describedby={disabledReason ? reasonId : undefined}
+                    title={disabledReason}
+                    onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }}
+                    className={clsx(
+                        'gap-1.5 !bg-black/6 dark:!bg-white/8 !text-black/40 dark:!text-white/40 !border-transparent shadow-none cursor-not-allowed hover:!bg-black/6 dark:hover:!bg-white/8',
+                        className
+                    )}
+                >
+                    <ShareNetwork className="w-4 h-4" />
+                    <span className="hidden sm:inline">Share</span>
+                </Button>
+                {disabledReason && (
+                    <span
+                        id={reasonId}
+                        role="tooltip"
+                        className="pointer-events-none absolute left-1/2 top-full z-30 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-slate-700"
+                    >
+                        {disabledReason}
+                    </span>
+                )}
+            </div>
+        );
+    }
 
     return (
         <div className="relative">

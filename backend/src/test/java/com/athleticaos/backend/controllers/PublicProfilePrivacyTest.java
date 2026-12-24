@@ -191,7 +191,7 @@ class PublicProfilePrivacyTest {
         when(playerService.getPlayerById(playerId)).thenReturn(playerResponse);
         when(playerTeamRepository.findByPlayerIdAndIsActiveTrue(playerId)).thenReturn(List.of());
         when(tournamentPlayerRepository.findActiveTournamentsByPlayerId(playerId)).thenReturn(List.of());
-        when(matchLineupRepository.findByPlayerId(playerId)).thenReturn(List.of());
+        when(matchLineupRepository.findPublicByPlayerId(playerId)).thenReturn(List.of());
 
         ResponseEntity<PublicPlayerDetailResponse> response = controller.getPublicPlayer(playerId.toString(), null);
 
@@ -231,7 +231,7 @@ class PublicProfilePrivacyTest {
         when(playerService.getPlayerById(playerId)).thenReturn(playerResponse);
         when(playerTeamRepository.findByPlayerIdAndIsActiveTrue(playerId)).thenReturn(List.of());
         when(tournamentPlayerRepository.findActiveTournamentsByPlayerId(playerId)).thenReturn(List.of());
-        when(matchLineupRepository.findByPlayerId(playerId)).thenReturn(List.of());
+        when(matchLineupRepository.findPublicByPlayerId(playerId)).thenReturn(List.of());
 
         ResponseEntity<PublicPlayerDetailResponse> response = controller.getPublicPlayer(playerId.toString(), null);
 
@@ -276,7 +276,7 @@ class PublicProfilePrivacyTest {
         when(playerService.getPlayerById(playerId)).thenReturn(playerResponse);
         when(playerTeamRepository.findByPlayerIdAndIsActiveTrue(playerId)).thenReturn(List.of());
         when(tournamentPlayerRepository.findActiveTournamentsByPlayerId(playerId)).thenReturn(List.of());
-        when(matchLineupRepository.findByPlayerId(playerId)).thenReturn(List.of());
+        when(matchLineupRepository.findPublicByPlayerId(playerId)).thenReturn(List.of());
 
         ResponseEntity<PublicPlayerDetailResponse> response = controller.getPublicPlayer(playerId.toString(), null);
 

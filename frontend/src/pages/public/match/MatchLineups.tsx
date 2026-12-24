@@ -99,7 +99,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
 
         return (
             <div
-                key={`${player.playerName}-${index}`}
+                key={`${player.orderIndex ?? index}-${index}`}
                 className={`
                     flex items-center gap-3 px-4 py-3 rounded-xl transition-all
                     ${isStarter
@@ -121,7 +121,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                         <span className={`font-semibold truncate ${isStarter ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
-                            {player.playerName}
+                            {player.playerRemoved ? t('common:player.removed') : player.playerName}
                         </span>
                         {player.captain && (
                             <span className="flex-shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-label border border-amber-200 dark:border-amber-800">
@@ -134,13 +134,16 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                         {player.substitutions && player.substitutions.length > 0 ? (
                             player.substitutions.map((sub, sIdx) => {
                                 const isOff = sub.direction === 'OFF';
+                                const otherName = sub.otherPlayerRemoved
+                                    ? t('common:player.removed')
+                                    : (sub.otherPlayerName || '');
                                 const subText = isOff
                                     ? t('common:lineup.off', { minute: sub.minute }) + ' ' + (sub.otherJerseyNumber != null
-                                        ? t('common:lineup.replacedByWithNumber', { name: sub.otherPlayerName || '', number: sub.otherJerseyNumber })
-                                        : t('common:lineup.replacedBy', { name: sub.otherPlayerName || '' }))
+                                        ? t('common:lineup.replacedByWithNumber', { name: otherName, number: sub.otherJerseyNumber })
+                                        : t('common:lineup.replacedBy', { name: otherName }))
                                     : t('common:lineup.on', { minute: sub.minute }) + ' ' + (sub.otherJerseyNumber != null
-                                        ? t('common:lineup.forPlayerWithNumber', { name: sub.otherPlayerName || '', number: sub.otherJerseyNumber })
-                                        : t('common:lineup.forPlayer', { name: sub.otherPlayerName || '' }));
+                                        ? t('common:lineup.forPlayerWithNumber', { name: otherName, number: sub.otherJerseyNumber })
+                                        : t('common:lineup.forPlayer', { name: otherName }));
 
                                 return (
                                     <span

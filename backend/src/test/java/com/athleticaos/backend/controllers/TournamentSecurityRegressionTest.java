@@ -147,6 +147,7 @@ public class TournamentSecurityRegressionTest {
                 .id(tournamentId)
                 .name("National Sevens Championship")
                 .slug("national-sevens")
+                .isPublished(true)
                 .status("PUBLISHED")
                 .organiserOrgId(UUID.randomUUID())
                 .build();

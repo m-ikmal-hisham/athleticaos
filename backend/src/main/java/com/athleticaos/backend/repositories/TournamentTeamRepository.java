@@ -22,16 +22,23 @@ public interface TournamentTeamRepository extends JpaRepository<TournamentTeam, 
     java.util.List<TournamentTeam> findByTournamentIdWithTeamAndOrganisation(
             @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId);
 
+    @org.springframework.data.jpa.repository.Query("SELECT tt FROM TournamentTeam tt JOIN FETCH tt.tournament t JOIN FETCH tt.team team LEFT JOIN FETCH team.organisation LEFT JOIN FETCH tt.category WHERE t.id = :tournamentId AND tt.isActive = true AND tt.deleted = false AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T)
+    java.util.List<TournamentTeam> findPublicByTournamentIdWithTeamAndOrganisation(
+            @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId);
+
     long countByTournamentIdAndIsActiveTrueAndDeletedFalse(UUID tournamentId);
 
     @org.springframework.data.jpa.repository.Query("SELECT tt.tournament FROM TournamentTeam tt WHERE tt.team.id = :teamId AND tt.isActive = true AND tt.deleted = false")
     java.util.List<com.athleticaos.backend.entities.Tournament> findActiveTournamentsByTeamId(@org.springframework.data.repository.query.Param("teamId") UUID teamId);
 
-    @org.springframework.data.jpa.repository.Query("SELECT tt.team.id, tt.tournament FROM TournamentTeam tt WHERE tt.isActive = true AND tt.deleted = false AND tt.tournament.deleted = false")
+    @org.springframework.data.jpa.repository.Query("SELECT t FROM TournamentTeam tt JOIN tt.tournament t WHERE tt.team.id = :teamId AND tt.isActive = true AND tt.deleted = false AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T)
+    java.util.List<com.athleticaos.backend.entities.Tournament> findPublicActiveTournamentsByTeamId(@org.springframework.data.repository.query.Param("teamId") UUID teamId);
+
+    @org.springframework.data.jpa.repository.Query("SELECT tt.team.id, t FROM TournamentTeam tt JOIN tt.tournament t WHERE tt.isActive = true AND tt.deleted = false AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T)
     java.util.List<Object[]> findActiveTournamentsGroupedByTeam();
 
     /** Same as findActiveTournamentsGroupedByTeam, restricted to the given teams (one page of the directory). */
-    @org.springframework.data.jpa.repository.Query("SELECT tt.team.id, tt.tournament FROM TournamentTeam tt WHERE tt.team.id IN :teamIds AND tt.isActive = true AND tt.deleted = false AND tt.tournament.deleted = false")
+    @org.springframework.data.jpa.repository.Query("SELECT tt.team.id, t FROM TournamentTeam tt JOIN tt.tournament t WHERE tt.team.id IN :teamIds AND tt.isActive = true AND tt.deleted = false AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T)
     java.util.List<Object[]> findActiveTournamentsGroupedByTeamIds(@org.springframework.data.repository.query.Param("teamIds") java.util.Collection<UUID> teamIds);
 
     @org.springframework.data.jpa.repository.Query("SELECT tt.team.id, tt.tournament FROM TournamentTeam tt WHERE tt.team.id IN :teamIds AND tt.isActive = true AND tt.deleted = false")

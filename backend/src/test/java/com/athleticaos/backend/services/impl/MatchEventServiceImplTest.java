@@ -263,26 +263,152 @@ class MatchEventServiceImplTest {
 
     @Test
     void getEventsForMatch_preservesInjuryEventsAndRawNotesForAdmin() {
-        when(matchRepository.existsById(match.getId())).thenReturn(true);
-        when(accessScopeService.canReadMatch(match.getId())).thenReturn(true);
-        MatchEvent injury = MatchEvent.builder()
-                .id(UUID.randomUUID())
-                .match(match)
-                .team(team)
-                .player(player)
-                .eventType(MatchEventType.INJURY)
-                .minute(24)
-                .notes("Ankle sprain - taped on sideline")
-                .createdAt(LocalDateTime.now())
-                .build();
-        when(matchEventRepository.findByMatchId(match.getId())).thenReturn(java.util.List.of(injury));
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                        "admin@test.com", "pw",
+                        java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ORG_ADMIN"))));
+        try {
+            lenient().when(matchRepository.existsById(match.getId())).thenReturn(true);
+            lenient().when(matchRepository.findById(match.getId())).thenReturn(Optional.of(match));
+            lenient().when(accessScopeService.canReadMatch(match.getId())).thenReturn(true);
+            lenient().when(accessScopeService.canReadMatch(match)).thenReturn(true);
+            lenient().when(accessScopeService.canWriteMatch(match)).thenReturn(true);
+            MatchEvent injury = MatchEvent.builder()
+                    .id(UUID.randomUUID())
+                    .match(match)
+                    .team(team)
+                    .player(player)
+                    .eventType(MatchEventType.INJURY)
+                    .minute(24)
+                    .notes("Ankle sprain - taped on sideline")
+                    .createdAt(LocalDateTime.now())
+                    .build();
+            MatchEvent other = MatchEvent.builder()
+                    .id(UUID.randomUUID())
+                    .match(match)
+                    .team(team)
+                    .eventType(MatchEventType.OTHER)
+                    .minute(30)
+                    .notes("Internal referee remark")
+                    .createdAt(LocalDateTime.now())
+                    .build();
+            when(matchEventRepository.findByMatchId(match.getId())).thenReturn(java.util.List.of(injury, other));
 
-        java.util.List<MatchEventResponse> responses = service.getEventsForMatch(match.getId());
+            java.util.List<MatchEventResponse> responses = service.getEventsForMatch(match.getId());
 
-        assertThat(responses).hasSize(1);
-        assertThat(responses.get(0).getEventType()).isEqualTo("INJURY");
-        assertThat(responses.get(0).getNotes()).isEqualTo("Ankle sprain - taped on sideline");
-        assertThat(responses.get(0).getPlayerName()).isEqualTo("Alex Test");
+            assertThat(responses).hasSize(2);
+            assertThat(responses.get(0).getEventType()).isEqualTo("INJURY");
+            assertThat(responses.get(0).getNotes()).isEqualTo("Ankle sprain - taped on sideline");
+            assertThat(responses.get(0).getPlayerName()).isEqualTo("Alex Test");
+            assertThat(responses.get(1).getEventType()).isEqualTo("OTHER");
+            assertThat(responses.get(1).getNotes()).isEqualTo("Internal referee remark");
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void getEventsForMatch_hidesInjuryOtherAndNotesFromParticipatingClubAdmin() {
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                        "club@test.com", "pw",
+                        java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_CLUB_ADMIN"))));
+        try {
+            lenient().when(matchRepository.existsById(match.getId())).thenReturn(true);
+            lenient().when(matchRepository.findById(match.getId())).thenReturn(Optional.of(match));
+            lenient().when(accessScopeService.canReadMatch(match.getId())).thenReturn(true);
+            lenient().when(accessScopeService.canReadMatch(match)).thenReturn(true);
+            lenient().when(accessScopeService.canWriteMatch(match)).thenReturn(false);
+
+            Player incoming = Player.builder()
+                    .id(UUID.randomUUID())
+                    .person(Person.builder().firstName("Bala").lastName("Subra").build())
+                    .build();
+            MatchEvent tryEvent = MatchEvent.builder()
+                    .id(UUID.randomUUID()).match(match).team(team).player(player)
+                    .eventType(MatchEventType.TRY).minute(10).notes("Corner try").createdAt(LocalDateTime.now()).build();
+            MatchEvent injuryEvent = MatchEvent.builder()
+                    .id(UUID.randomUUID()).match(match).team(team).player(player)
+                    .eventType(MatchEventType.INJURY).minute(15).notes("Concussion").createdAt(LocalDateTime.now()).build();
+            MatchEvent otherEvent = MatchEvent.builder()
+                    .id(UUID.randomUUID()).match(match).team(team)
+                    .eventType(MatchEventType.OTHER).minute(20).notes("Private note").createdAt(LocalDateTime.now()).build();
+            MatchEvent subEvent = MatchEvent.builder()
+                    .id(UUID.randomUUID()).match(match).team(team).player(player).relatedPlayer(incoming)
+                    .eventType(MatchEventType.SUBSTITUTION).minute(35).notes("OUT: Alex Test | IN: Bala Subra")
+                    .createdAt(LocalDateTime.now()).build();
+            MatchEvent autoRed = MatchEvent.builder()
+                    .id(UUID.randomUUID()).match(match).team(team).player(player)
+                    .eventType(MatchEventType.RED_CARD).minute(50)
+                    .notes(com.athleticaos.backend.utils.MatchEventNotes.AUTOMATIC_RED_CARD_NOTE)
+                    .createdAt(LocalDateTime.now()).build();
+            when(matchEventRepository.findByMatchId(match.getId()))
+                    .thenReturn(java.util.List.of(tryEvent, injuryEvent, otherEvent, subEvent, autoRed));
+
+            java.util.List<MatchEventResponse> responses = service.getEventsForMatch(match.getId());
+
+            assertThat(responses).extracting(MatchEventResponse::getEventType)
+                    .containsExactly("TRY", "SUBSTITUTION", "RED_CARD");
+            assertThat(responses).allSatisfy(r -> assertThat(r.getNotes()).isNull());
+            // Substitution still carries both names via playerName + playerInName without notes
+            assertThat(responses.get(1).getPlayerName()).isEqualTo("Alex Test");
+            assertThat(responses.get(1).getPlayerInName()).isEqualTo("Bala Subra");
+            // Automatic red card still carries secondYellow=true without notes
+            assertThat(responses.get(2).isSecondYellow()).isTrue();
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void getEventsForMatch_hidesInjuryOtherAndNotesFromAssignedOfficialWithoutEditRole() {
+        for (String nonEditRole : java.util.List.of("ROLE_OFFICIAL", "ROLE_MATCH_MANAGER")) {
+            org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                            "official@test.com", "pw",
+                            java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority(nonEditRole))));
+            try {
+                lenient().when(matchRepository.existsById(match.getId())).thenReturn(true);
+                lenient().when(matchRepository.findById(match.getId())).thenReturn(Optional.of(match));
+                lenient().when(accessScopeService.canReadMatch(match.getId())).thenReturn(true);
+                lenient().when(accessScopeService.canReadMatch(match)).thenReturn(true);
+                lenient().when(accessScopeService.canWriteMatch(match)).thenReturn(true);
+
+                MatchEvent tryEvent = MatchEvent.builder()
+                        .id(UUID.randomUUID()).match(match).team(team).player(player)
+                        .eventType(MatchEventType.TRY).minute(10).notes("Corner try").createdAt(LocalDateTime.now()).build();
+                MatchEvent injuryEvent = MatchEvent.builder()
+                        .id(UUID.randomUUID()).match(match).team(team).player(player)
+                        .eventType(MatchEventType.INJURY).minute(15).notes("Concussion").createdAt(LocalDateTime.now()).build();
+                MatchEvent otherEvent = MatchEvent.builder()
+                        .id(UUID.randomUUID()).match(match).team(team)
+                        .eventType(MatchEventType.OTHER).minute(20).notes("Private note").createdAt(LocalDateTime.now()).build();
+                MatchEvent subLegacy = MatchEvent.builder()
+                        .id(UUID.randomUUID()).match(match).team(team).player(player)
+                        .eventType(MatchEventType.SUBSTITUTION).minute(40)
+                        .notes("OUT: Alex Test | IN: Legacy Incoming").createdAt(LocalDateTime.now()).build();
+                MatchEvent autoRed = MatchEvent.builder()
+                        .id(UUID.randomUUID()).match(match).team(team).player(player)
+                        .eventType(MatchEventType.RED_CARD).minute(55)
+                        .notes(com.athleticaos.backend.utils.MatchEventNotes.AUTOMATIC_RED_CARD_NOTE)
+                        .createdAt(LocalDateTime.now()).build();
+                when(matchEventRepository.findByMatchId(match.getId()))
+                        .thenReturn(java.util.List.of(tryEvent, injuryEvent, otherEvent, subLegacy, autoRed));
+
+                java.util.List<MatchEventResponse> responses = service.getEventsForMatch(match.getId());
+
+                assertThat(responses)
+                        .as("Role %s with canWriteMatch=true must not see INJURY/OTHER", nonEditRole)
+                        .extracting(MatchEventResponse::getEventType)
+                        .containsExactly("TRY", "SUBSTITUTION", "RED_CARD");
+                assertThat(responses).allSatisfy(r -> assertThat(r.getNotes()).isNull());
+                assertThat(responses.get(1).getPlayerName()).isEqualTo("Alex Test");
+                assertThat(responses.get(1).getPlayerInName()).isEqualTo("Legacy Incoming");
+                assertThat(responses.get(2).isSecondYellow()).isTrue();
+            } finally {
+                org.springframework.security.core.context.SecurityContextHolder.clearContext();
+            }
+        }
     }
 
     @Test

@@ -34,6 +34,12 @@ public interface PlayerTeamService {
     List<PlayerInTeamDTO> getTeamRosterInScope(UUID teamId, UUID tournamentId);
 
     /**
+     * Get public team roster with stats restricted to publicly visible tournaments.
+     * Returns an empty list if tournamentId refers to a non-public tournament.
+     */
+    List<PlayerInTeamDTO> getPublicTeamRoster(UUID teamId, UUID tournamentId);
+
+    /**
      * Get all teams a player is assigned to
      */
     List<UUID> getPlayerTeamIds(UUID playerId);

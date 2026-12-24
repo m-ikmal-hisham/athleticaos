@@ -62,17 +62,23 @@ public class MatchEventServiceImpl implements MatchEventService {
         @Transactional(readOnly = true)
         @SuppressWarnings("null")
         public List<MatchEventResponse> getEventsForMatch(UUID matchId) {
-                if (!matchRepository.existsById(matchId)) {
-                        throw new EntityNotFoundException("Match not found with ID: " + matchId);
-                }
-                if (!accessScopeService.canReadMatch(matchId)) {
+                Match match = matchRepository.findById(matchId)
+                                .orElseThrow(() -> new EntityNotFoundException("Match not found with ID: " + matchId));
+                if (!accessScopeService.canReadMatch(match)) {
                         UUID currentUserId = accessScopeService.getCurrentUserId();
                         log.warn("Access denied for match events read outside accessible scope: userId={}, matchId={}",
                                         currentUserId, matchId);
                         throw new EntityNotFoundException("Match not found");
                 }
+                boolean canEditEvents = com.athleticaos.backend.security.MatchRoles.hasMatchWriteAuthority(
+                                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication())
+                                && accessScopeService.canWriteMatch(match);
                 return matchEventRepository.findByMatchId(matchId).stream()
-                                .map(this::mapToResponse)
+                                .filter(event -> canEditEvents
+                                                || (event.getEventType() != null
+                                                                && event.getEventType() != MatchEventType.INJURY
+                                                                && event.getEventType() != MatchEventType.OTHER))
+                                .map(event -> mapToResponse(event, canEditEvents))
                                 .collect(Collectors.toList());
         }
 
@@ -429,25 +435,42 @@ public class MatchEventServiceImpl implements MatchEventService {
         }
 
         private MatchEventResponse mapToResponse(MatchEvent event) {
+                return mapToResponse(event, true);
+        }
+
+        private MatchEventResponse mapToResponse(MatchEvent event, boolean includeNotes) {
+                String playerName = event.getPlayer() != null && event.getPlayer().getPerson() != null
+                                ? event.getPlayer().getPerson().getFirstName() + " "
+                                                + event.getPlayer().getPerson().getLastName()
+                                : null;
+                String relatedPlayerName = event.getRelatedPlayer() != null && event.getRelatedPlayer().getPerson() != null
+                                ? event.getRelatedPlayer().getPerson().getFirstName() + " "
+                                                + event.getRelatedPlayer().getPerson().getLastName()
+                                : null;
+                String playerInName = null;
+                if (event.getEventType() == MatchEventType.SUBSTITUTION) {
+                        playerInName = relatedPlayerName != null
+                                        ? relatedPlayerName
+                                        : MatchEventNotes.substitutedOnName(event.getNotes());
+                }
+                boolean secondYellow = event.getEventType() == MatchEventType.RED_CARD
+                                && MatchEventNotes.isAutomaticRedCard(event.getNotes());
+
                 return MatchEventResponse.builder()
                                 .id(event.getId())
                                 .matchId(event.getMatch().getId())
                                 .teamId(event.getTeam().getId())
                                 .playerId(event.getPlayer() != null ? event.getPlayer().getId() : null)
                                 .teamName(event.getTeam().getName())
-                                .playerName(event.getPlayer() != null
-                                                ? event.getPlayer().getPerson().getFirstName() + " "
-                                                                + event.getPlayer().getPerson().getLastName()
-                                                : null)
+                                .playerName(playerName)
                                 .relatedPlayerId(event.getRelatedPlayer() != null ? event.getRelatedPlayer().getId()
                                                 : null)
-                                .relatedPlayerName(event.getRelatedPlayer() != null
-                                                ? event.getRelatedPlayer().getPerson().getFirstName() + " "
-                                                                + event.getRelatedPlayer().getPerson().getLastName()
-                                                : null)
+                                .relatedPlayerName(relatedPlayerName)
+                                .playerInName(playerInName)
+                                .secondYellow(secondYellow)
                                 .eventType(event.getEventType().name())
                                 .minute(event.getMinute())
-                                .notes(event.getNotes())
+                                .notes(includeNotes ? event.getNotes() : null)
                                 .createdAt(event.getCreatedAt())
                                 .isLocked(event.isLocked())
                                 .build();
