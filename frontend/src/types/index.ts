@@ -335,6 +335,8 @@ export interface Tournament {
     endDate: string;
     venue: string;
     status: TournamentStatus;
+    published?: boolean;
+    isPublished?: boolean;
     createdAt: string;
     updatedAt: string;
     seasonId?: string;

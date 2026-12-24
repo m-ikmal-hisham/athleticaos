@@ -25,6 +25,9 @@ export interface MatchEventItem {
     playerId?: string | null;
     playerName?: string | null;
     relatedPlayerId?: string | null;
+    relatedPlayerName?: string | null;
+    playerInName?: string | null;
+    secondYellow?: boolean;
     eventType: string;  // "TRY", "CONVERSION", etc.
     minute?: number | null;
     notes?: string | null;

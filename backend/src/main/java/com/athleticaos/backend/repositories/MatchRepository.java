@@ -47,9 +47,35 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
 
         @org.springframework.data.jpa.repository.Query("SELECT COUNT(m) FROM Match m JOIN m.tournament t " +
                         "WHERE m.status = :status AND m.deleted = false " +
-                        "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false)")
+                        "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T)
         long countByStatusInPublishedTournaments(
                         @org.springframework.data.repository.query.Param("status") com.athleticaos.backend.enums.MatchStatus status);
+
+        @org.springframework.data.jpa.repository.Query("SELECT m FROM Match m JOIN FETCH m.tournament t " +
+                        "LEFT JOIN FETCH m.homeTeam ht LEFT JOIN FETCH ht.organisation " +
+                        "LEFT JOIN FETCH m.awayTeam at LEFT JOIN FETCH at.organisation " +
+                        "LEFT JOIN FETCH m.stage s LEFT JOIN FETCH s.category " +
+                        "LEFT JOIN FETCH m.category LEFT JOIN FETCH m.tournamentVenue " +
+                        "WHERE m.id = :id AND m.deleted = false AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T)
+        java.util.Optional<Match> findPublicById(@org.springframework.data.repository.query.Param("id") UUID id);
+
+        @org.springframework.data.jpa.repository.Query("SELECT m FROM Match m JOIN FETCH m.tournament t " +
+                        "LEFT JOIN FETCH m.homeTeam ht LEFT JOIN FETCH ht.organisation " +
+                        "LEFT JOIN FETCH m.awayTeam at LEFT JOIN FETCH at.organisation " +
+                        "LEFT JOIN FETCH m.stage s LEFT JOIN FETCH s.category " +
+                        "LEFT JOIN FETCH m.category LEFT JOIN FETCH m.tournamentVenue " +
+                        "WHERE m.matchCode = :matchCode AND m.deleted = false AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T)
+        List<Match> findPublicByMatchCode(@org.springframework.data.repository.query.Param("matchCode") String matchCode);
+
+        @org.springframework.data.jpa.repository.Query("SELECT m FROM Match m JOIN m.tournament t " +
+                        "WHERE (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) AND m.deleted = false AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T)
+        List<Match> findPublicByTeamId(@org.springframework.data.repository.query.Param("teamId") UUID teamId);
+
+        @org.springframework.data.jpa.repository.Query("SELECT m FROM Match m JOIN m.tournament t " +
+                        "WHERE (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) AND t.id = :tournamentId AND m.deleted = false AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T)
+        List<Match> findPublicByTeamIdAndTournamentId(
+                        @org.springframework.data.repository.query.Param("teamId") UUID teamId,
+                        @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId);
 
         // Same visibility rule as MatchServiceImpl: either team's organisation or the organiser is in scope
         @org.springframework.data.jpa.repository.Query("SELECT COUNT(DISTINCT m) FROM Match m " +
@@ -300,7 +326,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
                 "LEFT JOIN FETCH m.category c " +
                 "LEFT JOIN FETCH m.tournamentVenue tv " +
                 "WHERE m.deleted = false " +
-                "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                 "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                 "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                 "AND m.status IN (com.athleticaos.backend.enums.MatchStatus.LIVE, com.athleticaos.backend.enums.MatchStatus.ONGOING) " +
@@ -309,7 +335,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
                 "ORDER BY m.matchDate ASC, m.kickOffTime ASC NULLS LAST, m.id ASC",
         countQuery = "SELECT COUNT(m) FROM Match m JOIN m.tournament t " +
                      "WHERE m.deleted = false " +
-                     "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                     "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                      "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                      "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                      "AND m.status IN (com.athleticaos.backend.enums.MatchStatus.LIVE, com.athleticaos.backend.enums.MatchStatus.ONGOING) " +
@@ -332,7 +358,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
                 "LEFT JOIN FETCH m.category c " +
                 "LEFT JOIN FETCH m.tournamentVenue tv " +
                 "WHERE m.deleted = false " +
-                "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                 "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                 "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                 "AND m.matchDate = :today " +
@@ -340,7 +366,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
                 "ORDER BY m.matchDate ASC, m.kickOffTime ASC NULLS LAST, m.id ASC",
         countQuery = "SELECT COUNT(m) FROM Match m JOIN m.tournament t " +
                      "WHERE m.deleted = false " +
-                     "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                     "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                      "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                      "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                      "AND m.matchDate = :today " +
@@ -363,7 +389,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
                 "LEFT JOIN FETCH m.category c " +
                 "LEFT JOIN FETCH m.tournamentVenue tv " +
                 "WHERE m.deleted = false " +
-                "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                 "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                 "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                 "AND m.status = com.athleticaos.backend.enums.MatchStatus.COMPLETED " +
@@ -371,7 +397,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
                 "ORDER BY m.matchDate DESC, m.kickOffTime DESC NULLS LAST, m.id DESC",
         countQuery = "SELECT COUNT(m) FROM Match m JOIN m.tournament t " +
                      "WHERE m.deleted = false " +
-                     "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                     "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                      "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                      "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                      "AND m.status = com.athleticaos.backend.enums.MatchStatus.COMPLETED " +
@@ -395,7 +421,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
                 "LEFT JOIN FETCH m.category c " +
                 "LEFT JOIN FETCH m.tournamentVenue tv " +
                 "WHERE m.deleted = false " +
-                "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                 "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                 "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                 "AND m.status = com.athleticaos.backend.enums.MatchStatus.SCHEDULED " +
@@ -404,7 +430,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
                 "ORDER BY m.matchDate ASC, m.kickOffTime ASC NULLS LAST, m.id ASC",
         countQuery = "SELECT COUNT(m) FROM Match m JOIN m.tournament t " +
                      "WHERE m.deleted = false " +
-                     "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                     "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                      "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                      "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                      "AND m.status = com.athleticaos.backend.enums.MatchStatus.SCHEDULED " +
@@ -430,14 +456,14 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
                 "LEFT JOIN FETCH m.category c " +
                 "LEFT JOIN FETCH m.tournamentVenue tv " +
                 "WHERE m.deleted = false " +
-                "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                 "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                 "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                 "AND m.matchDate BETWEEN :from AND :to " +
                 "ORDER BY m.matchDate ASC, m.kickOffTime ASC NULLS LAST, m.id ASC",
         countQuery = "SELECT COUNT(m) FROM Match m JOIN m.tournament t " +
                      "WHERE m.deleted = false " +
-                     "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                     "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                      "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                      "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                      "AND m.matchDate BETWEEN :from AND :to"
@@ -456,7 +482,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
         "  COALESCE(SUM(CASE WHEN m.status = com.athleticaos.backend.enums.MatchStatus.SCHEDULED AND m.matchDate <= :upcomingTo AND (m.matchDate > :today OR (m.matchDate = :today AND (m.kickOffTime IS NULL OR m.kickOffTime >= :nowTime))) THEN 1L ELSE 0L END), 0L)" +
         ") FROM Match m JOIN m.tournament t " +
         "WHERE m.deleted = false " +
-        "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+        "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
         "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
         "AND (:tournamentId IS NULL OR t.id = :tournamentId)"
     )
@@ -477,7 +503,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
         "  COALESCE(SUM(CASE WHEN m.status = com.athleticaos.backend.enums.MatchStatus.CANCELLED THEN 1L ELSE 0L END), 0L)" +
         ") FROM Match m JOIN m.tournament t " +
         "WHERE m.deleted = false " +
-        "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+        "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
         "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
         "AND m.matchDate BETWEEN :from AND :to " +
         "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
@@ -508,7 +534,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
                 "LEFT JOIN FETCH m.winnerTeam wt " +
                 "WHERE m.deleted = false " +
                 "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
-                "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                 "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                 "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                 "AND (" +
@@ -520,7 +546,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
         countQuery = "SELECT COUNT(m) FROM Match m JOIN m.tournament t " +
                      "WHERE m.deleted = false " +
                      "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
-                     "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                     "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                      "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                      "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                      "AND (" +
@@ -550,7 +576,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
                 "LEFT JOIN FETCH m.winnerTeam wt " +
                 "WHERE m.deleted = false " +
                 "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
-                "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                 "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                 "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                 "AND m.status = com.athleticaos.backend.enums.MatchStatus.COMPLETED " +
@@ -558,7 +584,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
         countQuery = "SELECT COUNT(m) FROM Match m JOIN m.tournament t " +
                      "WHERE m.deleted = false " +
                      "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
-                     "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                     "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                      "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                      "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                      "AND m.status = com.athleticaos.backend.enums.MatchStatus.COMPLETED"
@@ -578,7 +604,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
         ") FROM Match m JOIN m.tournament t " +
         "WHERE m.deleted = false " +
         "AND (m.homeTeam.id = :teamId OR m.awayTeam.id = :teamId) " +
-        "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+        "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
         "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
         "AND (:tournamentId IS NULL OR t.id = :tournamentId)"
     )

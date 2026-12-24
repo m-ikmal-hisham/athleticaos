@@ -27,7 +27,7 @@ public interface PlayerTeamRepository extends JpaRepository<PlayerTeam, UUID> {
     @Query("SELECT CASE WHEN COUNT(pt) > 0 THEN true ELSE false END FROM PlayerTeam pt WHERE pt.player.id = :playerId AND pt.team.id = :teamId AND pt.player.deleted = false")
     boolean existsByPlayerIdAndTeamId(@Param("playerId") UUID playerId, @Param("teamId") UUID teamId);
 
-    @Query("SELECT pt FROM PlayerTeam pt WHERE pt.team.id = :teamId AND pt.isActive = true AND pt.player.deleted = false")
+    @Query("SELECT pt FROM PlayerTeam pt JOIN FETCH pt.player p JOIN FETCH p.person WHERE pt.team.id = :teamId AND pt.isActive = true AND p.deleted = false")
     List<PlayerTeam> findActiveRosterByTeamId(@Param("teamId") UUID teamId);
 
     @Query("SELECT pt FROM PlayerTeam pt WHERE pt.player.id = :playerId AND pt.isActive = true AND pt.player.deleted = false")

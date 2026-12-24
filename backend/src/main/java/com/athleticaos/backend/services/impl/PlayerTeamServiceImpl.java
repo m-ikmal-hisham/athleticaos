@@ -38,6 +38,7 @@ public class PlayerTeamServiceImpl implements PlayerTeamService {
         private final MatchLineupRepository matchLineupRepository;
         private final MatchEventRepository matchEventRepository;
         private final TournamentPlayerRepository tournamentPlayerRepository;
+        private final com.athleticaos.backend.repositories.TournamentRepository tournamentRepository;
         private final AccessScopeService accessScopeService;
 
         @Override
@@ -176,7 +177,25 @@ public class PlayerTeamServiceImpl implements PlayerTeamService {
         @Override
         @Transactional(readOnly = true)
         public List<PlayerInTeamDTO> getTeamRoster(UUID teamId, UUID tournamentId) {
-                log.info("Fetching roster for team {} with tournamentId {}", teamId, tournamentId);
+                return buildTeamRoster(teamId, tournamentId, false);
+        }
+
+        @Override
+        @Transactional(readOnly = true)
+        public List<PlayerInTeamDTO> getPublicTeamRoster(UUID teamId, UUID tournamentId) {
+                if (tournamentId != null) {
+                        boolean isPublic = tournamentRepository.findById(tournamentId)
+                                        .map(com.athleticaos.backend.utils.PublicTournamentRules::isPublic)
+                                        .orElse(false);
+                        if (!isPublic) {
+                                return Collections.emptyList();
+                        }
+                }
+                return buildTeamRoster(teamId, tournamentId, true);
+        }
+
+        private List<PlayerInTeamDTO> buildTeamRoster(UUID teamId, UUID tournamentId, boolean publicOnly) {
+                log.info("Fetching roster for team {} with tournamentId {} (publicOnly={})", teamId, tournamentId, publicOnly);
 
                 List<PlayerTeam> playerTeams = playerTeamRepository.findActiveRosterByTeamId(teamId);
 
@@ -202,9 +221,13 @@ public class PlayerTeamServiceImpl implements PlayerTeamService {
                 // Fetch appearance stats and event stats for all team players in bulk
                 Map<UUID, Integer> appearancesMap = new HashMap<>();
                 try {
-                    List<Object[]> appearances = tournamentId == null 
-                        ? matchLineupRepository.countAppearancesByTeamId(teamId)
-                        : matchLineupRepository.countAppearancesByTeamIdAndTournamentId(teamId, tournamentId);
+                    List<Object[]> appearances = publicOnly
+                        ? (tournamentId == null
+                            ? matchLineupRepository.countPublicAppearancesByTeamId(teamId)
+                            : matchLineupRepository.countPublicAppearancesByTeamIdAndTournamentId(teamId, tournamentId))
+                        : (tournamentId == null
+                            ? matchLineupRepository.countAppearancesByTeamId(teamId)
+                            : matchLineupRepository.countAppearancesByTeamIdAndTournamentId(teamId, tournamentId));
                     for (Object[] row : appearances) {
                         if (row[0] != null && row[1] != null) {
                             appearancesMap.put((UUID) row[0], ((Long) row[1]).intValue());
@@ -216,9 +239,13 @@ public class PlayerTeamServiceImpl implements PlayerTeamService {
 
                 Map<UUID, Map<com.athleticaos.backend.enums.MatchEventType, Integer>> eventsMap = new HashMap<>();
                 try {
-                    List<Object[]> eventCounts = tournamentId == null
-                        ? matchEventRepository.countEventsByTeamIdAndEventType(teamId)
-                        : matchEventRepository.countEventsByTeamIdAndEventTypeAndTournamentId(teamId, tournamentId);
+                    List<Object[]> eventCounts = publicOnly
+                        ? (tournamentId == null
+                            ? matchEventRepository.countPublicEventsByTeamIdAndEventType(teamId)
+                            : matchEventRepository.countPublicEventsByTeamIdAndEventTypeAndTournamentId(teamId, tournamentId))
+                        : (tournamentId == null
+                            ? matchEventRepository.countEventsByTeamIdAndEventType(teamId)
+                            : matchEventRepository.countEventsByTeamIdAndEventTypeAndTournamentId(teamId, tournamentId));
                     for (Object[] row : eventCounts) {
                         if (row[0] != null && row[1] != null && row[2] != null) {
                             UUID playerId = (UUID) row[0];

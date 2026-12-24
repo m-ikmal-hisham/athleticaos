@@ -109,13 +109,14 @@ public final class PublicDirectorySpecifications {
             }
 
             if (tournamentId != null) {
-                // Same rule as TournamentPlayerRepository.findByTournamentIdAndIsActiveTrueWithPlayerAndPerson
+                // Same rule as TournamentPlayerRepository.findPublicByTournamentIdAndIsActiveTrueWithPlayerAndPerson
                 Subquery<Integer> sub = query.subquery(Integer.class);
                 Root<TournamentPlayer> tp = sub.from(TournamentPlayer.class);
                 sub.select(cb.literal(1)).where(
                         cb.equal(tp.get("player"), root),
                         cb.isTrue(tp.get("isActive")),
-                        cb.equal(tp.get("tournament").get("id"), tournamentId));
+                        cb.equal(tp.get("tournament").get("id"), tournamentId),
+                        com.athleticaos.backend.utils.PublicTournamentRules.isPublicPredicate(tp.get("tournament"), cb));
                 predicates.add(cb.exists(sub));
             }
 
@@ -191,7 +192,8 @@ public final class PublicDirectorySpecifications {
                         cb.equal(tt.get("team"), root),
                         cb.isTrue(tt.get("isActive")),
                         cb.isFalse(tt.get("deleted")),
-                        cb.equal(tt.get("tournament").get("id"), tournamentId));
+                        cb.equal(tt.get("tournament").get("id"), tournamentId),
+                        com.athleticaos.backend.utils.PublicTournamentRules.isPublicPredicate(tt.get("tournament"), cb));
                 predicates.add(cb.exists(sub));
             }
 

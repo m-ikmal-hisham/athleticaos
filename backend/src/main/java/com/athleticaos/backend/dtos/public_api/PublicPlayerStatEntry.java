@@ -10,6 +10,7 @@ import java.util.UUID;
 public class PublicPlayerStatEntry {
     private UUID playerId;
     private String name;
+    private boolean playerRemoved;
     private String teamName;
     private int tries;
     private int conversions;

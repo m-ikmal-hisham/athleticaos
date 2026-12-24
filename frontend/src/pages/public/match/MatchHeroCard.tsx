@@ -30,7 +30,8 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
 
     // Scoresheet-style short names so the list stays readable in half the card width:
     // "MUHAMMAD SHAMSUL BIN AHMAD" -> "M. SHAMSUL", "Danish Khairul Anuar" -> "Danish Khairul".
-    const getPlayerShortName = (name?: string) => {
+    const getPlayerShortName = (name?: string | null, removed?: boolean) => {
+        if (removed) return t('common:player.removed');
         if (!name?.trim()) return 'Team';
         let parts = name.trim().split(/\s+/);
         const patronymic = parts.findIndex((p, i) => i > 0 && /^(bin|binti|bt|b\.?|a\/l|a\/p)$/i.test(p));
@@ -50,16 +51,17 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
     // Away: points, name, minute (mirrored and right-aligned)
     const renderEventSummary = (event: PublicMatchEvent, index: number, side: 'home' | 'away' = 'home') => {
         const label = formatEnum(event.eventType);
+        const titleName = event.playerRemoved ? t('common:player.removed') : (event.playerName ?? '');
         if (side === 'away') {
             return (
                 <div
                     key={`${event.eventType}-${event.minute}-${index}`}
                     className={`flex items-center gap-2 ${matchText.body}`}
-                    title={`${event.minute ?? 0}' ${event.playerName ?? ''} · ${label}`}
+                    title={`${event.minute ?? 0}' ${titleName} · ${label}`}
                 >
                     <span className="shrink-0 tabular-nums font-bold text-slate-500 dark:text-slate-400">+{event.points ?? 0}</span>
                     <span className="flex-1 min-w-0 truncate text-right font-semibold text-slate-700 dark:text-slate-200">
-                        {getPlayerShortName(event.playerName)}
+                        {getPlayerShortName(event.playerName, event.playerRemoved)}
                     </span>
                     <span className="shrink-0 w-7 text-left tabular-nums font-semibold text-slate-400">{event.minute ?? 0}'</span>
                 </div>
@@ -69,11 +71,11 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
             <div
                 key={`${event.eventType}-${event.minute}-${index}`}
                 className={`flex items-center gap-2 ${matchText.body}`}
-                title={`${event.minute ?? 0}' ${event.playerName ?? ''} · ${label}`}
+                title={`${event.minute ?? 0}' ${titleName} · ${label}`}
             >
                 <span className="shrink-0 w-7 text-right tabular-nums font-semibold text-slate-400">{event.minute ?? 0}'</span>
                 <span className="flex-1 min-w-0 truncate font-semibold text-slate-700 dark:text-slate-200">
-                    {getPlayerShortName(event.playerName)}
+                    {getPlayerShortName(event.playerName, event.playerRemoved)}
                 </span>
                 <span className="shrink-0 tabular-nums font-bold text-slate-500 dark:text-slate-400">+{event.points ?? 0}</span>
             </div>

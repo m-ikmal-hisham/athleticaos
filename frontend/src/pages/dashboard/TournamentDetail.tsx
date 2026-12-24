@@ -632,12 +632,23 @@ export default function TournamentDetail() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 md:gap-3 shrink-0">
-                        <ShareButton
-                            title={tournament.name}
-                            url={`${window.location.origin}/tournaments/${tournament.slug || tournament.id}`}
-                            variant="secondary"
-                            size="md"
-                        />
+                        {(() => {
+                            const isPubliclyVisible = Boolean(
+                                (tournament.published ?? tournament.isPublished) === true &&
+                                tournament.status &&
+                                String(tournament.status).trim().toUpperCase() !== 'DRAFT'
+                            );
+                            return (
+                                <ShareButton
+                                    title={tournament.name}
+                                    url={`${window.location.origin}/tournaments/${tournament.slug || tournament.id}`}
+                                    variant="secondary"
+                                    size="md"
+                                    disabled={!isPubliclyVisible}
+                                    disabledReason={!isPubliclyVisible ? 'Publish the tournament to share it' : undefined}
+                                />
+                            );
+                        })()}
                         {canManageTournament && (
                             <>
                                 {tournament.status === TournamentStatus.DRAFT && (

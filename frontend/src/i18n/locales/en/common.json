@@ -210,6 +210,9 @@
     "forPlayerWithNumber": "for {{name}} ({{number}})",
     "didNotPlay": "Did not play"
   },
+  "player": {
+    "removed": "Removed player"
+  },
   "eventType": {
     "TRY": "Try",
     "SUPER_TRY": "Super Try",

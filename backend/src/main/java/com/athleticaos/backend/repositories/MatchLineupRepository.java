@@ -12,14 +12,15 @@ import java.util.UUID;
 public interface MatchLineupRepository extends JpaRepository<MatchLineup, UUID> {
     List<MatchLineup> findByMatchId(UUID matchId);
 
-    List<MatchLineup> findByMatchIdAndTeamId(UUID matchId, UUID teamId);
+    @org.springframework.data.jpa.repository.Query("SELECT l FROM MatchLineup l JOIN FETCH l.player p LEFT JOIN FETCH p.person WHERE l.match.id = :matchId AND l.team.id = :teamId")
+    List<MatchLineup> findByMatchIdAndTeamId(@org.springframework.data.repository.query.Param("matchId") UUID matchId, @org.springframework.data.repository.query.Param("teamId") UUID teamId);
 
     void deleteByMatchIdAndTeamId(UUID matchId, UUID teamId);
 
         @org.springframework.data.jpa.repository.Query("SELECT COUNT(l) FROM MatchLineup l WHERE l.player.id = :playerId AND l.match.tournament.id = :tournamentId AND l.match.deleted = false")
         long countByPlayerIdAndMatch_TournamentId(@org.springframework.data.repository.query.Param("playerId") UUID playerId, @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId);
 
-        @org.springframework.data.jpa.repository.Query("SELECT l FROM MatchLineup l JOIN FETCH l.match m WHERE m.tournament.id = :tournamentId AND m.deleted = false")
+        @org.springframework.data.jpa.repository.Query("SELECT l FROM MatchLineup l JOIN FETCH l.match m LEFT JOIN FETCH l.team LEFT JOIN FETCH l.player p LEFT JOIN FETCH p.person WHERE m.tournament.id = :tournamentId AND m.deleted = false")
         List<MatchLineup> findByMatch_Tournament_Id(@org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId);
 
     void deleteByMatch_Tournament_Id(UUID tournamentId);
@@ -45,6 +46,12 @@ public interface MatchLineupRepository extends JpaRepository<MatchLineup, UUID> 
     @org.springframework.data.jpa.repository.Query("SELECT l.player.id, COUNT(l) FROM MatchLineup l WHERE l.team.id = :teamId AND l.match.tournament.id = :tournamentId AND l.match.deleted = false AND l.match.status IN " + PlayerStatsCalculator.STARTED_STATUSES_JPQL + " AND (l.match.resultType IS NULL OR l.match.resultType NOT IN " + PlayerStatsCalculator.UNPLAYED_RESULT_TYPES_JPQL + ") AND (l.role = com.athleticaos.backend.enums.LineupRole.STARTER OR l.role = com.athleticaos.backend.enums.LineupRole.BENCH) GROUP BY l.player.id")
     List<Object[]> countAppearancesByTeamIdAndTournamentId(@org.springframework.data.repository.query.Param("teamId") java.util.UUID teamId, @org.springframework.data.repository.query.Param("tournamentId") java.util.UUID tournamentId);
 
+    @org.springframework.data.jpa.repository.Query("SELECT l.player.id, COUNT(l) FROM MatchLineup l JOIN l.match m JOIN m.tournament t WHERE l.team.id = :teamId AND m.deleted = false AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " AND m.status IN " + PlayerStatsCalculator.STARTED_STATUSES_JPQL + " AND (m.resultType IS NULL OR m.resultType NOT IN " + PlayerStatsCalculator.UNPLAYED_RESULT_TYPES_JPQL + ") AND (l.role = com.athleticaos.backend.enums.LineupRole.STARTER OR l.role = com.athleticaos.backend.enums.LineupRole.BENCH) GROUP BY l.player.id")
+    List<Object[]> countPublicAppearancesByTeamId(@org.springframework.data.repository.query.Param("teamId") java.util.UUID teamId);
+
+    @org.springframework.data.jpa.repository.Query("SELECT l.player.id, COUNT(l) FROM MatchLineup l JOIN l.match m JOIN m.tournament t WHERE l.team.id = :teamId AND t.id = :tournamentId AND m.deleted = false AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " AND m.status IN " + PlayerStatsCalculator.STARTED_STATUSES_JPQL + " AND (m.resultType IS NULL OR m.resultType NOT IN " + PlayerStatsCalculator.UNPLAYED_RESULT_TYPES_JPQL + ") AND (l.role = com.athleticaos.backend.enums.LineupRole.STARTER OR l.role = com.athleticaos.backend.enums.LineupRole.BENCH) GROUP BY l.player.id")
+    List<Object[]> countPublicAppearancesByTeamIdAndTournamentId(@org.springframework.data.repository.query.Param("teamId") java.util.UUID teamId, @org.springframework.data.repository.query.Param("tournamentId") java.util.UUID tournamentId);
+
     @org.springframework.data.jpa.repository.Query(
             "SELECT l FROM MatchLineup l " +
             "JOIN FETCH l.match m " +
@@ -53,7 +60,7 @@ public interface MatchLineupRepository extends JpaRepository<MatchLineup, UUID> 
             "LEFT JOIN FETCH team.organisation " +
             "WHERE l.player.id = :playerId " +
             "AND m.deleted = false " +
-            "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+            "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
             "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE)")
     List<MatchLineup> findPublicByPlayerId(@org.springframework.data.repository.query.Param("playerId") UUID playerId);
 
@@ -79,7 +86,7 @@ public interface MatchLineupRepository extends JpaRepository<MatchLineup, UUID> 
                     "WHERE l.player.id = :playerId " +
                     "AND m.deleted = false " +
                     "AND m.status IN " + PlayerStatsCalculator.STARTED_STATUSES_JPQL + " " +
-                    "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                    "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                     "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                     "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
                     "ORDER BY m.matchDate DESC NULLS LAST, m.kickOffTime DESC NULLS LAST, m.id DESC",
@@ -87,7 +94,7 @@ public interface MatchLineupRepository extends JpaRepository<MatchLineup, UUID> 
                     "WHERE l.player.id = :playerId " +
                     "AND m.deleted = false " +
                     "AND m.status IN " + PlayerStatsCalculator.STARTED_STATUSES_JPQL + " " +
-                    "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+                    "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
                     "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                     "AND (:tournamentId IS NULL OR t.id = :tournamentId)"
     )
@@ -146,7 +153,7 @@ public interface MatchLineupRepository extends JpaRepository<MatchLineup, UUID> 
             "WHERE l.player.id = :playerId " +
             "AND m.deleted = false " +
             "AND m.status IN " + PlayerStatsCalculator.STARTED_STATUSES_JPQL + " " +
-            "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
+            "AND " + com.athleticaos.backend.utils.PublicTournamentRules.JPQL_IS_PUBLIC_T + " " +
             "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE)")
     List<com.athleticaos.backend.dtos.stats.PlayerCareerLineupRow> findCareerLineupsPublic(
             @org.springframework.data.repository.query.Param("playerId") UUID playerId);

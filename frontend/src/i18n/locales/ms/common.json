@@ -210,6 +210,9 @@
     "forPlayerWithNumber": "menggantikan {{name}} ({{number}})",
     "didNotPlay": "Tidak beraksi"
   },
+  "player": {
+    "removed": "Pemain dialih keluar"
+  },
   "eventType": {
     "TRY": "Try",
     "SUPER_TRY": "Super Try",

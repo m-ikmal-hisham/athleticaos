@@ -234,14 +234,7 @@ public class PublicMatchControllerWebMvcTest {
         UUID matchId = UUID.randomUUID();
         UUID tournamentId = UUID.randomUUID();
 
-        when(matchService.getMatchByCode(slug)).thenReturn(MatchResponse.builder()
-                .id(matchId)
-                .tournamentId(tournamentId)
-                .matchCode(slug)
-                .homeTeamName("Tigers")
-                .awayTeamName("Lions")
-                .build());
-        when(matchService.getMatchById(matchId)).thenReturn(MatchResponse.builder()
+        when(matchService.getPublicMatchByIdOrCode(slug)).thenReturn(MatchResponse.builder()
                 .id(matchId)
                 .tournamentId(tournamentId)
                 .matchCode(slug)
@@ -250,6 +243,7 @@ public class PublicMatchControllerWebMvcTest {
                 .build());
         when(tournamentService.getTournamentById(tournamentId)).thenReturn(TournamentResponse.builder()
                 .id(tournamentId)
+                .isPublished(true)
                 .status("PUBLISHED")
                 .build());
         when(matchEventRepository.findByMatchId(matchId)).thenReturn(List.of());
