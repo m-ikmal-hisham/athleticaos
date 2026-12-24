@@ -283,4 +283,136 @@ class FixtureReferenceCalculatorTest {
         assertThat(refs).containsEntry(matches.get(99).getId(), "D1-A100");
         assertThat(refs).containsEntry(matches.get(100).getId(), "D1-A101");
     }
+
+    @Test
+    @DisplayName("Blank venue first and organiser code 'A' second assigns B and A")
+    void blankFirstAndOrganiserASecondGivesBAndA() {
+        LocalDate d = LocalDate.of(2026, 5, 1);
+        TournamentVenue vBlank = venue("Field 1", "", 0);
+        TournamentVenue vA = venue("Field 2", "A", 1);
+
+        Match mBlank = match(d, LocalTime.of(9, 0), vBlank, null, 1);
+        Match mA = match(d, LocalTime.of(9, 0), vA, null, 2);
+
+        Map<UUID, String> refs = FixtureReferenceCalculator.calculate(
+                d,
+                List.of(mBlank, mA),
+                List.of(vBlank, vA)
+        );
+
+        assertThat(refs).containsEntry(mBlank.getId(), "D1-B01");
+        assertThat(refs).containsEntry(mA.getId(), "D1-A01");
+    }
+
+    @Test
+    @DisplayName("Two venues with the same name, blank first and 'A' second: unlinked match uses first venue's code")
+    void sameVenueNameBlankFirstAndASecondUnlinkedUsesFirstVenueCode() {
+        LocalDate d = LocalDate.of(2026, 5, 1);
+        TournamentVenue vBlank = venue("Main Pitch", "", 0);
+        TournamentVenue vA = venue("Main Pitch", "A", 1);
+
+        Match mBlank = match(d, LocalTime.of(9, 0), vBlank, "Main Pitch", 1);
+        Match mA = match(d, LocalTime.of(9, 0), vA, "Main Pitch", 2);
+        Match mUnlinked = match(d, LocalTime.of(9, 30), null, "Main Pitch", 3);
+
+        Map<UUID, String> refs = FixtureReferenceCalculator.calculate(
+                d,
+                List.of(mBlank, mA, mUnlinked),
+                List.of(vBlank, vA)
+        );
+
+        assertThat(refs).containsEntry(mBlank.getId(), "D1-B01");
+        assertThat(refs).containsEntry(mA.getId(), "D1-A01");
+        assertThat(refs).containsEntry(mUnlinked.getId(), "D1-B02");
+    }
+
+    @Test
+    @DisplayName("Two venues both 'A' get different codes and the first in VENUE_ORDER keeps A")
+    void twoVenuesBothAGetDifferentCodesAndFirstKeepsA() {
+        LocalDate d = LocalDate.of(2026, 5, 1);
+        TournamentVenue vFirst = venue("Pitch 1", "A", 0);
+        TournamentVenue vSecond = venue("Pitch 2", "A", 1);
+
+        Match m1 = match(d, LocalTime.of(9, 0), vFirst, null, 1);
+        Match m2 = match(d, LocalTime.of(9, 0), vSecond, null, 2);
+
+        Map<UUID, String> refs = FixtureReferenceCalculator.calculate(
+                d,
+                List.of(m1, m2),
+                List.of(vFirst, vSecond)
+        );
+
+        assertThat(refs).containsEntry(m1.getId(), "D1-A01");
+        assertThat(refs).containsEntry(m2.getId(), "D1-B01");
+        assertThat(refs.get(m1.getId())).isNotEqualTo(refs.get(m2.getId()));
+    }
+
+    @Test
+    @DisplayName("Input venue list order does not matter, including tie-break on venue ID")
+    void inputVenueOrderDoesNotMatterIncludingVenueIdTieBreak() {
+        LocalDate d = LocalDate.of(2026, 5, 1);
+        UUID lowId = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        UUID highId = UUID.fromString("00000000-0000-0000-0000-000000000002");
+
+        TournamentVenue vLow = TournamentVenue.builder()
+                .id(lowId).name("Shared Pitch").shortName("").displayOrder(0).deleted(false).build();
+        TournamentVenue vHigh = TournamentVenue.builder()
+                .id(highId).name("Shared Pitch").shortName("A").displayOrder(0).deleted(false).build();
+        TournamentVenue vThird = venue("Other Pitch", "A", 1);
+
+        Match mLow = match(d, LocalTime.of(9, 0), vLow, "Shared Pitch", 1);
+        Match mHigh = match(d, LocalTime.of(9, 0), vHigh, "Shared Pitch", 2);
+        Match mThird = match(d, LocalTime.of(9, 0), vThird, "Other Pitch", 3);
+        Match mUnlinked = match(d, LocalTime.of(9, 30), null, "Shared Pitch", 4);
+
+        List<Match> matches = List.of(mLow, mHigh, mThird, mUnlinked);
+
+        Map<UUID, String> refsOrder1 = FixtureReferenceCalculator.calculate(d, matches, List.of(vLow, vHigh, vThird));
+        Map<UUID, String> refsOrder2 = FixtureReferenceCalculator.calculate(d, matches, List.of(vThird, vHigh, vLow));
+        Map<UUID, String> refsOrder3 = FixtureReferenceCalculator.calculate(d, matches, List.of(vHigh, vThird, vLow));
+
+        assertThat(refsOrder1)
+                .containsEntry(mLow.getId(), "D1-B01")
+                .containsEntry(mHigh.getId(), "D1-A01")
+                .containsEntry(mThird.getId(), "D1-C01")
+                .containsEntry(mUnlinked.getId(), "D1-B02");
+        assertThat(refsOrder2).isEqualTo(refsOrder1);
+        assertThat(refsOrder3).isEqualTo(refsOrder1);
+    }
+
+    @Test
+    @DisplayName("Lower-case organiser codes are reserved before fallbacks and deduplicated case-insensitively")
+    void lowercaseOrganiserCodesArePreservedAndDeduplicated() {
+        LocalDate d = LocalDate.of(2026, 5, 1);
+
+        // Blank first, lower-case "a" second -> B and A
+        TournamentVenue vBlank = venue("Field 1", null, 0);
+        TournamentVenue vLowerA = venue("Field 2", "a", 1);
+        Match mBlank = match(d, LocalTime.of(9, 0), vBlank, null, 1);
+        Match mLowerA = match(d, LocalTime.of(9, 0), vLowerA, null, 2);
+
+        Map<UUID, String> refs1 = FixtureReferenceCalculator.calculate(
+                d,
+                List.of(mBlank, mLowerA),
+                List.of(vBlank, vLowerA)
+        );
+
+        assertThat(refs1).containsEntry(mBlank.getId(), "D1-B01");
+        assertThat(refs1).containsEntry(mLowerA.getId(), "D1-A01");
+
+        // Duplicate case-insensitive codes: "a" first, "A" second -> A and B
+        TournamentVenue vFirstLower = venue("Field 3", "a", 0);
+        TournamentVenue vSecondUpper = venue("Field 4", "A", 1);
+        Match mFirstLower = match(d, LocalTime.of(9, 0), vFirstLower, null, 1);
+        Match mSecondUpper = match(d, LocalTime.of(9, 0), vSecondUpper, null, 2);
+
+        Map<UUID, String> refs2 = FixtureReferenceCalculator.calculate(
+                d,
+                List.of(mFirstLower, mSecondUpper),
+                List.of(vFirstLower, vSecondUpper)
+        );
+
+        assertThat(refs2).containsEntry(mFirstLower.getId(), "D1-A01");
+        assertThat(refs2).containsEntry(mSecondUpper.getId(), "D1-B01");
+    }
 }
