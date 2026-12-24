@@ -6,6 +6,7 @@ import com.athleticaos.backend.entities.MatchEvent;
 import com.athleticaos.backend.entities.TournamentFormatConfig;
 import com.athleticaos.backend.enums.LineupRole;
 import com.athleticaos.backend.enums.MatchEventType;
+import com.athleticaos.backend.enums.MatchResultType;
 import com.athleticaos.backend.enums.MatchStatus;
 
 import java.util.ArrayList;
@@ -21,9 +22,27 @@ import java.util.UUID;
 public final class PlayerStatsCalculator {
 
     public static final int DEFAULT_MATCH_DURATION_MINUTES = 80;
+    public static final String STARTED_STATUSES_JPQL =
+            "(com.athleticaos.backend.enums.MatchStatus.ONGOING, " +
+            "com.athleticaos.backend.enums.MatchStatus.LIVE, " +
+            "com.athleticaos.backend.enums.MatchStatus.COMPLETED)";
+    public static final String UNPLAYED_RESULT_TYPES_JPQL =
+            "(com.athleticaos.backend.enums.MatchResultType.WALKOVER, " +
+            "com.athleticaos.backend.enums.MatchResultType.BYE)";
     private static final String DECIDED_BY_JOINT_WINNERS = "JOINT_WINNERS";
 
     private PlayerStatsCalculator() {
+    }
+
+    public static boolean hasMatchStarted(MatchStatus status) {
+        return status == MatchStatus.ONGOING
+                || status == MatchStatus.LIVE
+                || status == MatchStatus.COMPLETED;
+    }
+
+    public static boolean isUnplayedResult(MatchResultType resultType) {
+        return resultType == MatchResultType.WALKOVER
+                || resultType == MatchResultType.BYE;
     }
 
     public static int pointsForEventType(MatchEventType eventType) {
@@ -50,8 +69,66 @@ public final class PlayerStatsCalculator {
         return isStarter ? LineupRole.STARTER : LineupRole.BENCH;
     }
 
-    public static boolean isDidNotPlay(LineupRole effectiveRole, int minutesPlayed) {
-        return minutesPlayed == 0 && effectiveRole == LineupRole.BENCH;
+    /**
+     * A player took part in a match iff the match has started (ONGOING, LIVE, or COMPLETED),
+     * is not an unplayed result (WALKOVER or BYE), and the player was a starter or came on
+     * as a substitute (decided from role and substitution events, never from minutes).
+     */
+    public static boolean tookPart(
+            MatchStatus status,
+            MatchResultType resultType,
+            UUID playerId,
+            LineupRole effectiveRole,
+            List<PlayerMatchEventRow> matchEvents) {
+        if (!hasMatchStarted(status) || isUnplayedResult(resultType)) {
+            return false;
+        }
+        if (effectiveRole == LineupRole.STARTER) {
+            return true;
+        }
+        if (playerId == null || matchEvents == null || matchEvents.isEmpty()) {
+            return false;
+        }
+        for (PlayerMatchEventRow event : matchEvents) {
+            if (event.eventType() == MatchEventType.SUBSTITUTION
+                    && playerId.equals(event.relatedPlayerId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean tookPartFromEntities(
+            MatchStatus status,
+            MatchResultType resultType,
+            UUID playerId,
+            LineupRole effectiveRole,
+            List<MatchEvent> allMatchEvents) {
+        return tookPart(status, resultType, playerId, effectiveRole, toEventRows(allMatchEvents));
+    }
+
+    /**
+     * True only for a played COMPLETED match (not WALKOVER or BYE) where a bench player did not come on.
+     */
+    public static boolean isDidNotPlay(
+            MatchStatus status,
+            MatchResultType resultType,
+            UUID playerId,
+            LineupRole effectiveRole,
+            List<PlayerMatchEventRow> matchEvents) {
+        return status == MatchStatus.COMPLETED
+                && !isUnplayedResult(resultType)
+                && effectiveRole == LineupRole.BENCH
+                && !tookPart(status, resultType, playerId, effectiveRole, matchEvents);
+    }
+
+    public static boolean isDidNotPlayFromEntities(
+            MatchStatus status,
+            MatchResultType resultType,
+            UUID playerId,
+            LineupRole effectiveRole,
+            List<MatchEvent> allMatchEvents) {
+        return isDidNotPlay(status, resultType, playerId, effectiveRole, toEventRows(allMatchEvents));
     }
 
     public static int resolveMatchDurationMinutes(
@@ -83,14 +160,21 @@ public final class PlayerStatsCalculator {
 
     /**
      * Calculates minutes a player spent on the field using thin event projections.
+     * Minutes are counted only for played COMPLETED matches (not WALKOVER or BYE);
+     * all other statuses or unplayed result types return 0.
      * For substitution events: {@code playerId} goes OFF, {@code relatedPlayerId} comes ON.
      * Red cards for {@code playerId} also end their time on the field.
      */
     public static int calculateMinutesPlayed(
+            MatchStatus status,
+            MatchResultType resultType,
             UUID playerId,
             LineupRole originalRole,
             List<PlayerMatchEventRow> matchEvents,
             int matchDuration) {
+        if (status != MatchStatus.COMPLETED || isUnplayedResult(resultType)) {
+            return 0;
+        }
         boolean isOn = originalRole == LineupRole.STARTER;
         int lastTime = 0;
         int totalMinutes = 0;
@@ -138,12 +222,21 @@ public final class PlayerStatsCalculator {
     }
 
     public static int calculateMinutesPlayedFromEntities(
+            MatchStatus status,
+            MatchResultType resultType,
             UUID playerId,
             LineupRole originalRole,
             List<MatchEvent> allMatchEvents,
             int matchDuration) {
+        if (status != MatchStatus.COMPLETED || isUnplayedResult(resultType)) {
+            return 0;
+        }
+        return calculateMinutesPlayed(status, resultType, playerId, originalRole, toEventRows(allMatchEvents), matchDuration);
+    }
+
+    private static List<PlayerMatchEventRow> toEventRows(List<MatchEvent> allMatchEvents) {
         if (allMatchEvents == null || allMatchEvents.isEmpty()) {
-            return calculateMinutesPlayed(playerId, originalRole, List.of(), matchDuration);
+            return List.of();
         }
         List<PlayerMatchEventRow> rows = new ArrayList<>(allMatchEvents.size());
         for (MatchEvent e : allMatchEvents) {
@@ -155,7 +248,7 @@ public final class PlayerStatsCalculator {
                     e.getMinute()
             ));
         }
-        return calculateMinutesPlayed(playerId, originalRole, rows, matchDuration);
+        return rows;
     }
 
     /**

@@ -136,6 +136,9 @@ public class StatisticsServiceImpl implements StatisticsService {
                                 .collect(Collectors.groupingBy(e -> e.getPlayer().getId()));
 
                 Map<UUID, Long> matchesPlayedByPlayer = lineups.stream()
+                                .filter(l -> l.getMatch() != null
+                                                && PlayerStatsCalculator.hasMatchStarted(l.getMatch().getStatus())
+                                                && !PlayerStatsCalculator.isUnplayedResult(l.getMatch().getResultType()))
                                 .filter(l -> l.getRole() == com.athleticaos.backend.enums.LineupRole.STARTER ||
                                                 l.getRole() == com.athleticaos.backend.enums.LineupRole.BENCH)
                                 .collect(Collectors.groupingBy(l -> l.getPlayer().getId(), Collectors.counting()));
@@ -569,12 +572,22 @@ public class StatisticsServiceImpl implements StatisticsService {
                 }
 
                 // 5. Generate Match History
+                List<com.athleticaos.backend.entities.MatchLineup> statsLineups = publishedOnly
+                                ? lineups.stream()
+                                                .filter(l -> l.getMatch() != null
+                                                                && PlayerStatsCalculator.hasMatchStarted(l.getMatch().getStatus()))
+                                                .collect(Collectors.toList())
+                                : lineups;
+
                 Map<UUID, List<MatchEvent>> playerEventsByMatch = playerEvents.stream()
                                 .collect(Collectors.groupingBy(e -> e.getMatch().getId()));
 
                 Map<UUID, List<MatchEvent>> allMatchEventsCache = new HashMap<>();
 
-                List<PlayerMatchStatsDTO> recentMatches = lineups.stream()
+                int[] matchesPlayedAcc = { 0 };
+                int[] totalMinutesAcc = { 0 };
+
+                List<PlayerMatchStatsDTO> recentMatches = statsLineups.stream()
                                 .map(lineup -> {
                                         Match match = lineup.getMatch();
                                         List<MatchEvent> matchPlayerEvents = playerEventsByMatch
@@ -637,13 +650,28 @@ public class StatisticsServiceImpl implements StatisticsService {
                                                         .effectiveRole(lineup.getRole(), lineup.isStarter());
                                         boolean wasOriginallyStarter = effectiveRole == com.athleticaos.backend.enums.LineupRole.STARTER;
 
+                                        boolean tookPart = PlayerStatsCalculator.tookPartFromEntities(
+                                                        match.getStatus(), match.getResultType(), playerId, effectiveRole, allMatchEvents);
                                         int minutesPlayedVal = PlayerStatsCalculator.calculateMinutesPlayedFromEntities(
-                                                        playerId, effectiveRole, allMatchEvents, duration);
-                                        String minutesStr = String.valueOf(minutesPlayedVal);
-                                        if (!wasOriginallyStarter && minutesPlayedVal > 0) {
-                                                minutesStr += " (Sub)";
-                                        } else if (PlayerStatsCalculator.isDidNotPlay(effectiveRole, minutesPlayedVal)) {
+                                                        match.getStatus(), match.getResultType(), playerId, effectiveRole, allMatchEvents, duration);
+                                        boolean didNotPlay = PlayerStatsCalculator.isDidNotPlayFromEntities(
+                                                        match.getStatus(), match.getResultType(), playerId, effectiveRole, allMatchEvents);
+
+                                        if (tookPart) {
+                                                matchesPlayedAcc[0]++;
+                                        }
+                                        totalMinutesAcc[0] += minutesPlayedVal;
+
+                                        String minutesStr;
+                                        if (match.getStatus() != MatchStatus.COMPLETED
+                                                        || PlayerStatsCalculator.isUnplayedResult(match.getResultType())) {
+                                                minutesStr = "-";
+                                        } else if (didNotPlay) {
                                                 minutesStr = "DNP";
+                                        } else if (!wasOriginallyStarter && minutesPlayedVal > 0) {
+                                                minutesStr = minutesPlayedVal + " (Sub)";
+                                        } else {
+                                                minutesStr = String.valueOf(minutesPlayedVal);
                                         }
 
                                         String teamName = lineup.getTeam() != null
@@ -681,22 +709,8 @@ public class StatisticsServiceImpl implements StatisticsService {
                                 })
                                 .collect(Collectors.toList());
 
-                int matchesPlayed = (int) recentMatches.stream()
-                                .filter(m -> !m.minutesPlayed().equals("DNP"))
-                                .count();
-
-                int totalMinutesPlayed = recentMatches.stream()
-                                .mapToInt(m -> {
-                                        try {
-                                                String minStr = m.minutesPlayed().split(" ")[0];
-                                                if (minStr.equals("DNP"))
-                                                        return 0;
-                                                return Integer.parseInt(minStr);
-                                        } catch (NumberFormatException e) {
-                                                return 0;
-                                        }
-                                })
-                                .sum();
+                int matchesPlayed = matchesPlayedAcc[0];
+                int totalMinutesPlayed = totalMinutesAcc[0];
 
                 return new PlayerStatsResponse(
                                 playerId,

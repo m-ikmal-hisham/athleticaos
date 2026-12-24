@@ -327,7 +327,7 @@ export const DashboardHome = () => {
                                             <p className="text-xs text-muted-foreground">Minutes Played</p>
                                             {/* Sum minutes from recent matches? Or just show last match mins? */}
                                             <p className="text-lg font-semibold">
-                                                {myPlayerStats.recentMatches?.[0]?.minutesPlayed || '-'} <span className="text-xs font-normal text-muted-foreground">Last Match</span>
+                                                {myPlayerStats.recentMatches?.find(m => m.minutesPlayed && m.minutesPlayed !== '-')?.minutesPlayed || '-'} <span className="text-xs font-normal text-muted-foreground">Last Match</span>
                                             </p>
                                         </div>
                                         <div className="p-3 bg-white/5 rounded-lg">

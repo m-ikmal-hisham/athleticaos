@@ -117,13 +117,19 @@ class PlayerMatchesRepositoryTest {
     private Match persistMatchWithLineup(
             Tournament t, LocalDate date, LocalTime time,
             MatchResultType resultType, boolean deleted, LineupRole role) {
+        return persistMatchWithLineup(t, date, time, resultType, deleted, role, MatchStatus.COMPLETED);
+    }
+
+    private Match persistMatchWithLineup(
+            Tournament t, LocalDate date, LocalTime time,
+            MatchResultType resultType, boolean deleted, LineupRole role, MatchStatus status) {
         Match m = em.persist(Match.builder()
                 .tournament(t)
                 .homeTeam(teamA)
                 .awayTeam(teamB)
-                .status(MatchStatus.COMPLETED)
-                .homeScore(21)
-                .awayScore(14)
+                .status(status)
+                .homeScore(status == MatchStatus.COMPLETED ? 21 : null)
+                .awayScore(status == MatchStatus.COMPLETED ? 14 : null)
                 .matchDate(date)
                 .kickOffTime(time)
                 .resultType(resultType)
@@ -272,5 +278,111 @@ class PlayerMatchesRepositoryTest {
         assertThat(adminEvents).hasSize(2);
         assertThat(adminEvents).extracting(PlayerCareerEventRow::eventType)
                 .containsExactlyInAnyOrder(MatchEventType.SUPER_TRY, MatchEventType.TRY);
+    }
+
+    @Test
+    void publicQueries_excludeScheduledAndCancelled_whileAdminIncludesThem_andPagingCountsStartedOnly() {
+        Match completed1 = persistMatchWithLineup(publishedT1, BASE_DATE.minusDays(2), LocalTime.of(10, 0), MatchResultType.NORMAL, false, LineupRole.STARTER, MatchStatus.COMPLETED);
+        Match ongoing = persistMatchWithLineup(publishedT1, BASE_DATE.minusDays(1), LocalTime.of(11, 0), MatchResultType.NORMAL, false, LineupRole.STARTER, MatchStatus.ONGOING);
+        Match live = persistMatchWithLineup(publishedT1, BASE_DATE, LocalTime.of(12, 0), MatchResultType.NORMAL, false, LineupRole.STARTER, MatchStatus.LIVE);
+        Match scheduled = persistMatchWithLineup(publishedT1, BASE_DATE.plusDays(1), LocalTime.of(13, 0), MatchResultType.NORMAL, false, LineupRole.STARTER, MatchStatus.SCHEDULED);
+        Match cancelled = persistMatchWithLineup(publishedT1, BASE_DATE.plusDays(2), LocalTime.of(14, 0), MatchResultType.NORMAL, false, LineupRole.STARTER, MatchStatus.CANCELLED);
+
+        // Events on both started and unstarted matches
+        em.persist(MatchEvent.builder().match(completed1).team(teamA).player(targetPlayer)
+                .eventType(MatchEventType.TRY).minute(10).build());
+        em.persist(MatchEvent.builder().match(scheduled).team(teamA).player(targetPlayer)
+                .eventType(MatchEventType.TRY).minute(5).build());
+        em.persist(MatchEvent.builder().match(cancelled).team(teamA).player(targetPlayer)
+                .eventType(MatchEventType.YELLOW_CARD).minute(8).build());
+        em.flush();
+        em.clear();
+
+        // Public paging: 3 started matches with page size 2 -> totalElements=3, totalPages=2
+        Page<MatchLineup> pubPage0 = matchLineupRepository.findPlayerMatchHistoryPublic(
+                targetPlayer.getId(), null, PageRequest.of(0, 2));
+        assertThat(pubPage0.getTotalElements()).isEqualTo(3);
+        assertThat(pubPage0.getTotalPages()).isEqualTo(2);
+        assertThat(pubPage0.getContent()).extracting(l -> l.getMatch().getId())
+                .containsExactly(live.getId(), ongoing.getId());
+
+        Page<MatchLineup> pubPage1 = matchLineupRepository.findPlayerMatchHistoryPublic(
+                targetPlayer.getId(), null, PageRequest.of(1, 2));
+        assertThat(pubPage1.getContent()).extracting(l -> l.getMatch().getId())
+                .containsExactly(completed1.getId());
+
+        // Public career lineups & events exclude scheduled and cancelled
+        List<PlayerCareerLineupRow> pubCareer = matchLineupRepository.findCareerLineupsPublic(targetPlayer.getId());
+        assertThat(pubCareer).extracting(PlayerCareerLineupRow::matchId)
+                .containsExactlyInAnyOrder(completed1.getId(), ongoing.getId(), live.getId());
+
+        List<PlayerCareerEventRow> pubCareerEvents = matchEventRepository.findCareerEventsPublic(targetPlayer.getId());
+        assertThat(pubCareerEvents).hasSize(1);
+        assertThat(pubCareerEvents.get(0).eventType()).isEqualTo(MatchEventType.TRY);
+
+        List<MatchEvent> pubEvents = matchEventRepository.findPublicByPlayerId(targetPlayer.getId());
+        assertThat(pubEvents).hasSize(1);
+        assertThat(pubEvents.get(0).getMatch().getId()).isEqualTo(completed1.getId());
+
+        // MatchLineupRepository.findPublicByPlayerId stays unfiltered by status (for team resolution in computePlayerStats)
+        List<MatchLineup> pubLineupsUnfiltered = matchLineupRepository.findPublicByPlayerId(targetPlayer.getId());
+        assertThat(pubLineupsUnfiltered).extracting(l -> l.getMatch().getId())
+                .containsExactlyInAnyOrder(completed1.getId(), ongoing.getId(), live.getId(), scheduled.getId(), cancelled.getId());
+
+        // Admin queries keep scheduled and cancelled
+        Page<MatchLineup> adminPage = matchLineupRepository.findPlayerMatchHistoryAdmin(
+                targetPlayer.getId(), null, false, false, SENTINEL, PageRequest.of(0, 10));
+        assertThat(adminPage.getTotalElements()).isEqualTo(5);
+        assertThat(adminPage.getContent()).extracting(l -> l.getMatch().getId())
+                .containsExactly(cancelled.getId(), scheduled.getId(), live.getId(), ongoing.getId(), completed1.getId());
+
+        List<PlayerCareerLineupRow> adminCareer = matchLineupRepository.findCareerLineupsAdmin(
+                targetPlayer.getId(), false, false, SENTINEL);
+        assertThat(adminCareer).hasSize(5);
+
+        List<PlayerCareerEventRow> adminCareerEvents = matchEventRepository.findCareerEventsAdmin(
+                targetPlayer.getId(), false, false, SENTINEL);
+        assertThat(adminCareerEvents).hasSize(3);
+    }
+
+    @Test
+    void countAppearancesByTeam_ignoresScheduledAndCancelled_andCountsStartedMatches() {
+        persistMatchWithLineup(publishedT1, BASE_DATE.minusDays(2), LocalTime.of(10, 0), MatchResultType.NORMAL, false, LineupRole.STARTER, MatchStatus.COMPLETED);
+        persistMatchWithLineup(publishedT1, BASE_DATE.minusDays(1), LocalTime.of(11, 0), MatchResultType.NORMAL, false, LineupRole.BENCH, MatchStatus.LIVE);
+        persistMatchWithLineup(publishedT1, BASE_DATE, LocalTime.of(12, 0), MatchResultType.NORMAL, false, LineupRole.STARTER, MatchStatus.ONGOING);
+        persistMatchWithLineup(publishedT1, BASE_DATE.plusDays(1), LocalTime.of(13, 0), MatchResultType.NORMAL, false, LineupRole.STARTER, MatchStatus.SCHEDULED);
+        persistMatchWithLineup(publishedT1, BASE_DATE.plusDays(2), LocalTime.of(14, 0), MatchResultType.NORMAL, false, LineupRole.STARTER, MatchStatus.CANCELLED);
+        em.flush();
+        em.clear();
+
+        List<Object[]> byTeam = matchLineupRepository.countAppearancesByTeamId(teamA.getId());
+        assertThat(byTeam).hasSize(1);
+        assertThat(byTeam.get(0)[0]).isEqualTo(targetPlayer.getId());
+        assertThat(((Number) byTeam.get(0)[1]).longValue()).isEqualTo(3L);
+
+        List<Object[]> byTeamAndTournament = matchLineupRepository.countAppearancesByTeamIdAndTournamentId(
+                teamA.getId(), publishedT1.getId());
+        assertThat(byTeamAndTournament).hasSize(1);
+        assertThat(byTeamAndTournament.get(0)[0]).isEqualTo(targetPlayer.getId());
+        assertThat(((Number) byTeamAndTournament.get(0)[1]).longValue()).isEqualTo(3L);
+    }
+
+    @Test
+    void countAppearancesByTeam_excludesWalkoverAndBye_andCountsNullAndNormal() {
+        persistMatchWithLineup(publishedT1, BASE_DATE.minusDays(3), LocalTime.of(10, 0), MatchResultType.NORMAL, false, LineupRole.STARTER, MatchStatus.COMPLETED);
+        persistMatchWithLineup(publishedT1, BASE_DATE.minusDays(2), LocalTime.of(11, 0), null, false, LineupRole.STARTER, MatchStatus.COMPLETED);
+        persistMatchWithLineup(publishedT1, BASE_DATE.minusDays(1), LocalTime.of(12, 0), MatchResultType.WALKOVER, false, LineupRole.STARTER, MatchStatus.COMPLETED);
+        persistMatchWithLineup(publishedT1, BASE_DATE, LocalTime.of(13, 0), MatchResultType.BYE, false, LineupRole.STARTER, MatchStatus.COMPLETED);
+        em.flush();
+        em.clear();
+
+        List<Object[]> byTeam = matchLineupRepository.countAppearancesByTeamId(teamA.getId());
+        assertThat(byTeam).hasSize(1);
+        assertThat(((Number) byTeam.get(0)[1]).longValue()).isEqualTo(2L);
+
+        List<Object[]> byTeamAndTournament = matchLineupRepository.countAppearancesByTeamIdAndTournamentId(
+                teamA.getId(), publishedT1.getId());
+        assertThat(byTeamAndTournament).hasSize(1);
+        assertThat(((Number) byTeamAndTournament.get(0)[1]).longValue()).isEqualTo(2L);
     }
 }

@@ -236,11 +236,12 @@ public class PlayerMatchesServiceImpl implements PlayerMatchesService {
             LineupRole effectiveRole = PlayerStatsCalculator.effectiveRole(row.role(), row.isStarter());
             int duration = PlayerStatsCalculator.resolveMatchDurationMinutes(
                     row.tournamentId(), row.categoryId(), configsByTournament);
+            boolean tookPart = PlayerStatsCalculator.tookPart(
+                    row.matchStatus(), row.resultType(), playerId, effectiveRole, matchEvents);
             int minutes = PlayerStatsCalculator.calculateMinutesPlayed(
-                    playerId, effectiveRole, matchEvents, duration);
-            boolean dnp = PlayerStatsCalculator.isDidNotPlay(effectiveRole, minutes);
+                    row.matchStatus(), row.resultType(), playerId, effectiveRole, matchEvents, duration);
 
-            if (!dnp) {
+            if (tookPart) {
                 acc.appearances++;
             }
             acc.minutes += minutes;
@@ -352,8 +353,10 @@ public class PlayerMatchesServiceImpl implements PlayerMatchesService {
 
         LineupRole effectiveRole = PlayerStatsCalculator.effectiveRole(lineup.getRole(), lineup.isStarter());
         int duration = PlayerStatsCalculator.resolveMatchDurationMinutes(tournamentId, categoryId, configsByTournament);
-        int minutes = PlayerStatsCalculator.calculateMinutesPlayed(playerId, effectiveRole, matchEvents, duration);
-        boolean didNotPlay = PlayerStatsCalculator.isDidNotPlay(effectiveRole, minutes);
+        int minutes = PlayerStatsCalculator.calculateMinutesPlayed(
+                match.getStatus(), match.getResultType(), playerId, effectiveRole, matchEvents, duration);
+        boolean didNotPlay = PlayerStatsCalculator.isDidNotPlay(
+                match.getStatus(), match.getResultType(), playerId, effectiveRole, matchEvents);
 
         PlayerMatchHistoryItemResponse.TournamentRef tournamentRef = null;
         Boolean tournamentPublished = null;

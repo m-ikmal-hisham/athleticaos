@@ -117,7 +117,10 @@ class PlayerMatchesServiceImplTest {
                 .map(m -> MatchLineup.builder().match(m).team(harimau).role(LineupRole.STARTER).isStarter(true).build())
                 .toList();
         List<PlayerCareerLineupRow> careerRows = lineups.stream()
-                .map(l -> new PlayerCareerLineupRow(l.getMatch().getId(), tId, "KL 7s", "kl-7s", true, null, LineupRole.STARTER, true, l.getMatch().getMatchDate()))
+                .map(l -> new PlayerCareerLineupRow(
+                        l.getMatch().getId(), tId, "KL 7s", "kl-7s", true, null,
+                        LineupRole.STARTER, true, l.getMatch().getMatchDate(),
+                        l.getMatch().getStatus(), l.getMatch().getResultType()))
                 .toList();
 
         when(playerService.getPlayerBySlug("ali")).thenReturn(PlayerResponse.builder().id(playerId).slug("ali").build());
@@ -154,6 +157,15 @@ class PlayerMatchesServiceImplTest {
         assertThat(first.tournamentPublished()).isNull();
         assertThat(resp.summary()).hasSize(1);
         assertThat(resp.summary().get(0).tournamentPublished()).isNull();
+        assertThat(resp.summary().get(0).appearances()).isEqualTo(4);
+        assertThat(resp.summary().get(0).minutes()).isEqualTo(320);
+        PlayerMatchHistoryItemResponse walkoverItem = resp.items().get(4);
+        assertThat(walkoverItem.outcome()).isEqualTo("L");
+        assertThat(walkoverItem.minutes()).isEqualTo(0);
+        assertThat(walkoverItem.didNotPlay()).isFalse();
+        PlayerMatchHistoryItemResponse scheduledItem = resp.items().get(5);
+        assertThat(scheduledItem.minutes()).isEqualTo(0);
+        assertThat(scheduledItem.didNotPlay()).isFalse();
     }
 
     @Test
@@ -168,8 +180,8 @@ class PlayerMatchesServiceImplTest {
         when(matchLineupRepository.findPlayerMatchHistoryPublic(eq(playerId), eq(tOldId), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of()));
         when(matchLineupRepository.findCareerLineupsPublic(playerId)).thenReturn(List.of(
-                new PlayerCareerLineupRow(UUID.randomUUID(), tOldId, "Old Cup", "old-cup", true, null, LineupRole.STARTER, true, dOld),
-                new PlayerCareerLineupRow(UUID.randomUUID(), tNewId, "New Cup", "new-cup", true, null, LineupRole.STARTER, true, dNew)
+                new PlayerCareerLineupRow(UUID.randomUUID(), tOldId, "Old Cup", "old-cup", true, null, LineupRole.STARTER, true, dOld, MatchStatus.COMPLETED, MatchResultType.NORMAL),
+                new PlayerCareerLineupRow(UUID.randomUUID(), tNewId, "New Cup", "new-cup", true, null, LineupRole.STARTER, true, dNew, MatchStatus.COMPLETED, null)
         ));
         when(matchEventRepository.findPlayerEventRowsByMatchIdIn(eq(playerId), any())).thenReturn(List.of());
         when(formatConfigRepository.findByTournamentIdIn(any())).thenReturn(List.of());
@@ -222,7 +234,7 @@ class PlayerMatchesServiceImplTest {
         when(matchLineupRepository.findPlayerMatchHistoryAdmin(eq(playerId), eq(null), eq(false), eq(true), eq(Set.of(draftId)), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(lineup)));
         when(matchLineupRepository.findCareerLineupsAdmin(eq(playerId), eq(false), eq(true), eq(Set.of(draftId))))
-                .thenReturn(List.of(new PlayerCareerLineupRow(matchId, draftId, "Draft Cup", "draft-cup", false, null, LineupRole.STARTER, true, d)));
+                .thenReturn(List.of(new PlayerCareerLineupRow(matchId, draftId, "Draft Cup", "draft-cup", false, null, LineupRole.STARTER, true, d, MatchStatus.COMPLETED, MatchResultType.NORMAL)));
         when(matchEventRepository.findPlayerEventRowsByMatchIdIn(eq(playerId), any())).thenReturn(List.of());
         when(formatConfigRepository.findByTournamentIdIn(any())).thenReturn(List.of());
         when(matchRepository.findFixtureRowsByTournamentIdIn(any())).thenReturn(List.of());

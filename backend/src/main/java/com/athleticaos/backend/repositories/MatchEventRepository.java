@@ -1,6 +1,7 @@
 package com.athleticaos.backend.repositories;
 
 import com.athleticaos.backend.entities.MatchEvent;
+import com.athleticaos.backend.services.stats.PlayerStatsCalculator;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -85,6 +86,7 @@ public interface MatchEventRepository extends JpaRepository<MatchEvent, UUID> {
                 "JOIN m.tournament t " +
                 "WHERE e.player.id = :playerId " +
                 "AND m.deleted = false " +
+                "AND m.status IN " + PlayerStatsCalculator.STARTED_STATUSES_JPQL + " " +
                 "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
                 "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE)")
         List<MatchEvent> findPublicByPlayerId(@org.springframework.data.repository.query.Param("playerId") UUID playerId);
@@ -109,6 +111,7 @@ public interface MatchEventRepository extends JpaRepository<MatchEvent, UUID> {
                 "JOIN m.tournament t " +
                 "WHERE e.player.id = :playerId " +
                 "AND m.deleted = false " +
+                "AND m.status IN " + PlayerStatsCalculator.STARTED_STATUSES_JPQL + " " +
                 "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
                 "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE)")
         List<com.athleticaos.backend.dtos.stats.PlayerCareerEventRow> findCareerEventsPublic(
