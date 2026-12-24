@@ -1,6 +1,8 @@
 package com.athleticaos.backend.dtos.stats;
 
 import com.athleticaos.backend.enums.LineupRole;
+import com.athleticaos.backend.enums.MatchResultType;
+import com.athleticaos.backend.enums.MatchStatus;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -14,5 +16,7 @@ public record PlayerCareerLineupRow(
         UUID categoryId,
         LineupRole role,
         boolean isStarter,
-        LocalDate matchDate
+        LocalDate matchDate,
+        MatchStatus matchStatus,
+        MatchResultType resultType
 ) {}

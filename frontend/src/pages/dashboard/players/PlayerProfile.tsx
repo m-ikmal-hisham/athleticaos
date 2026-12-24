@@ -18,6 +18,7 @@ import { PlayerMatchHistory } from '@/components/player/PlayerMatchHistory';
 import { ProfileHero, PositionPitch, getUnitCategory } from '@/components/profile';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { parseCalendarDate } from '@/utils/malaysiaDate';
+import { hasCountedMinutes } from '@/utils/playerMatchMinutes';
 import { format } from 'date-fns';
 import { enGB } from 'date-fns/locale';
 
@@ -478,7 +479,7 @@ export const PlayerProfile = () => {
                                                                 <div>
                                                                     <p className="text-sm font-bold text-foreground">{match.points} pts</p>
                                                                     <p className="text-xs text-muted-foreground">
-                                                                        {match.didNotPlay ? 'DNP' : `${match.minutes}'`}
+                                                                        {!hasCountedMinutes(match) ? '-' : match.didNotPlay ? 'DNP' : `${match.minutes}'`}
                                                                     </p>
                                                                 </div>
                                                             </div>

@@ -1,6 +1,7 @@
 package com.athleticaos.backend.repositories;
 
 import com.athleticaos.backend.entities.MatchLineup;
+import com.athleticaos.backend.services.stats.PlayerStatsCalculator;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -18,7 +19,7 @@ public interface MatchLineupRepository extends JpaRepository<MatchLineup, UUID> 
         @org.springframework.data.jpa.repository.Query("SELECT COUNT(l) FROM MatchLineup l WHERE l.player.id = :playerId AND l.match.tournament.id = :tournamentId AND l.match.deleted = false")
         long countByPlayerIdAndMatch_TournamentId(@org.springframework.data.repository.query.Param("playerId") UUID playerId, @org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId);
 
-        @org.springframework.data.jpa.repository.Query("SELECT l FROM MatchLineup l WHERE l.match.tournament.id = :tournamentId AND l.match.deleted = false")
+        @org.springframework.data.jpa.repository.Query("SELECT l FROM MatchLineup l JOIN FETCH l.match m WHERE m.tournament.id = :tournamentId AND m.deleted = false")
         List<MatchLineup> findByMatch_Tournament_Id(@org.springframework.data.repository.query.Param("tournamentId") UUID tournamentId);
 
     void deleteByMatch_Tournament_Id(UUID tournamentId);
@@ -38,10 +39,10 @@ public interface MatchLineupRepository extends JpaRepository<MatchLineup, UUID> 
             @org.springframework.data.repository.query.Param("categoryId") UUID categoryId,
             @org.springframework.data.repository.query.Param("isCategoryIdNull") boolean isCategoryIdNull);
 
-    @org.springframework.data.jpa.repository.Query("SELECT l.player.id, COUNT(l) FROM MatchLineup l WHERE l.team.id = :teamId AND l.match.deleted = false AND (l.role = com.athleticaos.backend.enums.LineupRole.STARTER OR l.role = com.athleticaos.backend.enums.LineupRole.BENCH) GROUP BY l.player.id")
+    @org.springframework.data.jpa.repository.Query("SELECT l.player.id, COUNT(l) FROM MatchLineup l WHERE l.team.id = :teamId AND l.match.deleted = false AND l.match.status IN " + PlayerStatsCalculator.STARTED_STATUSES_JPQL + " AND (l.match.resultType IS NULL OR l.match.resultType NOT IN " + PlayerStatsCalculator.UNPLAYED_RESULT_TYPES_JPQL + ") AND (l.role = com.athleticaos.backend.enums.LineupRole.STARTER OR l.role = com.athleticaos.backend.enums.LineupRole.BENCH) GROUP BY l.player.id")
     List<Object[]> countAppearancesByTeamId(@org.springframework.data.repository.query.Param("teamId") java.util.UUID teamId);
 
-    @org.springframework.data.jpa.repository.Query("SELECT l.player.id, COUNT(l) FROM MatchLineup l WHERE l.team.id = :teamId AND l.match.tournament.id = :tournamentId AND l.match.deleted = false AND (l.role = com.athleticaos.backend.enums.LineupRole.STARTER OR l.role = com.athleticaos.backend.enums.LineupRole.BENCH) GROUP BY l.player.id")
+    @org.springframework.data.jpa.repository.Query("SELECT l.player.id, COUNT(l) FROM MatchLineup l WHERE l.team.id = :teamId AND l.match.tournament.id = :tournamentId AND l.match.deleted = false AND l.match.status IN " + PlayerStatsCalculator.STARTED_STATUSES_JPQL + " AND (l.match.resultType IS NULL OR l.match.resultType NOT IN " + PlayerStatsCalculator.UNPLAYED_RESULT_TYPES_JPQL + ") AND (l.role = com.athleticaos.backend.enums.LineupRole.STARTER OR l.role = com.athleticaos.backend.enums.LineupRole.BENCH) GROUP BY l.player.id")
     List<Object[]> countAppearancesByTeamIdAndTournamentId(@org.springframework.data.repository.query.Param("teamId") java.util.UUID teamId, @org.springframework.data.repository.query.Param("tournamentId") java.util.UUID tournamentId);
 
     @org.springframework.data.jpa.repository.Query(
@@ -77,6 +78,7 @@ public interface MatchLineupRepository extends JpaRepository<MatchLineup, UUID> 
                     "LEFT JOIN FETCH m.tournamentVenue tv " +
                     "WHERE l.player.id = :playerId " +
                     "AND m.deleted = false " +
+                    "AND m.status IN " + PlayerStatsCalculator.STARTED_STATUSES_JPQL + " " +
                     "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
                     "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                     "AND (:tournamentId IS NULL OR t.id = :tournamentId) " +
@@ -84,6 +86,7 @@ public interface MatchLineupRepository extends JpaRepository<MatchLineup, UUID> 
             countQuery = "SELECT COUNT(l) FROM MatchLineup l JOIN l.match m JOIN m.tournament t " +
                     "WHERE l.player.id = :playerId " +
                     "AND m.deleted = false " +
+                    "AND m.status IN " + PlayerStatsCalculator.STARTED_STATUSES_JPQL + " " +
                     "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
                     "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE) " +
                     "AND (:tournamentId IS NULL OR t.id = :tournamentId)"
@@ -133,7 +136,7 @@ public interface MatchLineupRepository extends JpaRepository<MatchLineup, UUID> 
 
     @org.springframework.data.jpa.repository.Query(
             "SELECT new com.athleticaos.backend.dtos.stats.PlayerCareerLineupRow(" +
-            "  m.id, t.id, t.name, t.slug, t.isPublished, COALESCE(sc.id, c.id), l.role, l.isStarter, m.matchDate" +
+            "  m.id, t.id, t.name, t.slug, t.isPublished, COALESCE(sc.id, c.id), l.role, l.isStarter, m.matchDate, m.status, m.resultType" +
             ") FROM MatchLineup l " +
             "JOIN l.match m " +
             "JOIN m.tournament t " +
@@ -142,6 +145,7 @@ public interface MatchLineupRepository extends JpaRepository<MatchLineup, UUID> 
             "LEFT JOIN m.category c " +
             "WHERE l.player.id = :playerId " +
             "AND m.deleted = false " +
+            "AND m.status IN " + PlayerStatsCalculator.STARTED_STATUSES_JPQL + " " +
             "AND t.isPublished = true AND (t.deleted IS NULL OR t.deleted = false) " +
             "AND (m.resultType IS NULL OR m.resultType <> com.athleticaos.backend.enums.MatchResultType.BYE)")
     List<com.athleticaos.backend.dtos.stats.PlayerCareerLineupRow> findCareerLineupsPublic(
@@ -149,7 +153,7 @@ public interface MatchLineupRepository extends JpaRepository<MatchLineup, UUID> 
 
     @org.springframework.data.jpa.repository.Query(
             "SELECT new com.athleticaos.backend.dtos.stats.PlayerCareerLineupRow(" +
-            "  m.id, t.id, t.name, t.slug, t.isPublished, COALESCE(sc.id, c.id), l.role, l.isStarter, m.matchDate" +
+            "  m.id, t.id, t.name, t.slug, t.isPublished, COALESCE(sc.id, c.id), l.role, l.isStarter, m.matchDate, m.status, m.resultType" +
             ") FROM MatchLineup l " +
             "JOIN l.match m " +
             "JOIN m.tournament t " +

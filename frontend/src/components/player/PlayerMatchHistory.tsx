@@ -18,6 +18,7 @@ import { LogoImage } from '@/components/public/LogoImage';
 import { MatchCardSkeleton } from '@/components/public/match/MatchFeedSkeleton';
 import { formatKickOff, formatTeamShortName } from '@/utils/formatters';
 import { getDateLocale, parseCalendarDate, todayInMalaysia } from '@/utils/malaysiaDate';
+import { hasCountedMinutes } from '@/utils/playerMatchMinutes';
 
 export interface PlayerMatchHistoryProps {
     mode: 'public' | 'admin';
@@ -253,6 +254,9 @@ export function PlayerMatchHistory({
     };
 
     const formatMinutesDisplay = (item: PlayerMatchHistoryItem): string => {
+        if (!hasCountedMinutes(item)) {
+            return '-';
+        }
         if (item.didNotPlay) {
             return mode === 'admin' ? 'DNP' : t('profile:playerHistory.dnp', { defaultValue: 'DNP' });
         }
