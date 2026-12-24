@@ -120,23 +120,37 @@ public final class FixtureReferenceCalculator {
         Map<String, String> codeByLowerVenueName = new HashMap<>(sortedVenues.size());
         Set<String> usedCodes = new HashSet<>(sortedVenues.size());
 
+        // Pass 1: assign valid organiser codes first (first in VENUE_ORDER keeps duplicates).
+        for (TournamentVenue v : sortedVenues) {
+            String candidate = normalizeValidFieldCode(v.getShortName());
+            if (candidate != null && !usedCodes.contains(candidate)) {
+                usedCodes.add(candidate);
+                codeByVenueId.put(v.getId(), candidate);
+            }
+        }
+
+        // Pass 2: assign fallback letters to remaining venues in VENUE_ORDER from their position.
         for (int i = 0; i < sortedVenues.size(); i++) {
             TournamentVenue v = sortedVenues.get(i);
-            String candidate = normalizeValidFieldCode(v.getShortName());
-            String assigned;
-            if (candidate != null && !usedCodes.contains(candidate)) {
-                assigned = candidate;
-            } else {
-                int idx = i;
-                do {
-                    candidate = indexToLetters(idx++);
-                } while (usedCodes.contains(candidate));
-                assigned = candidate;
+            if (codeByVenueId.containsKey(v.getId())) {
+                continue;
             }
-            usedCodes.add(assigned);
-            codeByVenueId.put(v.getId(), assigned);
+            int idx = i;
+            String candidate;
+            do {
+                candidate = indexToLetters(idx++);
+            } while (usedCodes.contains(candidate));
+            usedCodes.add(candidate);
+            codeByVenueId.put(v.getId(), candidate);
+        }
+
+        // Populate name fallback map in VENUE_ORDER so shared names still resolve to the first venue.
+        for (TournamentVenue v : sortedVenues) {
             if (v.getName() != null && !v.getName().trim().isEmpty()) {
-                codeByLowerVenueName.putIfAbsent(v.getName().trim().toLowerCase(Locale.ROOT), assigned);
+                codeByLowerVenueName.putIfAbsent(
+                        v.getName().trim().toLowerCase(Locale.ROOT),
+                        codeByVenueId.get(v.getId())
+                );
             }
         }
 
