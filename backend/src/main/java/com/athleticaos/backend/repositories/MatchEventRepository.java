@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Repository
 public interface MatchEventRepository extends JpaRepository<MatchEvent, UUID> {
-        @org.springframework.data.jpa.repository.Query("SELECT e FROM MatchEvent e LEFT JOIN FETCH e.team LEFT JOIN FETCH e.player p LEFT JOIN FETCH p.person WHERE e.match.id = :matchId")
+        @org.springframework.data.jpa.repository.Query("SELECT e FROM MatchEvent e LEFT JOIN FETCH e.team LEFT JOIN FETCH e.player p LEFT JOIN FETCH p.person LEFT JOIN FETCH e.relatedPlayer rp LEFT JOIN FETCH rp.person WHERE e.match.id = :matchId")
         List<MatchEvent> findByMatchId(@org.springframework.data.repository.query.Param("matchId") UUID matchId);
 
         @org.springframework.data.jpa.repository.Query("SELECT e FROM MatchEvent e LEFT JOIN FETCH e.team LEFT JOIN FETCH e.player p LEFT JOIN FETCH p.person LEFT JOIN FETCH e.relatedPlayer rp LEFT JOIN FETCH rp.person WHERE e.match.id = :matchId AND e.team.id = :teamId AND e.eventType = :eventType")

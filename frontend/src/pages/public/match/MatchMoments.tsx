@@ -6,6 +6,7 @@ import { Button } from '@/components/Button';
 import { PublicMatchDetail, publicTournamentApi, PublicMatchLineups, PublicLineupEntry } from '../../../api/public.api';
 import { formatEventType } from '@/utils/formatters';
 import { getPositionName, RugbyFormat } from '@/utils/rugbyPositions';
+import { isSecondYellowRedCard, resolveSubstitutionInName } from '@/utils/matchMoments';
 import { matchText } from './typography';
 
 interface MatchMomentsProps {
@@ -385,16 +386,9 @@ export const MatchMoments = ({ match, fullTimeMinutes = 80, isOneWay = false }: 
                     const isScore = (event.points ?? 0) > 0; // a boolean: `0 && …` rendered a stray "0" on scrums and lineouts
                     const isHomeEvent = event.teamName === match.homeTeamName;
 
-                    // Parse substitution notes if available
-                    let subInName = '';
+                    const subInName = resolveSubstitutionInName(event);
                     const subOutName = event.playerName;
-
-                    if (event.eventType === 'SUBSTITUTION' && event.notes?.includes(' | IN: ')) {
-                        const parts = event.notes.split(' | IN: ');
-                        if (parts.length === 2) {
-                            subInName = parts[1];
-                        }
-                    }
+                    const secondYellow = isSecondYellowRedCard(event);
 
                     return (
                         <div key={index} className="relative z-10 grid grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,1fr)] gap-2 md:gap-5 group py-2 md:py-3 first:pt-0 last:pb-0 animate-fade-in-up">
@@ -422,7 +416,7 @@ export const MatchMoments = ({ match, fullTimeMinutes = 80, isOneWay = false }: 
                                     <span className={`${matchText.caption} px-1.5 py-0.5 rounded-full border ${style.text} border-current opacity-80 whitespace-nowrap`}>
                                         {formatEventType(event.eventType, t)}
                                     </span>
-                                    {event.eventType === 'RED_CARD' && event.notes?.includes('Automatic red card') && (
+                                    {secondYellow && (
                                         <span className="text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800 font-bold whitespace-nowrap">
                                             {t('match:moments.secondYellow')}
                                         </span>
