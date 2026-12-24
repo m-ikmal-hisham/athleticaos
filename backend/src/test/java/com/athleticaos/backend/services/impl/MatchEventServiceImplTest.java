@@ -260,4 +260,75 @@ class MatchEventServiceImplTest {
         assertThat(teamOnlyTry.getPlayer()).isSameAs(player);
         assertThat(response.getPlayerName()).isEqualTo("Alex Test");
     }
+
+    @Test
+    void getEventsForMatch_preservesInjuryEventsAndRawNotesForAdmin() {
+        when(matchRepository.existsById(match.getId())).thenReturn(true);
+        when(accessScopeService.canReadMatch(match.getId())).thenReturn(true);
+        MatchEvent injury = MatchEvent.builder()
+                .id(UUID.randomUUID())
+                .match(match)
+                .team(team)
+                .player(player)
+                .eventType(MatchEventType.INJURY)
+                .minute(24)
+                .notes("Ankle sprain - taped on sideline")
+                .createdAt(LocalDateTime.now())
+                .build();
+        when(matchEventRepository.findByMatchId(match.getId())).thenReturn(java.util.List.of(injury));
+
+        java.util.List<MatchEventResponse> responses = service.getEventsForMatch(match.getId());
+
+        assertThat(responses).hasSize(1);
+        assertThat(responses.get(0).getEventType()).isEqualTo("INJURY");
+        assertThat(responses.get(0).getNotes()).isEqualTo("Ankle sprain - taped on sideline");
+        assertThat(responses.get(0).getPlayerName()).isEqualTo("Alex Test");
+    }
+
+    @Test
+    void addEventToMatch_secondYellowCreatesAutomaticRedCardWithSharedNoteText() {
+        when(matchRepository.findById(match.getId())).thenReturn(Optional.of(match));
+        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
+        when(playerRepository.findById(player.getId())).thenReturn(Optional.of(player));
+        when(playerTeamRepository.existsByPlayerIdAndTeamId(player.getId(), team.getId())).thenReturn(true);
+        when(matchEventRepository.countByMatchIdAndPlayerIdAndEventType(match.getId(), player.getId(), MatchEventType.YELLOW_CARD))
+                .thenReturn(2L);
+        when(matchEventRepository.countByMatchIdAndPlayerIdAndEventType(match.getId(), player.getId(), MatchEventType.RED_CARD))
+                .thenReturn(0L);
+        when(suspensionService.getPlayerActiveSuspensions(match.getTournament().getId(), player.getId()))
+                .thenReturn(java.util.List.of());
+
+        com.athleticaos.backend.dtos.match.MatchEventCreateRequest request = new com.athleticaos.backend.dtos.match.MatchEventCreateRequest();
+        request.setTeamId(team.getId());
+        request.setPlayerId(player.getId());
+        request.setEventType(MatchEventType.YELLOW_CARD);
+        request.setMinute(52);
+
+        service.addEventToMatch(match.getId(), request, null);
+
+        org.mockito.ArgumentCaptor<MatchEvent> savedCaptor = org.mockito.ArgumentCaptor.forClass(MatchEvent.class);
+        verify(matchEventRepository, org.mockito.Mockito.times(2)).saveAndFlush(savedCaptor.capture());
+        MatchEvent autoRed = savedCaptor.getAllValues().get(1);
+        assertThat(autoRed.getEventType()).isEqualTo(MatchEventType.RED_CARD);
+        assertThat(autoRed.getNotes()).isEqualTo(com.athleticaos.backend.utils.MatchEventNotes.AUTOMATIC_RED_CARD_NOTE);
+    }
+
+    @Test
+    void addEventToMatch_automaticRedCardNoteSkipsDuplicateRedCardSuspension() {
+        when(matchRepository.findById(match.getId())).thenReturn(Optional.of(match));
+        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
+        when(playerRepository.findById(player.getId())).thenReturn(Optional.of(player));
+        when(playerTeamRepository.existsByPlayerIdAndTeamId(player.getId(), team.getId())).thenReturn(true);
+
+        com.athleticaos.backend.dtos.match.MatchEventCreateRequest request = new com.athleticaos.backend.dtos.match.MatchEventCreateRequest();
+        request.setTeamId(team.getId());
+        request.setPlayerId(player.getId());
+        request.setEventType(MatchEventType.RED_CARD);
+        request.setMinute(52);
+        request.setNotes(com.athleticaos.backend.utils.MatchEventNotes.AUTOMATIC_RED_CARD_NOTE);
+
+        service.addEventToMatch(match.getId(), request, null);
+
+        verify(suspensionService, never()).createSuspension(any(), any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt());
+    }
 }

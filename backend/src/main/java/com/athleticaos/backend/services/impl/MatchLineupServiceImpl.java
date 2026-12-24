@@ -12,6 +12,7 @@ import com.athleticaos.backend.repositories.PlayerRepository;
 import com.athleticaos.backend.repositories.TeamRepository;
 import com.athleticaos.backend.repositories.TournamentPlayerRepository;
 import com.athleticaos.backend.services.MatchLineupService;
+import com.athleticaos.backend.utils.MatchEventNotes;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -70,7 +71,7 @@ public class MatchLineupServiceImpl implements MatchLineupService {
                                                 e.getRelatedPlayer() != null && e.getRelatedPlayer().getPerson() != null
                                                                 ? e.getRelatedPlayer().getPerson().getFirstName() + " "
                                                                                 + e.getRelatedPlayer().getPerson().getLastName()
-                                                                : substitutedOnNameFromNotes(e.getNotes()),
+                                                                : MatchEventNotes.substitutedOnName(e.getNotes()),
                                                 null,
                                                 e.getMinute(),
                                                 e.getCreatedAt()))
@@ -284,19 +285,6 @@ public class MatchLineupServiceImpl implements MatchLineupService {
                 boolean isHome = match.getHomeTeam() != null && match.getHomeTeam().getId().equals(teamId);
                 boolean isAway = match.getAwayTeam() != null && match.getAwayTeam().getId().equals(teamId);
                 return isHome || isAway;
-        }
-
-        /** Older substitutions name the player coming on only in the notes ("OUT: A | IN: B"). */
-        private static String substitutedOnNameFromNotes(String notes) {
-                if (notes == null) {
-                        return null;
-                }
-                int idx = notes.indexOf(" | IN: ");
-                if (idx < 0) {
-                        return null;
-                }
-                String name = notes.substring(idx + " | IN: ".length()).trim();
-                return name.isEmpty() ? null : name;
         }
 
         private MatchLineupEntryDTO mapToDTO(MatchLineup entity) {

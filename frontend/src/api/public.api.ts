@@ -275,9 +275,11 @@ export interface PublicMatchEvent {
     minute?: number;
     teamName: string;
     playerName?: string;
+    playerInName?: string | null;
+    secondYellow?: boolean;
     eventType: string;
     points?: number;
-    notes?: string; // Added for substitutions validation
+    notes?: string; // Used by the admin Moments tab and as a fallback for an older backend
 }
 
 export interface PublicTeamStats {
