@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { auditApi } from '../api/audit.api';
-import { AuditLogEntry, AuditLogFilter } from '../types/audit.types';
+import { AuditLogEntry, AuditLogFilter, AuditLogResponse } from '../types/audit.types';
 
 interface AuditState {
     logs: AuditLogEntry[];
@@ -18,19 +18,36 @@ interface AuditState {
     clearLogs: () => void;
 }
 
-export const useAuditStore = create<AuditState>((set) => ({
-    logs: [],
-    isLoading: false,
-    error: null,
+const EMPTY_LOGS_STATE = {
+    logs: [] as AuditLogEntry[],
     totalPages: 0,
     totalElements: 0,
     currentPage: 0,
-    pageSize: 20,
+};
 
-    fetchGlobalLogs: async (params) => {
-        set({ isLoading: true, error: null });
+let requestSeq = 0;
+let activeScopeKey: string | null = null;
+
+export const useAuditStore = create<AuditState>((set) => {
+    const runFetch = async (
+        scopeKey: string,
+        fetcher: () => Promise<AuditLogResponse>
+    ) => {
+        const seq = ++requestSeq;
+        const isDifferentScope = activeScopeKey !== scopeKey;
+        activeScopeKey = scopeKey;
+
+        if (isDifferentScope) {
+            set({ ...EMPTY_LOGS_STATE, isLoading: true, error: null });
+        } else {
+            set({ isLoading: true, error: null });
+        }
+
         try {
-            const response = await auditApi.getRecentGlobal(params);
+            const response = await fetcher();
+            if (seq !== requestSeq) {
+                return;
+            }
             set({
                 logs: response.content,
                 totalPages: response.totalPages,
@@ -39,65 +56,44 @@ export const useAuditStore = create<AuditState>((set) => ({
                 pageSize: response.size,
                 isLoading: false,
             });
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } catch (error: any) {
-            set({ isLoading: false, error: error.message || 'Failed to fetch audit logs' });
-        }
-    },
-
-    fetchOrgLogs: async (orgId, params) => {
-        set({ isLoading: true, error: null });
-        try {
-            const response = await auditApi.getRecentForOrg(orgId, params);
+        } catch (error: unknown) {
+            if (seq !== requestSeq) {
+                return;
+            }
+            const message =
+                error instanceof Error ? error.message : 'Failed to fetch audit logs';
             set({
-                logs: response.content,
-                totalPages: response.totalPages,
-                totalElements: response.totalElements,
-                currentPage: response.number,
-                pageSize: response.size,
+                ...EMPTY_LOGS_STATE,
                 isLoading: false,
+                error: message,
             });
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } catch (error: any) {
-            set({ isLoading: false, error: error.message || 'Failed to fetch audit logs' });
         }
-    },
+    };
 
-    fetchUserLogs: async (userId, params) => {
-        set({ isLoading: true, error: null });
-        try {
-            const response = await auditApi.getRecentForUser(userId, params);
-            set({
-                logs: response.content,
-                totalPages: response.totalPages,
-                totalElements: response.totalElements,
-                currentPage: response.number,
-                pageSize: response.size,
-                isLoading: false,
-            });
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } catch (error: any) {
-            set({ isLoading: false, error: error.message || 'Failed to fetch audit logs' });
-        }
-    },
+    return {
+        ...EMPTY_LOGS_STATE,
+        isLoading: false,
+        error: null,
+        pageSize: 20,
 
-    fetchEntityLogs: async (entityType, entityId, params) => {
-        set({ isLoading: true, error: null });
-        try {
-            const response = await auditApi.getRecentForEntity(entityType, entityId, params);
-            set({
-                logs: response.content,
-                totalPages: response.totalPages,
-                totalElements: response.totalElements,
-                currentPage: response.number,
-                pageSize: response.size,
-                isLoading: false,
-            });
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } catch (error: any) {
-            set({ isLoading: false, error: error.message || 'Failed to fetch audit logs' });
-        }
-    },
+        fetchGlobalLogs: (params) =>
+            runFetch('global', () => auditApi.getRecentGlobal(params)),
 
-    clearLogs: () => set({ logs: [], totalPages: 0, totalElements: 0, currentPage: 0 }),
-}));
+        fetchOrgLogs: (orgId, params) =>
+            runFetch(`org:${orgId}`, () => auditApi.getRecentForOrg(orgId, params)),
+
+        fetchUserLogs: (userId, params) =>
+            runFetch(`user:${userId}`, () => auditApi.getRecentForUser(userId, params)),
+
+        fetchEntityLogs: (entityType, entityId, params) =>
+            runFetch(`entity:${entityType}:${entityId}`, () =>
+                auditApi.getRecentForEntity(entityType, entityId, params)
+            ),
+
+        clearLogs: () => {
+            requestSeq += 1;
+            activeScopeKey = null;
+            set({ ...EMPTY_LOGS_STATE, isLoading: false, error: null });
+        },
+    };
+});
