@@ -2,6 +2,7 @@ package com.athleticaos.backend.controllers;
 
 import com.athleticaos.backend.entities.*;
 import com.athleticaos.backend.enums.MatchStatus;
+import com.athleticaos.backend.enums.OrganisationLevel;
 import com.athleticaos.backend.enums.TournamentStatus;
 import com.athleticaos.backend.repositories.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -105,11 +106,19 @@ class PublicLazyLoadingIntegrationTest {
             return;
         }
 
-        // 1. Two organisations
+        // 1. Parent organisation + two club organisations
+        Organisation parentOrg = organisationRepository.saveAndFlush(Organisation.builder()
+                .name("Test Parent Union")
+                .orgType("UNION")
+                .orgLevel(OrganisationLevel.STATE)
+                .slug("test-parent-union")
+                .build());
+
         Organisation orgA = organisationRepository.saveAndFlush(Organisation.builder()
                 .name("Test Club A Org")
                 .orgType("CLUB")
                 .slug("test-club-a-org")
+                .parentOrg(parentOrg)
                 .build());
 
         Organisation orgB = organisationRepository.saveAndFlush(Organisation.builder()
@@ -272,13 +281,15 @@ class PublicLazyLoadingIntegrationTest {
                 .andExpect(jsonPath("$", not(empty())))
                 .andExpect(jsonPath("$[0].organisationName", notNullValue()));
 
-        // With tournamentId
+        // With tournamentId (orgA has a lazy parentOrg; must return 200 without LazyInitializationException)
         mockMvc.perform(get("/api/public/teams")
                         .param("tournamentId", tournamentId.toString())
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", not(empty())))
-                .andExpect(jsonPath("$[0].organisationName", notNullValue()));
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id", equalTo(teamAId.toString())))
+                .andExpect(jsonPath("$[0].name", equalTo("Test Club A")))
+                .andExpect(jsonPath("$[0].organisationName", equalTo("Test Club A Org")));
     }
 
     @Test

@@ -110,12 +110,12 @@ public class PublicProfileController {
         List<Team> teams;
         if (tournamentId != null) {
             var ttList = tournamentTeamRepository.findPublicByTournamentIdWithTeamAndOrganisation(tournamentId);
-            teams = ttList.stream()
+            List<Team> matchedTeams = ttList.stream()
                     .filter(tt -> tt != null && tt.getTeam() != null && tt.isActive() && !tt.isDeleted()
                             && com.athleticaos.backend.utils.PublicTournamentRules.isPublic(tt.getTournament()))
                     .map(tt -> tt.getTeam())
-                    .distinct()
                     .collect(Collectors.toList());
+            teams = distinctById(matchedTeams, Team::getId);
         } else {
             teams = teamRepository.findAllActiveWithOrganisation();
         }
@@ -251,12 +251,12 @@ public class PublicProfileController {
 
         if (tournamentId != null) {
             var tpList = tournamentPlayerRepository.findPublicByTournamentIdAndIsActiveTrueWithPlayerAndPerson(tournamentId);
-            players = tpList.stream()
+            List<Player> matchedPlayers = tpList.stream()
                     .filter(tp -> tp != null && tp.getPlayer() != null && !Boolean.TRUE.equals(tp.getPlayer().getDeleted())
                             && com.athleticaos.backend.utils.PublicTournamentRules.isPublic(tp.getTournament()))
                     .map(tp -> tp.getPlayer())
-                    .distinct()
                     .collect(Collectors.toList());
+            players = distinctById(matchedPlayers, Player::getId);
         } else if (teamId != null) {
             players = playerTeamRepository.findPlayersByTeamId(teamId).stream()
                     .filter(p -> p != null && !Boolean.TRUE.equals(p.getDeleted()))
@@ -414,6 +414,22 @@ public class PublicProfileController {
     static PageRequest pageRequest(int page, Integer size) {
         int safeSize = size == null ? DEFAULT_PAGE_SIZE : Math.max(1, Math.min(MAX_PAGE_SIZE, size));
         return PageRequest.of(Math.max(0, page), safeSize);
+    }
+
+    /**
+     * Keeps the first element for each non-null ID in encounter order without calling
+     * {@code equals}, {@code hashCode}, or {@code toString} on the entity itself.
+     */
+    private static <T> List<T> distinctById(List<T> items, java.util.function.Function<T, UUID> idExtractor) {
+        java.util.Set<UUID> seenIds = new java.util.HashSet<>();
+        java.util.List<T> result = new java.util.ArrayList<>(items.size());
+        for (T item : items) {
+            UUID id = idExtractor.apply(item);
+            if (id == null || seenIds.add(id)) {
+                result.add(item);
+            }
+        }
+        return result;
     }
 
     /** Distinct (case-insensitive), non-blank, trimmed, sorted. */
