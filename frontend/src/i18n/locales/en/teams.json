@@ -53,6 +53,7 @@
   },
   "form": {
     "selectTeamType": "Select team type",
-    "selectCountry": "Select country"
+    "selectCountry": "Select country",
+    "usingOrganisationLogo": "Using the organisation's logo"
   }
 }

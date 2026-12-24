@@ -15,6 +15,11 @@ import { TeamCategory, AgeGroup, TeamType } from '@/types';
 import { ImageUpload } from '@/components/common/ImageUpload';
 import { AGE_GROUP_OPTIONS } from '@/constants/ageGroups';
 import { formatTeamType } from '@/utils/formatters';
+import {
+    buildTeamUpdatePayload,
+    readInitialTeamLogoState,
+    shouldShowOrganisationLogoHint,
+} from '@/utils/teamForm';
 
 const TEAM_TYPE_VALUES: TeamType[] = [
     TeamType.CLUB,
@@ -36,6 +41,10 @@ export const EditTeam = () => {
     const [name, setName] = useState("");
     const [shortName, setShortName] = useState("");
     const [logoUrl, setLogoUrl] = useState("");
+    const [hasOwnLogoField, setHasOwnLogoField] = useState(false);
+    const [logoChanged, setLogoChanged] = useState(false);
+    const [initialOrganisationId, setInitialOrganisationId] = useState("");
+    const [initialFallbackOrgLogo, setInitialFallbackOrgLogo] = useState("");
     const [organisationId, setOrganisationId] = useState("");
     const [teamType, setTeamType] = useState<TeamType>(TeamType.CLUB);
     const [countryCode, setCountryCode] = useState("MY");
@@ -65,9 +74,14 @@ export const EditTeam = () => {
 
                 // Populate Form
                 if (teamData) {
+                    const logoState = readInitialTeamLogoState(teamData);
                     setName(teamData.name || "");
                     setShortName(teamData.shortName || "");
-                    setLogoUrl(teamData.logoUrl || "");
+                    setLogoUrl(logoState.initialLogoUrl);
+                    setHasOwnLogoField(logoState.hasOwnLogoField);
+                    setLogoChanged(false);
+                    setInitialOrganisationId(teamData.organisationId || "");
+                    setInitialFallbackOrgLogo(logoState.initialFallbackOrgLogo);
                     setOrganisationId(teamData.organisationId || "");
                     setTeamType((teamData.teamType as TeamType) || TeamType.CLUB);
                     setCountryCode(teamData.countryCode || "MY");
@@ -110,19 +124,21 @@ export const EditTeam = () => {
 
         setSaving(true);
 
-        const payload = {
+        const payload = buildTeamUpdatePayload({
             name,
-            shortName: shortName || undefined,
-            logoUrl: logoUrl || undefined,
-            organisationId, // Often immutable for teams but including just in case backend allows transfer
+            shortName,
+            logoUrl,
+            hasOwnLogoField,
+            logoChanged,
+            organisationId,
             teamType,
-            countryCode: countryCode || undefined,
+            countryCode,
             division,
             category: category as string,
             ageGroup: ageGroup as string,
             state,
-            status
-        };
+            status,
+        });
 
         try {
             await updateTeam(id, payload);
@@ -135,6 +151,20 @@ export const EditTeam = () => {
             setSaving(false);
         }
     };
+
+    const handleLogoChange = (url: string) => {
+        setLogoUrl(url);
+        setLogoChanged(true);
+    };
+
+    const selectedOrg = organisations.find((org) => org.id === organisationId);
+    const showOrgLogoHint = shouldShowOrganisationLogoHint({
+        logoUrl,
+        hasOwnLogoField,
+        logoChanged,
+        organisationLogoUrl: selectedOrg ? (selectedOrg.logoUrl ?? '') : null,
+        fallbackOrgLogoUrl: organisationId === initialOrganisationId ? initialFallbackOrgLogo : '',
+    });
 
     if (loading) {
         return (
@@ -174,14 +204,19 @@ export const EditTeam = () => {
                                 />
                             </div>
 
-                            <div className="flex justify-center mb-6">
+                            <div className="flex flex-col items-center gap-2 mb-6">
                                 <ImageUpload
                                     value={logoUrl}
-                                    onChange={setLogoUrl}
+                                    onChange={handleLogoChange}
                                     label="Team Logo"
                                     purpose="logo"
-                                    className="w-32"
+                                    className="w-[200px] max-w-full text-center"
                                 />
+                                {showOrgLogoHint && (
+                                    <p className="text-xs text-content-secondary text-center">
+                                        {t('teams:form.usingOrganisationLogo')}
+                                    </p>
+                                )}
                             </div>
 
                             <div className="space-y-1.5">

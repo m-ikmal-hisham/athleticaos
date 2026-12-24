@@ -833,4 +833,36 @@ class TournamentServiceTest {
         verify(venueRepository, times(2))
                 .findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId);
     }
+
+    @Test
+    void getTeamsByTournament_whenTeamLogoIsBlank_fallsBackToOrgLogoAndOwnLogoUrlIsNull() {
+        UUID tournamentId = UUID.randomUUID();
+        com.athleticaos.backend.entities.Organisation org = com.athleticaos.backend.entities.Organisation.builder()
+                .id(UUID.randomUUID())
+                .name("Org A")
+                .logoUrl("/api/v1/uploads/org.png")
+                .build();
+        com.athleticaos.backend.entities.Team team = com.athleticaos.backend.entities.Team.builder()
+                .id(UUID.randomUUID())
+                .name("Team Blank Logo")
+                .slug("team-blank-logo")
+                .organisation(org)
+                .category("MENS")
+                .ageGroup("SENIOR")
+                .logoUrl("   ")
+                .status("Active")
+                .build();
+        com.athleticaos.backend.entities.TournamentTeam tt = com.athleticaos.backend.entities.TournamentTeam.builder()
+                .id(UUID.randomUUID())
+                .team(team)
+                .build();
+
+        when(tournamentTeamRepository.findByTournamentId(tournamentId)).thenReturn(List.of(tt));
+
+        List<com.athleticaos.backend.dtos.team.TeamResponse> result = tournamentService.getTeamsByTournament(tournamentId);
+
+        assertEquals(1, result.size());
+        assertEquals("/api/v1/uploads/org.png", result.get(0).getLogoUrl());
+        assertNull(result.get(0).getOwnLogoUrl());
+    }
 }

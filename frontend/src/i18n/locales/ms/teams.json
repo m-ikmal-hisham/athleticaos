@@ -53,6 +53,7 @@
   },
   "form": {
     "selectTeamType": "Pilih jenis pasukan",
-    "selectCountry": "Pilih negara"
+    "selectCountry": "Pilih negara",
+    "usingOrganisationLogo": "Menggunakan logo organisasi"
   }
 }

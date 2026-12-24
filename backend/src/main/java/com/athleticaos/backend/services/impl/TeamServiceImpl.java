@@ -522,12 +522,12 @@ public class TeamServiceImpl implements TeamService {
                 .organisation(org)
                 .slug(slug)
                 .name(request.getName())
-                .shortName(request.getShortName())
+                .shortName(normalizeOptionalText(request.getShortName()))
                 .category(request.getCategory())
                 .ageGroup(request.getAgeGroup())
                 .division(request.getDivision())
                 .state(request.getState())
-                .logoUrl(request.getLogoUrl())
+                .logoUrl(normalizeOptionalText(request.getLogoUrl()))
                 .teamType(resolvedTeamType)
                 .countryCode(resolvedCountryCode)
                 .status("Active")
@@ -572,10 +572,10 @@ public class TeamServiceImpl implements TeamService {
             team.setStatus(request.getStatus());
         }
         if (request.getLogoUrl() != null) {
-            team.setLogoUrl(request.getLogoUrl());
+            team.setLogoUrl(normalizeOptionalText(request.getLogoUrl()));
         }
         if (request.getShortName() != null) {
-            team.setShortName(request.getShortName());
+            team.setShortName(normalizeOptionalText(request.getShortName()));
         }
         if (request.getTeamType() != null) {
             team.setTeamType(request.getTeamType());
@@ -607,7 +607,21 @@ public class TeamServiceImpl implements TeamService {
         return mapToResponse(team, tournamentsList);
     }
 
+    private static String normalizeOptionalText(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
     private TeamResponse mapToResponse(Team team, List<TeamResponse.TournamentSummary> tournamentsList) {
+        String ownLogo = normalizeOptionalText(team.getLogoUrl());
+        String orgLogo = team.getOrganisation() != null
+                ? normalizeOptionalText(team.getOrganisation().getLogoUrl())
+                : null;
+        String effectiveLogo = ownLogo != null ? ownLogo : orgLogo;
+
         return TeamResponse.builder()
                 .id(team.getId())
                 .organisationId(team.getOrganisation() != null ? team.getOrganisation().getId() : null)
@@ -624,7 +638,8 @@ public class TeamServiceImpl implements TeamService {
                 .status(team.getStatus())
                 .teamType(team.getTeamType() != null ? team.getTeamType() : TeamType.CLUB)
                 .countryCode(team.getCountryCode())
-                .logoUrl(UrlSanitizer.sanitize(team.getLogoUrl() != null ? team.getLogoUrl() : (team.getOrganisation() != null ? team.getOrganisation().getLogoUrl() : null)))
+                .logoUrl(UrlSanitizer.sanitize(effectiveLogo))
+                .ownLogoUrl(UrlSanitizer.sanitize(ownLogo))
                 .players(playerTeamService.getTeamRoster(team.getId(), null))
                 .tournaments(tournamentsList)
                 .build();

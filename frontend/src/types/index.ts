@@ -166,6 +166,7 @@ export interface Team {
     poolSlot?: number;
     tournamentCategoryId?: string;
     logoUrl?: string;
+    ownLogoUrl?: string | null;
     shortName?: string;
 }
 
