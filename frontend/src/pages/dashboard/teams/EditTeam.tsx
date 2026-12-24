@@ -95,7 +95,7 @@ export const EditTeam = () => {
         if (!category) return "Category is required";
         if (!ageGroup) return "Age group is required";
         if (!division) return "Division is required";
-        if (countryCode === 'MY' && !state) return "State is required";
+        if (countryCode === 'MY' && !state.trim()) return "State is required";
         return null;
     };
 
@@ -120,7 +120,7 @@ export const EditTeam = () => {
             division,
             category: category as string,
             ageGroup: ageGroup as string,
-            state: state || undefined,
+            state,
             status
         };
 

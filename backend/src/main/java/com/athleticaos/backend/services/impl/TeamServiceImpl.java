@@ -565,7 +565,8 @@ public class TeamServiceImpl implements TeamService {
             team.setDivision(request.getDivision());
         }
         if (request.getState() != null) {
-            team.setState(request.getState());
+            String trimmedState = request.getState().trim();
+            team.setState(trimmedState.isEmpty() ? null : trimmedState);
         }
         if (request.getStatus() != null) {
             team.setStatus(request.getStatus());
