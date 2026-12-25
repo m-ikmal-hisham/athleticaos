@@ -113,6 +113,107 @@ public class MatchLineupServiceImpl implements MatchLineupService {
         }
 
         @Override
+        @Transactional(readOnly = true)
+        public List<com.athleticaos.backend.dtos.public_api.PublicMatchLineupsResponse.PublicLineupEntry> getPublicLineup(
+                        UUID matchId, UUID teamId) {
+                List<MatchLineup> lineups = matchLineupRepository.findByMatchIdAndTeamId(matchId, teamId);
+                List<com.athleticaos.backend.entities.MatchEvent> subEvents = matchEventRepository.findByMatchIdAndTeamIdAndEventType(
+                                matchId, teamId, com.athleticaos.backend.enums.MatchEventType.SUBSTITUTION);
+
+                java.util.Map<UUID, Player> playersById = new java.util.HashMap<>();
+                for (MatchLineup l : lineups) {
+                        if (l.getPlayer() != null && l.getPlayer().getId() != null) {
+                                playersById.putIfAbsent(l.getPlayer().getId(), l.getPlayer());
+                        }
+                }
+                for (com.athleticaos.backend.entities.MatchEvent e : subEvents) {
+                        if (e.getPlayer() != null && e.getPlayer().getId() != null) {
+                                playersById.putIfAbsent(e.getPlayer().getId(), e.getPlayer());
+                        }
+                        if (e.getRelatedPlayer() != null && e.getRelatedPlayer().getId() != null) {
+                                playersById.putIfAbsent(e.getRelatedPlayer().getId(), e.getRelatedPlayer());
+                        }
+                }
+
+                List<com.athleticaos.backend.services.lineup.SubstitutionTimeline.LineupInput> lineupInputs = lineups.stream()
+                                .map(l -> {
+                                        var identity = com.athleticaos.backend.utils.PublicPlayerDisplay.from(l.getPlayer());
+                                        return new com.athleticaos.backend.services.lineup.SubstitutionTimeline.LineupInput(
+                                                        l.getPlayer().getId(),
+                                                        identity.removed() ? null : (identity.fullName() != null ? identity.fullName() : "Unknown Player"),
+                                                        l.getJerseyNumber(),
+                                                        l.getRole(),
+                                                        l.isStarter(),
+                                                        l.isCaptain(),
+                                                        l.getOrderIndex(),
+                                                        l.getPositionDisplay());
+                                })
+                                .collect(Collectors.toList());
+
+                List<com.athleticaos.backend.services.lineup.SubstitutionTimeline.EventInput> eventInputs = subEvents.stream()
+                                .map(e -> {
+                                        var outIdentity = com.athleticaos.backend.utils.PublicPlayerDisplay.from(e.getPlayer());
+                                        String inName;
+                                        if (e.getRelatedPlayer() != null) {
+                                                var inIdentity = com.athleticaos.backend.utils.PublicPlayerDisplay.from(e.getRelatedPlayer());
+                                                inName = inIdentity.removed() ? null : inIdentity.fullName();
+                                        } else {
+                                                inName = MatchEventNotes.substitutedOnName(e.getNotes());
+                                        }
+                                        return new com.athleticaos.backend.services.lineup.SubstitutionTimeline.EventInput(
+                                                        e.getPlayer() != null ? e.getPlayer().getId() : null,
+                                                        outIdentity.removed() ? null : outIdentity.fullName(),
+                                                        null,
+                                                        e.getRelatedPlayer() != null ? e.getRelatedPlayer().getId() : null,
+                                                        inName,
+                                                        null,
+                                                        e.getMinute(),
+                                                        e.getCreatedAt());
+                                })
+                                .collect(Collectors.toList());
+
+                List<com.athleticaos.backend.services.lineup.SubstitutionTimeline.PlayerTimeline> timelines =
+                                com.athleticaos.backend.services.lineup.SubstitutionTimeline.computeTimeline(lineupInputs, eventInputs);
+
+                java.util.Set<UUID> lineupPlayerIds = lineupInputs.stream()
+                                .map(com.athleticaos.backend.services.lineup.SubstitutionTimeline.LineupInput::playerId)
+                                .collect(Collectors.toSet());
+
+                return timelines.stream()
+                                .filter(t -> lineupPlayerIds.contains(t.playerId()))
+                                .map(t -> {
+                                        var playerIdentity = com.athleticaos.backend.utils.PublicPlayerDisplay.from(
+                                                        playersById.get(t.playerId()));
+                                        return com.athleticaos.backend.dtos.public_api.PublicMatchLineupsResponse.PublicLineupEntry.builder()
+                                                        .playerName(playerIdentity.removed() ? null : t.playerName())
+                                                        .playerRemoved(playerIdentity.removed())
+                                                        .jerseyNumber(t.jerseyNumber())
+                                                        .captain(t.isCaptain())
+                                                        .role(t.originalRole() != null ? t.originalRole().name() : "STARTER")
+                                                        .orderIndex(t.orderIndex())
+                                                        .positionDisplay(t.positionDisplay())
+                                                        .played(t.played())
+                                                        .substitutions(t.substitutions() != null ? t.substitutions().stream()
+                                                                        .map(s -> {
+                                                                                var otherIdentity = s.otherPlayerId() != null
+                                                                                                ? com.athleticaos.backend.utils.PublicPlayerDisplay.from(
+                                                                                                                playersById.get(s.otherPlayerId()))
+                                                                                                : com.athleticaos.backend.utils.PublicPlayerDisplay.PublicPlayerIdentity.EMPTY;
+                                                                                return com.athleticaos.backend.dtos.public_api.PublicMatchLineupsResponse.PublicSubstitutionEntry.builder()
+                                                                                                .minute(s.minute())
+                                                                                                .direction(s.direction())
+                                                                                                .otherPlayerName(otherIdentity.removed() ? null : s.otherPlayerName())
+                                                                                                .otherPlayerRemoved(otherIdentity.removed())
+                                                                                                .otherJerseyNumber(s.otherJerseyNumber())
+                                                                                                .build();
+                                                                        })
+                                                                        .collect(Collectors.toList()) : Collections.emptyList())
+                                                        .build();
+                                })
+                                .collect(Collectors.toList());
+        }
+
+        @Override
         @Transactional
         public List<MatchLineupEntryDTO> updateLineup(UUID matchId, MatchLineupUpdateRequest request) {
                 UUID teamId = java.util.Objects.requireNonNull(request.getTeamId(), "Team ID must not be null");

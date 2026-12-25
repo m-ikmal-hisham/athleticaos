@@ -23,6 +23,7 @@ public class PublicMatchLineupsResponse {
     @AllArgsConstructor
     public static class PublicLineupEntry {
         private String playerName;
+        private boolean playerRemoved;
         private Integer jerseyNumber;
         private boolean captain;
         private String role; // STARTER, BENCH, RESERVE
@@ -40,6 +41,7 @@ public class PublicMatchLineupsResponse {
         private Integer minute;
         private String direction; // "OFF" | "ON"
         private String otherPlayerName;
+        private boolean otherPlayerRemoved;
         private Integer otherJerseyNumber;
     }
 }

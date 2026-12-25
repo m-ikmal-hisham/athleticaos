@@ -34,6 +34,12 @@ public interface MatchService {
         MatchResponse getMatchByCode(String matchCode);
 
         /**
+         * Public-only lookup by UUID or match code restricted to non-deleted matches
+         * in publicly visible tournaments. Prefers a LIVE/ONGOING tournament when codes repeat.
+         */
+        MatchResponse getPublicMatchByIdOrCode(String idOrSlug);
+
+        /**
          * Records a match as won without being played — a walkover (one side forfeited) or a bye
          * (no opponent at all) — and progresses the winner as a normal completion would.
          *

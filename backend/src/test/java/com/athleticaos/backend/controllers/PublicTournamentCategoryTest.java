@@ -27,7 +27,7 @@ class PublicTournamentCategoryTest {
         UUID men = UUID.randomUUID();
         UUID women = UUID.randomUUID();
         when(tournaments.getTournamentById(tournamentId)).thenReturn(TournamentResponse.builder()
-                .id(tournamentId).status("PUBLISHED").build());
+                .id(tournamentId).isPublished(true).status("PUBLISHED").build());
         var menMatch = match(men);
         var womenMatch = match(women);
         var noCategory = match(null);

@@ -119,7 +119,7 @@ public class TournamentServiceImpl implements TournamentService {
     @Transactional(readOnly = true)
     public List<TournamentResponse> getPublishedTournaments() {
         return tournamentRepository.findByIsPublishedTrue().stream()
-                .filter(tournament -> !Boolean.TRUE.equals(tournament.getDeleted()))
+                .filter(com.athleticaos.backend.utils.PublicTournamentRules::isPublic)
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
@@ -1512,6 +1512,7 @@ public class TournamentServiceImpl implements TournamentService {
     @Transactional(readOnly = true)
     public List<TournamentResponse> getFeaturedTournaments() {
         return tournamentRepository.findFeaturedPublished().stream()
+                .filter(com.athleticaos.backend.utils.PublicTournamentRules::isPublic)
                 .limit(6)
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());

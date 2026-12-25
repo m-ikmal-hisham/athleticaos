@@ -100,8 +100,20 @@ public class StatisticsServiceImpl implements StatisticsService {
                                 totalPoints);
         }
 
-        @Override
-        public List<PlayerStatsResponse> getPlayerStatsForTournament(UUID tournamentId, UUID categoryId) {
+        private record TournamentPlayerStatRow(
+                        Player player,
+                        String teamName,
+                        int matchesPlayed,
+                        int tries,
+                        int conversions,
+                        int penalties,
+                        int dropGoals,
+                        int yellowCards,
+                        int redCards,
+                        int totalPoints) {
+        }
+
+        private List<TournamentPlayerStatRow> computeTournamentPlayerStatRows(UUID tournamentId, UUID categoryId) {
                 java.util.Objects.requireNonNull(tournamentId, "Tournament ID must not be null");
                 List<MatchEvent> events = matchEventRepository.findByMatch_Tournament_Id(tournamentId);
                 List<com.athleticaos.backend.entities.MatchLineup> lineups = matchLineupRepository
@@ -124,13 +136,11 @@ public class StatisticsServiceImpl implements StatisticsService {
                                         .collect(Collectors.toList());
                 }
 
-                // Collect all unique player IDs involved in the tournament (via events or
-                // lineups)
+                // Collect all unique player IDs involved in the tournament (via events or lineups)
                 Set<UUID> playerIds = new HashSet<>();
                 events.stream().filter(e -> e.getPlayer() != null).forEach(e -> playerIds.add(e.getPlayer().getId()));
                 lineups.forEach(l -> playerIds.add(l.getPlayer().getId()));
 
-                // Pre-group for efficiency
                 Map<UUID, List<MatchEvent>> eventsByPlayer = events.stream()
                                 .filter(e -> e.getPlayer() != null)
                                 .collect(Collectors.groupingBy(e -> e.getPlayer().getId()));
@@ -143,18 +153,12 @@ public class StatisticsServiceImpl implements StatisticsService {
                                                 l.getRole() == com.athleticaos.backend.enums.LineupRole.BENCH)
                                 .collect(Collectors.groupingBy(l -> l.getPlayer().getId(), Collectors.counting()));
 
-                // We need Player details. Since we don't have a bulk fetch handy or want to
-                // avoid N+1 issues cleanly without new repo methods,
-                // we will rely on data available in the objects. Lineup has Player, Event has
-                // Player.
-                // We'll create a map of PlayerId -> Player entity from the available lists.
                 Map<UUID, Player> playerEntityMap = new HashMap<>();
                 events.stream().filter(e -> e.getPlayer() != null)
                                 .forEach(e -> playerEntityMap.putIfAbsent(e.getPlayer().getId(), e.getPlayer()));
                 lineups.forEach(l -> playerEntityMap.putIfAbsent(l.getPlayer().getId(), l.getPlayer()));
 
-                List<PlayerStatsResponse> stats = new ArrayList<>();
-
+                List<TournamentPlayerStatRow> rows = new ArrayList<>();
                 for (UUID playerId : playerIds) {
                         Player player = playerEntityMap.get(playerId);
                         if (player == null)
@@ -167,7 +171,6 @@ public class StatisticsServiceImpl implements StatisticsService {
                         if (!playerEvents.isEmpty() && playerEvents.get(0).getTeam() != null) {
                                 teamName = playerEvents.get(0).getTeam().getName();
                         } else {
-                                // Try to find team from lineups
                                 teamName = lineups.stream()
                                                 .filter(l -> l.getPlayer().getId().equals(playerId))
                                                 .findFirst()
@@ -181,13 +184,10 @@ public class StatisticsServiceImpl implements StatisticsService {
                         int dropGoals = countEvents(playerEvents, MatchEventType.DROP_GOAL);
                         int yellowCards = countEvents(playerEvents, MatchEventType.YELLOW_CARD);
                         int redCards = countEvents(playerEvents, MatchEventType.RED_CARD);
-
                         int totalPoints = playerEvents.stream().mapToInt(this::getPointsForEvent).sum();
 
-                        stats.add(new PlayerStatsResponse(
-                                        playerId,
-                                        player.getPerson().getFirstName(),
-                                        player.getPerson().getLastName(),
+                        rows.add(new TournamentPlayerStatRow(
+                                        player,
                                         teamName,
                                         matchesPlayed,
                                         tries,
@@ -196,12 +196,30 @@ public class StatisticsServiceImpl implements StatisticsService {
                                         dropGoals,
                                         yellowCards,
                                         redCards,
-                                        totalPoints,
-                                        0, // totalMinutesPlayed not calculated for tournament summary view
-                                        Collections.emptyList()));
+                                        totalPoints));
                 }
+                return rows;
+        }
 
-                return stats;
+        @Override
+        public List<PlayerStatsResponse> getPlayerStatsForTournament(UUID tournamentId, UUID categoryId) {
+                return computeTournamentPlayerStatRows(tournamentId, categoryId).stream()
+                                .map(row -> new PlayerStatsResponse(
+                                                row.player().getId(),
+                                                row.player().getPerson().getFirstName(),
+                                                row.player().getPerson().getLastName(),
+                                                row.teamName(),
+                                                row.matchesPlayed(),
+                                                row.tries(),
+                                                row.conversions(),
+                                                row.penalties(),
+                                                row.dropGoals(),
+                                                row.yellowCards(),
+                                                row.redCards(),
+                                                row.totalPoints(),
+                                                0, // totalMinutesPlayed not calculated for tournament summary view
+                                                Collections.emptyList()))
+                                .collect(Collectors.toList());
         }
 
         @Override
@@ -460,6 +478,83 @@ public class StatisticsServiceImpl implements StatisticsService {
                                 .toList();
 
                 return new TournamentLeaderboardResponse(summary, topPlayers, topTeams, topOffenders, topTryScorers);
+        }
+
+        @Override
+        public com.athleticaos.backend.dtos.public_api.PublicTournamentStatsResponse getPublicTournamentStats(
+                        UUID tournamentId, UUID categoryId) {
+                java.util.Objects.requireNonNull(tournamentId, "Tournament ID must not be null");
+                TournamentStatsSummaryResponse summary = getTournamentSummary(tournamentId, categoryId);
+                List<TournamentPlayerStatRow> playerRows = computeTournamentPlayerStatRows(tournamentId, categoryId);
+                List<TeamStatsResponse> teamStats = getTeamStatsForTournament(tournamentId, categoryId);
+
+                List<com.athleticaos.backend.dtos.public_api.PublicPlayerStatEntry> topScorers = playerRows.stream()
+                                .sorted(Comparator.comparingInt(TournamentPlayerStatRow::totalPoints).reversed()
+                                                .thenComparing(Comparator.comparingInt(TournamentPlayerStatRow::tries).reversed()))
+                                .map(this::toPublicPlayerStatEntry)
+                                .toList();
+
+                List<com.athleticaos.backend.dtos.public_api.PublicPlayerStatEntry> topOffenders = playerRows.stream()
+                                .filter(p -> p.redCards() > 0 || p.yellowCards() > 0)
+                                .sorted(Comparator.comparingInt(TournamentPlayerStatRow::redCards).reversed()
+                                                .thenComparing(Comparator.comparingInt(TournamentPlayerStatRow::yellowCards).reversed()))
+                                .map(this::toPublicPlayerStatEntry)
+                                .toList();
+
+                List<com.athleticaos.backend.dtos.public_api.PublicPlayerStatEntry> topTryScorers = playerRows.stream()
+                                .filter(p -> p.tries() > 0)
+                                .sorted(Comparator.comparingInt(TournamentPlayerStatRow::tries).reversed()
+                                                .thenComparing(Comparator.comparingInt(TournamentPlayerStatRow::totalPoints).reversed()))
+                                .map(this::toPublicPlayerStatEntry)
+                                .toList();
+
+                List<com.athleticaos.backend.dtos.public_api.PublicTeamStatEntry> topTeams = teamStats.stream()
+                                .sorted(Comparator.comparingInt(TeamStatsResponse::tablePoints).reversed()
+                                                .thenComparing(Comparator.comparingInt(TeamStatsResponse::wins).reversed())
+                                                .thenComparing(Comparator.comparingInt(TeamStatsResponse::pointsDifference).reversed()))
+                                .map(t -> com.athleticaos.backend.dtos.public_api.PublicTeamStatEntry.builder()
+                                                .teamId(t.teamId())
+                                                .teamName(t.teamName())
+                                                .organisationName(t.organisationName())
+                                                .wins(t.wins())
+                                                .triesScored(t.triesScored())
+                                                .tablePoints(t.tablePoints())
+                                                .build())
+                                .toList();
+
+                return com.athleticaos.backend.dtos.public_api.PublicTournamentStatsResponse.builder()
+                                .topScorers(topScorers)
+                                .topOffenders(topOffenders)
+                                .topTeams(topTeams)
+                                .topTryScorers(topTryScorers)
+                                .totalMatches(summary.totalMatches())
+                                .totalTries(summary.totalTries())
+                                .totalConversions(summary.totalConversions())
+                                .totalPenalties(summary.totalPenalties())
+                                .totalYellowCards(summary.totalYellowCards())
+                                .totalRedCards(summary.totalRedCards())
+                                .totalDoubleYellowRedCards(summary.totalDoubleYellowRedCards())
+                                .totalStraightRedCards(summary.totalStraightRedCards())
+                                .totalPoints(summary.totalPoints())
+                                .build();
+        }
+
+        private com.athleticaos.backend.dtos.public_api.PublicPlayerStatEntry toPublicPlayerStatEntry(
+                        TournamentPlayerStatRow row) {
+                var identity = com.athleticaos.backend.utils.PublicPlayerDisplay.from(row.player());
+                return com.athleticaos.backend.dtos.public_api.PublicPlayerStatEntry.builder()
+                                .playerId(identity.playerId())
+                                .name(identity.fullName())
+                                .playerRemoved(identity.removed())
+                                .teamName(row.teamName())
+                                .tries(row.tries())
+                                .conversions(row.conversions())
+                                .penalties(row.penalties())
+                                .dropGoals(row.dropGoals())
+                                .totalPoints(row.totalPoints())
+                                .yellowCards(row.yellowCards())
+                                .redCards(row.redCards())
+                                .build();
         }
 
         @Override
@@ -731,13 +826,26 @@ public class StatisticsServiceImpl implements StatisticsService {
 
         @Override
         public TeamStatsResponse getTeamStats(UUID teamId, UUID tournamentId) {
+                return computeTeamStats(teamId, tournamentId, false);
+        }
+
+        @Override
+        public TeamStatsResponse getPublicTeamStats(UUID teamId, UUID tournamentId) {
+                return computeTeamStats(teamId, tournamentId, true);
+        }
+
+        private TeamStatsResponse computeTeamStats(UUID teamId, UUID tournamentId, boolean publicOnly) {
                 java.util.Objects.requireNonNull(teamId, "Team ID must not be null");
                 Team team = teamRepository.findById(teamId)
                                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Team not found"));
 
-                List<Match> matches = tournamentId == null
-                                ? matchRepository.findByHomeTeamIdOrAwayTeamId(teamId, teamId)
-                                : matchRepository.findByTeamIdAndTournamentId(teamId, tournamentId);
+                List<Match> matches = publicOnly
+                                ? (tournamentId == null
+                                                ? matchRepository.findPublicByTeamId(teamId)
+                                                : matchRepository.findPublicByTeamIdAndTournamentId(teamId, tournamentId))
+                                : (tournamentId == null
+                                                ? matchRepository.findByHomeTeamIdOrAwayTeamId(teamId, teamId)
+                                                : matchRepository.findByTeamIdAndTournamentId(teamId, tournamentId));
 
                 int matchesPlayed = 0;
                 int wins = 0;
@@ -770,9 +878,13 @@ public class StatisticsServiceImpl implements StatisticsService {
                 int pointsDifference = pointsFor - pointsAgainst;
 
                 // Fetch event counts for this team
-                List<Object[]> eventCounts = tournamentId == null
-                                ? matchEventRepository.countEventsByTeamIdGroupByEventType(teamId)
-                                : matchEventRepository.countEventsByTeamIdAndTournamentIdGroupByEventType(teamId, tournamentId);
+                List<Object[]> eventCounts = publicOnly
+                                ? (tournamentId == null
+                                                ? matchEventRepository.countPublicEventsByTeamIdGroupByEventType(teamId)
+                                                : matchEventRepository.countPublicEventsByTeamIdAndTournamentIdGroupByEventType(teamId, tournamentId))
+                                : (tournamentId == null
+                                                ? matchEventRepository.countEventsByTeamIdGroupByEventType(teamId)
+                                                : matchEventRepository.countEventsByTeamIdAndTournamentIdGroupByEventType(teamId, tournamentId));
 
                 int tries = 0;
                 int conversions = 0;
