@@ -17,6 +17,7 @@ import { RosterList } from '../../../components/RosterList';
 import { LoadingSkeleton } from '../../../components/LoadingSkeleton';
 import { RecordCard, RecordCardList } from '@/components/RecordCard';
 import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
+import { useAuthStore } from '@/store/auth.store';
 import { useNavigate, useParams } from 'react-router-dom';
 
 interface ChildOrgTeamGroup {
@@ -169,6 +170,8 @@ const OrganisationDetail = () => {
     const isCompact = useIsCompactViewport();
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const { user } = useAuthStore();
+    const isAdmin = user?.roles?.some(r => ['ROLE_SUPER_ADMIN', 'ROLE_ORG_ADMIN', 'ROLE_CLUB_ADMIN'].includes(r));
     const [organisation, setOrganisation] = useState<Organisation | null>(null);
     const [teams, setTeams] = useState<any[]>([]);
     const [players, setPlayers] = useState<any[]>([]);
@@ -410,8 +413,8 @@ const OrganisationDetail = () => {
                 </TabsList>
 
                 <TabsContent value="overview" className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <GlassCard className="p-6 md:col-span-2">
+                    <div className={isAdmin ? "grid grid-cols-1 md:grid-cols-3 gap-6" : "grid grid-cols-1 gap-6"}>
+                        <GlassCard className={isAdmin ? "p-6 md:col-span-2" : "p-6"}>
                             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
                                 <ChartBar className="w-5 h-5 text-navy dark:text-navy-tint" />
                                 Activity Summary
@@ -420,14 +423,16 @@ const OrganisationDetail = () => {
                                 Activity stats will be displayed here soon.
                             </div>
                         </GlassCard>
-                        <div className="md:col-span-1 h-full">
-                            <RecentActivityWidget
-                                scope="org"
-                                entityId={id}
-                                title="Recent Activity"
-                                limit={5}
-                            />
-                        </div>
+                        {isAdmin && (
+                            <div className="md:col-span-1 h-full">
+                                <RecentActivityWidget
+                                    scope="org"
+                                    entityId={id}
+                                    title="Recent Activity"
+                                    limit={5}
+                                />
+                            </div>
+                        )}
                     </div>
                 </TabsContent>
 

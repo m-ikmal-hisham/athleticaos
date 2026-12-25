@@ -577,7 +577,7 @@ export default function TeamDetail() {
                     </Card>
 
                     {/* Recent Activity */}
-                    {team && (
+                    {team && isAdmin && (
                         <div className="h-[400px]">
                             <RecentActivityWidget
                                 entityType="TEAM"
