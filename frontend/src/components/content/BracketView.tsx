@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { MatchResponse, TournamentStageResponse } from '../../types';
 import { Trophy, CaretRight } from '@phosphor-icons/react';
 import { buildBracketGroups, getWinningSide } from '@/utils/bracketUtils';
-import { hasMultipleVenues, formatFeederPlaceholder } from '@/utils/venue';
+import { hasMultipleVenues, formatFeederPlaceholder, formatMatchVenueLabel } from '@/utils/venue';
 
 interface BracketViewProps {
     stages: TournamentStageResponse[];
@@ -26,7 +26,7 @@ const BracketView: React.FC<BracketViewProps> = ({ stages, matches }) => {
 
     if (bracketGroups.length === 0) {
         return (
-            <div className="text-center py-12 text-slate-500 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
+            <div className="text-center py-12 text-content-secondary bg-surface-card rounded-xl border border-dashed border-line-strong">
                 <Trophy className="w-12 h-12 mx-auto text-black/60 dark:text-white/60 mb-3" />
                 <p className="text-slate-500 font-medium">No bracket stages found.</p>
                 <p className="text-sm text-slate-400 mt-1">Ensure stages are marked as "Knockout" in Format settings.</p>
@@ -39,7 +39,7 @@ const BracketView: React.FC<BracketViewProps> = ({ stages, matches }) => {
             {bracketGroups.map((bracket) => (
                 <div
                     key={bracket.id}
-                    className="bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 md:p-5"
+                    className="bg-surface-card border border-line-subtle rounded-[14px] p-3 md:p-5"
                 >
                     <div className="flex items-center gap-2 mb-5 pb-3 border-b border-slate-200 dark:border-slate-800">
                         <Trophy className="w-5 h-5 text-navy dark:text-navy-tint" />
@@ -72,21 +72,26 @@ const BracketView: React.FC<BracketViewProps> = ({ stages, matches }) => {
                                                 return (
                                                     <div
                                                         key={match.id}
-                                                        className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-sm p-3 relative"
+                                                        className="bg-surface-card border border-line-subtle rounded-lg shadow-sm p-3 relative"
                                                     >
                                                         <div className="flex justify-between items-center gap-2 mb-2 text-xs text-slate-500 dark:text-slate-400">
-                                                            <span
-                                                                className="font-mono bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-[10px] truncate min-w-0"
-                                                                title={[match.matchNumber ? `Match ${match.matchNumber}` : null, match.venue?.trim() || null, match.matchCode || null].filter(Boolean).join(' • ')}
-                                                            >
-                                                                {match.matchNumber ? `Match ${match.matchNumber}${hasMultiVenues ? ` · ${match.venue?.trim() || 'Venue TBC'}` : ''}` : (match.matchCode && match.matchCode.length < 10 ? match.matchCode : 'Match')}
-                                                            </span>
+                                                            <div className="flex items-center gap-1.5 min-w-0">
+                                                                {isFinal && match.status === 'COMPLETED' && (
+                                                                    <Trophy className="w-4 h-4 text-navy dark:text-navy-tint shrink-0" weight="fill" aria-hidden="true" />
+                                                                )}
+                                                                <span
+                                                                    className="font-mono bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-xs truncate min-w-0"
+                                                                    title={[match.fixtureRef || (match.matchNumber ? `Match ${match.matchNumber}` : null), match.venue?.trim() || null, match.matchCode || null].filter(Boolean).join(' • ')}
+                                                                >
+                                                                    {formatMatchVenueLabel(match.matchNumber, match.venue, hasMultiVenues, 'Match ', match.fixtureRef) || (match.matchCode && match.matchCode.length < 10 ? match.matchCode : 'Match')}
+                                                                </span>
+                                                            </div>
                                                             {match.decidedBy ? (
-                                                                <span className="uppercase text-[10px] font-bold tracking-wider text-blue-600 dark:text-blue-400">
+                                                                <span className="text-label shrink-0 text-blue-600 dark:text-blue-400">
                                                                     {match.decidedBy === 'FIRST_TRY' ? 'First try' : match.decidedBy === 'EXTRA_TIME' ? 'Extra time' : match.decidedBy === 'DROP_KICKS' ? `Drop kicks ${match.dropKicksHome ?? 0}-${match.dropKicksAway ?? 0}` : 'Coin toss'}
                                                                 </span>
                                                             ) : match.resultType && match.resultType !== 'NORMAL' ? (
-                                                                <span className="uppercase text-[10px] font-bold tracking-wider text-amber-600 dark:text-amber-400">
+                                                                <span className="text-label shrink-0 text-amber-600 dark:text-amber-400">
                                                                     {match.resultType === 'BYE' ? 'Bye' : 'Walkover'}
                                                                 </span>
                                                             ) : (
@@ -97,7 +102,7 @@ const BracketView: React.FC<BracketViewProps> = ({ stages, matches }) => {
                                                         <div className="space-y-2">
                                                             <div className="flex justify-between items-center gap-2">
                                                                 <span className={`font-medium truncate min-w-0 flex-1 ${winningSide === 'home' ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-600 dark:text-slate-400'}`}>
-                                                                    {match.homeTeamName || formatFeederPlaceholder(match.homeTeamPlaceholder, match.venue, matches, match.homeFromWinnerOfMatchId || match.homeFromLoserOfMatchId) || 'TBD'}
+                                                                    {match.homeTeamId ? match.homeTeamName : (formatFeederPlaceholder(match.homeTeamPlaceholder, match.venue, matches, match.homeFromWinnerOfMatchId || match.homeFromLoserOfMatchId, match.venueId) || match.homeTeamName || 'TBD')}
                                                                 </span>
                                                                 <span className="font-mono text-slate-900 dark:text-slate-200">
                                                                     {isDecided && match.homeScore != null ? match.homeScore : '-'}
@@ -106,7 +111,7 @@ const BracketView: React.FC<BracketViewProps> = ({ stages, matches }) => {
 
                                                             <div className="flex justify-between items-center gap-2">
                                                                 <span className={`font-medium truncate min-w-0 flex-1 ${winningSide === 'away' ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-600 dark:text-slate-400'}`}>
-                                                                    {match.awayTeamName || formatFeederPlaceholder(match.awayTeamPlaceholder, match.venue, matches, match.awayFromWinnerOfMatchId || match.awayFromLoserOfMatchId) || 'TBD'}
+                                                                    {match.awayTeamId ? match.awayTeamName : (formatFeederPlaceholder(match.awayTeamPlaceholder, match.venue, matches, match.awayFromWinnerOfMatchId || match.awayFromLoserOfMatchId, match.venueId) || match.awayTeamName || 'TBD')}
                                                                 </span>
                                                                 <span className="font-mono text-slate-900 dark:text-slate-200">
                                                                     {isDecided && match.awayScore != null ? match.awayScore : '-'}
@@ -117,12 +122,6 @@ const BracketView: React.FC<BracketViewProps> = ({ stages, matches }) => {
                                                         {match.status === 'LIVE' && (
                                                             <div className="absolute top-2 right-2 flex gap-1">
                                                                 <span className="animate-pulse w-2 h-2 rounded-full bg-red-500"></span>
-                                                            </div>
-                                                        )}
-
-                                                        {isFinal && match.status === 'COMPLETED' && (
-                                                            <div className="absolute -top-3 -right-3 bg-yellow-400 text-yellow-900 p-1 rounded-full shadow-md z-10">
-                                                                <Trophy className="w-4 h-4" />
                                                             </div>
                                                         )}
                                                     </div>

@@ -97,7 +97,7 @@ export function TournamentSwitcher({ isOpen, onClose }: TournamentSwitcherProps)
                                 {item.name}
                             </span>
                             {item.live && (
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-crimson text-white text-[10px] font-bold uppercase tracking-wider">
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-crimson text-white text-label">
                                     <span className="w-1 h-1 rounded-full bg-white animate-pulse" />
                                     {t('switcher.groups.live')}
                                 </span>
@@ -126,11 +126,12 @@ export function TournamentSwitcher({ isOpen, onClose }: TournamentSwitcherProps)
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-content-tertiary"
                 />
                 <input
+                    enterKeyHint="search"
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder={t('switcher.searchPlaceholder')}
-                    className="w-full pl-9 pr-3 py-2 bg-surface-sunken border border-line-subtle rounded-xl text-sm text-content-primary placeholder:text-content-tertiary focus:outline-none focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint"
+                    className="w-full pl-9 pr-3 py-2 bg-surface-sunken border border-line-subtle rounded-xl text-sm text-content-primary placeholder:text-content-tertiary"
                 />
             </div>
 

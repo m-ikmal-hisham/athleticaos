@@ -18,6 +18,9 @@ import { ProfileHero } from '@/components/profile';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { LogoImage } from '@/components/public/LogoImage';
 import { enumLabel } from '@/utils/enumLabel';
+import { formatTeamType } from '@/utils/formatters';
+import { formatCountryDisplay } from '@/constants/country-codes';
+import { Badge } from '@/components/Badge';
 import { parseCalendarDate, getDateLocale } from '@/utils/malaysiaDate';
 import { format } from 'date-fns';
 
@@ -67,7 +70,7 @@ export function OrganisationDetail() {
                 <div className="p-4 rounded-full bg-crimson/10 text-crimson mb-4">
                     <WarningCircle size={48} weight="duotone" />
                 </div>
-                <h1 className="text-2xl font-bold text-content-primary mb-2">
+                <h1 className="text-h1 text-content-primary mb-2">
                     {t('organisations:detail.notFoundTitle')}
                 </h1>
                 <p className="text-content-secondary max-w-md mb-6">
@@ -152,7 +155,7 @@ export function OrganisationDetail() {
                         {/* Section: Affiliated Organisations */}
                         {org.children.length > 0 && (
                             <div className="space-y-3">
-                                <h2 className="text-lg font-bold text-content-primary flex items-center gap-2">
+                                <h2 className="text-h2 text-content-primary flex items-center gap-2">
                                     <TreeStructure size={20} className="text-navy" />
                                     <span>{t('organisations:detail.sections.affiliatedOrgs')}</span>
                                     <span className="text-xs px-2 py-0.5 rounded-full bg-surface-sunken text-content-secondary font-semibold">
@@ -224,7 +227,7 @@ export function OrganisationDetail() {
 
                         {/* Section: Teams */}
                         <div className="space-y-3">
-                            <h2 className="text-lg font-bold text-content-primary flex items-center gap-2">
+                            <h2 className="text-h2 text-content-primary flex items-center gap-2">
                                 <Shield size={20} className="text-navy" />
                                 <span>{t('organisations:detail.sections.teams')}</span>
                                 <span className="text-xs px-2 py-0.5 rounded-full bg-surface-sunken text-content-secondary font-semibold">
@@ -244,16 +247,7 @@ export function OrganisationDetail() {
                                             to={`/teams/${team.slug || team.id}`}
                                             className="group relative overflow-hidden bg-surface-card border border-line-subtle rounded-[14px] p-4 hover:border-navy/30 dark:hover:border-navy-tint/30 hover:bg-surface-sunken transition-all shadow-xs flex flex-col justify-between"
                                         >
-                                            {/* Jersey-Hoop Stripes Accent Bar at Top */}
-                                            <div
-                                                aria-hidden="true"
-                                                className="absolute top-0 left-0 right-0 h-1.5"
-                                                style={{
-                                                    background: `repeating-linear-gradient(90deg, ${primaryColor} 0px, ${primaryColor} 12px, ${secondaryColor} 12px, ${secondaryColor} 24px)`,
-                                                }}
-                                            />
-
-                                            <div className="flex items-start gap-3 pt-1">
+                                            <div className="flex items-start gap-3">
                                                 <div className="w-10 h-10 rounded-xl bg-surface-sunken border border-line-subtle flex items-center justify-center shrink-0 overflow-hidden text-content-secondary">
                                                     <LogoImage
                                                         src={team.logoUrl}
@@ -263,6 +257,13 @@ export function OrganisationDetail() {
                                                     />
                                                 </div>
                                                 <div className="min-w-0 flex-1">
+                                                    {team.teamType && ['NATIONAL', 'STATE', 'INVITATIONAL'].includes(team.teamType.toUpperCase()) && (
+                                                        <div className="mb-1">
+                                                            <Badge variant="primary">
+                                                                {formatTeamType(team.teamType, t)}
+                                                            </Badge>
+                                                        </div>
+                                                    )}
                                                     <h3 className="font-semibold text-content-primary group-hover:text-navy dark:group-hover:text-navy-tint transition-colors text-sm truncate">
                                                         {team.name}
                                                     </h3>
@@ -271,6 +272,7 @@ export function OrganisationDetail() {
                                                             enumLabel(t, 'category', team.category),
                                                             enumLabel(t, 'ageGroup', team.ageGroup),
                                                             enumLabel(t, 'tier', team.division),
+                                                            formatCountryDisplay(team.countryCode),
                                                         ]
                                                             .filter(Boolean)
                                                             .join(' · ')}

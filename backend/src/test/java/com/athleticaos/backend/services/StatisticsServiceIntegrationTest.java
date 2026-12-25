@@ -373,4 +373,106 @@ public class StatisticsServiceIntegrationTest {
                 assertThat(statisticsService.getPlayerStatsForTournament(tournament.getId(), null)).hasSize(4);
                 assertThat(statisticsService.getTeamStatsForTournament(tournament.getId(), null)).hasSize(4);
         }
+
+        @Test
+        void getPlayerStatsForTournament_ignoresScheduledAndCancelledAppearances_butKeepsPlayersListed() {
+                Organisation org = entityManager.persist(Organisation.builder().name("Status Org")
+                        .slug("status-org").orgType("CLUB").build());
+                Tournament tournament = entityManager.persist(Tournament.builder().name("Status Cup")
+                        .slug("status-cup").organiserOrg(org).startDate(LocalDate.now())
+                        .endDate(LocalDate.now().plusDays(5)).venue("Venue").level("NATIONAL").build());
+                Team team = entityManager.persist(Team.builder().name("Status Team").slug("status-team")
+                        .organisation(org).category("MEN").ageGroup("SENIOR").status("ACTIVE").build());
+
+                Person p1 = entityManager.persist(Person.builder().firstName("Active").lastName("Player")
+                        .dob(LocalDate.of(1998, 1, 1)).gender("MALE").nationality("MY")
+                        .email("active-status@example.com").build());
+                Player activePlayer = entityManager.persist(Player.builder().person(p1).status("ACTIVE").build());
+
+                Person p2 = entityManager.persist(Person.builder().firstName("Upcoming").lastName("Player")
+                        .dob(LocalDate.of(1999, 1, 1)).gender("MALE").nationality("MY")
+                        .email("upcoming-status@example.com").build());
+                Player upcomingPlayer = entityManager.persist(Player.builder().person(p2).status("ACTIVE").build());
+
+                MatchStatus[] statuses = {
+                        MatchStatus.COMPLETED, MatchStatus.LIVE, MatchStatus.ONGOING,
+                        MatchStatus.SCHEDULED, MatchStatus.CANCELLED
+                };
+                for (int i = 0; i < statuses.length; i++) {
+                        Match m = entityManager.persist(Match.builder().tournament(tournament)
+                                .homeTeam(team).awayTeam(team)
+                                .matchDate(LocalDate.now().plusDays(i)).kickOffTime(LocalTime.of(10 + i, 0))
+                                .status(statuses[i]).build());
+                        LineupRole role = (i == 1) ? LineupRole.BENCH : LineupRole.STARTER;
+                        entityManager.persist(MatchLineup.builder().match(m).team(team).player(activePlayer)
+                                .role(role).isStarter(role == LineupRole.STARTER).build());
+                        if (statuses[i] == MatchStatus.SCHEDULED) {
+                                entityManager.persist(MatchLineup.builder().match(m).team(team).player(upcomingPlayer)
+                                        .role(LineupRole.STARTER).isStarter(true).build());
+                        }
+                }
+                entityManager.flush();
+                entityManager.clear();
+
+                var stats = statisticsService.getPlayerStatsForTournament(tournament.getId(), null);
+                assertThat(stats).hasSize(2);
+
+                var activeRow = stats.stream().filter(s -> s.playerId().equals(activePlayer.getId())).findFirst().orElseThrow();
+                var upcomingRow = stats.stream().filter(s -> s.playerId().equals(upcomingPlayer.getId())).findFirst().orElseThrow();
+
+                assertThat(activeRow.matchesPlayed()).isEqualTo(3); // COMPLETED + LIVE (bench) + ONGOING
+                assertThat(upcomingRow.matchesPlayed()).isEqualTo(0); // SCHEDULED only, still listed
+        }
+
+        @Test
+        void getPlayerStatsForTournament_excludesWalkoverAndByeFromAppearances_butKeepsPlayersListed() {
+                Organisation org = entityManager.persist(Organisation.builder().name("WO Table Org")
+                        .slug("wo-table-org").orgType("CLUB").build());
+                Tournament tournament = entityManager.persist(Tournament.builder().name("WO Table Cup")
+                        .slug("wo-table-cup").organiserOrg(org).startDate(LocalDate.now())
+                        .endDate(LocalDate.now().plusDays(5)).venue("Venue").level("NATIONAL").build());
+                Team team = entityManager.persist(Team.builder().name("WO Team").slug("wo-team")
+                        .organisation(org).category("MEN").ageGroup("SENIOR").status("ACTIVE").build());
+
+                Person p1 = entityManager.persist(Person.builder().firstName("Mixed").lastName("Player")
+                        .dob(LocalDate.of(1998, 1, 1)).gender("MALE").nationality("MY")
+                        .email("mixed-wo@example.com").build());
+                Player mixedPlayer = entityManager.persist(Player.builder().person(p1).status("ACTIVE").build());
+
+                Person p2 = entityManager.persist(Person.builder().firstName("Walkover").lastName("Only")
+                        .dob(LocalDate.of(1999, 1, 1)).gender("MALE").nationality("MY")
+                        .email("wo-only@example.com").build());
+                Player walkoverOnlyPlayer = entityManager.persist(Player.builder().person(p2).status("ACTIVE").build());
+
+                com.athleticaos.backend.enums.MatchResultType[] resultTypes = {
+                        com.athleticaos.backend.enums.MatchResultType.NORMAL,
+                        null,
+                        com.athleticaos.backend.enums.MatchResultType.WALKOVER,
+                        com.athleticaos.backend.enums.MatchResultType.BYE
+                };
+                for (int i = 0; i < resultTypes.length; i++) {
+                        Match m = entityManager.persist(Match.builder().tournament(tournament)
+                                .homeTeam(team).awayTeam(team)
+                                .matchDate(LocalDate.now().plusDays(i)).kickOffTime(LocalTime.of(10 + i, 0))
+                                .status(MatchStatus.COMPLETED)
+                                .resultType(resultTypes[i]).build());
+                        entityManager.persist(MatchLineup.builder().match(m).team(team).player(mixedPlayer)
+                                .role(LineupRole.STARTER).isStarter(true).build());
+                        if (resultTypes[i] == com.athleticaos.backend.enums.MatchResultType.WALKOVER) {
+                                entityManager.persist(MatchLineup.builder().match(m).team(team).player(walkoverOnlyPlayer)
+                                        .role(LineupRole.STARTER).isStarter(true).build());
+                        }
+                }
+                entityManager.flush();
+                entityManager.clear();
+
+                var stats = statisticsService.getPlayerStatsForTournament(tournament.getId(), null);
+                assertThat(stats).hasSize(2);
+
+                var mixedRow = stats.stream().filter(s -> s.playerId().equals(mixedPlayer.getId())).findFirst().orElseThrow();
+                var woOnlyRow = stats.stream().filter(s -> s.playerId().equals(walkoverOnlyPlayer.getId())).findFirst().orElseThrow();
+
+                assertThat(mixedRow.matchesPlayed()).isEqualTo(2); // NORMAL + null only
+                assertThat(woOnlyRow.matchesPlayed()).isEqualTo(0); // WALKOVER only, still listed
+        }
 }

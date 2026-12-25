@@ -6,6 +6,7 @@ import { Button } from '@/components/Button';
 import { PublicMatchDetail, publicTournamentApi, PublicMatchLineups, PublicLineupEntry } from '../../../api/public.api';
 import { formatEventType } from '@/utils/formatters';
 import { getPositionName, RugbyFormat } from '@/utils/rugbyPositions';
+import { isSecondYellowRedCard, resolveSubstitutionInName } from '@/utils/matchMoments';
 import { matchText } from './typography';
 
 interface MatchMomentsProps {
@@ -66,11 +67,12 @@ export const MatchMoments = ({ match, fullTimeMinutes = 80, isOneWay = false }: 
         const lineup = isHome ? lineups.homeLineup : lineups.awayLineup;
         
         // 1. Try exact match
-        let found = lineup.find(p => normalize(p.playerName) === targetName);
+        let found = lineup.find(p => !p.playerRemoved && p.playerName && normalize(p.playerName) === targetName);
         if (found) return found;
 
         // 2. Try partial match
         found = lineup.find(p => {
+            if (p.playerRemoved || !p.playerName) return false;
             const pName = normalize(p.playerName);
             return pName.includes(targetName) || targetName.includes(pName);
         });
@@ -242,19 +244,21 @@ export const MatchMoments = ({ match, fullTimeMinutes = 80, isOneWay = false }: 
         alignEnd: boolean,
         tone = 'text-slate-700 dark:text-slate-200',
         icon?: React.ReactNode,
+        removed?: boolean,
     ) => {
-        const entry = findPlayerLineupEntry(name, teamName);
+        const entry = removed ? null : findPlayerLineupEntry(name, teamName);
         const hasNumber = entry?.jerseyNumber != null && entry.jerseyNumber > 0;
+        const displayName = removed ? t('common:player.removed') : (name || t('match:moments.unknownPlayer'));
         return (
             <div className={`min-w-0 ${matchText.body} ${alignEnd ? 'text-right' : 'text-left'}`}>
                 <div className={`flex items-start gap-1.5 min-w-0 ${alignEnd ? 'justify-end' : ''} ${tone}`}>
                     {icon}
-                    <span className="font-semibold min-w-0 [overflow-wrap:anywhere]">{name || t('match:moments.unknownPlayer')}</span>
+                    <span className="font-semibold min-w-0 [overflow-wrap:anywhere]">{displayName}</span>
                 </div>
                 {entry && (
                     <div className={`flex flex-wrap items-center gap-1 mt-0.5 ${alignEnd ? 'justify-end' : ''}`}>
                         <span className={`
-                            inline-flex items-center justify-center px-1.5 rounded text-[11px] font-bold leading-4 border
+                            inline-flex items-center justify-center px-1.5 rounded text-xs font-bold leading-4 border
                             ${hasNumber
                                 ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
                                 : 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800'}
@@ -353,7 +357,7 @@ export const MatchMoments = ({ match, fullTimeMinutes = 80, isOneWay = false }: 
                                 title={t('match:moments.replayTimeline')}
                                 className="w-full accent-navy h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer"
                             />
-                            <div className="flex justify-between text-[11px] font-bold text-slate-400 mt-1 uppercase tracking-wider">
+                            <div className="flex justify-between text-label text-slate-400 mt-1">
                                 <span>{t('match:moments.kickOff')}</span>
                                 {!isOneWay && fullTimeMinutes > 0 && <span>{t('match:moments.halfTime')} ({Math.floor(fullTimeMinutes / 2)}')</span>}
                                 <span>{t('match:moments.fullTime')} ({fullTimeMinutes}')</span>
@@ -385,16 +389,9 @@ export const MatchMoments = ({ match, fullTimeMinutes = 80, isOneWay = false }: 
                     const isScore = (event.points ?? 0) > 0; // a boolean: `0 && …` rendered a stray "0" on scrums and lineouts
                     const isHomeEvent = event.teamName === match.homeTeamName;
 
-                    // Parse substitution notes if available
-                    let subInName = '';
+                    const subInName = resolveSubstitutionInName(event);
                     const subOutName = event.playerName;
-
-                    if (event.eventType === 'SUBSTITUTION' && event.notes?.includes(' | IN: ')) {
-                        const parts = event.notes.split(' | IN: ');
-                        if (parts.length === 2) {
-                            subInName = parts[1];
-                        }
-                    }
+                    const secondYellow = isSecondYellowRedCard(event);
 
                     return (
                         <div key={index} className="relative z-10 grid grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,1fr)] gap-2 md:gap-5 group py-2 md:py-3 first:pt-0 last:pb-0 animate-fade-in-up">
@@ -422,8 +419,8 @@ export const MatchMoments = ({ match, fullTimeMinutes = 80, isOneWay = false }: 
                                     <span className={`${matchText.caption} px-1.5 py-0.5 rounded-full border ${style.text} border-current opacity-80 whitespace-nowrap`}>
                                         {formatEventType(event.eventType, t)}
                                     </span>
-                                    {event.eventType === 'RED_CARD' && event.notes?.includes('Automatic red card') && (
-                                        <span className="text-[11px] bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800 font-bold whitespace-nowrap">
+                                    {secondYellow && (
+                                        <span className="text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800 font-bold whitespace-nowrap">
                                             {t('match:moments.secondYellow')}
                                         </span>
                                     )}
@@ -434,15 +431,15 @@ export const MatchMoments = ({ match, fullTimeMinutes = 80, isOneWay = false }: 
                                     )}
                                 </div>
 
-                                {event.eventType === 'SUBSTITUTION' && subInName ? (
+                                {event.eventType === 'SUBSTITUTION' && (subInName || event.playerInRemoved) ? (
                                     <div className="space-y-1">
                                         {renderPlayer(subOutName, event.teamName, isHomeEvent, 'text-red-500 dark:text-red-400',
-                                            <ArrowDown className="w-4 h-4 mt-0.5 shrink-0" />)}
+                                            <ArrowDown className="w-4 h-4 mt-0.5 shrink-0" />, event.playerRemoved)}
                                         {renderPlayer(subInName, event.teamName, isHomeEvent, 'text-green-600 dark:text-green-400',
-                                            <ArrowUp className="w-4 h-4 mt-0.5 shrink-0" />)}
+                                            <ArrowUp className="w-4 h-4 mt-0.5 shrink-0" />, event.playerInRemoved)}
                                     </div>
                                 ) : (
-                                    event.playerName && renderPlayer(event.playerName, event.teamName, isHomeEvent)
+                                    (event.playerName || event.playerRemoved) && renderPlayer(event.playerName, event.teamName, isHomeEvent, undefined, undefined, event.playerRemoved)
                                 )}
                             </div>
                         </div>

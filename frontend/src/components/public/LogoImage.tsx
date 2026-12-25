@@ -79,7 +79,7 @@ export function LogoImage({
         return (
             <div
                 className={cn(
-                    'w-full h-full flex items-center justify-center font-bold select-none text-slate-500 dark:text-slate-400 font-score tracking-wider',
+                    'w-full h-full flex items-center justify-center font-bold select-none text-slate-500 dark:text-slate-400 font-sans tracking-wider',
                     sizeClass,
                     className,
                     fallbackClassName

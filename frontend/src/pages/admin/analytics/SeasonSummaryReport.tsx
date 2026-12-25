@@ -51,7 +51,7 @@ export const SeasonSummaryReport = () => {
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold">Season Summary</h1>
+                    <h1 className="text-h1">Season Summary</h1>
                     <p className="text-muted text-sm">High-level overview of the competition.</p>
                 </div>
                 <div>

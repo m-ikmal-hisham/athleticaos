@@ -54,5 +54,6 @@ public class PublicMatchSummaryResponse {
     private String round;
     private List<MatchOfficialDTO> officials;
     private Integer matchNumber;
+    private String fixtureRef;
     private Boolean hasMultipleVenues;
 }

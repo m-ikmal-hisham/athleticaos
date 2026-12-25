@@ -11,9 +11,11 @@ import { ProfileHero } from '../../components/profile/ProfileHero';
 import { pickOrgColours } from '../../components/profile/colours';
 import { GlassCard } from '../../components/GlassCard';
 import { LogoImage } from '@/components/public/LogoImage';
-import { formatTournamentLevel } from '@/utils/formatters';
+import { formatTournamentLevel, formatTeamType } from '@/utils/formatters';
+import { formatCountryDisplay } from '@/constants/country-codes';
 import { RosterList } from '../../components/RosterList';
 import { CompetitionFilterBar } from '../../components/common/CompetitionFilterBar';
+import { TeamMatchList } from '@/components/team/TeamMatchList';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import {
     Users,
@@ -23,8 +25,10 @@ import {
     X,
     BuildingOffice,
     CaretDown,
+    CalendarBlank,
 } from '@phosphor-icons/react';
 import { enumLabel } from '@/utils/enumLabel';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
 
 interface PositionGroup {
     key: string;
@@ -68,13 +72,27 @@ export function PublicTeamProfile() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const { t } = useTranslation(['profile', 'teams', 'common']);
+    const isCompact = useIsCompactViewport();
     const [team, setTeam] = useState<PublicTeamDetailResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    const [searchParams, setSearchParams] = useSearchParams();
+    const initialTournamentId = searchParams.get('tournamentId') || '';
+    const [selectedTournamentId, setSelectedTournamentId] = useState<string>(initialTournamentId);
+
     const [playerSearch, setPlayerSearch] = useState('');
     const [rosterView, setRosterView] = useState<'position' | 'stats'>('position');
-    const [mobileTab, setMobileTab] = useState<'squad' | 'tournaments' | 'club'>('squad');
+    const [mobileTab, setMobileTab] = useState<'squad' | 'matches' | 'tournaments' | 'club'>(() => {
+        const tabParam = searchParams.get('tab');
+        if (tabParam === 'squad' || tabParam === 'matches' || tabParam === 'tournaments' || tabParam === 'club') {
+            return tabParam;
+        }
+        if (searchParams.has('matches') || searchParams.has('mpage')) {
+            return 'matches';
+        }
+        return 'squad';
+    });
     const [openPositionGroups, setOpenPositionGroups] = useState<Record<string, boolean>>({});
 
     const togglePositionGroup = (key: string, defaultOpen: boolean) => {
@@ -83,10 +101,6 @@ export function PublicTeamProfile() {
             [key]: !(prev[key] ?? defaultOpen),
         }));
     };
-
-    const [searchParams, setSearchParams] = useSearchParams();
-    const initialTournamentId = searchParams.get('tournamentId') || '';
-    const [selectedTournamentId, setSelectedTournamentId] = useState<string>(initialTournamentId);
 
     useEffect(() => {
         const fetchTeam = async () => {
@@ -111,11 +125,13 @@ export function PublicTeamProfile() {
     const handleTournamentSelect = (tournamentId: string | null) => {
         const val = tournamentId || '';
         setSelectedTournamentId(val);
+        const next = new URLSearchParams(searchParams);
         if (val) {
-            setSearchParams({ tournamentId: val }, { preventScrollReset: true });
+            next.set('tournamentId', val);
         } else {
-            setSearchParams({}, { preventScrollReset: true });
+            next.delete('tournamentId');
         }
+        setSearchParams(next, { replace: true, preventScrollReset: true });
     };
 
     // Filter players by search query
@@ -264,13 +280,23 @@ export function PublicTeamProfile() {
         });
     }
 
+    const countryDisplay = formatCountryDisplay(team.countryCode);
+    if (countryDisplay) {
+        subtitleLinks.push({
+            label: countryDisplay,
+        });
+    }
+
     // Build Chips
-    const chips: Array<{ label: string; variant?: 'default' | 'live' }> = [];
+    const chips: Array<{ label: string; variant?: 'default' | 'live' | 'primary' }> = [];
     if (liveCount > 0) {
         chips.push({
             label: t('liveBadge', { count: liveCount, defaultValue: `● ${liveCount} LIVE` }),
             variant: 'live',
         });
+    }
+    if (team.teamType && ['NATIONAL', 'STATE', 'INVITATIONAL'].includes(team.teamType.toUpperCase())) {
+        chips.push({ label: formatTeamType(team.teamType, t), variant: 'primary' });
     }
     if (team.category) chips.push({ label: enumLabel(t, 'category', team.category) });
     if (team.ageGroup) chips.push({ label: enumLabel(t, 'ageGroup', team.ageGroup) });
@@ -321,10 +347,11 @@ export function PublicTeamProfile() {
 
             {/* Mobile Tab Selector (< lg) */}
             <div className="mb-6 lg:hidden">
-                <div className="grid grid-cols-3 gap-1 bg-slate-200/70 dark:bg-slate-800 p-1 rounded-2xl">
+                <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-slate-200/70 dark:bg-slate-800 p-1 rounded-2xl">
                     <button
+                        type="button"
                         onClick={() => setMobileTab('squad')}
-                        className={`min-h-[44px] flex items-center justify-center py-2 text-xs font-bold rounded-xl transition-all ${
+                        className={`min-h-[44px] flex-1 shrink-0 whitespace-nowrap flex items-center justify-center px-3 py-2 text-xs font-bold rounded-xl transition-all ${
                             mobileTab === 'squad'
                                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -333,8 +360,20 @@ export function PublicTeamProfile() {
                         {t('tabs.squad', 'Squad')} ({team.players?.length || 0})
                     </button>
                     <button
+                        type="button"
+                        onClick={() => setMobileTab('matches')}
+                        className={`min-h-[44px] flex-1 shrink-0 whitespace-nowrap flex items-center justify-center px-3 py-2 text-xs font-bold rounded-xl transition-all ${
+                            mobileTab === 'matches'
+                                ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                        }`}
+                    >
+                        {t('tabs.matches', 'Matches')}
+                    </button>
+                    <button
+                        type="button"
                         onClick={() => setMobileTab('tournaments')}
-                        className={`min-h-[44px] flex items-center justify-center py-2 text-xs font-bold rounded-xl transition-all ${
+                        className={`min-h-[44px] flex-1 shrink-0 whitespace-nowrap flex items-center justify-center px-3 py-2 text-xs font-bold rounded-xl transition-all ${
                             mobileTab === 'tournaments'
                                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -343,8 +382,9 @@ export function PublicTeamProfile() {
                         {t('tabs.tournaments', 'Tournaments')} ({team.tournaments?.length || 0})
                     </button>
                     <button
+                        type="button"
                         onClick={() => setMobileTab('club')}
-                        className={`min-h-[44px] flex items-center justify-center py-2 text-xs font-bold rounded-xl transition-all ${
+                        className={`min-h-[44px] flex-1 shrink-0 whitespace-nowrap flex items-center justify-center px-3 py-2 text-xs font-bold rounded-xl transition-all ${
                             mobileTab === 'club'
                                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -358,14 +398,15 @@ export function PublicTeamProfile() {
             {/* Main Content Grid */}
             <div>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Left 2 Columns: Squad View */}
-                    <div className={`lg:col-span-2 space-y-6 ${mobileTab !== 'squad' ? 'hidden lg:block' : ''}`}>
+                    {/* Left 2 Columns: Active Squad + Fixtures and Results */}
+                    <div className="lg:col-span-2 space-y-6">
+                        <div className={mobileTab !== 'squad' ? 'hidden lg:block' : ''}>
                         <GlassCard surface="glass" className="p-6 sm:p-8 rounded-3xl">
                             {/* Roster Header */}
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
                                 <div className="flex items-center gap-2">
                                     <Users className="w-5 h-5 text-navy dark:text-navy-tint" />
-                                    <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                                    <h2 className="text-h2 text-slate-900 dark:text-white">
                                         {t('activeRoster', 'Active squad')}
                                     </h2>
                                 </div>
@@ -379,11 +420,15 @@ export function PublicTeamProfile() {
                                 <div className="relative mb-5">
                                     <MagnifyingGlass className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                                     <input
+                                        enterKeyHint="search"
                                         type="text"
-                                        placeholder={t('searchPlayerPlaceholder', 'Search squad by name, position or jersey...')}
+                                        placeholder={isCompact
+                                            ? t('searchPlayerPlaceholderShort')
+                                            : t('searchPlayerPlaceholder', 'Search squad by name, position or jersey...')}
+                                        aria-label={t('searchPlayerPlaceholder', 'Search squad by name, position or jersey...')}
                                         value={playerSearch}
                                         onChange={(e) => setPlayerSearch(e.target.value)}
-                                        className="w-full pl-10 pr-10 min-h-[44px] py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-navy transition-all"
+                                        className="w-full pl-10 pr-10 min-h-[44px] py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 transition-all"
                                     />
                                     {playerSearch && (
                                         <button
@@ -483,7 +528,7 @@ export function PublicTeamProfile() {
                                                                 className="flex items-center gap-3.5 p-3 rounded-2xl bg-white/70 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/60 hover:shadow-md transition-all cursor-pointer group"
                                                             >
                                                                 {/* Navy jersey-number square with inset bottom colour bar */}
-                                                                <div className="w-11 h-11 rounded-xl bg-[#0D1B2A] text-white flex flex-col items-center justify-center relative overflow-hidden font-score shrink-0 shadow-sm">
+                                                                <div className="w-11 h-11 rounded-xl bg-[#0D1B2A] text-white flex flex-col items-center justify-center relative overflow-hidden font-sans tabular-nums shrink-0 shadow-sm">
                                                                     <span className="text-sm font-black">
                                                                         {player.jerseyNumber !== undefined && player.jerseyNumber !== null
                                                                             ? player.jerseyNumber
@@ -515,21 +560,27 @@ export function PublicTeamProfile() {
                                     </div>
                                 ) : (
                                     /* Standard Stats View */
-                                    <div className="overflow-x-auto">
-                                        <RosterList
-                                            players={filteredPlayers as unknown as import('../../types').Player[]}
-                                            onPlayerClick={(playerId) =>
-                                                navigate(
-                                                    `/players/${playerId}${
-                                                        selectedTournamentId
-                                                            ? `?tournamentId=${selectedTournamentId}`
-                                                            : ''
-                                                    }`
-                                                )
-                                            }
-                                            showStats={true}
-                                        />
-                                    </div>
+                                    <RosterList
+                                        players={filteredPlayers as unknown as import('../../types').Player[]}
+                                        getPlayerHref={(playerId) =>
+                                            `/players/${playerId}${
+                                                selectedTournamentId
+                                                    ? `?tournamentId=${selectedTournamentId}`
+                                                    : ''
+                                            }`
+                                        }
+                                        onPlayerClick={(playerId) =>
+                                            navigate(
+                                                `/players/${playerId}${
+                                                    selectedTournamentId
+                                                        ? `?tournamentId=${selectedTournamentId}`
+                                                        : ''
+                                                }`
+                                            )
+                                        }
+                                        showStats={true}
+                                        localized={true}
+                                    />
                                 )
                             ) : playerSearch ? (
                                 <div className="text-center py-12 text-slate-500 text-sm">
@@ -541,6 +592,25 @@ export function PublicTeamProfile() {
                                 </div>
                             )}
                         </GlassCard>
+                        </div>
+
+                        {/* Fixtures and results */}
+                        <div className={mobileTab !== 'matches' ? 'hidden lg:block' : ''}>
+                            <GlassCard surface="glass" className="p-6 sm:p-8 rounded-3xl">
+                                <div className="flex items-center gap-2 mb-6">
+                                    <CalendarBlank className="w-5 h-5 text-navy dark:text-navy-tint" aria-hidden="true" />
+                                    <h2 className="text-h2 text-slate-900 dark:text-white">
+                                        {t('matches.title', 'Fixtures and results')}
+                                    </h2>
+                                </div>
+                                <TeamMatchList
+                                    mode="public"
+                                    teamId={team.id}
+                                    teamIdOrSlug={team.slug || team.id}
+                                    tournaments={team.tournaments}
+                                />
+                            </GlassCard>
+                        </div>
                     </div>
 
                     {/* Right 1 Column: Side Column (Ladder + Tournaments) */}
@@ -570,7 +640,7 @@ export function PublicTeamProfile() {
                                                     <div className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-navy dark:group-hover:text-navy-tint transition-colors">
                                                         {org.name}
                                                     </div>
-                                                    <div className="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                                                    <div className="text-label text-slate-500 dark:text-slate-400">
                                                         {formatTournamentLevel(org.level, t)}
                                                     </div>
                                                 </div>
@@ -594,7 +664,7 @@ export function PublicTeamProfile() {
                                         <div className="flex-1 p-3 rounded-xl bg-[#0D1B2A] text-white border border-white/10 shadow-sm flex items-center justify-between">
                                             <div className="min-w-0 pr-2">
                                                 <div className="text-xs font-black truncate">{team.name}</div>
-                                                <div className="text-[11px] uppercase font-bold tracking-wider text-white/60">
+                                                <div className="text-label text-white/60">
                                                     {t('teams:profile.thisTeam', { defaultValue: 'THIS TEAM' })}
                                                 </div>
                                             </div>
@@ -637,16 +707,16 @@ export function PublicTeamProfile() {
                                                     </div>
                                                     <div className="shrink-0">
                                                         {isLive ? (
-                                                            <span className="px-2 py-0.5 rounded text-[11px] font-black uppercase tracking-wider bg-[#C1121F] text-white shadow-sm flex items-center gap-1">
+                                                            <span className="px-2 py-0.5 rounded text-label bg-[#C1121F] text-white shadow-sm flex items-center gap-1">
                                                                 <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                                                                 {t('common:status.live', { defaultValue: 'LIVE' })}
                                                             </span>
                                                         ) : isUpcoming ? (
-                                                            <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300">
+                                                            <span className="px-2 py-0.5 rounded text-label border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300">
                                                                 {t('common:status.upcoming', { defaultValue: 'UPCOMING' })}
                                                             </span>
                                                         ) : (
-                                                            <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                                                            <span className="px-2 py-0.5 rounded text-label bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                                                                 {tourn.status ? t(`common:status.${tourn.status.toLowerCase()}`, { defaultValue: tourn.status }) : t('common:status.completed', { defaultValue: 'COMPLETED' })}
                                                             </span>
                                                         )}

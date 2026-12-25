@@ -81,7 +81,16 @@
   },
   "matches": {
     "filterChip": "Tournament: {{name}}",
-    "clearFilter": "Clear tournament filter"
+    "clearFilter": "Clear tournament filter",
+    "statusFullTime": "Full time",
+    "venueTba": "Venue TBA",
+    "teamTbc": "TBC",
+    "start": "Start",
+    "openMatchAria": "Open match: {{home}} vs {{away}}",
+    "selectMatchAria": "Select match: {{home}} vs {{away}}",
+    "startMatchAria": "Start match: {{home}} vs {{away}}",
+    "editMatchAria": "Edit match: {{home}} vs {{away}}",
+    "deleteMatchAria": "Delete match: {{home}} vs {{away}}"
   },
   "accessory": {
     "openSwitcher": "Switch tournament"
@@ -303,11 +312,20 @@
     "ariaLabel": "Tournament setup progress",
     "progress": "{{completed}} of {{total}} complete",
     "complete": "Tournament setup complete",
+    "showSteps": "Show steps",
+    "hideSteps": "Hide steps",
     "stepsDoneWithErrors_one": "Setup steps done · {{count}} issue to fix in Setup check",
     "stepsDoneWithErrors_other": "Setup steps done · {{count}} issues to fix in Setup check",
     "steps": {
       "teams": "Teams",
       "format": "Format & stages",
+      "matches": "Matches",
+      "bracket": "Bracket",
+      "rosters": "Rosters"
+    },
+    "stepsShort": {
+      "teams": "Teams",
+      "format": "Format",
       "matches": "Matches",
       "bracket": "Bracket",
       "rosters": "Rosters"

@@ -67,6 +67,8 @@ class TournamentServiceTest {
     @Mock
     private TournamentPlayerRepository tournamentPlayerRepository;
     @Mock
+    private com.athleticaos.backend.repositories.TournamentVenueRepository venueRepository;
+    @Mock
     private com.athleticaos.backend.services.AccessScopeService accessScopeService;
 
     @InjectMocks
@@ -286,7 +288,7 @@ class TournamentServiceTest {
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> tournamentService.updateFeatured(newT.getId(), req, null));
-        assertEquals("The home page already shows six tournaments — ask a platform administrator to make room.", ex.getMessage());
+        assertEquals("The home page already shows six tournaments. Ask a platform administrator to make room.", ex.getMessage());
     }
 
     @Test
@@ -305,7 +307,7 @@ class TournamentServiceTest {
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> tournamentService.updateFeatured(newT.getId(), req, null));
-        assertEquals("Six tournaments are already featured — remove one first.", ex.getMessage());
+        assertEquals("Six tournaments are already featured. Remove one first.", ex.getMessage());
     }
 
     @Test
@@ -421,10 +423,17 @@ class TournamentServiceTest {
 
     @Test
     void getFeaturedTournaments_returnsMax6Ordered() {
-        Tournament t1 = Tournament.builder().id(UUID.randomUUID()).name("T1").isPublished(true).featured(true).featuredOrder(1).categories(Collections.emptyList()).build();
-        Tournament t2 = Tournament.builder().id(UUID.randomUUID()).name("T2").isPublished(true).featured(true).featuredOrder(2).categories(Collections.emptyList()).build();
+        Tournament t1 = Tournament.builder().id(UUID.randomUUID()).name("T1").isPublished(true)
+                .status(com.athleticaos.backend.enums.TournamentStatus.PUBLISHED).featured(true).featuredOrder(1)
+                .categories(Collections.emptyList()).build();
+        Tournament t2 = Tournament.builder().id(UUID.randomUUID()).name("T2").isPublished(true)
+                .status(com.athleticaos.backend.enums.TournamentStatus.LIVE).featured(true).featuredOrder(2)
+                .categories(Collections.emptyList()).build();
+        Tournament tDraft = Tournament.builder().id(UUID.randomUUID()).name("TDraft").isPublished(true)
+                .status(com.athleticaos.backend.enums.TournamentStatus.DRAFT).featured(true).featuredOrder(3)
+                .categories(Collections.emptyList()).build();
 
-        when(tournamentRepository.findFeaturedPublished()).thenReturn(List.of(t1, t2));
+        when(tournamentRepository.findFeaturedPublished()).thenReturn(List.of(t1, t2, tDraft));
 
         List<TournamentResponse> results = tournamentService.getFeaturedTournaments();
 
@@ -628,5 +637,207 @@ class TournamentServiceTest {
         verify(seasonRepository, never()).findAll();
         assertNotNull(tournament.getSeason());
         assertNull(tournament.getSeason().getOrganiser());
+    }
+
+    @Test
+    void getAllTournaments_withContinentalLevelFilter_returnsMatchingTournaments() {
+        UUID orgId = UUID.randomUUID();
+        Organisation org = Organisation.builder().id(orgId).name("Asia Rugby").build();
+        Tournament continental = Tournament.builder()
+                .id(UUID.randomUUID())
+                .name("Asia Rugby Championship")
+                .organiserOrg(org)
+                .level(com.athleticaos.backend.enums.TournamentLevel.CONTINENTAL.name())
+                .startDate(LocalDate.now())
+                .endDate(LocalDate.now().plusDays(3))
+                .status(TournamentStatus.PUBLISHED)
+                .categories(Collections.emptyList())
+                .deleted(false)
+                .build();
+        Tournament national = Tournament.builder()
+                .id(UUID.randomUUID())
+                .name("National 7s")
+                .organiserOrg(org)
+                .level(com.athleticaos.backend.enums.TournamentLevel.NATIONAL.name())
+                .startDate(LocalDate.now())
+                .endDate(LocalDate.now().plusDays(1))
+                .status(TournamentStatus.PUBLISHED)
+                .categories(Collections.emptyList())
+                .deleted(false)
+                .build();
+
+        when(accessScopeService.getAccessibleTournamentIds()).thenReturn(null);
+        when(tournamentRepository.findAll()).thenReturn(List.of(continental, national));
+
+        List<TournamentResponse> result = tournamentService.getAllTournaments("CONTINENTAL");
+
+        assertEquals(1, result.size());
+        assertEquals("Asia Rugby Championship", result.get(0).getName());
+        assertEquals("CONTINENTAL", result.get(0).getLevel());
+    }
+
+    @Test
+    void getTeamsByTournament_mapsTeamTypeAndCountryCode() {
+        UUID tournamentId = UUID.randomUUID();
+        Organisation org = Organisation.builder().id(UUID.randomUUID()).name("Malaysia Rugby").build();
+        Team team = Team.builder()
+                .id(UUID.randomUUID())
+                .name("Malaysia XV")
+                .slug("malaysia-xv")
+                .organisation(org)
+                .category("MENS")
+                .ageGroup("SENIOR")
+                .teamType(com.athleticaos.backend.enums.TeamType.NATIONAL)
+                .countryCode("MY")
+                .status("Active")
+                .build();
+        TournamentTeam tt = TournamentTeam.builder()
+                .id(UUID.randomUUID())
+                .team(team)
+                .isActive(true)
+                .build();
+
+        when(tournamentTeamRepository.findByTournamentId(tournamentId)).thenReturn(List.of(tt));
+
+        var teams = tournamentService.getTeamsByTournament(tournamentId);
+
+        assertEquals(1, teams.size());
+        assertEquals(com.athleticaos.backend.enums.TeamType.NATIONAL, teams.get(0).getTeamType());
+        assertEquals("MY", teams.get(0).getCountryCode());
+    }
+
+    @Test
+    void exportMatchesAndResults_includeFixtureRefColumnAndUseFeederRefs() {
+        UUID tournamentId = UUID.randomUUID();
+        LocalDate day1 = LocalDate.of(2026, 9, 10);
+        Tournament tournament = Tournament.builder()
+                .id(tournamentId)
+                .name("KL 7s")
+                .startDate(day1)
+                .endDate(day1.plusDays(1))
+                .build();
+
+        com.athleticaos.backend.entities.TournamentVenue venueA = com.athleticaos.backend.entities.TournamentVenue.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .name("Pitch A")
+                .shortName("A")
+                .displayOrder(0)
+                .deleted(false)
+                .build();
+        com.athleticaos.backend.entities.TournamentVenue venueB = com.athleticaos.backend.entities.TournamentVenue.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .name("Eva Field")
+                .shortName("EVA")
+                .displayOrder(1)
+                .deleted(false)
+                .build();
+
+        TournamentStage stage = TournamentStage.builder()
+                .id(UUID.randomUUID())
+                .name("Knockout")
+                .stageType(TournamentStageType.SEMI_FINAL)
+                .build();
+
+        Team tigers = Team.builder().id(UUID.randomUUID()).name("Tigers").build();
+        Team lions = Team.builder().id(UUID.randomUUID()).name("Lions").build();
+
+        UUID finalId = UUID.randomUUID();
+        com.athleticaos.backend.entities.Match sf1 = com.athleticaos.backend.entities.Match.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .stage(stage)
+                .homeTeam(tigers)
+                .awayTeam(lions)
+                .matchNumber(1)
+                .matchCode("SF-1")
+                .matchDate(day1)
+                .kickOffTime(java.time.LocalTime.of(9, 0))
+                .tournamentVenue(venueB)
+                .venue("Eva Field")
+                .status(com.athleticaos.backend.enums.MatchStatus.COMPLETED)
+                .homeScore(14)
+                .awayScore(7)
+                .nextMatchIdForWinner(finalId)
+                .winnerSlot("HOME")
+                .build();
+
+        com.athleticaos.backend.entities.Match unscheduledFeeder = com.athleticaos.backend.entities.Match.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .stage(stage)
+                .homeTeam(lions)
+                .awayTeam(tigers)
+                .matchNumber(2)
+                .matchCode("SF-2")
+                .matchDate(null)
+                .kickOffTime(null)
+                .tournamentVenue(venueB)
+                .venue("Eva Field")
+                .status(com.athleticaos.backend.enums.MatchStatus.SCHEDULED)
+                .nextMatchIdForLoser(finalId)
+                .loserSlot("AWAY")
+                .build();
+
+        com.athleticaos.backend.entities.Match finalMatch = com.athleticaos.backend.entities.Match.builder()
+                .id(finalId)
+                .tournament(tournament)
+                .stage(stage)
+                .matchNumber(3)
+                .matchCode("FINAL")
+                .homeTeamPlaceholder("Winner SF-1")
+                .awayTeamPlaceholder("Lose SF-2")
+                .matchDate(day1)
+                .kickOffTime(java.time.LocalTime.of(14, 0))
+                .tournamentVenue(venueA)
+                .venue("Pitch A")
+                .status(com.athleticaos.backend.enums.MatchStatus.SCHEDULED)
+                .build();
+
+        when(tournamentRepository.findById(tournamentId)).thenReturn(Optional.of(tournament));
+        when(accessScopeService.isTournamentInScope(tournament)).thenReturn(true);
+        when(matchRepository.findByTournamentIdWithTeams(tournamentId))
+                .thenReturn(List.of(sf1, unscheduledFeeder, finalMatch));
+        when(venueRepository.findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId))
+                .thenReturn(List.of(venueA, venueB));
+
+        String matchesCsv = new String(tournamentService.exportMatches(tournamentId), java.nio.charset.StandardCharsets.UTF_8);
+        String[] matchLines = matchesCsv.split("\n");
+        assertEquals(4, matchLines.length);
+        assertEquals("MatchNumber,FixtureRef,TournamentName,Category,Stage,HomeTeam,AwayTeam,Date,Time,Venue,Status", matchLines[0]);
+
+        // Row 1: sf1 (09:00) -> D1-EVA-01
+        String[] sf1Row = matchLines[1].split(",", -1);
+        assertEquals(11, sf1Row.length);
+        assertEquals("1", sf1Row[0]);
+        assertEquals("D1-EVA-01", sf1Row[1]);
+
+        // Row 2: finalMatch (14:00) -> D1-A01, Home uses ref without venue brackets, Away falls back to number + cross-venue
+        String[] finalRow = matchLines[2].split(",", -1);
+        assertEquals(11, finalRow.length);
+        assertEquals("3", finalRow[0]);
+        assertEquals("D1-A01", finalRow[1]);
+        assertEquals("Winner D1-EVA-01", finalRow[5]);
+        assertEquals("Lose 2 (Eva Field)", finalRow[6]);
+
+        // Row 3: unscheduledFeeder (null date -> last) -> empty FixtureRef
+        String[] unscheduledRow = matchLines[3].split(",", -1);
+        assertEquals(11, unscheduledRow.length);
+        assertEquals("2", unscheduledRow[0]);
+        assertEquals("", unscheduledRow[1]);
+
+        String resultsCsv = new String(tournamentService.exportResults(tournamentId), java.nio.charset.StandardCharsets.UTF_8);
+        String[] resultLines = resultsCsv.split("\n");
+        assertEquals("MatchNumber,FixtureRef,TournamentName,Category,Stage,HomeTeam,AwayTeam,Date,Time,Venue,Status,HomeScore,AwayScore", resultLines[0]);
+        String[] sf1ResultRow = resultLines[1].split(",", -1);
+        assertEquals(13, sf1ResultRow.length);
+        assertEquals("D1-EVA-01", sf1ResultRow[1]);
+        assertEquals("14", sf1ResultRow[11]);
+        assertEquals("7", sf1ResultRow[12]);
+
+        // One venue query per export (2 exports = 2 calls)
+        verify(venueRepository, times(2))
+                .findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId);
     }
 }

@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { CalendarBlank, MapPin, Trash, ArrowCounterClockwise, Target, Lightning, ArrowsLeftRight, Notebook, Football, GameController, Pencil, ArrowUp, ArrowDown, Star } from '@phosphor-icons/react';
 import { useMatchesStore } from '@/store/matches.store';
 import { MatchIntegrityConsole } from '@/components/admin/match/MatchIntegrityConsole';
+import { Card } from '@/components/Card';
 import { GlassCard, GlassCardContent, GlassCardHeader, GlassCardTitle } from '@/components/GlassCard';
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/Table';
@@ -36,6 +37,9 @@ import { getPositionName, RugbyFormat } from '@/utils/rugbyPositions';
 import { formatMatchVenueLabel } from '@/utils/venue';
 import { SCORING_RULES } from '@/constants/scoring';
 import { computeSubstitutionTimeline } from '@/utils/substitutions';
+import { isSecondYellowRedCard, resolveSubstitutionInName } from '@/utils/matchMoments';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
+import { RecordCard, RecordCardList } from '@/components/RecordCard';
 
 
 // Helper for event icons
@@ -64,6 +68,7 @@ interface PlayerInTeam {
 
 export const MatchDetail = () => {
     const { t } = useTranslation('match');
+    const isCompact = useIsCompactViewport();
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const {
@@ -637,7 +642,13 @@ export const MatchDetail = () => {
         }
 
         const hasMultiVenues = Boolean(selectedMatch?.hasMultipleVenues);
-        const matchVenueText = formatMatchVenueLabel(selectedMatch?.matchNumber, selectedMatch?.venue, hasMultiVenues);
+        const matchVenueText = formatMatchVenueLabel(
+            selectedMatch?.matchNumber,
+            selectedMatch?.venue,
+            hasMultiVenues,
+            'Match ',
+            selectedMatch?.fixtureRef
+        );
         const numPrefix = matchVenueText ? `${matchVenueText}: ` : '';
         const matchLabel = selectedMatch?.homeTeamName && selectedMatch?.awayTeamName
             ? `${numPrefix}${selectedMatch.homeTeamName} vs ${selectedMatch.awayTeamName}`
@@ -765,25 +776,58 @@ export const MatchDetail = () => {
         <div className="space-y-6 max-w-[1600px] mx-auto pb-24">
 
             {/* Header & Controls */}
-            <div className="flex flex-col xl:flex-row gap-6 items-start xl:items-center justify-between">
-                <div className="min-w-0 w-full">
-                    <Breadcrumbs items={breadcrumbs} className="mb-2" />
-                    {/* Full team names wrap as a sentence instead of two stacked columns of oversized words */}
-                    <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-foreground leading-snug [overflow-wrap:anywhere]">
-                        {selectedMatch.homeTeamName} <span className="text-muted-foreground text-base md:text-xl font-medium">vs</span> {selectedMatch.awayTeamName}
+            <div className="space-y-3">
+                <Breadcrumbs items={breadcrumbs} />
+                <Card className="w-full !p-4 md:!p-5">
+                    <h1 className="sr-only">
+                        {selectedMatch.homeTeamName} vs {selectedMatch.awayTeamName}
                     </h1>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs md:text-sm text-muted-foreground">
-                        <div className="flex items-center gap-1"><CalendarBlank className="w-4 h-4 shrink-0" /> {new Date(selectedMatch.matchDate).toLocaleDateString()}</div>
-                        <div className="flex items-center gap-1 min-w-0"><MapPin className="w-4 h-4 shrink-0" /> <span className="truncate">{selectedMatch.venue || 'TBA'}</span></div>
-                    </div>
-                </div>
+                    <div
+                        aria-hidden="true"
+                        className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-1.5 sm:gap-2 md:gap-4"
+                    >
+                        <div className="min-w-0 min-h-[5rem] sm:min-h-[5.5rem] rounded-xl border border-line-subtle bg-surface-sunken px-2 sm:px-3 py-3 flex flex-col items-center justify-center gap-1 text-center">
+                            <span className="text-label text-content-tertiary">HOME</span>
+                            <span
+                                className="text-sm font-semibold leading-snug line-clamp-3 sm:text-h3 sm:line-clamp-2 text-content-primary text-center [text-wrap:balance] [overflow-wrap:anywhere]"
+                                title={selectedMatch.homeTeamName}
+                            >
+                                {selectedMatch.homeTeamName}
+                            </span>
+                        </div>
 
-                {/* Match Controls (Timer & Status) */}
-                {/* Match Controls MOVED below scoreboard as requested */}
+                        <div className="flex items-center justify-center">
+                            <span className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border border-line-subtle bg-surface-sunken text-label text-content-secondary flex items-center justify-center shrink-0">
+                                VS
+                            </span>
+                        </div>
+
+                        <div className="min-w-0 min-h-[5rem] sm:min-h-[5.5rem] rounded-xl border border-line-subtle bg-surface-sunken px-2 sm:px-3 py-3 flex flex-col items-center justify-center gap-1 text-center">
+                            <span className="text-label text-content-tertiary">AWAY</span>
+                            <span
+                                className="text-sm font-semibold leading-snug line-clamp-3 sm:text-h3 sm:line-clamp-2 text-content-primary text-center [text-wrap:balance] [overflow-wrap:anywhere]"
+                                title={selectedMatch.awayTeamName}
+                            >
+                                {selectedMatch.awayTeamName}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-line-subtle pt-3 mt-3 text-xs md:text-sm text-muted-foreground">
+                        <div className="flex items-center gap-1">
+                            <CalendarBlank className="w-4 h-4 shrink-0" />
+                            <span>{new Date(selectedMatch.matchDate).toLocaleDateString()}</span>
+                        </div>
+                        <div className="flex items-center gap-1 min-w-0 max-w-full sm:max-w-md">
+                            <MapPin className="w-4 h-4 shrink-0" />
+                            <span className="truncate">{selectedMatch.venue || 'TBA'}</span>
+                        </div>
+                    </div>
+                </Card>
             </div>
 
             {/* Tab Navigation */}
-            <div className="flex gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-xl border border-black/5 dark:border-white/10 w-full sm:w-fit">
+            <div className="flex gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-xl border border-black/5 dark:border-white/10 w-full sm:w-fit sm:mx-auto">
                 <button
                     onClick={() => setActiveTab('overview')}
                     className={`
@@ -852,7 +896,7 @@ export const MatchDetail = () => {
                                         {selectedMatch.homeTeamShortName || selectedMatch.homeTeamName}
                                     </div>
                                     {selectedMatch.homeTeamShortName && (
-                                        <div className="text-[11px] md:text-sm font-medium text-slate-500 dark:text-slate-400 truncate mx-auto leading-tight">
+                                        <div className="text-xs md:text-sm font-medium text-slate-500 dark:text-slate-400 truncate mx-auto leading-tight">
                                             {selectedMatch.homeTeamName || ''}
                                         </div>
                                     )}
@@ -873,7 +917,7 @@ export const MatchDetail = () => {
                                             {selectedMatch.resultType === 'BYE' ? 'Bye' : 'Walkover'}
                                             {selectedMatch.winnerTeamId && (
                                                 <span className="font-medium normal-case tracking-normal">
-                                                    {' — '}
+                                                    {' | '}
                                                     {selectedMatch.winnerTeamId === selectedMatch.homeTeamId
                                                         ? selectedMatch.homeTeamName
                                                         : selectedMatch.awayTeamName}
@@ -897,7 +941,7 @@ export const MatchDetail = () => {
                                         {selectedMatch.awayTeamShortName || selectedMatch.awayTeamName}
                                     </div>
                                     {selectedMatch.awayTeamShortName && (
-                                        <div className="text-[11px] md:text-sm font-medium text-slate-500 dark:text-slate-400 truncate mx-auto leading-tight">
+                                        <div className="text-xs md:text-sm font-medium text-slate-500 dark:text-slate-400 truncate mx-auto leading-tight">
                                             {selectedMatch.awayTeamName}
                                         </div>
                                     )}
@@ -996,201 +1040,303 @@ export const MatchDetail = () => {
                             </GlassCardHeader>
                             <GlassCardContent className="p-0">
                                 <div className="max-h-[400px] overflow-y-auto custom-scrollbar">
-                                    <Table>
-                                        <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50 sticky top-0 z-10 backdrop-blur-sm">
-                                            <TableRow className="border-slate-100 dark:border-white/5 hover:bg-transparent">
-                                                <TableHead className="w-16 text-slate-500 dark:text-slate-400 font-semibold">Min</TableHead>
-                                                <TableHead className="text-slate-500 dark:text-slate-400 font-semibold">Team</TableHead>
-                                                <TableHead className="text-slate-500 dark:text-slate-400 font-semibold">Action</TableHead>
-                                                <TableHead className="text-slate-500 dark:text-slate-400 font-semibold">Player</TableHead>
-                                                <TableHead className="w-12"></TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {events.length === 0 ? (
-                                                <TableRow className="hover:bg-transparent">
-                                                    <TableCell colSpan={5} className="text-center py-12 text-slate-400 dark:text-slate-500">
-                                                        No events recorded yet. Start the match and tap an action.
-                                                    </TableCell>
-                                                </TableRow>
+                                    {(() => {
+                                        const reversedEvents = [...events].reverse();
+
+                                        const parseSubInName = (event: (typeof events)[number]) =>
+                                            resolveSubstitutionInName({
+                                                eventType: event.eventType,
+                                                playerInName: event.playerInName ?? event.relatedPlayerName ?? null,
+                                                notes: event.notes ?? undefined,
+                                            });
+
+                                        const renderEventAction = (event: (typeof events)[number]) => (
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <span className="shrink-0">{getEventIcon(event.eventType)}</span>
+                                                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                                                    <span className="font-semibold text-slate-800 dark:text-white break-words">{event.eventType}</span>
+                                                    {SCORING_RULES[event.eventType] > 0 && (
+                                                        <span className="text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-1.5 py-0.5 rounded border border-green-200 dark:border-green-800 font-bold whitespace-nowrap">
+                                                            +{SCORING_RULES[event.eventType]}
+                                                        </span>
+                                                    )}
+                                                    {isSecondYellowRedCard({
+                                                        eventType: event.eventType,
+                                                        secondYellow: event.secondYellow,
+                                                        notes: event.notes ?? undefined,
+                                                    }) && (
+                                                        <span className="text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800 font-bold whitespace-nowrap">
+                                                            2nd YC
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+
+                                        const renderMinuteCell = (event: (typeof events)[number], compact: boolean) => (
+                                            editingEvent?.id === event.id ? (
+                                                <input
+                                                    type="number"
+                                                    inputMode="numeric"
+                                                    aria-label="Edit match minute"
+                                                    className={compact
+                                                        ? 'w-16 min-h-[44px] px-2 py-1 bg-surface-page border border-line-strong rounded text-center text-base tabular-nums'
+                                                        : 'w-12 px-1 py-0.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded text-center text-sm'}
+                                                    value={editingEvent.minute}
+                                                    onChange={(e) => setEditingEvent({ ...editingEvent, minute: parseInt(e.target.value) || 0 })}
+                                                    onBlur={handleSaveEventMinute}
+                                                    onKeyDown={(e) => e.key === 'Enter' && handleSaveEventMinute()}
+                                                    autoFocus
+                                                />
                                             ) : (
-                                                [...events].reverse().map((event) => {
-                                                    // Parse substitution notes if available
-                                                    let subInName = '';
-                                                    const subOutName = event.playerName;
+                                                <span className={compact ? 'text-sm font-bold tabular-nums text-content-secondary' : undefined}>
+                                                    {event.minute}'
+                                                </span>
+                                            )
+                                        );
 
-                                                    if (event.eventType === 'SUBSTITUTION' && event.notes?.includes(' | IN: ')) {
-                                                        const parts = event.notes.split(' | IN: ');
-                                                        if (parts.length === 2) {
-                                                            subInName = parts[1];
-                                                            // Try to clean up "OUT: " prefix if present, though playerName is usually cleaner
-                                                            // referring to event.playerName is safer for the primary player (OUT player)
-                                                        }
-                                                    }
-
-                                                    return (
-                                                        <TableRow key={event.id} className="border-slate-100 dark:border-slate-800/50 hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition-colors">
-                                                            <TableCell className="font-mono text-slate-600 dark:text-slate-300 font-bold">
-                                                                {editingEvent?.id === event.id ? (
-                                                                    <input
-                                                                        type="number"
-                                                                        aria-label="Edit match minute"
-                                                                        className="w-12 px-1 py-0.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded text-center text-sm"
-                                                                        value={editingEvent.minute}
-                                                                        onChange={(e) => setEditingEvent({ ...editingEvent, minute: parseInt(e.target.value) || 0 })}
-                                                                        onBlur={handleSaveEventMinute}
-                                                                        onKeyDown={(e) => e.key === 'Enter' && handleSaveEventMinute()}
-                                                                        autoFocus
-                                                                    />
-                                                                ) : (
-                                                                    <span>{event.minute}'</span>
-                                                                )}
-                                                            </TableCell>
-                                                            <TableCell className="text-slate-700 dark:text-slate-300 font-medium">{event.teamName}</TableCell>
-                                                            <TableCell>
-                                                                <div className="flex items-center gap-3">
-                                                                    {getEventIcon(event.eventType)}
-                                                                    <div className="flex items-center gap-2">
-                                                                        <span className="font-semibold text-slate-800 dark:text-white">{event.eventType}</span>
-                                                                        {SCORING_RULES[event.eventType] > 0 && (
-                                                                            <span className="text-[10px] bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-1.5 py-0.5 rounded border border-green-200 dark:border-green-800 font-bold">
-                                                                                +{SCORING_RULES[event.eventType]}
-                                                                            </span>
-                                                                        )}
-                                                                        {event.eventType === 'RED_CARD' && event.notes?.includes('Automatic red card') && (
-                                                                            <span className="text-[10px] bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800 font-bold">
-                                                                                2nd YC
-                                                                            </span>
-                                                                        )}
-                                                                    </div>
+                                        const renderEventPlayer = (event: (typeof events)[number], subInName: string, compact: boolean) => {
+                                            const subOutName = event.playerName;
+                                            if (event.eventType === 'SUBSTITUTION' && subInName) {
+                                                const outEntry = findDashboardLineupEntry(subOutName, event.teamId);
+                                                const inEntry = findDashboardLineupEntry(subInName, event.teamId);
+                                                return (
+                                                    <div className="flex flex-col gap-0.5 text-xs">
+                                                        <div className="flex flex-wrap items-center gap-1.5 text-red-500 dark:text-red-400">
+                                                            <ArrowDown className="w-3.5 h-3.5 flex-shrink-0" />
+                                                            <span className="font-medium break-words">{subOutName || 'Unknown'}</span>
+                                                            {outEntry && (
+                                                                <div className="flex items-center gap-1 text-xs font-normal">
+                                                                    <span className={`
+                                                                        inline-flex items-center justify-center px-1.5 py-0.5 rounded text-xs font-bold whitespace-nowrap
+                                                                        ${outEntry.jerseyNumber != null && outEntry.jerseyNumber > 0
+                                                                            ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                                                                            : 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
+                                                                        }
+                                                                    `}>
+                                                                        #{outEntry.jerseyNumber != null && outEntry.jerseyNumber > 0 ? outEntry.jerseyNumber : '—'}
+                                                                    </span>
+                                                                    <span className="text-slate-400 dark:text-slate-500">
+                                                                        ({outEntry.positionDisplay || getPositionName(outEntry.orderIndex, format)})
+                                                                    </span>
                                                                 </div>
-                                                            </TableCell>
-                                                            <TableCell className="text-slate-500 dark:text-slate-400">
-                                                                {event.eventType === 'SUBSTITUTION' && subInName ? (
-                                                                    (() => {
-                                                                        const outEntry = findDashboardLineupEntry(subOutName, event.teamId);
-                                                                        const inEntry = findDashboardLineupEntry(subInName, event.teamId);
-                                                                        return (
-                                                                            <div className="flex flex-col gap-1 text-xs">
-                                                                                <div className="flex items-center gap-1.5 text-red-500 dark:text-red-400">
-                                                                                    <ArrowDown className="w-4 h-4 flex-shrink-0" />
-                                                                                    <span className="font-medium">{subOutName || 'Unknown'}</span>
-                                                                                    {outEntry && (
-                                                                                        <div className="flex items-center gap-1 text-[10px] font-normal">
-                                                                                            <span className={`
-                                                                                                inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[9px] font-bold
-                                                                                                ${outEntry.jerseyNumber != null && outEntry.jerseyNumber > 0
-                                                                                                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
-                                                                                                    : 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                                                                                                }
-                                                                                            `}>
-                                                                                                #{outEntry.jerseyNumber != null && outEntry.jerseyNumber > 0 ? outEntry.jerseyNumber : '—'}
-                                                                                            </span>
-                                                                                            <span className="text-slate-400 dark:text-slate-500">
-                                                                                                ({outEntry.positionDisplay || getPositionName(outEntry.orderIndex, format)})
-                                                                                            </span>
-                                                                                        </div>
-                                                                                    )}
-                                                                                </div>
-                                                                                <div className="flex items-center gap-1.5 text-green-600 dark:text-green-400">
-                                                                                    <ArrowUp className="w-4 h-4 flex-shrink-0" />
-                                                                                    <span className="font-medium">{subInName}</span>
-                                                                                    {inEntry && (
-                                                                                        <div className="flex items-center gap-1 text-[10px] font-normal">
-                                                                                            <span className={`
-                                                                                                inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[9px] font-bold
-                                                                                                ${inEntry.jerseyNumber != null && inEntry.jerseyNumber > 0
-                                                                                                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
-                                                                                                    : 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                                                                                                }
-                                                                                            `}>
-                                                                                                #{inEntry.jerseyNumber != null && inEntry.jerseyNumber > 0 ? inEntry.jerseyNumber : '—'}
-                                                                                            </span>
-                                                                                            <span className="text-slate-400 dark:text-slate-500">
-                                                                                                ({inEntry.positionDisplay || getPositionName(inEntry.orderIndex, format)})
-                                                                                            </span>
-                                                                                        </div>
-                                                                                    )}
-                                                                                </div>
-                                                                            </div>
-                                                                        );
-                                                                    })()
-                                                                ) : (
-                                                                    event.playerName ? (
-                                                                        <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium text-sm">
-                                                                            <span>{event.playerName}</span>
-                                                                            {(() => {
-                                                                                const entry = findDashboardLineupEntry(event.playerName, event.teamId);
-                                                                                if (!entry) return null;
-                                                                                return (
-                                                                                    <div className="flex items-center gap-1.5 text-[11px] font-normal">
-                                                                                        <span className={`
-                                                                                            inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-bold
-                                                                                            ${entry.jerseyNumber != null && entry.jerseyNumber > 0
-                                                                                                ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
-                                                                                                : 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                                                                                            }
-                                                                                        `}>
-                                                                                            #{entry.jerseyNumber != null && entry.jerseyNumber > 0 ? entry.jerseyNumber : '—'}
-                                                                                        </span>
-                                                                                        <span className="text-slate-400 dark:text-slate-500">
-                                                                                            ({entry.positionDisplay || getPositionName(entry.orderIndex, format)})
-                                                                                        </span>
-                                                                                    </div>
-                                                                                );
-                                                                            })()}
-                                                                        </div>
-                                                                    ) : isAdmin && !isMatchLocked && !['SCRUM', 'LINEOUT'].includes(event.eventType) ? (
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() => setAssigningEvent({ id: event.id, teamId: event.teamId, teamName: event.teamName })}
-                                                                            className="inline-flex items-center gap-1 text-xs font-semibold text-navy dark:text-navy-tint px-2 py-1 rounded-md border border-dashed border-blue-300 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 whitespace-nowrap"
-                                                                        >
-                                                                            + Add player
-                                                                        </button>
-                                                                    ) : (
-                                                                        <span>{['SCRUM', 'LINEOUT'].includes(event.eventType) ? '-' : 'Team'}</span>
-                                                                    )
-                                                                )}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                {isAdmin && !isMatchLocked && (
-                                                                    <div className="flex items-center gap-1">
-                                                                        <button
-                                                                            title="Edit Minute"
-                                                                            onClick={() => setEditingEvent({ id: event.id, minute: event.minute || 0 })}
-                                                                            className="text-slate-400 hover:text-navy dark:hover:text-navy-tint dark:text-slate-500 transition-colors p-1.5 rounded-md hover:bg-black/5 dark:hover:bg-white/5"
-                                                                        >
-                                                                            <Pencil className="w-4 h-4" />
-                                                                        </button>
-                                                                        <button
-                                                                            title="Delete Event"
-                                                                            onClick={() => {
-                                                                                setConfirmModal({
-                                                                                    isOpen: true,
-                                                                                    title: 'Delete Event',
-                                                                                    message: 'Permanently delete this event?',
-                                                                                    onConfirm: async () => {
-                                                                                        await removeEvent(event.id, selectedMatch.id);
-                                                                                        await loadMatchDetail(selectedMatch.id);
-                                                                                        showToast.success('Deleted');
-                                                                                    }
-                                                                                })
-                                                                            }}
-                                                                            className="text-slate-400 hover:text-red-500 dark:text-slate-500 dark:hover:text-red-400 transition-colors p-1.5 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20"
-                                                                        >
-                                                                            <Trash className="w-4 h-4" />
-                                                                        </button>
+                                                            )}
+                                                        </div>
+                                                        <div className="flex flex-wrap items-center gap-1.5 text-green-600 dark:text-green-400">
+                                                            <ArrowUp className="w-3.5 h-3.5 flex-shrink-0" />
+                                                            <span className="font-medium break-words">{subInName}</span>
+                                                            {inEntry && (
+                                                                <div className="flex items-center gap-1 text-xs font-normal">
+                                                                    <span className={`
+                                                                        inline-flex items-center justify-center px-1.5 py-0.5 rounded text-xs font-bold whitespace-nowrap
+                                                                        ${inEntry.jerseyNumber != null && inEntry.jerseyNumber > 0
+                                                                            ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                                                                            : 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
+                                                                        }
+                                                                    `}>
+                                                                        #{inEntry.jerseyNumber != null && inEntry.jerseyNumber > 0 ? inEntry.jerseyNumber : '—'}
+                                                                    </span>
+                                                                    <span className="text-slate-400 dark:text-slate-500">
+                                                                        ({inEntry.positionDisplay || getPositionName(inEntry.orderIndex, format)})
+                                                                    </span>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                );
+                                            }
+                                            if (event.playerName) {
+                                                const entry = findDashboardLineupEntry(event.playerName, event.teamId);
+                                                return (
+                                                    <div className="flex flex-wrap items-center gap-1.5 text-slate-700 dark:text-slate-300 font-medium text-sm">
+                                                        <span className="break-words">{event.playerName}</span>
+                                                        {entry && (
+                                                            <div className="flex items-center gap-1 text-xs font-normal">
+                                                                <span className={`
+                                                                    inline-flex items-center justify-center px-1.5 py-0.5 rounded text-xs font-bold whitespace-nowrap
+                                                                    ${entry.jerseyNumber != null && entry.jerseyNumber > 0
+                                                                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                                                                        : 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
+                                                                    }
+                                                                `}>
+                                                                    #{entry.jerseyNumber != null && entry.jerseyNumber > 0 ? entry.jerseyNumber : '—'}
+                                                                </span>
+                                                                <span className="text-slate-400 dark:text-slate-500">
+                                                                    ({entry.positionDisplay || getPositionName(entry.orderIndex, format)})
+                                                                </span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                );
+                                            }
+                                            if (isAdmin && !isMatchLocked && !['SCRUM', 'LINEOUT'].includes(event.eventType)) {
+                                                return (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setAssigningEvent({ id: event.id, teamId: event.teamId, teamName: event.teamName })}
+                                                        aria-label={`Add player to ${event.eventType} at ${event.minute}' for ${event.teamName}`}
+                                                        className={compact
+                                                            ? 'inline-flex items-center gap-1 min-h-[44px] text-xs font-semibold text-navy dark:text-navy-tint px-2.5 py-1 rounded-md border border-dashed border-blue-300 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 whitespace-nowrap'
+                                                            : 'inline-flex items-center gap-1 text-xs font-semibold text-navy dark:text-navy-tint px-2 py-1 rounded-md border border-dashed border-blue-300 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 whitespace-nowrap'}
+                                                    >
+                                                        + Add player
+                                                    </button>
+                                                );
+                                            }
+                                            if (['SCRUM', 'LINEOUT'].includes(event.eventType)) {
+                                                return compact ? null : <span>-</span>;
+                                            }
+                                            return <span>Team</span>;
+                                        };
 
+                                        const confirmDeleteEvent = (event: (typeof events)[number]) => {
+                                            setConfirmModal({
+                                                isOpen: true,
+                                                title: 'Delete Event',
+                                                message: 'Permanently delete this event?',
+                                                onConfirm: async () => {
+                                                    await removeEvent(event.id, selectedMatch.id);
+                                                    await loadMatchDetail(selectedMatch.id);
+                                                    showToast.success('Deleted');
+                                                }
+                                            });
+                                        };
+
+                                        if (isCompact) {
+                                            if (reversedEvents.length === 0) {
+                                                return (
+                                                    <div className="text-center py-12 px-4 text-slate-400 dark:text-slate-500">
+                                                        No events recorded yet. Start the match and tap an action.
+                                                    </div>
+                                                );
+                                            }
+                                            return (
+                                                <RecordCardList className="p-3 space-y-2" aria-label="Match events">
+                                                    {reversedEvents.map((event) => {
+                                                        const subInName = parseSubInName(event);
+                                                        const playerNode = renderEventPlayer(event, subInName, true);
+                                                        return (
+                                                            <RecordCard
+                                                                key={event.id}
+                                                                dense
+                                                                title={renderEventAction(event)}
+                                                                status={renderMinuteCell(event, true)}
+                                                                body={
+                                                                    <div className="flex items-center justify-between gap-2 min-w-0">
+                                                                        <dl className="min-w-0 flex-1 space-y-0.5">
+                                                                            {event.teamName && (
+                                                                                <div className="min-w-0">
+                                                                                    <dt className="sr-only">Team</dt>
+                                                                                    <dd className="text-xs text-content-secondary truncate">
+                                                                                        {event.teamName}
+                                                                                    </dd>
+                                                                                </div>
+                                                                            )}
+                                                                            {playerNode && (
+                                                                                <div className="min-w-0">
+                                                                                    <dt className="sr-only">Player</dt>
+                                                                                    <dd className="min-w-0">
+                                                                                        {playerNode}
+                                                                                    </dd>
+                                                                                </div>
+                                                                            )}
+                                                                        </dl>
+                                                                        {isAdmin && !isMatchLocked && (
+                                                                            <div className="shrink-0 flex items-center gap-0.5 -mr-1.5">
+                                                                                <button
+                                                                                    type="button"
+                                                                                    title="Edit Minute"
+                                                                                    aria-label={`Edit minute for ${event.eventType} at ${event.minute}'`}
+                                                                                    onClick={() => setEditingEvent({ id: event.id, minute: event.minute || 0 })}
+                                                                                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-content-secondary hover:text-navy dark:hover:text-navy-tint transition-colors rounded-md hover:bg-black/5 dark:hover:bg-white/5"
+                                                                                >
+                                                                                    <Pencil className="w-4 h-4" />
+                                                                                </button>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    title="Delete Event"
+                                                                                    aria-label={`Delete ${event.eventType} at ${event.minute}'`}
+                                                                                    onClick={() => confirmDeleteEvent(event)}
+                                                                                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-content-secondary hover:text-crimson dark:hover:text-crimson-tint transition-colors rounded-md hover:bg-crimson/10"
+                                                                                >
+                                                                                    <Trash className="w-4 h-4" />
+                                                                                </button>
+                                                                            </div>
+                                                                        )}
                                                                     </div>
-                                                                )}
+                                                                }
+                                                            />
+                                                        );
+                                                    })}
+                                                </RecordCardList>
+                                            );
+                                        }
+
+                                        return (
+                                            <Table>
+                                                <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50 sticky top-0 z-10 backdrop-blur-sm">
+                                                    <TableRow className="border-slate-100 dark:border-white/5 hover:bg-transparent">
+                                                        <TableHead className="w-16 text-slate-500 dark:text-slate-400 font-semibold">Min</TableHead>
+                                                        <TableHead className="text-slate-500 dark:text-slate-400 font-semibold">Team</TableHead>
+                                                        <TableHead className="text-slate-500 dark:text-slate-400 font-semibold">Action</TableHead>
+                                                        <TableHead className="text-slate-500 dark:text-slate-400 font-semibold">Player</TableHead>
+                                                        <TableHead className="w-12"></TableHead>
+                                                    </TableRow>
+                                                </TableHeader>
+                                                <TableBody>
+                                                    {reversedEvents.length === 0 ? (
+                                                        <TableRow className="hover:bg-transparent">
+                                                            <TableCell colSpan={5} className="text-center py-12 text-slate-400 dark:text-slate-500">
+                                                                No events recorded yet. Start the match and tap an action.
                                                             </TableCell>
                                                         </TableRow>
-                                                    );
-                                                })
-                                            )}
-                                        </TableBody>
-                                    </Table>
+                                                    ) : (
+                                                        reversedEvents.map((event) => {
+                                                            const subInName = parseSubInName(event);
+                                                            return (
+                                                                <TableRow key={event.id} className="border-slate-100 dark:border-slate-800/50 hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition-colors">
+                                                                    <TableCell className="font-mono text-slate-600 dark:text-slate-300 font-bold">
+                                                                        {renderMinuteCell(event, false)}
+                                                                    </TableCell>
+                                                                    <TableCell className="text-slate-700 dark:text-slate-300 font-medium">{event.teamName}</TableCell>
+                                                                    <TableCell>
+                                                                        {renderEventAction(event)}
+                                                                    </TableCell>
+                                                                    <TableCell className="text-slate-500 dark:text-slate-400">
+                                                                        {renderEventPlayer(event, subInName, false)}
+                                                                    </TableCell>
+                                                                    <TableCell>
+                                                                        {isAdmin && !isMatchLocked && (
+                                                                            <div className="flex items-center gap-1">
+                                                                                <button
+                                                                                    type="button"
+                                                                                    title="Edit Minute"
+                                                                                    aria-label={`Edit minute for ${event.eventType} at ${event.minute}'`}
+                                                                                    onClick={() => setEditingEvent({ id: event.id, minute: event.minute || 0 })}
+                                                                                    className="text-slate-400 hover:text-navy dark:hover:text-navy-tint dark:text-slate-500 transition-colors p-1.5 rounded-md hover:bg-black/5 dark:hover:bg-white/5"
+                                                                                >
+                                                                                    <Pencil className="w-4 h-4" />
+                                                                                </button>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    title="Delete Event"
+                                                                                    aria-label={`Delete ${event.eventType} at ${event.minute}'`}
+                                                                                    onClick={() => confirmDeleteEvent(event)}
+                                                                                    className="text-slate-400 hover:text-red-500 dark:text-slate-500 dark:hover:text-red-400 transition-colors p-1.5 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20"
+                                                                                >
+                                                                                    <Trash className="w-4 h-4" />
+                                                                                </button>
+                                                                            </div>
+                                                                        )}
+                                                                    </TableCell>
+                                                                </TableRow>
+                                                            );
+                                                        })
+                                                    )}
+                                                </TableBody>
+                                            </Table>
+                                        );
+                                    })()}
                                 </div>
                             </GlassCardContent>
                         </GlassCard>
@@ -1207,7 +1353,7 @@ export const MatchDetail = () => {
                                     <GlassCardHeader className="pb-2 border-b border-slate-100 dark:border-white/5">
                                         <div className="flex items-center justify-between">
                                             <GlassCardTitle className="text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Integrity Audit</GlassCardTitle>
-                                            <div className="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-[10px] font-mono text-slate-500 border border-slate-200 dark:border-white/5">LIVE</div>
+                                            <div className="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-label font-mono text-slate-500 border border-slate-200 dark:border-white/5">LIVE</div>
                                         </div>
                                     </GlassCardHeader>
                                     <GlassCardContent className="pt-4">
@@ -1235,7 +1381,7 @@ export const MatchDetail = () => {
                                             <div key={e.id} className="relative pl-6 group">
                                                 <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full border-4 border-white dark:border-slate-900 ${e.teamId === selectedMatch.homeTeamId ? 'bg-navy' : 'bg-crimson'} shadow transition-transform group-hover:scale-125`} />
                                                 <div className="flex flex-col">
-                                                    <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 font-mono mb-0.5 uppercase tracking-wider">{e.minute} MIN</span>
+                                                    <span className="text-label text-slate-400 dark:text-slate-500 font-mono mb-0.5">{e.minute} MIN</span>
                                                     <span className="text-base font-bold text-slate-800 dark:text-white leading-none">{e.eventType}</span>
                                                     <span className="text-xs text-slate-500 dark:text-slate-400 mt-1">{e.teamName}</span>
                                                 </div>
@@ -1277,7 +1423,7 @@ export const MatchDetail = () => {
                             >
                                 <span className={`w-2 h-2 rounded-full ${lineupViewTeam === 'home' ? 'bg-navy' : 'bg-slate-300 dark:bg-slate-600'}`} />
                                 {selectedMatch.homeTeamName}
-                                <span className="text-[10px] uppercase tracking-wider opacity-60 ml-1">HOME</span>
+                                <span className="text-label opacity-60 ml-1 shrink-0">HOME</span>
                             </button>
                             <button
                                 onClick={() => setLineupViewTeam('away')}
@@ -1291,7 +1437,7 @@ export const MatchDetail = () => {
                             >
                                 <span className={`w-2 h-2 rounded-full ${lineupViewTeam === 'away' ? 'bg-red-500' : 'bg-slate-300 dark:bg-slate-600'}`} />
                                 {selectedMatch.awayTeamName}
-                                <span className="text-[10px] uppercase tracking-wider opacity-60 ml-1">AWAY</span>
+                                <span className="text-label opacity-60 ml-1 shrink-0">AWAY</span>
                             </button>
                         </div>
                     </div>
@@ -1352,6 +1498,8 @@ export const MatchDetail = () => {
                             teamName: e.teamName,
                             playerId: e.playerId || undefined,
                             playerName: e.playerName || undefined,
+                            playerInName: e.playerInName ?? e.relatedPlayerName ?? undefined,
+                            secondYellow: e.secondYellow,
                             eventType: e.eventType,
                             minute: e.minute === null ? undefined : e.minute,
                             notes: e.notes || undefined,

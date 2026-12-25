@@ -196,7 +196,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                 </div>
 
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label className="text-sm font-medium mb-1 block">Date of Birth</label>
                         <Input
@@ -238,9 +238,9 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                         <label className="text-sm font-bold mb-3 block text-foreground">
                             Initial Roles
                             {!hasAnyRole && <span className="text-xs text-muted font-normal ml-1">(Optional)</span>}
-                            {hasAnyRole && <span className="text-xs text-amber-500 font-normal ml-1">— Organisation required</span>}
+                            {hasAnyRole && <span className="text-xs text-amber-500 font-normal ml-1">| Organisation required</span>}
                         </label>
-                        <div className="flex gap-6">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:gap-6">
                             <label className="flex items-center gap-2 cursor-pointer group">
                                 <input
                                     type="checkbox"
@@ -282,11 +282,16 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                             {isSuperAdmin ? (
                                 /* Super Admin: searchable dropdown of all orgs */
                                 <div className="relative">
-                                    <div
-                                        className={`flex items-center h-10 w-full rounded-lg border bg-background px-3 py-2 text-sm cursor-pointer transition-all ${
-                                            selectedOrgId 
-                                                ? 'border-primary-500/50 ring-1 ring-primary-500/20' 
-                                                : 'border-input hover:border-primary-500/40'
+                                    <button
+                                        type="button"
+                                        aria-expanded={isOrgDropdownOpen}
+                                        aria-label={selectedOrgId ? `Assign to Organisation: ${selectedOrgName}` : 'Assign to Organisation'}
+                                        className={`flex items-center h-10 w-full rounded-lg border bg-background px-3 py-2 text-sm text-left cursor-pointer transition-all focus:outline focus:outline-2 focus:outline-transparent focus:outline-offset-2 focus:border-navy dark:focus:border-navy-tint focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint ${
+                                            isOrgDropdownOpen
+                                                ? 'border-navy dark:border-navy-tint ring-2 ring-navy dark:ring-navy-tint'
+                                                : selectedOrgId
+                                                    ? 'border-primary-500/50'
+                                                    : 'border-input hover:border-primary-500/40'
                                         }`}
                                         onClick={() => setIsOrgDropdownOpen(!isOrgDropdownOpen)}
                                     >
@@ -298,7 +303,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                                         <svg className={`ml-auto h-4 w-4 text-muted transition-transform ${isOrgDropdownOpen ? 'rotate-180' : ''}`} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                                             <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                                         </svg>
-                                    </div>
+                                    </button>
 
                                     {isOrgDropdownOpen && (
                                         <div className="absolute z-50 mt-1 w-full max-h-48 overflow-hidden rounded-xl border border-border bg-background shadow-xl">
@@ -306,11 +311,12 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                                                 <div className="relative">
                                                     <MagnifyingGlass className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
                                                     <input
+                                                        enterKeyHint="search"
                                                         type="text"
                                                         placeholder="Search organisations..."
                                                         value={orgSearchQuery}
                                                         onChange={(e) => setOrgSearchQuery(e.target.value)}
-                                                        className="w-full h-8 pl-8 pr-3 text-xs bg-black/5 dark:bg-white/5 rounded-lg border-0 focus:ring-1 focus:ring-primary-500/30 outline-none"
+                                                        className="w-full h-9 sm:h-8 pl-8 pr-3 text-xs leading-snug sm:leading-4 bg-black/5 dark:bg-white/5 rounded-lg border-0"
                                                         autoFocus
                                                     />
                                                 </div>
@@ -343,7 +349,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                                                             )}
                                                             <span className="truncate">{org.name}</span>
                                                             {org.orgLevel && (
-                                                                <span className="ml-auto text-[10px] uppercase tracking-wider text-muted font-bold flex-shrink-0">{org.orgLevel}</span>
+                                                                <span className="ml-auto text-label text-muted flex-shrink-0">{org.orgLevel}</span>
                                                             )}
                                                         </button>
                                                     ))
@@ -357,19 +363,21 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                                 <div className="flex items-center h-10 w-full rounded-lg border border-border bg-black/5 dark:bg-white/5 px-3 py-2 text-sm">
                                     <Buildings className="w-4 h-4 text-muted mr-2 flex-shrink-0" />
                                     <span className="font-medium text-foreground truncate">{user?.organisationName || 'Your Organisation'}</span>
-                                    <span className="ml-auto text-[10px] uppercase tracking-wider text-muted font-bold">Auto-assigned</span>
+                                    <span className="ml-auto text-label text-muted">Auto-assigned</span>
                                 </div>
                             )}
                         </div>
                     )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label className="text-sm font-medium mb-1 block">Email *</label>
                         <Input
                             type="email"
+                            autoComplete="off"
                             required
+                            aria-invalid={Boolean(emailError)}
                             value={formData.email}
                             onChange={(e) => {
                                 setFormData({ ...formData, email: e.target.value });
@@ -384,6 +392,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
                         <label className="text-sm font-medium mb-1 block">Phone</label>
                         <Input
                             type="tel"
+                            autoComplete="off"
                             value={formData.phone}
                             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         />

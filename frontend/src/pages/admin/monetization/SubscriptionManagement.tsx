@@ -42,7 +42,7 @@ export const SubscriptionManagement = () => {
     return (
         <div className="space-y-6">
             <div className="text-center max-w-2xl mx-auto mb-10">
-                <h1 className="text-3xl font-bold mb-2">Platform Subscriptions</h1>
+                <h1 className="text-h1 mb-2">Platform Subscriptions</h1>
                 <p className="text-muted">Choose the right plan for your organization's growth. Scale with confidence.</p>
             </div>
 
@@ -52,7 +52,7 @@ export const SubscriptionManagement = () => {
                     return (
                         <Card
                             key={tier.id}
-                            className={`relative border-2 transition-all ${isSelected ? 'border-primary-500 bg-primary-500/5 shadow-2xl shadow-primary-500/20' : 'border-transparent hover:border-glass-border'}`}
+                            className={`relative border-2 transition-all ${isSelected ? 'border-primary-500 bg-primary-500/5 shadow-2xl shadow-primary-500/20' : 'border-transparent hover:border-line-subtle'}`}
                         >
                             {isSelected && (
                                 <div className="absolute top-0 right-0 transform translate-x-1/3 -translate-y-1/3">

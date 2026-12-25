@@ -383,6 +383,7 @@ export const EditPlayer = () => {
                                 <label className="text-sm font-medium text-muted-foreground">Email *</label>
                                 <input
                                     type="email"
+                                    autoComplete="off"
                                     required
                                     value={email}
                                     onChange={(e) => {
@@ -391,9 +392,10 @@ export const EditPlayer = () => {
                                     }}
                                     className="input-base w-full"
                                     aria-label="Email"
+                                    aria-invalid={Boolean(emailError)}
                                 />
                                 {isPlaceholderEmail(email) && (
-                                    <p className="text-xs text-amber-500 mt-1">Placeholder address on file — replace it with a real one when you have it.</p>
+                                    <p className="text-xs text-amber-500 mt-1">Placeholder address on file. Replace it with a real one when you have it.</p>
                                 )}
                                 {emailError && (
                                     <p className="text-xs text-red-500 mt-1">{emailError}</p>
@@ -403,6 +405,7 @@ export const EditPlayer = () => {
                                 <label className="text-sm font-medium text-muted-foreground">Phone</label>
                                 <input
                                     type="tel"
+                                    autoComplete="off"
                                     value={phone}
                                     onChange={(e) => setPhone(e.target.value)}
                                     className="input-base w-full"
@@ -439,7 +442,7 @@ export const EditPlayer = () => {
                                 />
                                 {loadedGender.current && loadedGender.current !== Gender.MALE && loadedGender.current !== Gender.FEMALE && !gender && (
                                     <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                                        Gender on file is not MALE or FEMALE — please select one.
+                                        Gender on file is not MALE or FEMALE. Please select one.
                                     </p>
                                 )}
                             </div>
@@ -516,6 +519,7 @@ export const EditPlayer = () => {
                                 <label className="text-sm font-medium text-muted-foreground">Height (cm)</label>
                                 <input
                                     type="number"
+                                    inputMode="numeric"
                                     value={heightCm}
                                     onChange={(e) => setHeightCm(e.target.value)}
                                     className="input-base w-full"
@@ -527,6 +531,7 @@ export const EditPlayer = () => {
                                 <label className="text-sm font-medium text-muted-foreground">Weight (kg)</label>
                                 <input
                                     type="number"
+                                    inputMode="numeric"
                                     value={weightKg}
                                     onChange={(e) => setWeightKg(e.target.value)}
                                     className="input-base w-full"
@@ -646,6 +651,7 @@ export const EditPlayer = () => {
                                         <label className="text-sm font-medium text-muted-foreground">Jersey Number</label>
                                         <input
                                             type="number"
+                                            inputMode="numeric"
                                             placeholder="7"
                                             value={jerseyNumber}
                                             onChange={(e) => setJerseyNumber(e.target.value)}

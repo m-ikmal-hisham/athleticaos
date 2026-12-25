@@ -306,7 +306,7 @@ export const TournamentModal = ({ isOpen, onClose, onSuccess, tournament }: Tour
                             <div className="flex justify-between items-center mb-1">
                                 <label className="text-xs text-muted-foreground block">Min Year</label>
                                 {newCategory.minYear && (
-                                    <span className="text-[10px] text-primary-400">
+                                    <span className="text-xs text-primary-400">
                                         {(() => {
                                             const sd = watch('startDate');
                                             const refYear = sd ? new Date(sd).getFullYear() : new Date().getFullYear();
@@ -317,6 +317,7 @@ export const TournamentModal = ({ isOpen, onClose, onSuccess, tournament }: Tour
                             </div>
                             <Input
                                 type="number"
+                                inputMode="numeric"
                                 value={newCategory.minYear || ''}
                                 onChange={(e) => setNewCategory(prev => ({ ...prev, minYear: e.target.value ? parseInt(e.target.value) : undefined }))}
                                 placeholder="e.g. 2008"
@@ -327,7 +328,7 @@ export const TournamentModal = ({ isOpen, onClose, onSuccess, tournament }: Tour
                             <div className="flex justify-between items-center mb-1">
                                 <label className="text-xs text-muted-foreground block">Max Year</label>
                                 {newCategory.maxYear && (
-                                    <span className="text-[10px] text-primary-400">
+                                    <span className="text-xs text-primary-400">
                                         {(() => {
                                             const sd = watch('startDate');
                                             const refYear = sd ? new Date(sd).getFullYear() : new Date().getFullYear();
@@ -338,6 +339,7 @@ export const TournamentModal = ({ isOpen, onClose, onSuccess, tournament }: Tour
                             </div>
                             <Input
                                 type="number"
+                                inputMode="numeric"
                                 value={newCategory.maxYear || ''}
                                 onChange={(e) => setNewCategory(prev => ({ ...prev, maxYear: e.target.value ? parseInt(e.target.value) : undefined }))}
                                 placeholder="e.g. 2006"

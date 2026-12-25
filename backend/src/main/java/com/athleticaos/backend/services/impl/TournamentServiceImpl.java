@@ -119,7 +119,7 @@ public class TournamentServiceImpl implements TournamentService {
     @Transactional(readOnly = true)
     public List<TournamentResponse> getPublishedTournaments() {
         return tournamentRepository.findByIsPublishedTrue().stream()
-                .filter(tournament -> !Boolean.TRUE.equals(tournament.getDeleted()))
+                .filter(com.athleticaos.backend.utils.PublicTournamentRules::isPublic)
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
@@ -292,10 +292,19 @@ public class TournamentServiceImpl implements TournamentService {
             int order = 0;
             for (com.athleticaos.backend.dtos.tournament.CreateVenueRequest vr : request.getVenues()) {
                 if (vr.getName() != null && !vr.getName().trim().isEmpty()) {
+                    String shortName = null;
+                    if (vr.getShortName() != null && !vr.getShortName().trim().isEmpty()) {
+                        shortName = com.athleticaos.backend.services.fixture.FixtureReferenceCalculator
+                                .normalizeValidFieldCode(vr.getShortName());
+                        if (shortName == null) {
+                            throw new IllegalArgumentException(
+                                    com.athleticaos.backend.services.fixture.FixtureReferenceCalculator.INVALID_VENUE_CODE_MESSAGE);
+                        }
+                    }
                     com.athleticaos.backend.entities.TournamentVenue v = com.athleticaos.backend.entities.TournamentVenue.builder()
                             .tournament(savedTournament)
                             .name(vr.getName().trim())
-                            .shortName(vr.getShortName() != null && !vr.getShortName().trim().isEmpty() ? vr.getShortName().trim() : null)
+                            .shortName(shortName)
                             .displayOrder(vr.getDisplayOrder() != null ? vr.getDisplayOrder() : order++)
                             .build();
                     venueRepository.save(v);
@@ -571,10 +580,16 @@ public class TournamentServiceImpl implements TournamentService {
 
         StringBuilder csv = new StringBuilder();
         if (includeResults) {
-            csv.append("MatchNumber,TournamentName,Category,Stage,HomeTeam,AwayTeam,Date,Time,Venue,Status,HomeScore,AwayScore\n");
+            csv.append("MatchNumber,FixtureRef,TournamentName,Category,Stage,HomeTeam,AwayTeam,Date,Time,Venue,Status,HomeScore,AwayScore\n");
         } else {
-            csv.append("MatchNumber,TournamentName,Category,Stage,HomeTeam,AwayTeam,Date,Time,Venue,Status\n");
+            csv.append("MatchNumber,FixtureRef,TournamentName,Category,Stage,HomeTeam,AwayTeam,Date,Time,Venue,Status\n");
         }
+
+        java.util.List<com.athleticaos.backend.entities.TournamentVenue> venues = matches.isEmpty()
+                ? java.util.Collections.emptyList()
+                : venueRepository.findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId);
+        java.util.Map<UUID, String> fixtureRefs = com.athleticaos.backend.services.fixture.FixtureReferenceCalculator.calculate(
+                tournament.getStartDate(), matches, venues);
 
         java.util.Map<UUID, Match> matchesById = new java.util.HashMap<>();
         java.util.Map<Integer, Match> matchesByNumber = new java.util.HashMap<>();
@@ -594,6 +609,8 @@ public class TournamentServiceImpl implements TournamentService {
                 matchIdentifier = escape(match.getMatchCode());
             }
             row.add(matchIdentifier);
+            String fixtureRef = match.getId() != null ? fixtureRefs.get(match.getId()) : null;
+            row.add(escape(fixtureRef != null ? fixtureRef : ""));
             row.add(escape(tournament.getName()));
             String resolvedCategory = resolveCategoryName(match);
             row.add(escape(resolvedCategory != null ? resolvedCategory : ""));
@@ -602,7 +619,7 @@ public class TournamentServiceImpl implements TournamentService {
             String homeDisplay = match.getHomeTeam() != null
                     ? match.getHomeTeam().getName()
                     : com.athleticaos.backend.utils.VenueUtils.formatFeederPlaceholder(
-                            match, match.getHomeTeamPlaceholder(), "HOME", matchesById, matchesByNumber, matchesByCode);
+                            match, match.getHomeTeamPlaceholder(), "HOME", matchesById, matchesByNumber, matchesByCode, fixtureRefs);
             if (homeDisplay == null || homeDisplay.trim().isEmpty()) {
                 homeDisplay = "TBD";
             }
@@ -611,7 +628,7 @@ public class TournamentServiceImpl implements TournamentService {
             String awayDisplay = match.getAwayTeam() != null
                     ? match.getAwayTeam().getName()
                     : com.athleticaos.backend.utils.VenueUtils.formatFeederPlaceholder(
-                            match, match.getAwayTeamPlaceholder(), "AWAY", matchesById, matchesByNumber, matchesByCode);
+                            match, match.getAwayTeamPlaceholder(), "AWAY", matchesById, matchesByNumber, matchesByCode, fixtureRefs);
             if (awayDisplay == null || awayDisplay.trim().isEmpty()) {
                 awayDisplay = "TBD";
             }
@@ -775,8 +792,11 @@ public class TournamentServiceImpl implements TournamentService {
                         .division(tournamentTeam.getTeam().getDivision())
                         .level(tournamentTeam.getTeam().getDivision())
                         .state(tournamentTeam.getTeam().getState())
-                        .state(tournamentTeam.getTeam().getState())
                         .status(tournamentTeam.getTeam().getStatus())
+                        .teamType(tournamentTeam.getTeam().getTeamType() != null
+                            ? tournamentTeam.getTeam().getTeamType()
+                            : com.athleticaos.backend.enums.TeamType.CLUB)
+                        .countryCode(tournamentTeam.getTeam().getCountryCode())
                         .logoUrl(UrlSanitizer.sanitize(tournamentTeam.getTeam().getLogoUrl() != null 
                             ? tournamentTeam.getTeam().getLogoUrl() 
                             : (tournamentTeam.getTeam().getOrganisation() != null ? tournamentTeam.getTeam().getOrganisation().getLogoUrl() : null)))
@@ -1101,6 +1121,15 @@ public class TournamentServiceImpl implements TournamentService {
         Match match = matchBuilder.build();
 
         Match savedMatch = matchRepository.save(match);
+        String fixtureRef = null;
+        if (savedMatch.getId() != null && savedMatch.getMatchDate() != null && savedMatch.getKickOffTime() != null
+                && (savedMatch.getVenueId() != null || (savedMatch.getVenue() != null && !savedMatch.getVenue().isBlank()))) {
+            var rows = matchRepository.findFixtureRowsByTournamentId(tournamentId);
+            var venues = venueRepository.findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId);
+            fixtureRef = com.athleticaos.backend.services.fixture.FixtureReferenceCalculator
+                    .calculateFromRows(tournament.getStartDate(), rows, venues)
+                    .get(savedMatch.getId());
+        }
         return com.athleticaos.backend.dtos.match.MatchResponse.builder()
                 .id(savedMatch.getId())
                 .tournamentId(savedMatch.getTournament().getId())
@@ -1111,6 +1140,7 @@ public class TournamentServiceImpl implements TournamentService {
                 .matchDate(savedMatch.getMatchDate())
                 .kickOffTime(savedMatch.getKickOffTime())
                 .status(savedMatch.getStatus().name())
+                .fixtureRef(fixtureRef)
                 .build();
     }
 
@@ -1414,9 +1444,9 @@ public class TournamentServiceImpl implements TournamentService {
             if (!alreadyFeatured) {
                 if (featuredList.size() >= 6) {
                     if (isSuper) {
-                        throw new IllegalArgumentException("Six tournaments are already featured — remove one first.");
+                        throw new IllegalArgumentException("Six tournaments are already featured. Remove one first.");
                     } else {
-                        throw new IllegalArgumentException("The home page already shows six tournaments — ask a platform administrator to make room.");
+                        throw new IllegalArgumentException("The home page already shows six tournaments. Ask a platform administrator to make room.");
                     }
                 }
 
@@ -1482,6 +1512,7 @@ public class TournamentServiceImpl implements TournamentService {
     @Transactional(readOnly = true)
     public List<TournamentResponse> getFeaturedTournaments() {
         return tournamentRepository.findFeaturedPublished().stream()
+                .filter(com.athleticaos.backend.utils.PublicTournamentRules::isPublic)
                 .limit(6)
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());

@@ -1,5 +1,6 @@
 package com.athleticaos.backend.dtos.team;
 
+import com.athleticaos.backend.enums.TeamType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,6 +27,8 @@ public class TeamResponse {
     private String state;
     private String status;
     private String logoUrl;
+    private TeamType teamType;
+    private String countryCode;
     private String poolNumber;
     private UUID tournamentCategoryId;
     private String organisationLevel;

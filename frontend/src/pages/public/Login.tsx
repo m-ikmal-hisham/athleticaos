@@ -157,10 +157,11 @@ export const Login = () => {
                         <div className="space-y-1">
                             <Input
                                 type="email"
+                                autoComplete="username"
                                 placeholder={t('login.emailPlaceholder')}
                                 error={errors.email?.message}
                                 {...register('email')}
-                                className="bg-black/4 dark:bg-white/6 border-black/24 dark:border-white/28 text-black/90 dark:text-white/92 placeholder:text-black/60 dark:placeholder:text-white/60 focus:bg-white dark:focus:bg-deep-navy focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint rounded-[10px] min-h-[44px] text-base sm:text-sm p-3"
+                                className="bg-black/4 dark:bg-white/6 border-black/24 dark:border-white/28 text-black/90 dark:text-white/92 placeholder:text-black/60 dark:placeholder:text-white/60 focus:bg-white dark:focus:bg-deep-navy rounded-[10px] min-h-[44px] text-base sm:text-sm p-3"
                                 disabled={!!lockoutMessage}
                             />
                         </div>
@@ -174,7 +175,7 @@ export const Login = () => {
                                     autoComplete="current-password"
                                     {...register('password')}
                                     aria-invalid={!!errors.password}
-                                    className={`bg-black/4 dark:bg-white/6 text-black/90 dark:text-white/92 placeholder:text-black/60 dark:placeholder:text-white/60 focus:bg-white dark:focus:bg-deep-navy rounded-[10px] min-h-[44px] text-base sm:text-sm p-3 pr-11 ${errors.password ? 'border-crimson dark:border-crimson-tint focus-visible:ring-crimson' : 'border-black/24 dark:border-white/28 focus-visible:ring-navy dark:focus-visible:ring-navy-tint'}`}
+                                    className={`bg-black/4 dark:bg-white/6 text-black/90 dark:text-white/92 placeholder:text-black/60 dark:placeholder:text-white/60 focus:bg-white dark:focus:bg-deep-navy rounded-[10px] min-h-[44px] text-base sm:text-sm p-3 pr-11 ${errors.password ? 'border-crimson dark:border-crimson-tint' : 'border-black/24 dark:border-white/28'}`}
                                     disabled={!!lockoutMessage}
                                 />
                                 <button

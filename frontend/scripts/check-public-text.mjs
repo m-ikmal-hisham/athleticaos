@@ -194,16 +194,142 @@ for (const dir of scanDirs) {
     }
 }
 
+// Guard against em dashes (—) creeping back into locale JSONs and content files
+function addIssue(relPath, issue) {
+    const fileIssues = issuesByFile.get(relPath) || [];
+    fileIssues.push(issue);
+    issuesByFile.set(relPath, fileIssues);
+    totalIssues++;
+}
+
+function scanLocaleJsonForEmDash(node, relPath, keyPath = '') {
+    if (typeof node === 'string') {
+        if (node.includes('\u2014')) {
+            addIssue(relPath, { line: keyPath || '(root)', text: `[em dash] ${cleanText(node)}` });
+        }
+    } else if (Array.isArray(node)) {
+        node.forEach((item, idx) => scanLocaleJsonForEmDash(item, relPath, `${keyPath}[${idx}]`));
+    } else if (node && typeof node === 'object') {
+        for (const [k, v] of Object.entries(node)) {
+            scanLocaleJsonForEmDash(v, relPath, keyPath ? `${keyPath}.${k}` : k);
+        }
+    }
+}
+
+for (const filePath of getAllFiles(join(srcDir, 'i18n/locales'), ['.json'])) {
+    const relPath = relative(srcDir, filePath);
+    const data = JSON.parse(readFileSync(filePath, 'utf8'));
+    scanLocaleJsonForEmDash(data, relPath);
+}
+
+for (const filePath of getAllFiles(join(srcDir, 'content'), ['.ts', '.tsx'])) {
+    const relPath = relative(srcDir, filePath);
+    const code = readFileSync(filePath, 'utf8');
+    const sourceFile = ts.createSourceFile(
+        filePath,
+        code,
+        ts.ScriptTarget.Latest,
+        true,
+        filePath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+    );
+
+    function visitContent(node) {
+        if (
+            node.kind === ts.SyntaxKind.StringLiteral
+            || node.kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral
+            || node.kind === ts.SyntaxKind.TemplateHead
+            || node.kind === ts.SyntaxKind.TemplateMiddle
+            || node.kind === ts.SyntaxKind.TemplateTail
+        ) {
+            if (node.text.includes('\u2014')) {
+                const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
+                addIssue(relPath, { line: line + 1, text: `[em dash] ${cleanText(node.text)}` });
+            }
+        }
+        ts.forEachChild(node, visitContent);
+    }
+
+    visitContent(sourceFile);
+}
+
+// Guard against sub-12px Tailwind arbitrary font sizes anywhere under src/
+// Large decorative sizes (e.g. ProfileHero watermarks at 120/180/240px) remain allowed.
+const SUB_12PX_RE = /(?:^|[\s"'`:])(text-\[(\d+(?:\.\d+)?)(px|rem)\])/g;
+for (const filePath of getAllFiles(srcDir, ['.ts', '.tsx', '.css'])) {
+    const relPath = relative(srcDir, filePath);
+    const lines = readFileSync(filePath, 'utf8').split('\n');
+    lines.forEach((line, idx) => {
+        SUB_12PX_RE.lastIndex = 0;
+        let match;
+        while ((match = SUB_12PX_RE.exec(line)) !== null) {
+            const [, token, numStr, unit] = match;
+            const value = parseFloat(numStr);
+            const isSub12 = unit === 'px' ? value < 12 : value < 0.75;
+            if (isSub12) {
+                addIssue(relPath, { line: idx + 1, text: `[sub-12px] ${token}` });
+            }
+        }
+    });
+}
+
+// Guard against undefined CSS custom properties: every var(--name) used under src/ (and in
+// tailwind.config.js) must be defined in src/styles/*.css, or be set from JS at runtime (allow-list).
+const RUNTIME_CSS_VARS = new Set([
+    '--admin-top-chrome',        // AppLayout: admin top bar height (phones)
+    '--admin-bottom-chrome',     // AppLayout: admin tab bar + accessory clearance
+    '--public-header-offset',    // PublicLayout: follows the public top bar hide / show
+    '--public-bottom-chrome',    // PublicLayout: phone tab bar clearance
+    '--public-tour-bottom-chrome', // TourOverlay: public tour card clearance
+    '--public-tour-chip-h',      // VisitorTourChip: floating tour prompt height (+ lg bottom offset)
+    '--journey-bottom-chrome',   // PublicLayout: JourneyOverlay / VisitorTourChip clearance
+    '--setup-stepper-h',         // admin TournamentDetail: sticky setup stepper height
+    '--setup-stepper-gap',       // admin TournamentDetail: gap under the setup stepper
+    '--tournament-tabbar-h',     // admin TournamentDetail: sticky tab strip height
+    '--tab-label-size',          // GlassTabBar: fitted label size
+    '--bar-width',               // MatchStatsSection: stat bar width
+    '--preview-primary',         // BrandingSettings: live preview colours
+    '--preview-secondary',
+    '--preview-accent',
+    '--preview-cover',
+]);
+
+const definedCssVars = new Set();
+for (const filePath of getAllFiles(join(srcDir, 'styles'), ['.css'])) {
+    const code = readFileSync(filePath, 'utf8');
+    for (const match of code.matchAll(/(--[A-Za-z0-9_-]+)\s*:/g)) {
+        definedCssVars.add(match[1]);
+    }
+}
+
+const VAR_USE_RE = /var\(\s*(--[A-Za-z0-9_-]+)/g;
+const cssVarFiles = [...getAllFiles(srcDir, ['.ts', '.tsx', '.css']), join(__dirname, '../tailwind.config.js')];
+for (const filePath of cssVarFiles) {
+    const relPath = relative(srcDir, filePath);
+    const lines = readFileSync(filePath, 'utf8').split('\n');
+    lines.forEach((line, idx) => {
+        VAR_USE_RE.lastIndex = 0;
+        let match;
+        while ((match = VAR_USE_RE.exec(line)) !== null) {
+            const name = match[1];
+            if (name.startsWith('--tw-')) continue; // Tailwind internals
+            if (!definedCssVars.has(name) && !RUNTIME_CSS_VARS.has(name)) {
+                addIssue(relPath, { line: idx + 1, text: `[undefined css var] var(${name})` });
+            }
+        }
+    });
+}
+
 if (totalIssues > 0) {
-    console.log(`\n❌ Found ${totalIssues} hardcoded string(s) or missing key(s) in public pages:\n`);
+    console.log(`\n❌ Found ${totalIssues} text/typography issue(s) in src/:\n`);
     for (const [file, issues] of issuesByFile) {
         console.log(`📄 ${file}:`);
         for (const issue of issues) {
-            console.log(`   Line ${issue.line}: "${issue.text}"`);
+            const loc = typeof issue.line === 'number' ? `Line ${issue.line}` : `Key ${issue.line}`;
+            console.log(`   ${loc}: "${issue.text}"`);
         }
     }
     process.exit(1);
 } else {
-    console.log('✔ Public text scan passed: no hardcoded strings or missing keys in public pages and components.');
+    console.log('✔ Public text & typography scan passed: no hardcoded strings, missing keys, em dashes, or sub-12px sizes.');
     process.exit(0);
 }

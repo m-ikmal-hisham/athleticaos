@@ -8,6 +8,7 @@
   "activeRoster": "Active squad",
   "playersCount": "{{count}} players",
   "searchPlayerPlaceholder": "Search squad by name, position or jersey...",
+  "searchPlayerPlaceholderShort": "Search squad...",
   "noPlayersFound": "No players matching \"{{search}}\"",
   "noRosterData": "No squad data available for this team.",
   "positionGroups": {
@@ -69,7 +70,67 @@
   },
   "tabs": {
     "squad": "Squad",
+    "matches": "Matches",
     "tournaments": "Tournaments",
     "club": "Club"
+  },
+  "matches": {
+    "title": "Fixtures and results",
+    "upcoming": "Upcoming",
+    "results": "Results",
+    "viewAria": "Match list view",
+    "allTournaments": "All tournaments",
+    "filterByTournament": "Filter by tournament",
+    "noUpcoming": "No upcoming matches",
+    "noResults": "No results yet",
+    "loadError": "Could not load matches.",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{total}}",
+    "outcomeWinShort": "W",
+    "outcomeWin": "Win",
+    "outcomeLossShort": "L",
+    "outcomeLoss": "Loss",
+    "outcomeDrawShort": "D",
+    "outcomeDraw": "Draw"
+  },
+  "roster": {
+    "listLabel": "Roster",
+    "name": "Name",
+    "loading": "Loading roster...",
+    "empty": "No players assigned to this team",
+    "statShort": {
+      "app": "App",
+      "try": "Try",
+      "con": "Con",
+      "pen": "Pen",
+      "dg": "DG",
+      "yc": "YC",
+      "rc": "RC"
+    }
+  },
+  "playerHistory": {
+    "title": "Match history",
+    "summaryTitle": "By tournament",
+    "allTournaments": "All tournaments",
+    "tournament": "Tournament",
+    "appsShort": "Apps",
+    "triesShort": "Tries",
+    "ptsShort": "Pts",
+    "minsShort": "Mins",
+    "triesCount": "{{count}} tries",
+    "triesCount_one": "{{count}} try",
+    "ptsCount": "{{count}} pts",
+    "minsValue": "{{count}}'",
+    "subShort": "Sub",
+    "dnp": "DNP",
+    "vs": "vs",
+    "forTeam": "For {{team}}",
+    "noMatches": "No matches recorded yet.",
+    "noMatchesInTournament": "No matches recorded for this tournament.",
+    "loadError": "Could not load match history.",
+    "yellowCard": "Yellow card",
+    "redCard": "Red card",
+    "tbd": "TBD"
   }
 }

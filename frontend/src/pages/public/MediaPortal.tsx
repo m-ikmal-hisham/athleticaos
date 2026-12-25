@@ -8,6 +8,7 @@ import { DownloadSimple, Image, VideoCamera } from '@phosphor-icons/react';
 import { getMatchMedia, MediaAsset } from '@/api/media.api';
 import { showToast } from '@/lib/customToast';
 import { getDateLocale } from '@/utils/malaysiaDate';
+import { PublicPageHeader } from '@/components/public/PublicPageHeader';
 
 export const MediaPortal = () => {
     const { t, i18n } = useTranslation('media');
@@ -39,20 +40,19 @@ export const MediaPortal = () => {
 
     return (
         <div className="container mx-auto px-4 py-8">
-            <div className="flex justify-between items-center mb-8">
-                <div>
-                    <h1 className="text-3xl font-bold text-black dark:text-white">
-                        {t('title')}
-                    </h1>
-                    <p className="text-black/72 dark:text-white/72 mt-2">{t('subtitle')}</p>
-                </div>
-                <div className="text-sm bg-navy/10 text-navy dark:bg-navy-tint/15 dark:text-navy-tint px-3 py-1 rounded-full border border-navy/20 dark:border-navy-tint/30">
-                    {t('partnerAccess')}
-                </div>
-            </div>
+            <PublicPageHeader
+                title={t('title')}
+                intro={t('subtitle')}
+                action={
+                    <div className="text-sm bg-navy/10 text-navy dark:bg-navy-tint/15 dark:text-navy-tint px-3 py-1 rounded-full border border-navy/20 dark:border-navy-tint/30">
+                        {t('partnerAccess')}
+                    </div>
+                }
+                className="mb-8"
+            />
 
             {assets.length === 0 ? (
-                <div className="text-center py-20 bg-glass-panel rounded-2xl border border-glass-border">
+                <div className="text-center py-20 bg-glass-panel rounded-2xl border border-line-subtle">
                     <Image className="w-16 h-16 mx-auto mb-4 text-muted/50" />
                     <h3 className="text-xl font-semibold mb-2">{t('emptyTitle')}</h3>
                     <p className="text-muted">{t('emptyDescription')}</p>

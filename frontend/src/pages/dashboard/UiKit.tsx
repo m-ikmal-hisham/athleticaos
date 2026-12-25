@@ -31,7 +31,7 @@ export default function UiKit() {
             <Card>
                 <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
-                        <CardTitle>Stepper — Horizontal</CardTitle>
+                        <CardTitle>Stepper | Horizontal</CardTitle>
                         <CardDescription>
                             Interactive 4-step progress bar. Click any completed step to jump back.
                         </CardDescription>
@@ -74,7 +74,7 @@ export default function UiKit() {
             <Card>
                 <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
-                        <CardTitle>Stepper — Vertical</CardTitle>
+                        <CardTitle>Stepper | Vertical</CardTitle>
                         <CardDescription>
                             Vertical layout (also used automatically below sm when orientation is auto).
                         </CardDescription>
@@ -116,7 +116,7 @@ export default function UiKit() {
             {/* Completed State */}
             <Card>
                 <CardHeader>
-                    <CardTitle>Stepper — Completed state</CardTitle>
+                    <CardTitle>Stepper | Completed state</CardTitle>
                     <CardDescription>
                         All steps completed with drawn checkmarks and solid connectors.
                     </CardDescription>

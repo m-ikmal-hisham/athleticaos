@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { formatGender } from '@/utils/formatters';
+import { formatGender, formatTournamentLevel } from '@/utils/formatters';
 import * as z from 'zod';
 import { Button } from '@/components/Button';
 import { SearchableSelect } from '@/components/SearchableSelect';
@@ -47,6 +48,7 @@ const tournamentSchema = z.object({
 type TournamentFormData = z.infer<typeof tournamentSchema>;
 
 export const EditTournament = () => {
+    const { t } = useTranslation(['tournament', 'common']);
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
@@ -65,9 +67,14 @@ export const EditTournament = () => {
     const [venues, setVenues] = useState<TournamentVenue[]>([]);
     const [newVenueName, setNewVenueName] = useState('');
     const [newVenueShortName, setNewVenueShortName] = useState('');
+    const [newVenueCodeError, setNewVenueCodeError] = useState<string | null>(null);
     const [editingVenueId, setEditingVenueId] = useState<string | null>(null);
     const [editingVenueName, setEditingVenueName] = useState('');
     const [editingVenueShortName, setEditingVenueShortName] = useState('');
+    const [editingVenueCodeError, setEditingVenueCodeError] = useState<string | null>(null);
+
+    const VENUE_CODE_REGEX = /^[A-Za-z0-9]{1,3}$/;
+    const VENUE_CODE_ERROR_MSG = 'Venue code must be 1 to 3 letters or numbers.';
 
     const {
         register,
@@ -153,10 +160,16 @@ export const EditTournament = () => {
 
     const handleAddVenue = async () => {
         if (!id || !newVenueName.trim()) return;
+        const trimmedCode = newVenueShortName.trim();
+        if (trimmedCode && !VENUE_CODE_REGEX.test(trimmedCode)) {
+            setNewVenueCodeError(VENUE_CODE_ERROR_MSG);
+            return;
+        }
+        setNewVenueCodeError(null);
         try {
             const res = await createTournamentVenue(id, {
                 name: newVenueName.trim(),
-                shortName: newVenueShortName.trim() || undefined,
+                shortName: trimmedCode ? trimmedCode.toUpperCase() : undefined,
                 displayOrder: venues.length
             });
             setVenues(prev => [...prev, res.data]);
@@ -174,14 +187,29 @@ export const EditTournament = () => {
         setEditingVenueId(v.id);
         setEditingVenueName(v.name);
         setEditingVenueShortName(v.shortName || '');
+        setEditingVenueCodeError(null);
     };
 
     const handleSaveEditVenue = async (venueId: string) => {
         if (!id || !editingVenueName.trim()) return;
+        const existingVenue = venues.find(v => v.id === venueId);
+        const existingCode = (existingVenue?.shortName || '').trim();
+        const trimmedCode = editingVenueShortName.trim();
+        const codeChanged = trimmedCode !== existingCode;
+
+        if (codeChanged && trimmedCode && !VENUE_CODE_REGEX.test(trimmedCode)) {
+            setEditingVenueCodeError(VENUE_CODE_ERROR_MSG);
+            return;
+        }
+        setEditingVenueCodeError(null);
+        const shortNamePayload = !codeChanged
+            ? (existingCode || undefined)
+            : (trimmedCode ? trimmedCode.toUpperCase() : undefined);
+
         try {
             const res = await updateTournamentVenue(id, venueId, {
                 name: editingVenueName.trim(),
-                shortName: editingVenueShortName.trim() || undefined
+                shortName: shortNamePayload
             });
             setVenues(prev => prev.map(v => v.id === venueId ? res.data : v));
             setEditingVenueId(null);
@@ -427,13 +455,17 @@ export const EditTournament = () => {
                                             value={field.value}
                                             onChange={field.onChange}
                                             options={[
-                                                { value: 'INTERNATIONAL', label: 'International' },
-                                                { value: 'NATIONAL', label: 'National' },
-                                                { value: 'STATE', label: 'State' },
-                                                { value: 'DIVISION', label: 'Division' },
-                                                { value: 'CLUB', label: 'Club' },
-                                                { value: 'SCHOOL', label: 'School' }
-                                            ]}
+                                                'INTERNATIONAL',
+                                                'CONTINENTAL',
+                                                'NATIONAL',
+                                                'STATE',
+                                                'DIVISION',
+                                                'CLUB',
+                                                'SCHOOL',
+                                            ].map((value) => ({
+                                                value,
+                                                label: formatTournamentLevel(value, t),
+                                            }))}
                                         />
                                     )}
                                 />
@@ -508,7 +540,7 @@ export const EditTournament = () => {
                                 <div className="flex justify-between items-center mb-1">
                                     <label className="text-xs text-muted-foreground block">Min Year</label>
                                     {newCategory.minYear && (
-                                        <span className="text-[10px] text-primary-400">
+                                        <span className="text-xs text-primary-400">
                                             {(() => {
                                                 const sd = watch('startDate');
                                                 const refYear = sd ? new Date(sd).getFullYear() : new Date().getFullYear();
@@ -519,6 +551,7 @@ export const EditTournament = () => {
                                 </div>
                                 <Input
                                     type="number"
+                                    inputMode="numeric"
                                     value={newCategory.minYear || ''}
                                     onChange={(e) => setNewCategory(prev => ({ ...prev, minYear: e.target.value ? parseInt(e.target.value) : undefined }))}
                                     placeholder="e.g. 2008"
@@ -529,7 +562,7 @@ export const EditTournament = () => {
                                 <div className="flex justify-between items-center mb-1">
                                     <label className="text-xs text-muted-foreground block">Max Year</label>
                                     {newCategory.maxYear && (
-                                        <span className="text-[10px] text-primary-400">
+                                        <span className="text-xs text-primary-400">
                                             {(() => {
                                                 const sd = watch('startDate');
                                                 const refYear = sd ? new Date(sd).getFullYear() : new Date().getFullYear();
@@ -540,6 +573,7 @@ export const EditTournament = () => {
                                 </div>
                                 <Input
                                     type="number"
+                                    inputMode="numeric"
                                     value={newCategory.maxYear || ''}
                                     onChange={(e) => setNewCategory(prev => ({ ...prev, maxYear: e.target.value ? parseInt(e.target.value) : undefined }))}
                                     placeholder="e.g. 2006"
@@ -582,35 +616,47 @@ export const EditTournament = () => {
                                     {venues.map((v, idx) => (
                                         <div key={v.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/10 gap-3">
                                             {editingVenueId === v.id ? (
-                                                <div className="flex-1 flex items-center gap-2">
-                                                    <Input
-                                                        value={editingVenueName}
-                                                        onChange={(e) => setEditingVenueName(e.target.value)}
-                                                        placeholder="Venue Name"
-                                                        className="h-8 text-sm flex-1"
-                                                    />
-                                                    <Input
-                                                        value={editingVenueShortName}
-                                                        onChange={(e) => setEditingVenueShortName(e.target.value)}
-                                                        placeholder="Abbr (opt)"
-                                                        className="h-8 text-sm w-28"
-                                                    />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleSaveEditVenue(v.id)}
-                                                        className="text-emerald-500 hover:text-emerald-400 p-1.5 rounded hover:bg-white/5"
-                                                        title="Save"
-                                                    >
-                                                        <Check className="w-4 h-4" />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setEditingVenueId(null)}
-                                                        className="text-muted-foreground hover:text-foreground p-1.5 rounded hover:bg-white/5"
-                                                        title="Cancel"
-                                                    >
-                                                        <X className="w-4 h-4" />
-                                                    </button>
+                                                <div className="flex-1 flex flex-col gap-1">
+                                                    <div className="flex items-center gap-2">
+                                                        <Input
+                                                            value={editingVenueName}
+                                                            onChange={(e) => setEditingVenueName(e.target.value)}
+                                                            placeholder="Venue Name"
+                                                            className="h-8 text-sm flex-1"
+                                                        />
+                                                        <Input
+                                                            value={editingVenueShortName}
+                                                            onChange={(e) => {
+                                                                setEditingVenueShortName(e.target.value);
+                                                                if (editingVenueCodeError) setEditingVenueCodeError(null);
+                                                            }}
+                                                            placeholder="Code (opt)"
+                                                            aria-invalid={Boolean(editingVenueCodeError)}
+                                                            className="h-8 text-sm w-28"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleSaveEditVenue(v.id)}
+                                                            className="text-emerald-500 hover:text-emerald-400 p-1.5 rounded hover:bg-white/5"
+                                                            title="Save"
+                                                        >
+                                                            <Check className="w-4 h-4" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setEditingVenueId(null);
+                                                                setEditingVenueCodeError(null);
+                                                            }}
+                                                            className="text-muted-foreground hover:text-foreground p-1.5 rounded hover:bg-white/5"
+                                                            title="Cancel"
+                                                        >
+                                                            <X className="w-4 h-4" />
+                                                        </button>
+                                                    </div>
+                                                    {editingVenueCodeError && (
+                                                        <p className="text-xs text-red-500">{editingVenueCodeError}</p>
+                                                    )}
                                                 </div>
                                             ) : (
                                                 <>
@@ -667,29 +713,41 @@ export const EditTournament = () => {
                                 </div>
 
                                 {/* Add Venue Input */}
-                                <div className="flex items-center gap-2 pt-2 border-t border-white/5">
-                                    <Input
-                                        value={newVenueName}
-                                        onChange={(e) => setNewVenueName(e.target.value)}
-                                        placeholder="New Venue Name (e.g. Field 2 / Stadium B)"
-                                        className="h-9 text-sm flex-1"
-                                    />
-                                    <Input
-                                        value={newVenueShortName}
-                                        onChange={(e) => setNewVenueShortName(e.target.value)}
-                                        placeholder="Short code (optional)"
-                                        className="h-9 text-sm w-36"
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={handleAddVenue}
-                                        className="h-9 flex items-center gap-1 text-xs"
-                                        disabled={!newVenueName.trim()}
-                                    >
-                                        <Plus className="w-4 h-4" /> Add
-                                    </Button>
+                                <div className="space-y-1.5 pt-2 border-t border-white/5">
+                                    <div className="flex items-center gap-2">
+                                        <Input
+                                            value={newVenueName}
+                                            onChange={(e) => setNewVenueName(e.target.value)}
+                                            placeholder="New Venue Name (e.g. Field 2 / Stadium B)"
+                                            className="h-9 text-sm flex-1"
+                                        />
+                                        <Input
+                                            value={newVenueShortName}
+                                            onChange={(e) => {
+                                                setNewVenueShortName(e.target.value);
+                                                if (newVenueCodeError) setNewVenueCodeError(null);
+                                            }}
+                                            placeholder="Code (opt)"
+                                            aria-invalid={Boolean(newVenueCodeError)}
+                                            className="h-9 text-sm w-36"
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={handleAddVenue}
+                                            className="h-9 flex items-center gap-1 text-xs"
+                                            disabled={!newVenueName.trim()}
+                                        >
+                                            <Plus className="w-4 h-4" /> Add
+                                        </Button>
+                                    </div>
+                                    {newVenueCodeError && (
+                                        <p className="text-xs text-red-500">{newVenueCodeError}</p>
+                                    )}
+                                    <p className="text-xs text-muted-foreground">
+                                        Code: 1 to 3 letters or numbers, used in fixture references like D1-A01 or D1-EVA-01. Leave empty to use A, B, C in list order.
+                                    </p>
                                 </div>
                             </div>
                             <div>

@@ -504,7 +504,7 @@ export const MatchModal = ({ isOpen, onClose, onSuccess, mode = 'create', initia
     const availableMatchesOptions = matches
         .filter(m => m.id !== initialMatch?.id)
         .map(m => {
-            const numLabel = formatMatchVenueLabel(m.matchNumber, m.venue, hasMultiVenues) || (m.matchCode || 'Match');
+            const numLabel = formatMatchVenueLabel(m.matchNumber, m.venue, hasMultiVenues, 'Match ', m.fixtureRef) || (m.matchCode || 'Match');
             const homeName = m.homeTeamName || m.homeTeamPlaceholder || 'TBD';
             const awayName = m.awayTeamName || m.awayTeamPlaceholder || 'TBD';
             const stageName = m.stage?.name || 'Unassigned';
@@ -651,7 +651,7 @@ export const MatchModal = ({ isOpen, onClose, onSuccess, mode = 'create', initia
                                     const detectedSeed = parseSeedSynonym(formData.homeTeamPlaceholder);
                                     if (!detectedSeed) return null;
                                     return (
-                                        <div className="mt-2 p-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-sunken)] flex flex-col items-start gap-2 text-xs">
+                                        <div className="mt-2 p-2.5 rounded-lg border border-line-subtle bg-[var(--surface-sunken)] flex flex-col items-start gap-2 text-xs">
                                             <span className="text-[var(--text-secondary)]">
                                                 Matches overall position (Seed {detectedSeed}). Use overall position so this slot fills automatically.
                                             </span>
@@ -675,7 +675,7 @@ export const MatchModal = ({ isOpen, onClose, onSuccess, mode = 'create', initia
                                     const detected = detectPoolInText(formData.homeTeamPlaceholder, poolStageNames);
                                     if (!detected) return null;
                                     return (
-                                        <div className="mt-2 p-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-sunken)] flex flex-col items-start gap-2 text-xs">
+                                        <div className="mt-2 p-2.5 rounded-lg border border-line-subtle bg-[var(--surface-sunken)] flex flex-col items-start gap-2 text-xs">
                                             <span className="text-[var(--text-secondary)]">
                                                 Looks like a group position ({detected.pool} {ordinal(detected.position)}). Use Pool Position so this slot fills automatically.
                                             </span>
@@ -809,7 +809,7 @@ export const MatchModal = ({ isOpen, onClose, onSuccess, mode = 'create', initia
                                     const detectedSeed = parseSeedSynonym(formData.awayTeamPlaceholder);
                                     if (!detectedSeed) return null;
                                     return (
-                                        <div className="mt-2 p-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-sunken)] flex flex-col items-start gap-2 text-xs">
+                                        <div className="mt-2 p-2.5 rounded-lg border border-line-subtle bg-[var(--surface-sunken)] flex flex-col items-start gap-2 text-xs">
                                             <span className="text-[var(--text-secondary)]">
                                                 Matches overall position (Seed {detectedSeed}). Use overall position so this slot fills automatically.
                                             </span>
@@ -833,7 +833,7 @@ export const MatchModal = ({ isOpen, onClose, onSuccess, mode = 'create', initia
                                     const detected = detectPoolInText(formData.awayTeamPlaceholder, poolStageNames);
                                     if (!detected) return null;
                                     return (
-                                        <div className="mt-2 p-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-sunken)] flex flex-col items-start gap-2 text-xs">
+                                        <div className="mt-2 p-2.5 rounded-lg border border-line-subtle bg-[var(--surface-sunken)] flex flex-col items-start gap-2 text-xs">
                                             <span className="text-[var(--text-secondary)]">
                                                 Looks like a group position ({detected.pool} {ordinal(detected.position)}). Use Pool Position so this slot fills automatically.
                                             </span>
@@ -863,7 +863,7 @@ export const MatchModal = ({ isOpen, onClose, onSuccess, mode = 'create', initia
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                         <Label>Date</Label>
                         <Input

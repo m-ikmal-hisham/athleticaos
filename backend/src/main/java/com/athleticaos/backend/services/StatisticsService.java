@@ -18,6 +18,9 @@ public interface StatisticsService {
 
     TournamentLeaderboardResponse getTournamentLeaderboard(UUID tournamentId, UUID categoryId);
 
+    com.athleticaos.backend.dtos.public_api.PublicTournamentStatsResponse getPublicTournamentStats(
+            UUID tournamentId, UUID categoryId);
+
     PlayerStatsResponse getPlayerStatsAcrossTournaments(UUID playerId);
 
     /**
@@ -27,7 +30,15 @@ public interface StatisticsService {
      */
     PlayerStatsResponse getPlayerStats(UUID playerId, UUID tournamentId);
 
+    /**
+     * Get public player stats restricted to published, non-deleted tournaments and
+     * non-deleted, non-BYE matches.
+     */
+    PlayerStatsResponse getPublicPlayerStats(UUID playerId, UUID tournamentId);
+
     TeamStatsResponse getTeamStats(UUID teamId, UUID tournamentId);
+
+    TeamStatsResponse getPublicTeamStats(UUID teamId, UUID tournamentId);
 
     // Centralized Scoring Logic
     int getPointsForEventType(com.athleticaos.backend.enums.MatchEventType type);

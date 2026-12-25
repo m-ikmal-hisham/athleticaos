@@ -317,7 +317,7 @@ export default function Home() {
             <header className="py-2 md:py-4 border-b border-line-subtle/50 text-left">
                 <div className="flex flex-col gap-1 md:gap-1.5">
                     <div className="flex items-center gap-3 flex-wrap">
-                        <h1 className="text-3xl md:text-5xl font-score font-bold tracking-tight text-content-primary leading-none">
+                        <h1 className="text-display text-content-primary">
                             {t('home:masthead.title', { defaultValue: 'Matchday' })}
                         </h1>
                         <span className="text-xs md:text-sm font-semibold text-content-secondary px-2.5 py-0.5 rounded-full bg-surface-sunken border border-line-subtle">
@@ -336,7 +336,7 @@ export default function Home() {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <span className="w-2.5 h-2.5 rounded-full bg-crimson motion-safe:animate-pulse" aria-hidden="true" />
-                            <h2 className="text-lg md:text-xl font-bold text-content-primary">
+                            <h2 className="text-h2 text-content-primary">
                                 {t('home:liveNow.title', { defaultValue: 'Live now' })}
                                 <span className="ml-1.5 text-xs font-semibold px-2 py-0.5 rounded-full bg-crimson/10 text-accent-text">
                                     {liveCount}
@@ -406,7 +406,7 @@ export default function Home() {
                                     <span>{t(`home:tabs.${tab}`, { defaultValue: tab.charAt(0).toUpperCase() + tab.slice(1) })}</span>
                                     {count !== undefined && count > 0 && (
                                         <span
-                                            className={`text-[11px] font-bold font-mono px-1.5 py-0.5 rounded-full ${
+                                            className={`text-xs font-bold font-mono px-1.5 py-0.5 rounded-full ${
                                                 isActive ? 'bg-white/20 text-white' : 'bg-surface-sunken text-content-secondary'
                                             }`}
                                         >
@@ -552,7 +552,7 @@ export default function Home() {
             {/* 5. Featured Tournaments */}
             <section className="space-y-4">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-xl md:text-2xl font-bold text-content-primary">
+                    <h2 className="text-h2 text-content-primary">
                         {isFallbackTournaments
                             ? t('home:section.liveAndUpcoming', { defaultValue: 'Live and upcoming tournaments' })
                             : t('home:section.featured', { defaultValue: 'Featured tournaments' })}
@@ -610,12 +610,12 @@ export default function Home() {
 
                                             <div className="min-w-0 flex-1">
                                                 {tournament.live && (
-                                                    <span className="mb-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-crimson text-white text-[11px] font-bold uppercase tracking-wider shadow-xs select-none">
+                                                    <span className="mb-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-crimson text-white text-label shadow-xs select-none">
                                                         <span className="w-1.5 h-1.5 rounded-full bg-white motion-safe:animate-pulse" aria-hidden="true" />
                                                         {t('common:status.liveNow', { defaultValue: 'LIVE NOW' })}
                                                     </span>
                                                 )}
-                                                <h3 className="text-sm font-bold text-content-primary group-hover:text-brand transition-colors line-clamp-2 leading-tight">
+                                                <h3 className="text-h4 text-content-primary group-hover:text-brand transition-colors line-clamp-2">
                                                     {tournament.name}
                                                 </h3>
                                                 <p className="text-xs text-content-secondary mt-0.5 line-clamp-1">

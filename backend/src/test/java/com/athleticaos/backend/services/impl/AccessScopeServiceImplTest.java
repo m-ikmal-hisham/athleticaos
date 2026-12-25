@@ -363,4 +363,52 @@ class AccessScopeServiceImplTest {
         assertThat(accessScopeService.canReadMatch(match)).isFalse();
         assertThat(accessScopeService.canWriteMatch(match)).isFalse();
     }
+
+    @Test
+    void getOrganiserOrAssignedTournamentIds_superAdmin_returnsNull() {
+        when(userService.getAccessibleOrgIdsForCurrentUser()).thenReturn(null);
+
+        assertThat(accessScopeService.getOrganiserOrAssignedTournamentIds()).isNull();
+        verify(tournamentRepository, never()).findIdsByOrganiserOrg_IdIn(any());
+        verify(tournamentTeamRepository, never()).findTournamentIdsByTeamOrganisationIdIn(any());
+    }
+
+    @Test
+    void getOrganiserOrAssignedTournamentIds_unionsOrganiserAndOfficialAssignments_andExcludesTeamParticipation() {
+        UUID userId = UUID.randomUUID();
+        UUID orgTournamentId = UUID.randomUUID();
+        UUID tournamentOfficialTournamentId = UUID.randomUUID();
+        UUID matchOfficialTournamentId = UUID.randomUUID();
+        Set<UUID> orgIds = Set.of(ownOrgId, childOrgId);
+
+        when(userService.getAccessibleOrgIdsForCurrentUser()).thenReturn(orgIds);
+        when(userService.getCurrentUser()).thenReturn(User.builder().id(userId).build());
+        when(tournamentRepository.findIdsByOrganiserOrg_IdIn(orgIds)).thenReturn(Set.of(orgTournamentId));
+        when(tournamentOfficialRepository.findTournamentIdsByAssignedUser(userId))
+                .thenReturn(java.util.List.of(tournamentOfficialTournamentId));
+        when(matchOfficialRepository.findTournamentIdsByAssignedMatchOfficialUser(userId))
+                .thenReturn(java.util.List.of(matchOfficialTournamentId));
+
+        Set<UUID> result = accessScopeService.getOrganiserOrAssignedTournamentIds();
+
+        assertThat(result).containsExactlyInAnyOrder(
+                orgTournamentId,
+                tournamentOfficialTournamentId,
+                matchOfficialTournamentId
+        );
+        // Must never include tournaments where only the team's org participates (other organisers' drafts)
+        verify(tournamentTeamRepository, never()).findTournamentIdsByTeamOrganisationIdIn(any());
+    }
+
+    @Test
+    void getOrganiserOrAssignedTournamentIds_emptyOrgSetAndNoAssignments_returnsEmptySet() {
+        when(userService.getAccessibleOrgIdsForCurrentUser()).thenReturn(Collections.emptySet());
+        when(userService.getCurrentUser()).thenReturn(null);
+
+        Set<UUID> result = accessScopeService.getOrganiserOrAssignedTournamentIds();
+
+        assertThat(result).isEmpty();
+        verify(tournamentRepository, never()).findIdsByOrganiserOrg_IdIn(any());
+        verify(tournamentTeamRepository, never()).findTournamentIdsByTeamOrganisationIdIn(any());
+    }
 }

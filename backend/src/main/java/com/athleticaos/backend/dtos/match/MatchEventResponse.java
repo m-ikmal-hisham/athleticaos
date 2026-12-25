@@ -20,6 +20,8 @@ public class MatchEventResponse {
     private String playerName;
     private UUID relatedPlayerId;
     private String relatedPlayerName;
+    private String playerInName;
+    private boolean secondYellow;
     private String eventType;
     private Integer minute;
     private String notes;

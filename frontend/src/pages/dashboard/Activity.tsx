@@ -12,12 +12,15 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/Table';
-import { Badge } from '@/components/Badge';
+import { Badge, type BadgeVariant } from '@/components/Badge';
+import { RecordCard, RecordCardList } from '@/components/RecordCard';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
 import { useAuditStore } from '@/store/audit.store';
 import { useAuthStore } from '@/store/auth.store';
 import { format } from 'date-fns';
 
 export default function Activity() {
+    const isCompact = useIsCompactViewport();
     const { user: currentUser } = useAuthStore();
     const { logs, isLoading, fetchGlobalLogs, fetchOrgLogs, fetchUserLogs, currentPage, pageSize } = useAuditStore();
 
@@ -56,13 +59,16 @@ export default function Activity() {
         setActiveTab(tab);
     };
 
-    const getActionBadgeVariant = (actionType: string) => {
+    const getActionBadgeVariant = (actionType: string): BadgeVariant => {
         if (actionType.includes('CREATED')) return 'success';
         if (actionType.includes('UPDATED')) return 'warning';
         if (actionType.includes('DELETED')) return 'destructive';
         if (actionType.includes('LOGIN')) return 'default';
         return 'secondary';
     };
+
+    const formatTimestamp = (timestamp: string) =>
+        format(new Date(timestamp), 'MMM d, yyyy HH:mm:ss');
 
     const filteredLogs = logs.filter(log =>
         log.entitySummary.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -84,7 +90,7 @@ export default function Activity() {
             />
 
             {/* Tabs */}
-            <div className="flex space-x-1 bg-glass-bg/50 p-1 rounded-lg w-fit border border-glass-border">
+            <div className="flex space-x-1 bg-glass-bg/50 p-1 rounded-lg w-fit border border-line-subtle">
                 <button
                     onClick={() => handleTabChange('user')}
                     className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${activeTab === 'user'
@@ -118,12 +124,13 @@ export default function Activity() {
                 )}
             </div>
 
-            <Card>
+            <Card className="p-4 sm:p-6">
                 <CardContent className="p-0">
-                    <div className="p-4 border-b border-glass-border flex justify-between items-center">
+                    <div className="px-0 py-4 sm:p-4 border-b border-line-subtle flex justify-between items-center">
                         <div className="relative w-full max-w-md">
                             <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
                             <Input
+                                enterKeyHint="search"
                                 placeholder="Search logs..."
                                 className="pl-9 bg-glass-bg/50"
                                 value={searchQuery}
@@ -138,6 +145,40 @@ export default function Activity() {
                         </div>
                     </div>
 
+                    {isCompact ? (
+                        isLoading ? (
+                            <div className="text-center py-8 px-4 text-muted-foreground">Loading logs...</div>
+                        ) : filteredLogs.length === 0 ? (
+                            <div className="text-center py-8 px-4 text-muted-foreground">No activity found</div>
+                        ) : (
+                            <RecordCardList className="py-4" aria-label="Activity logs">
+                                {filteredLogs.map((log) => (
+                                    <RecordCard
+                                        key={log.id}
+                                        title={
+                                            <Badge
+                                                variant={getActionBadgeVariant(log.actionType)}
+                                                className="text-xs whitespace-nowrap"
+                                            >
+                                                {log.actionType}
+                                            </Badge>
+                                        }
+                                        subtitle={
+                                            <span className="tabular-nums">
+                                                {formatTimestamp(log.timestamp)}
+                                            </span>
+                                        }
+                                        fields={[
+                                            { label: 'Summary', value: log.entitySummary, fullWidth: true },
+                                            { label: 'Actor', value: log.actorEmail, fullWidth: true },
+                                            { label: 'Role', value: log.actorRole, fullWidth: true },
+                                            { label: 'IP Address', value: log.ipAddress || undefined },
+                                        ]}
+                                    />
+                                ))}
+                            </RecordCardList>
+                        )
+                    ) : (
                     <Table>
                         <TableHeader className="border-b border-border/60">
                             <TableRow className="hover:bg-transparent">
@@ -167,13 +208,12 @@ export default function Activity() {
                                     >
                                         <TableCell className="py-4">
                                             <span className="text-sm text-muted-foreground">
-                                                {format(new Date(log.timestamp), 'MMM d, yyyy HH:mm:ss')}
+                                                {formatTimestamp(log.timestamp)}
                                             </span>
                                         </TableCell>
                                         <TableCell className="py-4">
                                             <Badge
-                                                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                                variant={getActionBadgeVariant(log.actionType) as any}
+                                                variant={getActionBadgeVariant(log.actionType)}
                                                 className="text-xs"
                                             >
                                                 {log.actionType}
@@ -198,9 +238,10 @@ export default function Activity() {
                             )}
                         </TableBody>
                     </Table>
+                    )}
 
                     {/* Pagination (Simple implementation for now) */}
-                    <div className="p-4 border-t border-glass-border flex justify-between items-center text-sm text-muted-foreground">
+                    <div className="p-4 border-t border-line-subtle flex justify-between items-center text-sm text-muted-foreground">
                         <span>Showing {filteredLogs.length} of {activeTab === 'user' ? 'recent' : 'many'} logs</span>
                         {/* Add pagination controls if needed later */}
                     </div>

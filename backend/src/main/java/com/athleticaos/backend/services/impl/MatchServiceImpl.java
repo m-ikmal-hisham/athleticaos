@@ -24,6 +24,8 @@ import com.athleticaos.backend.services.PlayerSuspensionService;
 import com.athleticaos.backend.services.ProgressionService;
 import com.athleticaos.backend.services.BracketService;
 import com.athleticaos.backend.services.UserService;
+import com.athleticaos.backend.services.fixture.FixtureMatchRow;
+import com.athleticaos.backend.services.fixture.FixtureReferenceCalculator;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -152,7 +154,8 @@ public class MatchServiceImpl implements MatchService {
                 .filter(accessScopeService::canReadMatch)
                 .collect(Collectors.toList());
 
-        return mapMatchesToResponses(matches);
+        Map<UUID, String> fixtureRefs = computeFixtureRefsForMatches(matches);
+        return mapMatchesToResponses(matches, fixtureRefs);
     }
 
     @Override
@@ -161,11 +164,17 @@ public class MatchServiceImpl implements MatchService {
         if (tournamentId == null) {
             throw new IllegalArgumentException("Tournament ID must not be null");
         }
-        // Validate tournament exists
-        if (!tournamentRepository.existsById(tournamentId)) {
-            throw new EntityNotFoundException("Tournament not found with ID: " + tournamentId);
-        }
-        return mapMatchesToResponses(matchRepository.findByTournamentId(tournamentId));
+        // Validate tournament exists and obtain startDate in the same lookup
+        Tournament tournament = tournamentRepository.findById(tournamentId)
+                .orElseThrow(() -> new EntityNotFoundException("Tournament not found with ID: " + tournamentId));
+        List<Match> matches = matchRepository.findByTournamentId(tournamentId);
+        Map<UUID, String> fixtureRefs = matches.isEmpty()
+                ? java.util.Collections.emptyMap()
+                : FixtureReferenceCalculator.calculate(
+                        tournament.getStartDate(),
+                        matches,
+                        venueRepository.findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId));
+        return mapMatchesToResponses(matches, fixtureRefs);
     }
 
     @Override
@@ -202,6 +211,37 @@ public class MatchServiceImpl implements MatchService {
         }
 
         return mapToResponse(match);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MatchResponse getPublicMatchByIdOrCode(String idOrSlug) {
+        if (idOrSlug == null || idOrSlug.isBlank()) {
+            throw new EntityNotFoundException("Match not found");
+        }
+        try {
+            UUID matchId = UUID.fromString(idOrSlug);
+            Match match = matchRepository.findPublicById(matchId)
+                    .filter(m -> !m.isDeleted() && com.athleticaos.backend.utils.PublicTournamentRules.isPublic(m.getTournament()))
+                    .orElseThrow(() -> new EntityNotFoundException("Match not found with ID: " + matchId));
+            return mapToResponse(match);
+        } catch (IllegalArgumentException e) {
+            List<Match> matches = matchRepository.findPublicByMatchCode(idOrSlug).stream()
+                    .filter(m -> !m.isDeleted() && com.athleticaos.backend.utils.PublicTournamentRules.isPublic(m.getTournament()))
+                    .toList();
+            if (matches.isEmpty()) {
+                throw new EntityNotFoundException("Match not found with code: " + idOrSlug);
+            }
+            Match match = matches.size() == 1
+                    ? matches.get(0)
+                    : matches.stream()
+                            .filter(m -> m.getTournament() != null && m.getTournament().getStatus() != null &&
+                                    ("LIVE".equalsIgnoreCase(m.getTournament().getStatus().name()) ||
+                                            "ONGOING".equalsIgnoreCase(m.getTournament().getStatus().name())))
+                            .findFirst()
+                            .orElse(matches.get(0));
+            return mapToResponse(match);
+        }
     }
 
     @Override
@@ -655,23 +695,31 @@ public class MatchServiceImpl implements MatchService {
     }
 
     private MatchResponse mapToResponse(Match match) {
-        // Feeder labels are rendered from the feeder's CURRENT number, so a single-match response has
-        // to resolve them too — otherwise a match detail page would disagree with the schedule after
-        // a renumber. Only an unassigned slot can carry a feeder label, so an ordinary match with both
-        // teams known costs no extra query at all.
-        if (match.getHomeTeam() != null && match.getAwayTeam() != null) {
-            return mapToResponse(match, null, null, null, null, null, null, null);
-        }
-
-        java.util.Map<UUID, Match> feedersById = new java.util.HashMap<>();
-        for (String slot : new String[] { "HOME", "AWAY" }) {
-            Match feeder = findFeederForSlot(match, slot);
-            if (feeder != null && feeder.getId() != null) {
-                feedersById.put(feeder.getId(), feeder);
+        // Feeder labels are rendered from the feeder's fixture reference (or current number), so a
+        // single-match response has to resolve them too — otherwise a match detail page would
+        // disagree with the schedule. Only an unassigned slot can carry a feeder label, so an
+        // ordinary match with both teams known costs no feeder lookup at all.
+        java.util.Map<UUID, Match> feedersById = null;
+        if (match.getHomeTeam() == null || match.getAwayTeam() == null) {
+            feedersById = new java.util.HashMap<>();
+            for (String slot : new String[] { "HOME", "AWAY" }) {
+                Match feeder = findFeederForSlot(match, slot);
+                if (feeder != null && feeder.getId() != null) {
+                    feedersById.put(feeder.getId(), feeder);
+                }
             }
         }
-        if (feedersById.isEmpty()) {
-            return mapToResponse(match, null, null, null, null, null, null, null);
+
+        boolean needFixtureRefs = match.getTournament() != null && match.getTournament().getId() != null
+                && (isEligibleForFixtureRef(match)
+                        || (feedersById != null && feedersById.values().stream()
+                                .anyMatch(MatchServiceImpl::isEligibleForFixtureRef)));
+        Map<UUID, String> fixtureRefs = needFixtureRefs
+                ? computeFixtureRefsForTournament(match.getTournament().getId())
+                : java.util.Collections.emptyMap();
+
+        if (feedersById == null || feedersById.isEmpty()) {
+            return mapToResponse(match, null, null, null, null, null, null, null, fixtureRefs);
         }
 
         java.util.Map<Integer, Match> feedersByNumber = new java.util.HashMap<>();
@@ -684,10 +732,73 @@ public class MatchServiceImpl implements MatchService {
                 feedersByCode.put(feeder.getMatchCode().toUpperCase(), feeder);
             }
         }
-        return mapToResponse(match, null, null, null, null, feedersById, feedersByNumber, feedersByCode);
+        return mapToResponse(match, null, null, null, null, feedersById, feedersByNumber, feedersByCode, fixtureRefs);
     }
 
+    private static boolean isEligibleForFixtureRef(Match match) {
+        return match != null && match.getId() != null && !match.isDeleted()
+                && match.getMatchDate() != null && match.getKickOffTime() != null
+                && (match.getVenueId() != null || (match.getVenue() != null && !match.getVenue().isBlank()));
+    }
 
+    private Map<UUID, String> computeFixtureRefsForTournament(UUID tournamentId) {
+        if (tournamentId == null) {
+            return java.util.Collections.emptyMap();
+        }
+        List<FixtureMatchRow> rows = matchRepository.findFixtureRowsByTournamentId(tournamentId);
+        if (rows == null || rows.isEmpty()) {
+            return java.util.Collections.emptyMap();
+        }
+        List<TournamentVenue> venues = venueRepository
+                .findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId);
+        if (venues == null || venues.isEmpty()) {
+            return java.util.Collections.emptyMap();
+        }
+        java.time.LocalDate startDate = rows.get(0).tournamentStartDate();
+        return FixtureReferenceCalculator.calculateFromRows(startDate, rows, venues);
+    }
+
+    private Map<UUID, String> computeFixtureRefsForMatches(List<Match> matches) {
+        if (matches == null || matches.isEmpty()) {
+            return java.util.Collections.emptyMap();
+        }
+        java.util.Set<UUID> tournamentIds = matches.stream()
+                .map(Match::getTournament)
+                .filter(java.util.Objects::nonNull)
+                .map(Tournament::getId)
+                .filter(java.util.Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (tournamentIds.isEmpty()) {
+            return java.util.Collections.emptyMap();
+        }
+        List<FixtureMatchRow> allRows = matchRepository.findFixtureRowsByTournamentIdIn(tournamentIds);
+        if (allRows == null || allRows.isEmpty()) {
+            return java.util.Collections.emptyMap();
+        }
+        List<TournamentVenue> allVenues = venueRepository
+                .findByTournamentIdInAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentIds);
+        if (allVenues == null || allVenues.isEmpty()) {
+            return java.util.Collections.emptyMap();
+        }
+        Map<UUID, List<FixtureMatchRow>> rowsByTournament = allRows.stream()
+                .filter(r -> r != null && r.tournamentId() != null)
+                .collect(Collectors.groupingBy(FixtureMatchRow::tournamentId));
+        Map<UUID, List<TournamentVenue>> venuesByTournament = allVenues.stream()
+                .filter(v -> v != null && v.getTournament() != null && v.getTournament().getId() != null)
+                .collect(Collectors.groupingBy(v -> v.getTournament().getId()));
+
+        Map<UUID, String> refs = new java.util.HashMap<>();
+        for (Map.Entry<UUID, List<FixtureMatchRow>> entry : rowsByTournament.entrySet()) {
+            List<FixtureMatchRow> rows = entry.getValue();
+            List<TournamentVenue> venues = venuesByTournament.get(entry.getKey());
+            if (venues == null || venues.isEmpty()) {
+                continue;
+            }
+            java.time.LocalDate startDate = rows.get(0).tournamentStartDate();
+            refs.putAll(FixtureReferenceCalculator.calculateFromRows(startDate, rows, venues));
+        }
+        return refs;
+    }
 
     private MatchResponse mapToResponse(Match match,
             java.util.Map<UUID, UUID> homeWinnerMap,
@@ -696,7 +807,9 @@ public class MatchServiceImpl implements MatchService {
             java.util.Map<UUID, UUID> awayLoserMap,
             java.util.Map<UUID, Match> matchesById,
             java.util.Map<Integer, Match> matchesByNumber,
-            java.util.Map<String, Match> matchesByCode) {
+            java.util.Map<String, Match> matchesByCode,
+            Map<UUID, String> fixtureRefs) {
+        String fixtureRef = (fixtureRefs != null && match.getId() != null) ? fixtureRefs.get(match.getId()) : null;
         MatchResponse.MatchResponseBuilder builder = MatchResponse.builder()
                 .id(match.getId())
                 .tournamentId(match.getTournament() != null ? match.getTournament().getId() : null)
@@ -719,7 +832,8 @@ public class MatchServiceImpl implements MatchService {
                 .dropKicksAway(match.getDropKicksAway())
                 .phase(match.getPhase() != null ? match.getPhase() : (match.getStage() != null ? match.getStage().getName() : null))
                 .matchCode(match.getMatchCode())
-                .matchNumber(match.getMatchNumber());
+                .matchNumber(match.getMatchNumber())
+                .fixtureRef(fixtureRef);
 
         if (match.getStage() != null) {
             builder.stage(MatchResponse.StageInfo.builder()
@@ -746,8 +860,8 @@ public class MatchServiceImpl implements MatchService {
         String homePlaceholder = match.getHomeTeamPlaceholder();
         String awayPlaceholder = match.getAwayTeamPlaceholder();
         if (matchesById != null || matchesByNumber != null || matchesByCode != null) {
-            homePlaceholder = VenueUtils.formatFeederPlaceholder(match, homePlaceholder, "HOME", matchesById, matchesByNumber, matchesByCode);
-            awayPlaceholder = VenueUtils.formatFeederPlaceholder(match, awayPlaceholder, "AWAY", matchesById, matchesByNumber, matchesByCode);
+            homePlaceholder = VenueUtils.formatFeederPlaceholder(match, homePlaceholder, "HOME", matchesById, matchesByNumber, matchesByCode, fixtureRefs);
+            awayPlaceholder = VenueUtils.formatFeederPlaceholder(match, awayPlaceholder, "AWAY", matchesById, matchesByNumber, matchesByCode, fixtureRefs);
         }
 
         if (match.getHomeTeam() != null) {
@@ -835,7 +949,7 @@ public class MatchServiceImpl implements MatchService {
         return builder.build();
     }
 
-    private List<MatchResponse> mapMatchesToResponses(List<Match> matches) {
+    private List<MatchResponse> mapMatchesToResponses(List<Match> matches, Map<UUID, String> fixtureRefs) {
         if (matches == null || matches.isEmpty()) {
             return java.util.Collections.emptyList();
         }
@@ -871,8 +985,9 @@ public class MatchServiceImpl implements MatchService {
             }
         }
 
+        Map<UUID, String> refs = fixtureRefs != null ? fixtureRefs : java.util.Collections.emptyMap();
         return matches.stream()
-                .map(m -> mapToResponse(m, homeWinnerMap, homeLoserMap, awayWinnerMap, awayLoserMap, matchesById, matchesByNumber, matchesByCode))
+                .map(m -> mapToResponse(m, homeWinnerMap, homeLoserMap, awayWinnerMap, awayLoserMap, matchesById, matchesByNumber, matchesByCode, refs))
                 .collect(Collectors.toList());
     }
 

@@ -61,7 +61,7 @@ export function AdminTournamentAccessory({ onOpenSwitcher, className }: AdminTou
             {/* Right: LIVE dot if live + chevron */}
             <div className="flex items-center gap-2 shrink-0">
                 {tournament?.live && (
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-crimson text-white text-[11px] font-bold uppercase tracking-wider shadow-sm select-none">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-crimson text-white text-label shadow-sm select-none">
                         <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
                         Live
                     </span>

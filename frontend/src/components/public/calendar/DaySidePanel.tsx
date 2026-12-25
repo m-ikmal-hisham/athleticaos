@@ -141,7 +141,7 @@ export function DaySidePanel({ isOpen, onClose, date, isoDate, tournaments }: Da
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-content-secondary mb-3 flex items-center gap-1.5">
                     <Trophy size={14} className="text-brand" />
                     <span>{t('calendar:runningTournaments')}</span>
-                    <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-surface-sunken">
+                    <span className="text-xs font-bold px-1.5 py-0.2 rounded-full bg-surface-sunken">
                         {runningTournaments.length}
                     </span>
                 </h3>
@@ -173,7 +173,7 @@ export function DaySidePanel({ isOpen, onClose, date, isoDate, tournaments }: Da
                                         <h4 className="text-xs font-bold truncate">
                                             {tournament.name}
                                         </h4>
-                                        <div className="flex items-center gap-2 text-[11px] text-content-secondary mt-0.5">
+                                        <div className="flex items-center gap-2 text-xs text-content-secondary mt-0.5">
                                             {tournament.live ? (
                                                 <span className="text-accent-text font-bold uppercase tracking-wider flex items-center gap-1">
                                                     <span className="w-1.5 h-1.5 rounded-full bg-crimson animate-pulse" />
@@ -219,7 +219,7 @@ export function DaySidePanel({ isOpen, onClose, date, isoDate, tournaments }: Da
                     <Clock size={14} className="text-brand" />
                     <span>{t('calendar:dayMatches')}</span>
                     {accumulatedMatches.length > 0 && (
-                        <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-surface-sunken">
+                        <span className="text-xs font-bold px-1.5 py-0.2 rounded-full bg-surface-sunken">
                             {feedData?.totalItems ?? accumulatedMatches.length}
                         </span>
                     )}

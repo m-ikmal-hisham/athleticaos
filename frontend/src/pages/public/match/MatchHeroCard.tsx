@@ -30,7 +30,8 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
 
     // Scoresheet-style short names so the list stays readable in half the card width:
     // "MUHAMMAD SHAMSUL BIN AHMAD" -> "M. SHAMSUL", "Danish Khairul Anuar" -> "Danish Khairul".
-    const getPlayerShortName = (name?: string) => {
+    const getPlayerShortName = (name?: string | null, removed?: boolean) => {
+        if (removed) return t('common:player.removed');
         if (!name?.trim()) return 'Team';
         let parts = name.trim().split(/\s+/);
         const patronymic = parts.findIndex((p, i) => i > 0 && /^(bin|binti|bt|b\.?|a\/l|a\/p)$/i.test(p));
@@ -50,16 +51,17 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
     // Away: points, name, minute (mirrored and right-aligned)
     const renderEventSummary = (event: PublicMatchEvent, index: number, side: 'home' | 'away' = 'home') => {
         const label = formatEnum(event.eventType);
+        const titleName = event.playerRemoved ? t('common:player.removed') : (event.playerName ?? '');
         if (side === 'away') {
             return (
                 <div
                     key={`${event.eventType}-${event.minute}-${index}`}
                     className={`flex items-center gap-2 ${matchText.body}`}
-                    title={`${event.minute ?? 0}' ${event.playerName ?? ''} · ${label}`}
+                    title={`${event.minute ?? 0}' ${titleName} · ${label}`}
                 >
                     <span className="shrink-0 tabular-nums font-bold text-slate-500 dark:text-slate-400">+{event.points ?? 0}</span>
                     <span className="flex-1 min-w-0 truncate text-right font-semibold text-slate-700 dark:text-slate-200">
-                        {getPlayerShortName(event.playerName)}
+                        {getPlayerShortName(event.playerName, event.playerRemoved)}
                     </span>
                     <span className="shrink-0 w-7 text-left tabular-nums font-semibold text-slate-400">{event.minute ?? 0}'</span>
                 </div>
@@ -69,11 +71,11 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
             <div
                 key={`${event.eventType}-${event.minute}-${index}`}
                 className={`flex items-center gap-2 ${matchText.body}`}
-                title={`${event.minute ?? 0}' ${event.playerName ?? ''} · ${label}`}
+                title={`${event.minute ?? 0}' ${titleName} · ${label}`}
             >
                 <span className="shrink-0 w-7 text-right tabular-nums font-semibold text-slate-400">{event.minute ?? 0}'</span>
                 <span className="flex-1 min-w-0 truncate font-semibold text-slate-700 dark:text-slate-200">
-                    {getPlayerShortName(event.playerName)}
+                    {getPlayerShortName(event.playerName, event.playerRemoved)}
                 </span>
                 <span className="shrink-0 tabular-nums font-bold text-slate-500 dark:text-slate-400">+{event.points ?? 0}</span>
             </div>
@@ -117,11 +119,12 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
 
     // withVenue: the phone footer already lists the venue on its own line, so it passes false.
     const formatMatchCode = (code?: string, withVenue = true) => {
-        if (!match.matchNumber && !code) return null;
+        if (!match.fixtureRef && !match.matchNumber && !code) return null;
         const matchStr = formatMatchLabel(
             {
                 stageType: match.stage ? undefined : match.stageType,
                 matchNumber: match.matchNumber,
+                fixtureRef: match.fixtureRef,
                 code,
             },
             { t, includeStage: !match.stage }
@@ -143,7 +146,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                 p-4 sm:p-6 md:px-8 md:py-6
                 border-t border-l
                 transition-all duration-300
-                border-[color:var(--brand-primary,hsl(var(--border)))]
+                border-[color:var(--brand-primary,var(--line-subtle))]
                 ${match.organiserBranding?.primaryColor ? 'border-[3px]' : 'border'}
             `}
         >
@@ -172,7 +175,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                         </div>
 
                         {/* Match Code / Round Badge */}
-                        {(match.stage || match.matchNumber || match.code) && (
+                        {(match.stage || match.fixtureRef || match.matchNumber || match.code) && (
                             <div className={`hidden md:flex min-w-0 px-3 py-1.5 rounded-full bg-slate-100/50 dark:bg-white/5 border border-slate-200/50 dark:border-white/5 backdrop-blur-sm ${matchText.chip} normal-case tracking-normal font-medium text-slate-500 dark:text-slate-400`}>
                                 <span className="truncate">
                                 {[
@@ -194,12 +197,12 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                             </div>
                         )}
                         {isCompleted && (
-                            <div className="inline-flex items-center gap-2 px-3 md:px-4 py-1 md:py-1.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-400 text-[11px] md:text-xs font-bold uppercase tracking-wide whitespace-nowrap border border-slate-200 dark:border-white/10">
+                            <div className="inline-flex items-center gap-2 px-3 md:px-4 py-1 md:py-1.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-400 text-label whitespace-nowrap border border-slate-200 dark:border-white/10">
                                 {t('common:status.fullTime')}
                             </div>
                         )}
                         {!isLive && !isCompleted && (
-                            <div className="inline-flex items-center gap-1.5 md:gap-2 px-3 md:px-4 py-1 md:py-1.5 rounded-full bg-blue-500/10 dark:bg-blue-500/20 text-navy dark:text-navy-tint text-[11px] md:text-xs font-bold uppercase tracking-wide whitespace-nowrap border border-blue-500/20">
+                            <div className="inline-flex items-center gap-1.5 md:gap-2 px-3 md:px-4 py-1 md:py-1.5 rounded-full bg-blue-500/10 dark:bg-blue-500/20 text-navy dark:text-navy-tint text-label whitespace-nowrap border border-blue-500/20">
                                 <CalendarBlank className="w-4 h-4" />
                                 {t('common:status.scheduled')}
                             </div>
@@ -246,7 +249,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                     {/* Score Board */}
                     <div className="flex flex-col items-center gap-2">
                         <div className="relative flex items-center justify-center gap-2 md:gap-6 px-3 py-2 md:px-8 md:py-4 rounded-xl md:rounded-2xl bg-slate-50/50 dark:bg-black/20 border border-slate-200/50 dark:border-white/5 backdrop-blur-md">
-                            <div className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tighter tabular-nums drop-shadow-sm">
+                            <div className="text-score text-slate-900 dark:text-white drop-shadow-sm">
                                 {match.homeScore ?? 0}
                             </div>
                             <div className="flex flex-col items-center gap-0.5 md:gap-2">
@@ -254,7 +257,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                                 <span className={`${matchText.caption} text-slate-400`}>{t('match:card.versus')}</span>
                                 <div className="w-px h-4 md:h-8 bg-slate-300 dark:bg-white/10" />
                             </div>
-                            <div className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tighter tabular-nums drop-shadow-sm">
+                            <div className="text-score text-slate-900 dark:text-white drop-shadow-sm">
                                 {match.awayScore ?? 0}
                             </div>
                         </div>
@@ -341,7 +344,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                 <div className="relative flex items-center justify-between gap-2 pt-3 md:pt-4 border-t border-slate-200/50 dark:border-white/5">
                     <div className={`w-full md:w-auto flex flex-col md:flex-row md:flex-wrap items-center justify-center md:justify-start gap-y-1 md:gap-x-6 text-center md:text-left px-12 md:px-0 ${matchText.body} font-medium text-slate-500 dark:text-slate-400 min-w-0`}>
                         {/* Stage and match number: in the top row on desktop, here on phones */}
-                        {(match.stage || match.matchNumber || match.code) && (
+                        {(match.stage || match.fixtureRef || match.matchNumber || match.code) && (
                             <div className="md:hidden font-semibold text-slate-600 dark:text-slate-300">
                                 {[
                                     match.stage ? enumLabel(t, 'stage', match.stage) : null,

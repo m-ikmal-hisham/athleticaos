@@ -6,7 +6,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import { GlassCard } from "../../components/GlassCard";
-import { Badge } from "../../components/Badge";
+import { Badge, type BadgeVariant } from "../../components/Badge";
 import { useOrganisationsStore } from "../../store/organisations.store";
 import { getCountries, getStates, getDivisions, getDistricts, Organisation, deleteOrganisation, createBulkOrganisations } from "../../api/organisations.api";
 import { BulkUploadModal } from "../../components/modals/BulkUploadModal";
@@ -225,8 +225,8 @@ export default function Organisations() {
         navigate(`/dashboard/organisations/${orgId}/edit`);
     };
 
-    const getStatusVariant = (status: string) => {
-        return status === 'Active' ? 'green' : 'secondary';
+    const getStatusVariant = (status: string): BadgeVariant => {
+        return status === 'Active' ? 'success' : 'secondary';
     };
 
 
@@ -279,10 +279,11 @@ export default function Organisations() {
                 <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
                     <div className="flex gap-2 w-full md:w-auto flex-1 max-w-lg">
                         <div className="relative flex-1">
-                            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-glass-border" />
+                            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-line-subtle" />
                             <Input
+                                enterKeyHint="search"
                                 placeholder="Search organisations..."
-                                className="pl-9 bg-glass-bg border-glass-border focus:border-primary-500/50 transition-colors"
+                                className="pl-9 bg-glass-bg border-line-subtle transition-colors"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
@@ -380,7 +381,7 @@ export default function Organisations() {
                                     )}
                                 </div>
                                 <div className="flex gap-1 items-center">
-                                    <Badge variant={getStatusVariant(org.status || 'Active') as any} className="text-[10px] px-1.5 h-5">
+                                    <Badge variant={getStatusVariant(org.status ||'Active')} className="text-xs px-1.5 h-5">
                                         {org.status || 'Active'}
                                     </Badge>
                                     <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
@@ -409,7 +410,7 @@ export default function Organisations() {
                             </div>
 
                             <div className="space-y-1 mb-4 flex-1">
-                                <h3 className="font-semibold text-lg leading-tight truncate text-foreground group-hover:text-primary-400 transition-colors">
+                                <h3 className="text-h3 truncate text-foreground group-hover:text-primary-400 transition-colors">
                                     {org.name}
                                 </h3>
                                 <p className="text-sm text-muted-foreground truncate">{formatOrgType(org.type)}</p>

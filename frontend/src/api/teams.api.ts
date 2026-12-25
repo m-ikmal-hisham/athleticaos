@@ -17,10 +17,14 @@ export const fetchTeamsByOrganisation = (organisationId: string) => api.get("/te
 
 export const createTeam = (payload: {
     name: string;
+    shortName?: string;
+    logoUrl?: string;
     category: string;
     ageGroup: string;
-    division: string;
-    state: string;
+    division?: string;
+    state?: string;
+    teamType?: string;
+    countryCode?: string;
     organisationId: string;
 }) => api.post("/teams", payload);
 
@@ -28,10 +32,15 @@ export const createBulkTeams = (payload: any[]) => api.post("/teams/bulk", paylo
 
 export const updateTeam = (id: string, payload: {
     name?: string;
+    shortName?: string;
+    logoUrl?: string;
+    organisationId?: string;
     category?: string;
     ageGroup?: string;
     division?: string;
     state?: string;
+    teamType?: string;
+    countryCode?: string;
     status?: string;
 }) => api.put(`/teams/${id}`, payload);
 
@@ -43,7 +52,11 @@ export const fetchTeamBySlug = (slug: string) => api.get(`/teams/slug/${slug}`);
 
 export const fetchTeamStats = (teamId: string, tournamentId?: string) => api.get(`/stats/teams/${teamId}`, { params: { tournamentId } });
 
-export const fetchTeamMatches = (teamId: string) => api.get(`/matches`, { params: { teamId } });
+export const fetchAdminTeamMatches = (
+    teamId: string,
+    params?: import("./public.api").GetTeamMatchesParams,
+): Promise<import("./public.api").TeamMatchesPageResponse> =>
+    api.get<import("./public.api").TeamMatchesPageResponse>(`/teams/${teamId}/matches`, { params }).then(res => res.data);
 
 export const fetchTeamPlayers = (teamId: string, tournamentId?: string) => api.get(`/teams/${teamId}/players`, { params: { tournamentId } });
 
@@ -62,6 +75,7 @@ export interface GetAdminTeamsPageParams {
     category?: string;
     ageGroup?: string;
     state?: string;
+    teamType?: string;
     sort?: 'name' | string;
 }
 
@@ -70,6 +84,7 @@ export interface TeamCategoryCountsParams {
     organisationId?: string;
     ageGroup?: string;
     state?: string;
+    teamType?: string;
 }
 
 export const fetchTeamsPage = (params: GetAdminTeamsPageParams = {}): Promise<import("../types").PageResponse<import("../types").Team>> =>

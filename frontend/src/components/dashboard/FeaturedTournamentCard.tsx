@@ -30,7 +30,7 @@ export const FeaturedTournamentCard = ({ tournament, loading }: FeaturedTourname
                     <Trophy className="w-8 h-8 text-muted-foreground" />
                 </div>
                 <div>
-                    <h3 className="text-lg font-semibold">No Active Tournament</h3>
+                    <h3 className="text-h3">No Active Tournament</h3>
                     <p className="text-sm text-muted-foreground">Select a tournament from the menu below to view stats.</p>
                 </div>
             </GlassCard>
@@ -59,12 +59,12 @@ export const FeaturedTournamentCard = ({ tournament, loading }: FeaturedTourname
                         </div>
                         <div className="pt-1">
                             {isLive && (
-                                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-600/10 text-red-500 text-[10px] font-bold uppercase tracking-wider mb-2 border border-red-500/20">
+                                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-600/10 text-red-500 text-label mb-2 border border-red-500/20">
                                     <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
                                     Live Now
                                 </span>
                             )}
-                            <h3 className="text-2xl font-bold tracking-tight text-foreground line-clamp-2 leading-tight">
+                            <h3 className="text-h3 text-foreground line-clamp-2">
                                 {tournament.name}
                             </h3>
                             <p className="text-sm font-medium text-muted-foreground mt-1 flex items-center gap-1.5">

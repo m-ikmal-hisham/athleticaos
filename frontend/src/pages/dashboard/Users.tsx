@@ -165,12 +165,13 @@ export default function Users() {
             {/* Controls */}
             <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
                 <div className="relative w-full md:w-96">
-                    <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-glass-border" />
+                    <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-line-subtle" />
                     <Input
+                        enterKeyHint="search"
                         placeholder="Search users..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-9 bg-glass-bg border-glass-border focus:border-primary-500/50 transition-colors"
+                        className="pl-9 bg-glass-bg border-line-subtle transition-colors"
                     />
                 </div>
                 <div className="text-sm text-muted-foreground hidden sm:block">
@@ -216,14 +217,14 @@ export default function Users() {
                                     {user.inviteStatus === 'INVITED' && user.isActive ? (
                                         <Badge
                                             variant="warning"
-                                            className="h-5 text-[10px] px-1.5"
+                                            className="h-5 text-xs px-1.5"
                                         >
                                             Invited
                                         </Badge>
                                     ) : (
                                         <Badge
                                             variant={user.isActive ? 'success' : 'secondary'}
-                                            className="h-5 text-[10px] px-1.5"
+                                            className="h-5 text-xs px-1.5"
                                         >
                                             {user.isActive ? 'Active' : 'Inactive'}
                                         </Badge>

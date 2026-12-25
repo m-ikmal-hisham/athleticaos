@@ -472,7 +472,7 @@ export function MatchLineupEditor({ matchId, teamId, homeTeamId, matchStatus, is
 
             {/* Legend */}
             <div className="flex items-center gap-4 text-xs text-muted-foreground bg-slate-100 dark:bg-slate-800/50 p-2 rounded-md border border-slate-200 dark:border-slate-700/50">
-                <span className="font-semibold uppercase tracking-wider text-[10px]">Actions:</span>
+                <span className="text-label">Actions:</span>
                 <div className="flex items-center gap-1.5">
                     <div className="p-0.5 bg-slate-200 dark:bg-slate-700 rounded text-navy dark:text-navy-tint"><ArrowRight className="w-3 h-3" weight="bold" /></div>
                     <span>To Starters</span>
@@ -518,11 +518,12 @@ export function MatchLineupEditor({ matchId, teamId, homeTeamId, matchStatus, is
                             <div className="relative">
                                 <UserIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60 dark:text-white/60" />
                                 <input
+                                    enterKeyHint="search"
                                     type="text"
                                     placeholder="Search squad..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full pl-9 pr-3 py-1.5 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-navy outline-none"
+                                    className="w-full pl-9 pr-3 py-1.5 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg"
                                 />
                             </div>
                         </div>
@@ -646,7 +647,6 @@ function SortableItem({
             {...{ style }}
             className={`
                 flex items-center gap-2 p-2 rounded-lg border bg-card hover:border-primary/50 transition-colors group
-                ${isStarter ? 'border-l-4 border-l-blue-500' : ''}
                 ${isLocked ? 'opacity-70 cursor-not-allowed' : ''}
                 ${isSelected ? 'ring-2 ring-navy border-navy' : ''}
             `}
@@ -673,9 +673,10 @@ function SortableItem({
                 {onUpdateNumber && !isLocked && (isStarter || isBench) ? (
                     <input
                         type="number"
+                        inputMode="numeric"
                         value={item.jerseyNumber || ''}
                         onChange={handleNumberChange}
-                        className="w-full h-full text-center bg-transparent border-none focus:ring-2 focus:ring-navy rounded-full appearance-none p-0"
+                        className="w-full h-full text-center bg-transparent border-none rounded-full appearance-none p-0"
                         onKeyDown={(e) => e.stopPropagation()} // Prevent drag trigger on input
                         onPointerDown={(e) => e.stopPropagation()} // Prevent drag trigger
                         placeholder="#"
@@ -689,7 +690,7 @@ function SortableItem({
                 <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-sm font-medium truncate">{item.playerName}</p>
                     {isStarter && (
-                        <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                        <span className="text-xs font-mono text-slate-400 dark:text-slate-500">
                             #{index}
                         </span>
                     )}
@@ -708,7 +709,7 @@ function SortableItem({
                             return (
                                 <span
                                     key={sIdx}
-                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
                                 >
                                     {isOff ? (
                                         <ArrowDown className="w-3 h-3 text-slate-500 dark:text-slate-400 shrink-0" weight="bold" />
@@ -735,7 +736,7 @@ function SortableItem({
             </div>
 
             {item.isCaptain && (
-                <span className="px-1.5 py-0.5 text-[10px] font-bold bg-yellow-100 text-yellow-700 rounded border border-yellow-200 uppercase">
+                <span className="px-1.5 py-0.5 text-label bg-yellow-100 text-yellow-700 rounded border border-yellow-200">
                     C
                 </span>
             )}

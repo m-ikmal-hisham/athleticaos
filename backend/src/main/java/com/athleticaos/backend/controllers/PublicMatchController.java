@@ -7,8 +7,12 @@ import com.athleticaos.backend.dtos.public_api.PublicMatchFeedCounts;
 import com.athleticaos.backend.dtos.public_api.PublicMatchFeedItemResponse;
 import com.athleticaos.backend.dtos.public_api.PublicMatchFeedResponse;
 import com.athleticaos.backend.entities.Match;
+import com.athleticaos.backend.entities.TournamentVenue;
 import com.athleticaos.backend.mappers.PublicMatchMapper;
 import com.athleticaos.backend.repositories.MatchRepository;
+import com.athleticaos.backend.repositories.TournamentVenueRepository;
+import com.athleticaos.backend.services.fixture.FixtureMatchRow;
+import com.athleticaos.backend.services.fixture.FixtureReferenceCalculator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,10 +27,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/public/matches")
@@ -42,6 +50,7 @@ public class PublicMatchController {
     private static final int MAX_RANGE_DAYS = 62;
 
     private final MatchRepository matchRepository;
+    private final TournamentVenueRepository venueRepository;
     private final PublicMatchMapper publicMatchMapper;
     private final Clock clock;
 
@@ -113,8 +122,11 @@ public class PublicMatchController {
             default -> throw new IllegalStateException("Unexpected view: " + normalizedView);
         }
 
-        List<PublicMatchFeedItemResponse> items = pageResult.getContent().stream()
-                .map(publicMatchMapper::toFeedItem)
+        List<Match> pageMatches = pageResult.getContent();
+        Map<UUID, String> fixtureRefs = computeFixtureRefsForFeed(pageMatches);
+
+        List<PublicMatchFeedItemResponse> items = pageMatches.stream()
+                .map(m -> publicMatchMapper.toFeedItem(m, fixtureRefs.get(m.getId())))
                 .toList();
 
         LocalDateTime lastUpdated = items.stream()
@@ -162,5 +174,49 @@ public class PublicMatchController {
         LocalDate liveFrom = LocalDate.now(clock.withZone(DateTimeConfig.MALAYSIA_ZONE)).minusDays(1);
         List<PublicMatchDayResponse> days = matchRepository.findMatchDays(liveFrom, from, to, tournamentId);
         return PublicHttpCache.ok(days);
+    }
+
+    private Map<UUID, String> computeFixtureRefsForFeed(List<Match> pageMatches) {
+        if (pageMatches == null || pageMatches.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Set<UUID> tournamentIds = pageMatches.stream()
+                .map(Match::getTournament)
+                .filter(Objects::nonNull)
+                .map(com.athleticaos.backend.entities.Tournament::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (tournamentIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        List<FixtureMatchRow> allRows = matchRepository.findFixtureRowsByTournamentIdIn(tournamentIds);
+        if (allRows == null || allRows.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        List<TournamentVenue> allVenues = venueRepository
+                .findByTournamentIdInAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentIds);
+        if (allVenues == null || allVenues.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        Map<UUID, List<FixtureMatchRow>> rowsByTournament = allRows.stream()
+                .filter(r -> r != null && r.tournamentId() != null)
+                .collect(Collectors.groupingBy(FixtureMatchRow::tournamentId));
+        Map<UUID, List<TournamentVenue>> venuesByTournament = allVenues.stream()
+                .filter(v -> v != null && v.getTournament() != null && v.getTournament().getId() != null)
+                .collect(Collectors.groupingBy(v -> v.getTournament().getId()));
+
+        Map<UUID, String> refs = new HashMap<>();
+        for (Map.Entry<UUID, List<FixtureMatchRow>> entry : rowsByTournament.entrySet()) {
+            List<FixtureMatchRow> rows = entry.getValue();
+            List<TournamentVenue> venues = venuesByTournament.get(entry.getKey());
+            if (venues == null || venues.isEmpty()) {
+                continue;
+            }
+            LocalDate startDate = rows.get(0).tournamentStartDate();
+            refs.putAll(FixtureReferenceCalculator.calculateFromRows(startDate, rows, venues));
+        }
+        return refs;
     }
 }

@@ -207,7 +207,7 @@ export const PositionPitch: React.FC<PositionPitchProps> = ({
                                     fill="#0D1B2A"
                                     fontSize="8"
                                     fontWeight="900"
-                                    fontFamily="Oswald, sans-serif"
+                                    fontFamily="Inter, sans-serif"
                                 >
                                     {pos.number}
                                 </text>
@@ -219,7 +219,7 @@ export const PositionPitch: React.FC<PositionPitchProps> = ({
 
             {/* Position caption below pitch */}
             <div className="mt-1.5 text-center">
-                <span className="inline-block text-[11px] font-bold tracking-wider uppercase text-white/90 px-2 py-0.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/10">
+                <span className="inline-block text-label text-white/90 px-2 py-0.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/10">
                     {displayCaption}
                 </span>
             </div>

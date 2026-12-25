@@ -5,11 +5,13 @@ import { User, Shield, Trophy, MapPin, MagnifyingGlass, X, WarningCircle } from 
 import { clsx } from 'clsx';
 import { GlassCard } from '@/components/GlassCard';
 import { ListRow } from '@/components/public/ListRow';
+import { PublicPageHeader } from '@/components/public/PublicPageHeader';
 import { FilterSheetButton } from '@/components/public/FilterSheetButton';
 import { Select } from '@/components/Select';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/Button';
 import { usePublicPlayers, usePlayerFilters } from '@/hooks/public';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
 
 function PlayerCardSkeleton({ className }: { className?: string }) {
     return (
@@ -39,6 +41,7 @@ function PlayerCardSkeleton({ className }: { className?: string }) {
 
 export default function PlayersList() {
     const { t } = useTranslation(['players', 'common']);
+    const isCompact = useIsCompactViewport();
     const [searchParams, setSearchParams] = useSearchParams();
 
     const urlSearch = searchParams.get('search') || '';
@@ -233,33 +236,33 @@ export default function PlayersList() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="space-y-2">
-                <h1 className="font-score text-3xl font-bold text-slate-900 dark:text-white">
-                    {t('players:list.title', { defaultValue: 'Players Directory' })}
-                </h1>
-                <p className="text-slate-600 dark:text-slate-400">
-                    {t('players:list.subtitle', { defaultValue: 'Discover rugby players, squad members, and athlete profiles' })}
-                </p>
-            </div>
+            <PublicPageHeader
+                title={t('players:list.title', { defaultValue: 'Players Directory' })}
+                intro={t('players:list.subtitle', { defaultValue: 'Discover rugby players, squad members, and athlete profiles' })}
+            />
 
             {/* Search & Filters */}
             <div className="flex items-center gap-2 md:gap-4">
                 {/* Search Input */}
                 <div className="flex-1 relative">
-                    <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-black/60 dark:text-white/60 pointer-events-none" />
+                    <MagnifyingGlass className="absolute z-10 left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-black/60 dark:text-white/60 pointer-events-none" />
                     <input
+                        enterKeyHint="search"
                         type="text"
-                        placeholder={t('players:list.searchPlaceholder', { defaultValue: 'Search players by name, team, or position...' })}
+                        placeholder={isCompact
+                            ? t('players:list.searchPlaceholderShort')
+                            : t('players:list.searchPlaceholder', { defaultValue: 'Search players by name, team, or position...' })}
+                        aria-label={t('players:list.searchPlaceholder', { defaultValue: 'Search players by name, team, or position...' })}
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
-                        className="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint text-slate-900 dark:text-white placeholder-slate-400 text-sm"
+                        className="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 text-slate-900 dark:text-white placeholder-slate-400 text-sm"
                     />
                     {searchInput && (
                         <button
                             type="button"
                             aria-label={t('players:list.clearSearch', { defaultValue: 'Clear search' })}
                             onClick={handleClearSearch}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                            className="absolute z-10 right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                         >
                             <X className="w-4 h-4" />
                         </button>
@@ -442,7 +445,7 @@ export default function PlayersList() {
                                                     </div>
                                                 </div>
                                                 {player.jerseyNumber && (
-                                                    <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-navy text-white text-[11px] font-black flex items-center justify-center shadow-md ring-2 ring-white dark:ring-slate-800">
+                                                    <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-navy text-white text-xs font-black flex items-center justify-center shadow-md ring-2 ring-white dark:ring-slate-800">
                                                         {player.jerseyNumber}
                                                     </div>
                                                 )}
@@ -458,7 +461,7 @@ export default function PlayersList() {
 
                                         {/* Name & Team */}
                                         <div>
-                                            <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-navy dark:group-hover:text-navy-tint transition-colors truncate">
+                                            <h3 className="text-h3 text-slate-900 dark:text-white group-hover:text-navy dark:group-hover:text-navy-tint transition-colors truncate">
                                                 {player.firstName} {player.lastName}
                                             </h3>
                                             {player.currentTeamName ? (

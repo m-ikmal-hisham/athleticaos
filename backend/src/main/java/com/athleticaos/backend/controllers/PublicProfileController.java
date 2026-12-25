@@ -6,6 +6,7 @@ import com.athleticaos.backend.dtos.team.TeamResponse;
 import com.athleticaos.backend.dtos.player.PlayerResponse;
 import com.athleticaos.backend.entities.Player;
 import com.athleticaos.backend.entities.Team;
+import com.athleticaos.backend.enums.TeamType;
 import com.athleticaos.backend.repositories.spec.PublicDirectorySpecifications;
 import com.athleticaos.backend.services.PlayerService;
 import com.athleticaos.backend.services.TeamService;
@@ -59,6 +60,37 @@ public class PublicProfileController {
 
     private static final int DEFAULT_PAGE_SIZE = 24;
     private static final int MAX_PAGE_SIZE = 100;
+    private static final java.util.regex.Pattern COUNTRY_CODE_PATTERN = java.util.regex.Pattern.compile("^[A-Z]{2}$");
+
+    private static TeamType parseTeamTypeParam(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty() || "all".equalsIgnoreCase(trimmed)) {
+            return null;
+        }
+        try {
+            return TeamType.valueOf(trimmed.toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid teamType: " + raw);
+        }
+    }
+
+    private static String parseCountryCodeParam(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty() || "all".equalsIgnoreCase(trimmed)) {
+            return null;
+        }
+        String upper = trimmed.toUpperCase(java.util.Locale.ROOT);
+        if (!COUNTRY_CODE_PATTERN.matcher(upper).matches()) {
+            throw new IllegalArgumentException("Country code must be 2 uppercase letters (ISO 3166-1 alpha-2)");
+        }
+        return upper;
+    }
 
     // ------------------------------------------------------------------
     // Teams directory
@@ -70,12 +102,17 @@ public class PublicProfileController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) UUID tournamentId,
             @RequestParam(required = false) String category,
-            @RequestParam(required = false) String state) {
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false) String teamType,
+            @RequestParam(required = false) String countryCode) {
+        TeamType parsedTeamType = parseTeamTypeParam(teamType);
+        String parsedCountryCode = parseCountryCodeParam(countryCode);
         List<Team> teams;
         if (tournamentId != null) {
-            var ttList = tournamentTeamRepository.findByTournamentIdWithTeamAndOrganisation(tournamentId);
+            var ttList = tournamentTeamRepository.findPublicByTournamentIdWithTeamAndOrganisation(tournamentId);
             teams = ttList.stream()
-                    .filter(tt -> tt != null && tt.getTeam() != null && tt.isActive() && !tt.isDeleted())
+                    .filter(tt -> tt != null && tt.getTeam() != null && tt.isActive() && !tt.isDeleted()
+                            && com.athleticaos.backend.utils.PublicTournamentRules.isPublic(tt.getTournament()))
                     .map(tt -> tt.getTeam())
                     .distinct()
                     .collect(Collectors.toList());
@@ -103,6 +140,14 @@ public class PublicProfileController {
             stream = stream.filter(t -> t.getState() != null && t.getState().equalsIgnoreCase(state));
         }
 
+        if (parsedTeamType != null) {
+            stream = stream.filter(t -> parsedTeamType.equals(t.getTeamType() != null ? t.getTeamType() : TeamType.CLUB));
+        }
+
+        if (parsedCountryCode != null) {
+            stream = stream.filter(t -> t.getCountryCode() != null && parsedCountryCode.equalsIgnoreCase(t.getCountryCode()));
+        }
+
         List<Team> filteredTeams = stream.collect(Collectors.toList());
 
         // Unpaged list covers (almost) every team, so load the extras for all teams at once.
@@ -123,10 +168,14 @@ public class PublicProfileController {
             @RequestParam(required = false) UUID tournamentId,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String state,
+            @RequestParam(required = false) String teamType,
+            @RequestParam(required = false) String countryCode,
             @RequestParam(required = false) String sort) {
+        TeamType parsedTeamType = parseTeamTypeParam(teamType);
+        String parsedCountryCode = parseCountryCodeParam(countryCode);
         // Only "name" exists for teams today; the parameter is accepted so the client can send it.
         Page<Team> result = teamRepository.findAll(
-                PublicDirectorySpecifications.publicTeams(search, category, state, tournamentId),
+                PublicDirectorySpecifications.publicTeams(search, category, state, tournamentId, parsedTeamType, parsedCountryCode),
                 pageRequest(page, size));
 
         return PublicHttpCache.ok(PublicPageResponse.of(result, teams -> {
@@ -176,6 +225,8 @@ public class PublicProfileController {
                     .ageGroup(t.getAgeGroup())
                     .division(t.getDivision())
                     .state(t.getState())
+                    .teamType(t.getTeamType() != null ? t.getTeamType() : TeamType.CLUB)
+                    .countryCode(t.getCountryCode())
                     .organisationName(t.getOrganisation() != null ? t.getOrganisation().getName() : null)
                     .playerCount(playerCount)
                     .tournaments(tournamentsList)
@@ -199,9 +250,10 @@ public class PublicProfileController {
         List<Player> players;
 
         if (tournamentId != null) {
-            var tpList = tournamentPlayerRepository.findByTournamentIdAndIsActiveTrueWithPlayerAndPerson(tournamentId);
+            var tpList = tournamentPlayerRepository.findPublicByTournamentIdAndIsActiveTrueWithPlayerAndPerson(tournamentId);
             players = tpList.stream()
-                    .filter(tp -> tp != null && tp.getPlayer() != null && !Boolean.TRUE.equals(tp.getPlayer().getDeleted()))
+                    .filter(tp -> tp != null && tp.getPlayer() != null && !Boolean.TRUE.equals(tp.getPlayer().getDeleted())
+                            && com.athleticaos.backend.utils.PublicTournamentRules.isPublic(tp.getTournament()))
                     .map(tp -> tp.getPlayer())
                     .distinct()
                     .collect(Collectors.toList());
@@ -404,6 +456,9 @@ public class PublicProfileController {
             if (row != null && row.length >= 2 && row[0] != null && row[1] != null) {
                 UUID tId = (UUID) row[0];
                 com.athleticaos.backend.entities.Tournament tr = (com.athleticaos.backend.entities.Tournament) row[1];
+                if (!com.athleticaos.backend.utils.PublicTournamentRules.isPublic(tr)) {
+                    continue;
+                }
                 byTeam.computeIfAbsent(tId, k -> new java.util.ArrayList<>()).add(
                         PublicTeamDetailResponse.TournamentSummary.builder()
                                 .id(tr.getId())
@@ -423,7 +478,7 @@ public class PublicProfileController {
         try {
             TeamResponse team = fetchTeam(idOrSlug);
             
-            List<com.athleticaos.backend.dtos.playerteam.PlayerInTeamDTO> teamRoster = playerTeamService.getTeamRoster(team.getId(), tournamentId);
+            List<com.athleticaos.backend.dtos.playerteam.PlayerInTeamDTO> teamRoster = playerTeamService.getPublicTeamRoster(team.getId(), tournamentId);
             
             List<PublicPlayerSummary> players = teamRoster != null ? 
                 teamRoster.stream().map(p -> PublicPlayerSummary.builder()
@@ -443,7 +498,8 @@ public class PublicProfileController {
                 ).collect(Collectors.toList()) : List.of();
 
             List<PublicTeamDetailResponse.TournamentSummary> tournamentsList = tournamentTeamRepository
-                .findActiveTournamentsByTeamId(team.getId()).stream()
+                .findPublicActiveTournamentsByTeamId(team.getId()).stream()
+                .filter(com.athleticaos.backend.utils.PublicTournamentRules::isPublic)
                 .map(t -> PublicTeamDetailResponse.TournamentSummary.builder()
                     .id(t.getId())
                     .name(t.getName())
@@ -489,6 +545,8 @@ public class PublicProfileController {
                     .ageGroup(team.getAgeGroup())
                     .division(team.getDivision())
                     .state(team.getState())
+                    .teamType(team.getTeamType() != null ? team.getTeamType() : TeamType.CLUB)
+                    .countryCode(team.getCountryCode())
                     .organisationName(team.getOrganisationName())
                     .organisation(orgRef)
                     .affiliation(affiliation)
@@ -531,11 +589,26 @@ public class PublicProfileController {
                 log.debug("Could not fetch player teams for {}", player.id(), ex);
             }
 
-            // If a specific tournament is selected, prioritize tournament roster / lineups for that tournament
+            List<com.athleticaos.backend.entities.MatchLineup> publicLineups = List.of();
+            try {
+                var rawLineups = matchLineupRepository.findPublicByPlayerId(player.id());
+                if (rawLineups != null) {
+                    publicLineups = rawLineups.stream()
+                            .filter(l -> l != null && l.getMatch() != null
+                                    && com.athleticaos.backend.utils.PublicTournamentRules.isPublic(l.getMatch().getTournament()))
+                            .collect(Collectors.toList());
+                }
+            } catch (Exception ex) {
+                log.debug("Could not load public lineups for {}", player.id(), ex);
+            }
+
+            // If a specific tournament is selected, prioritize tournament roster / lineups for that tournament (only if public)
             if (tournamentId != null) {
                 try {
                     var tpOpt = tournamentPlayerRepository.findByPlayerIdAndIsActiveTrue(player.id()).stream()
-                            .filter(tp -> tp.getTournament() != null && tournamentId.equals(tp.getTournament().getId()))
+                            .filter(tp -> tp.getTournament() != null
+                                    && tournamentId.equals(tp.getTournament().getId())
+                                    && com.athleticaos.backend.utils.PublicTournamentRules.isPublic(tp.getTournament()))
                             .findFirst();
                     if (tpOpt.isPresent()) {
                         var tp = tpOpt.get();
@@ -558,7 +631,7 @@ public class PublicProfileController {
                 }
 
                 try {
-                    var tournamentLineup = matchLineupRepository.findByPlayerId(player.id()).stream()
+                    var tournamentLineup = publicLineups.stream()
                             .filter(l -> l.getMatch() != null && l.getMatch().getTournament() != null
                                     && tournamentId.equals(l.getMatch().getTournament().getId()))
                             .findFirst()
@@ -582,13 +655,11 @@ public class PublicProfileController {
                     log.debug("Could not resolve tournament lineup details for {}", player.id(), ex);
                 }
             } else {
-                // Determine the "active" team from match lineups, prioritizing
+                // Determine the "active" team from public match lineups, prioritizing
                 // active (LIVE/PUBLISHED) tournaments over completed ones.
                 try {
-                    var lineups = matchLineupRepository.findByPlayerId(player.id());
-                    if (lineups != null && !lineups.isEmpty()) {
-                        var activeLineup = lineups.stream()
-                                .filter(l -> l.getMatch() != null && l.getMatch().getTournament() != null)
+                    if (!publicLineups.isEmpty()) {
+                        var activeLineup = publicLineups.stream()
                                 .filter(l -> {
                                     var status = l.getMatch().getTournament().getStatus();
                                     return status == com.athleticaos.backend.enums.TournamentStatus.LIVE
@@ -614,7 +685,7 @@ public class PublicProfileController {
                                 organisationName = activeLineup.getTeam().getOrganisation().getName();
                             }
                         } else {
-                            var mostRecentLineup = lineups.stream()
+                            var mostRecentLineup = publicLineups.stream()
                                     .filter(l -> l.getMatch() != null && l.getMatch().getMatchDate() != null)
                                     .sorted((l1, l2) -> l2.getMatch().getMatchDate().compareTo(l1.getMatch().getMatchDate()))
                                     .findFirst()
@@ -638,13 +709,14 @@ public class PublicProfileController {
                 currentTeamName = player.teamNames().get(0);
             }
 
-            // Build tournament participation list for this player
+            // Build public tournament participation list for this player
             java.util.Map<UUID, PublicTeamDetailResponse.TournamentSummary> tournamentMap = new java.util.LinkedHashMap<>();
             try {
                 var tpTournaments = tournamentPlayerRepository.findActiveTournamentsByPlayerId(player.id());
                 if (tpTournaments != null) {
                     for (var t : tpTournaments) {
-                        if (t != null && t.getId() != null && !tournamentMap.containsKey(t.getId())) {
+                        if (com.athleticaos.backend.utils.PublicTournamentRules.isPublic(t)
+                                && t.getId() != null && !tournamentMap.containsKey(t.getId())) {
                             tournamentMap.put(t.getId(), PublicTeamDetailResponse.TournamentSummary.builder()
                                     .id(t.getId())
                                     .name(t.getName())
@@ -657,24 +729,15 @@ public class PublicProfileController {
                 log.debug("Error fetching tournament players for {}", player.id(), ex);
             }
 
-            try {
-                var lineups = matchLineupRepository.findByPlayerId(player.id());
-                if (lineups != null) {
-                    for (var l : lineups) {
-                        if (l.getMatch() != null && l.getMatch().getTournament() != null) {
-                            var t = l.getMatch().getTournament();
-                            if (t.getId() != null && !tournamentMap.containsKey(t.getId())) {
-                                tournamentMap.put(t.getId(), PublicTeamDetailResponse.TournamentSummary.builder()
-                                        .id(t.getId())
-                                        .name(t.getName())
-                                        .status(t.getStatus() != null ? t.getStatus().name() : null)
-                                        .build());
-                            }
-                        }
-                    }
+            for (var l : publicLineups) {
+                var t = l.getMatch().getTournament();
+                if (t.getId() != null && !tournamentMap.containsKey(t.getId())) {
+                    tournamentMap.put(t.getId(), PublicTeamDetailResponse.TournamentSummary.builder()
+                            .id(t.getId())
+                            .name(t.getName())
+                            .status(t.getStatus() != null ? t.getStatus().name() : null)
+                            .build());
                 }
-            } catch (Exception ex) {
-                log.debug("Error fetching tournament lineups for {}", player.id(), ex);
             }
 
             List<PublicTeamDetailResponse.TournamentSummary> tournamentsList = new java.util.ArrayList<>(tournamentMap.values());
@@ -760,7 +823,7 @@ public class PublicProfileController {
             @RequestParam(required = false) UUID tournamentId) {
         try {
             PlayerResponse player = fetchPlayer(idOrSlug);
-            var stats = statisticsService.getPlayerStats(player.id(), tournamentId);
+            var stats = statisticsService.getPublicPlayerStats(player.id(), tournamentId);
             if (stats == null) {
                 return ResponseEntity.ok(java.util.Map.of(
                     "matchesPlayed", 0, "tries", 0, "conversions", 0,
@@ -789,7 +852,7 @@ public class PublicProfileController {
             @RequestParam(required = false) UUID tournamentId) {
         try {
             TeamResponse team = fetchTeam(idOrSlug);
-            var stats = statisticsService.getTeamStats(team.getId(), tournamentId);
+            var stats = statisticsService.getPublicTeamStats(team.getId(), tournamentId);
             if (stats == null) {
                 return ResponseEntity.ok(java.util.Map.of(
                     "matchesPlayed", 0, "wins", 0, "draws", 0, "losses", 0,

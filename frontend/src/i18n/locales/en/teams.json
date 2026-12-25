@@ -3,8 +3,10 @@
     "title": "Teams & Clubs",
     "subtitle": "Explore rugby teams, clubs, and academies across Malaysia",
     "searchPlaceholder": "Search teams by name, short name, club, or state...",
+    "searchPlaceholderShort": "Search teams...",
     "categoryFilter": "All Categories",
     "stateFilter": "All States",
+    "typeFilter": "All types",
     "loading": "Loading teams…",
     "showingCount": "Showing {{shown}} of {{total}} teams",
     "updating": "Updating…",
@@ -48,5 +50,9 @@
     "noTournaments": "No tournament records for this team yet.",
     "shareTitle": "{{name}} on AthleticaOS",
     "shareText": "View squad and matches for {{name}} on AthleticaOS!"
+  },
+  "form": {
+    "selectTeamType": "Select team type",
+    "selectCountry": "Select country"
   }
 }

@@ -80,7 +80,7 @@ export function PublicTournamentPools({ standings }: PublicTournamentPoolsProps)
 
     if (sortedPoolNames.length === 0) {
         return (
-            <div className="text-center py-12 text-slate-500 glass-panel bg-white/50 backdrop-blur-sm rounded-xl border border-dashed border-slate-300 dark:border-white/10">
+            <div className="text-center py-12 text-content-secondary bg-surface-card rounded-xl border border-dashed border-line-strong">
                 {t('tournament:pools.noStandings')}
             </div>
         );
@@ -97,16 +97,15 @@ export function PublicTournamentPools({ standings }: PublicTournamentPoolsProps)
                 const poolStandings = groupedStandings[poolName];
                 const hasBonusPoints = poolStandings.some(s => s.bonusPointsEnabled);
                 return (
-                    <div key={poolName} className="glass-panel overflow-hidden bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/20 dark:border-white/5 rounded-2xl shadow-xl shadow-slate-200/20 dark:shadow-none">
+                    <div key={poolName} className="overflow-hidden bg-surface-card border border-line-subtle rounded-[14px]">
                         {/* Pool header folds the table away, like the match days on the schedule */}
                         <button
                             type="button"
                             onClick={() => pools.toggle(poolName)}
                             aria-expanded={pools.isOpen(poolName)}
-                            className={`w-full flex items-center gap-3 px-4 sm:px-6 py-3 sm:py-4 text-left bg-gradient-to-r from-slate-50/80 to-transparent dark:from-white/5 dark:to-transparent hover:from-blue-50/80 dark:hover:from-blue-900/10 transition-colors ${pools.isOpen(poolName) ? 'border-b border-slate-200/50 dark:border-white/5' : ''}`}
+                            className={`w-full flex items-center gap-3 px-4 sm:px-6 py-3 sm:py-4 text-left hover:bg-surface-sunken transition-colors ${pools.isOpen(poolName) ? 'border-b border-line-subtle' : ''}`}
                         >
-                            <h3 className="flex-1 min-w-0 text-base sm:text-xl font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                                <span className="w-1.5 h-5 sm:h-6 bg-navy rounded-full shrink-0" />
+                            <h3 className="flex-1 min-w-0 text-base sm:text-xl font-black text-content-primary uppercase tracking-wider flex items-center gap-2">
                                 <span className="truncate">{poolName}</span>
                             </h3>
                             <span className="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
@@ -168,7 +167,7 @@ export function PublicTournamentPools({ standings }: PublicTournamentPoolsProps)
                                                                     {team.teamShortName || team.teamName}
                                                                 </span>
                                                                 {team.teamShortName && (
-                                                                    <span className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                                                                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                                                                         {team.teamName}
                                                                     </span>
                                                                 )}
@@ -202,34 +201,34 @@ export function PublicTournamentPools({ standings }: PublicTournamentPoolsProps)
                                                         <td colSpan={4} className="px-3 py-2.5">
                                                             <div className="grid grid-cols-4 gap-2 text-center text-xs py-1">
                                                                 <div className="bg-white/70 dark:bg-white/5 p-1.5 rounded-lg border border-slate-200/50 dark:border-white/5">
-                                                                    <span className="block text-[11px] uppercase font-bold text-slate-400">{t('tournament:pools.won')}</span>
+                                                                    <span className="block text-label tracking-normal truncate text-slate-400">{t('tournament:pools.won')}</span>
                                                                     <span className="font-semibold text-slate-700 dark:text-slate-300">{team.won}</span>
                                                                 </div>
                                                                 <div className="bg-white/70 dark:bg-white/5 p-1.5 rounded-lg border border-slate-200/50 dark:border-white/5">
-                                                                    <span className="block text-[11px] uppercase font-bold text-slate-400">{t('tournament:pools.drawn')}</span>
+                                                                    <span className="block text-label tracking-normal truncate text-slate-400">{t('tournament:pools.drawn')}</span>
                                                                     <span className="font-semibold text-slate-700 dark:text-slate-300">{team.drawn}</span>
                                                                 </div>
                                                                 <div className="bg-white/70 dark:bg-white/5 p-1.5 rounded-lg border border-slate-200/50 dark:border-white/5">
-                                                                    <span className="block text-[11px] uppercase font-bold text-slate-400">{t('tournament:pools.lost')}</span>
+                                                                    <span className="block text-label tracking-normal truncate text-slate-400">{t('tournament:pools.lost')}</span>
                                                                     <span className="font-semibold text-slate-700 dark:text-slate-300">{team.lost}</span>
                                                                 </div>
                                                                 <div className="bg-white/70 dark:bg-white/5 p-1.5 rounded-lg border border-slate-200/50 dark:border-white/5">
-                                                                    <span className="block text-[11px] uppercase font-bold text-slate-400">{t('tournament:pools.diff')}</span>
+                                                                    <span className="block text-label tracking-normal truncate text-slate-400">{t('tournament:pools.diff')}</span>
                                                                     <span className={`font-semibold ${team.pointsDiff > 0 ? "text-green-600 dark:text-green-400" : (team.pointsDiff < 0 ? "text-red-500 dark:text-red-400" : "text-slate-500")}`}>
                                                                         {team.pointsDiff > 0 ? `+${team.pointsDiff}` : team.pointsDiff}
                                                                     </span>
                                                                 </div>
                                                                 <div className="bg-white/70 dark:bg-white/5 p-1.5 rounded-lg border border-slate-200/50 dark:border-white/5">
-                                                                    <span className="block text-[11px] uppercase font-bold text-slate-400">{t('tournament:pools.pointsFor')}</span>
+                                                                    <span className="block text-label tracking-normal truncate text-slate-400">{t('tournament:pools.pointsFor')}</span>
                                                                     <span className="font-semibold text-slate-700 dark:text-slate-300">{team.pointsFor}</span>
                                                                 </div>
                                                                 <div className="bg-white/70 dark:bg-white/5 p-1.5 rounded-lg border border-slate-200/50 dark:border-white/5">
-                                                                    <span className="block text-[11px] uppercase font-bold text-slate-400">{t('tournament:pools.pointsAgainst')}</span>
+                                                                    <span className="block text-label tracking-normal truncate text-slate-400">{t('tournament:pools.pointsAgainst')}</span>
                                                                     <span className="font-semibold text-slate-700 dark:text-slate-300">{team.pointsAgainst}</span>
                                                                 </div>
                                                                 {hasBonusPoints && (
                                                                     <div className="bg-white/70 dark:bg-white/5 p-1.5 rounded-lg border border-slate-200/50 dark:border-white/5">
-                                                                        <span className="block text-[11px] uppercase font-bold text-slate-400">{t('tournament:pools.bonusPoints')}</span>
+                                                                        <span className="block text-label tracking-normal truncate text-slate-400">{t('tournament:pools.bonusPoints')}</span>
                                                                         <span className="font-semibold text-slate-700 dark:text-slate-300">{team.bonusPoints ?? 0}</span>
                                                                     </div>
                                                                 )}

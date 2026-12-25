@@ -55,6 +55,15 @@ section 8). Components use **semantic** names (`brand`, `accent`, `surface-*`,
 Everything else is **black or white at an opacity** (borders, secondary text,
 subtle fills). No greys, slates, greens or ambers as separate hues.
 
+**Accent rule (one meaning per colour).**
+- **Navy = selection and action:** primary buttons, links, the selected tab / nav pill label, focus rings.
+- **Crimson = LIVE, destructive actions and an *active* danger status only** (e.g. a suspension that is
+  still running). Not for headings, section icons, history, or neutral actions such as Sign out.
+- **Borders are always `--line-subtle`** (`border-line-subtle`), or `--line-strong` for inputs and
+  outlines. Never a navy or crimson border for decoration; never an undefined token such as
+  `--border-subtle` or `glass-border` (CI fails on `var(--name)` that is not defined in
+  `src/styles/*.css` unless it is on the runtime allow-list in `scripts/check-public-text.mjs`).
+
 **Dark-mode tints (required).** Navy and crimson are too dark to read as text or
 thin icons on dark surfaces (navy on deep navy 2.06:1, crimson on deep navy 2.79:1,
 navy on black 2.49:1; AA needs 4.5:1). In dark mode, *text, links, icons and focus
@@ -80,8 +89,8 @@ original colours with white text.
 | `--surface-card` | `#FFFFFF` + border | `#0D1B2A` | Cards, tables, panels (solid, no blur) |
 | `--surface-raised` | `#FFFFFF` + shadow | white 6% over `#0D1B2A` | Modals, popovers, dropdowns |
 | `--surface-sunken` | black 4% | white 6% | Inputs, table header, hover rows |
-| `--border-subtle` | black 10% | white 12% | Card and row dividers |
-| `--border-strong` | black 24% | white 28% | Inputs, outlines |
+| `--line-subtle` | black 10% | white 12% | Card and row dividers, every default border |
+| `--line-strong` | black 24% | white 28% | Inputs, outlines |
 | `--text-primary` | `#000000` at 90% | `#FFFFFF` at 92% | Headings, body, data |
 | `--text-secondary` | black 72% | white 72% | Labels, meta, captions |
 | `--text-tertiary` | black 60% | white 60% | Placeholder, disabled, timestamps |
@@ -130,27 +139,27 @@ yellow.
 
 ## 3. Typography
 
-- **Family:** Inter for UI text. Oswald (`font-score`) only for scores, team short
-  names and public page headings (decided 2026-10-07). Use
-  `font-variant-numeric: tabular-nums` (`tabular-nums`) on scores, clocks, tables,
-  and stats so digits do not jump.
-- **Minimum size:** 12px. The 148 current uses of `text-[9|10|11px]` migrate to
-  `text-xs` (12px) or are removed.
+- **Family:** Inter only, Oswald removed 11 Dec 2026 (`font-sans`, weights 400–800).
+- **Card titles:** Within each module, full list cards use `text-h3` (18 px) and row / compact cards (`ListRow`, organisation tree rows, compact home tournament cards) use `text-h4` (16 px).
+- **Scores & numbers:** Match scores use Inter 800 tabular (`text-score`); headline KPI cards use Inter 700 tabular (`text-stat`); dense stat grids and strips (such as `ProfileHero` stat strips, discipline counts, and detailed stat grids) use `text-h2 tabular-nums`. Use `font-variant-numeric: tabular-nums` (`tabular-nums`) on scores, clocks, tables, and stats so digits do not jump.
+- **Page headers:** Use `PublicPageHeader` (`frontend/src/components/public/PublicPageHeader.tsx`) on public pages and `PageHeader` (`frontend/src/components/PageHeader.tsx`) on admin/dashboard pages. Only Home and How it works heroes use `text-display`.
+- **Minimum size:** 12 px hard floor across `frontend/src/`. Use `text-label` (12 px, uppercase) for uppercase badges, eyebrows, stat labels, and column headers; use `text-xs` (12 px, preserving case) for meta lines, counts, times, seeds, and helper text. Enforced in CI by `frontend/scripts/check-public-text.mjs` (fails on `text-[Npx]` with `N < 12` or `text-[Nrem]` with `N < 0.75`; large decorative watermarks such as `ProfileHero` 120–240 px remain allowed).
 
-| Token / class | Size / line | Weight | Use |
-|---|---|---|---|
-| `text-display` | 40/44 (mobile 32/36) | 700 | Public hero only |
-| `text-h1` | 30/36 (mobile 24/32) | 700 | Page title (one per page, inside `PageHeader`) |
-| `text-h2` | 20/28 | 600 | Section title |
-| `text-h3` | 16/24 | 600 | Card title |
-| `text-body` | 15/24 | 400 | Default text |
-| `text-sm` | 14/20 | 400 | Table cells, form inputs, secondary text |
-| `text-xs` | 12/16 | 500 | Badges, captions, meta |
-| `text-eyebrow` | 12/16, uppercase, tracking 0.06em | 600 | Section labels; max one per section |
-| `text-score` | 48/48 (mobile 36/36), tabular | 800 | Match scores |
+Tokens are defined in `frontend/tailwind.config.js` (`theme.extend.fontSize`) with fluid `clamp()` ranges so no responsive breakpoint classes are needed, plus companion utilities in `frontend/src/styles/globals.css` (`@layer utilities`) for `uppercase` (`.text-label`) and `tabular-nums` (`.text-stat`, `.text-score`).
 
-Sentence case for headings, buttons and nav ("Add player", not "Add Player").
-UPPERCASE only for `text-eyebrow` and the LIVE badge.
+| Token | Size (rem / px) | Line height | Weight | Tracking | Extras | Use |
+|---|---|---|---|---|---|---|
+| `text-display` | `2rem` → `3rem` (32–48 px, `clamp`) | `1.1` | `800` | `-0.02em` | — | Home & How it works hero only |
+| `text-h1` | `1.625rem` → `2.25rem` (26–36 px, `clamp`) | `1.15` | `700` | `-0.015em` | — | One page title per page (`PublicPageHeader` / `PageHeader` / profile heroes) |
+| `text-lead` | `1rem` → `1.125rem` (16–18 px, `clamp`) | `1.5` | `400` | `0` | `max-w-[65ch]` in `PublicPageHeader` | Intro line under the H1 |
+| `text-h2` | `1.25rem` → `1.5rem` (20–24 px, `clamp`) | `1.25` | `700` | `-0.01em` | — | Section titles |
+| `text-h3` | `1.125rem` (18 px) | `1.35` | `600` | `-0.005em` | — | List card titles |
+| `text-h4` | `1rem` (16 px) | `1.4` | `600` | `0` | — | Row / compact card titles |
+| `text-label` | `0.75rem` (12 px) | `1.35` | `600` | `0.06em` | `uppercase` | Uppercase badges, eyebrows, stat labels, column headers |
+| `text-stat` | `1.75rem` → `2.25rem` (28–36 px, `clamp`) | `1.1` | `700` | `-0.015em` | `tabular-nums` | Headline KPI card numbers (dense stat strips/grids use `text-h2 tabular-nums`) |
+| `text-score` | `2.25rem` → `3rem` (36–48 px, `clamp`) | `1` | `800` | `-0.02em` | `tabular-nums` | Match scores |
+
+Sentence case everywhere as content, not CSS ("Add player", not "Add Player"; no `uppercase` or Title Case transforms on headings). UPPERCASE only for `text-label` and the LIVE badge.
 
 ---
 
@@ -182,6 +191,23 @@ One consistent CSS-first Liquid Glass material across phone and desktop, light a
 | **Thin** | `.lg-thin` (`.admin-nav-active`) | `rgb(235 240 248 / 0.64)` | `rgb(140 172 217 / 0.18)` | `12px` / `160%` (standalone only; `none` inside `.lg-bar`/`.lg-float`) | Selected tab pill, active sidebar nav item, `GlassTabBar` selection lozenge & minimised inner pill. Active text uses `text-navy dark:text-white`. |
 
 Each level combines its translucent fill, a subtle top-down `--lg-*-sheen` gradient, a 1px outer outline (`--lg-*-outline`), a 1px inner edge light (`--lg-*-edge`), a 1px top specular catchlight (`--lg-*-specular`), and a level-matched depth shadow (`--lg-*-shadow`).
+
+**P0 glass rules (story #251):**
+1. **Glass on controls only:** bars, tab strips, menus and pop-overs. Cards and panels stay plain solid surfaces.
+2. **One tab-strip look everywhere** (public + admin, phone + desktop): `GlassTabStrip`
+   (`frontend/src/components/navigation/GlassTabStrip.tsx`). Glass track (`.lg-bar`); the selected tab
+   is a `.lg-thin` pill that **slides** to the clicked tab (CSS `transform` + `width`, 200 ms `ease`,
+   no animation under `prefers-reduced-motion`). The pill is measured from the active tab (ref +
+   `ResizeObserver`, re-measured on resize, language change and font load). Tabs are sized to their
+   label (no equal-width grid) and the row scrolls sideways with the active tab kept in view.
+   `role="tablist"` / `role="tab"`, `aria-selected`, roving tab index, arrow keys + Home / End.
+   Label `text-sm`; short labels and count badges never below 12 px.
+3. **One height per row:** 40 px items on desktop (48 px bar), 44 px minimum touch targets on phones.
+4. **Desktop public top bar:** no edge or shadow at the top of the page; once scrolled > 8 px a
+   `--line-subtle` hairline and a soft shadow so the glass reads over a light page. The active nav item
+   is the same `.lg-thin` pill as the phone tab bar (no underline). Hover styles only under
+   `@media (hover: hover)`.
+5. **Reduced transparency** still gives a solid surface (fallbacks below).
 
 **Stay solid (never apply Liquid Glass):**
 - Content cards (`Card`, `GlassCard` default), tables (`Table`), forms, and admin data pages
@@ -292,13 +318,13 @@ Every admin page uses `PageHeader`. Max one primary button per page header.
 | **Filters** | Search inline + `FilterSheetButton` ("Penapis (n)") | Inline filters | Inline filters |
 | **Standings** | Compact columns (Pos, Team, P, Pts) with tap for full row | Full table | Full table |
 | **Brackets** | Single-line stage header, "Knockout stage" subtitle | Full horizontal tree | Full horizontal tree |
-| **Detail tabs** | Sticky `ScrollableTabStrip` (≥44px, edge fades, active centered) | Sticky tab strip | Horizontal tab bar / sidebar nav |
+| **Detail tabs** | Sticky `GlassTabStrip` (≥44px, edge fades, sliding pill, active centered) | Same `GlassTabStrip` | Same `GlassTabStrip`, horizontal above full-width content (no side column) |
 | **Dialogs** | `BottomSheet` (`max-h-[80dvh]`, portalled, rounded-t-[20px]) | Centered `Modal` or `BottomSheet` | Centered `Modal` |
 
 **Target-size & minimum text rules (Rule E):**
 - **Interactive targets:** All controls, buttons, toggles, filter buttons, search inputs, and popover actions ≥ 44×44px hit area.
 - **Inline links:** ≥ 24px hit area with adequate surrounding spacing.
-- **Minimum text size:** Public body and meta text must be at least 12px (`text-xs`). 11px is strictly reserved for bold uppercase badges and micro-labels inside calendar grid cells, bracket match cards, standings rows, and `MatchCard`.
+- **Minimum text size:** All UI text must be at least 12px (`text-xs` or `text-label`), enforced by CI (`frontend/scripts/check-public-text.mjs`). In tight layouts (calendar cells, bracket cards, pool tables, `MatchCard`), fit 12px via truncation, `min-w-0`, wrapping, or shorter labels rather than shrinking font size.
 - **Sideways scrolling:** No horizontal viewport blowout down to 320px viewport width (decorative shapes clipped with `overflow-hidden`).
 
 ---
@@ -322,6 +348,7 @@ Every admin page uses `PageHeader`. Max one primary button per page header.
 | Form field | `Field` = `Label` + `Input`/`Select`/`Textarea` + hint + error, error text in `--danger` | label/input pairs styled per page |
 | Dropdown | `Select` (searchable when > 7 options, bottom sheet on phones) | native `<select>`, per-page custom menus |
 | Tab bar / Live accessory | `GlassTabBar`, `PublicTabBar`, `PublicNowAccessory` (capsule floating nav with scroll minimise) | custom bottom navs, hardcoded floating menus |
+| In-page tabs (tournament detail) | `GlassTabStrip` (glass track + sliding `.lg-thin` pill) | equal-width tab grids, vertical solid button lists, per-page tab markup |
 
 ### 6.1 Page or pop-up (CRUD rule)
 
@@ -492,7 +519,7 @@ One shared hero component for Team, Player, and Organisation profiles across pub
   - **Contrast on dark**: Links use `text-white/75 hover:text-white underline-offset-2 hover:underline decoration-white/40`, active item uses `text-white font-semibold`, and carets use `text-white/40`.
 - **Contrast & Legibility Standards**:
   - All text and chips inside the hero must meet $\ge$ 4.5:1 WCAG AA contrast against `#0D1B2A`.
-  - Stats band: numbers use `text-white font-bold` (17.4:1); stat labels use `text-white/70 uppercase tracking-wider text-[10px] sm:text-[11px]` (12.2:1).
+  - Stats band: numbers use `text-h2 tabular-nums text-white` (17.4:1); stat labels use `text-label text-white/70` (12.2:1).
   - Level pills with primary colour background compute text colour dynamically via `readableOn(primary)` (`#0D1B2A` or `#FFFFFF`).
 - **Consistent Vocabulary (EN & BM)**:
   - Player appearances: always "Appearances" / "Penampilan" (never "Matches").

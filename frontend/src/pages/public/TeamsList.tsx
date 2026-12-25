@@ -4,13 +4,30 @@ import { useTranslation } from 'react-i18next';
 import { Shield, Users, Trophy, MapPin, MagnifyingGlass, X, WarningCircle } from '@phosphor-icons/react';
 import { clsx } from 'clsx';
 import { GlassCard } from '@/components/GlassCard';
+import { Badge } from '@/components/Badge';
+import { SmartFilterPills } from '@/components/SmartFilterPills';
 import { LogoImage } from '@/components/public/LogoImage';
+import { PublicPageHeader } from '@/components/public/PublicPageHeader';
 import { ListRow } from '@/components/public/ListRow';
 import { FilterSheetButton } from '@/components/public/FilterSheetButton';
 import { Select } from '@/components/Select';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/Button';
 import { usePublicTeams, useTeamFilters } from '@/hooks/public';
+import { TeamType } from '@/types';
+import { formatTeamType } from '@/utils/formatters';
+import { formatCountryDisplay } from '@/constants/country-codes';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
+
+const PUBLIC_TEAM_TYPE_FILTERS: TeamType[] = [
+    TeamType.CLUB,
+    TeamType.SCHOOL,
+    TeamType.STATE,
+    TeamType.NATIONAL,
+    TeamType.INVITATIONAL,
+];
+
+const BADGED_PUBLIC_TEAM_TYPES = new Set(['NATIONAL', 'STATE', 'INVITATIONAL']);
 
 function TeamCardSkeleton({ className }: { className?: string }) {
     return (
@@ -61,11 +78,13 @@ function formatCategory(cat: string, t?: (k: string, opts?: Record<string, unkno
 
 export default function TeamsList() {
     const { t } = useTranslation(['teams', 'common']);
+    const isCompact = useIsCompactViewport();
     const [searchParams, setSearchParams] = useSearchParams();
 
     const urlSearch = searchParams.get('search') || '';
     const urlCategory = searchParams.get('category') || '';
     const urlState = searchParams.get('state') || '';
+    const urlTeamType = searchParams.get('teamType') || '';
 
     const [searchInput, setSearchInput] = useState(urlSearch);
     const [showSlowLoading, setShowSlowLoading] = useState(false);
@@ -132,9 +151,10 @@ export default function TeamsList() {
             search: urlSearch.trim() || undefined,
             category: urlCategory && urlCategory !== 'all' ? urlCategory : undefined,
             state: urlState && urlState !== 'all' ? urlState : undefined,
+            teamType: urlTeamType && urlTeamType !== 'all' ? urlTeamType : undefined,
             size: 24,
         }),
-        [urlSearch, urlCategory, urlState]
+        [urlSearch, urlCategory, urlState, urlTeamType]
     );
 
     // Mobile sheet draft filter state
@@ -247,6 +267,27 @@ export default function TeamsList() {
         }, { preventScrollReset: true });
     };
 
+    const handleTeamTypeSelect = (teamTypeVal: string | null) => {
+        setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            if (teamTypeVal && teamTypeVal !== 'all') {
+                next.set('teamType', teamTypeVal);
+            } else {
+                next.delete('teamType');
+            }
+            return next;
+        }, { preventScrollReset: true });
+    };
+
+    const teamTypePillOptions = useMemo(
+        () =>
+            PUBLIC_TEAM_TYPE_FILTERS.map((tt) => ({
+                id: tt,
+                label: formatTeamType(tt, t),
+            })),
+        [t]
+    );
+
     const clearFilters = () => {
         setSearchInput('');
         setSearchParams(new URLSearchParams(), { preventScrollReset: true });
@@ -255,33 +296,33 @@ export default function TeamsList() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="space-y-2">
-                <h1 className="font-score text-3xl font-bold text-slate-900 dark:text-white">
-                    {t('teams:list.title', { defaultValue: 'Teams & Clubs' })}
-                </h1>
-                <p className="text-slate-600 dark:text-slate-400">
-                    {t('teams:list.subtitle', { defaultValue: 'Explore rugby teams, clubs, and academies across Malaysia' })}
-                </p>
-            </div>
+            <PublicPageHeader
+                title={t('teams:list.title', { defaultValue: 'Teams & Clubs' })}
+                intro={t('teams:list.subtitle', { defaultValue: 'Explore rugby teams, clubs, and academies across Malaysia' })}
+            />
 
             {/* Search & Filters */}
             <div className="flex items-center gap-2 md:gap-4">
                 {/* Search Input */}
                 <div className="flex-1 relative">
-                    <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-black/60 dark:text-white/60 pointer-events-none" />
+                    <MagnifyingGlass className="absolute z-10 left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-black/60 dark:text-white/60 pointer-events-none" />
                     <input
+                        enterKeyHint="search"
                         type="text"
-                        placeholder={t('teams:list.searchPlaceholder', { defaultValue: 'Search teams by name, short name, club, or state...' })}
+                        placeholder={isCompact
+                            ? t('teams:list.searchPlaceholderShort')
+                            : t('teams:list.searchPlaceholder', { defaultValue: 'Search teams by name, short name, club, or state...' })}
+                        aria-label={t('teams:list.searchPlaceholder', { defaultValue: 'Search teams by name, short name, club, or state...' })}
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
-                        className="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint text-slate-900 dark:text-white placeholder-slate-400 text-sm"
+                        className="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 text-slate-900 dark:text-white placeholder-slate-400 text-sm"
                     />
                     {searchInput && (
                         <button
                             type="button"
                             aria-label={t('teams:list.clearSearch', { defaultValue: 'Clear search' })}
                             onClick={handleClearSearch}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                            className="absolute z-10 right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                         >
                             <X className="w-4 h-4" />
                         </button>
@@ -340,6 +381,15 @@ export default function TeamsList() {
                     />
                 </div>
             </div>
+
+            {/* Team Type Filter Pills */}
+            <SmartFilterPills
+                options={teamTypePillOptions}
+                selectedId={urlTeamType ? urlTeamType.toUpperCase() : null}
+                onSelect={handleTeamTypeSelect}
+                allLabel={t('common:filter.all')}
+                label={t('common:filter.teamType')}
+            />
 
             {/* Results Count & Subtle Updating Indicator */}
             <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 min-h-[24px]">
@@ -411,10 +461,13 @@ export default function TeamsList() {
                     {/* Phone List (< md) */}
                     <div className="md:hidden space-y-2">
                         {allTeams.map((team) => {
+                            const showTypeBadge = Boolean(team.teamType && BADGED_PUBLIC_TEAM_TYPES.has(team.teamType.toUpperCase()));
+                            const countryLabel = formatCountryDisplay(team.countryCode);
                             const metaParts = [
+                                showTypeBadge ? formatTeamType(team.teamType, t) : '',
                                 team.category ? formatCategory(team.category, t) : '',
                                 team.division || team.ageGroup,
-                                team.state,
+                                countryLabel || team.state,
                             ].filter(Boolean);
 
                             return (
@@ -432,7 +485,12 @@ export default function TeamsList() {
 
                     {/* Tablet & Desktop Grid (>= md: 2-col on 768-1023, 3-col on >= 1024) */}
                     <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {allTeams.map((team) => (
+                        {allTeams.map((team) => {
+                            const showTypeBadge = Boolean(team.teamType && BADGED_PUBLIC_TEAM_TYPES.has(team.teamType.toUpperCase()));
+                            const countryLabel = formatCountryDisplay(team.countryCode);
+                            const locationLabel = [team.state, countryLabel].filter(Boolean).join(' · ');
+
+                            return (
                             <Link
                                 key={team.id}
                                 to={`/teams/${team.slug || team.id}`}
@@ -454,18 +512,23 @@ export default function TeamsList() {
                                             {/* Name & Badges */}
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                                                    {showTypeBadge && (
+                                                        <Badge variant="primary">
+                                                            {formatTeamType(team.teamType, t)}
+                                                        </Badge>
+                                                    )}
                                                     {team.category && (
-                                                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-blue-500/10 dark:bg-blue-500/20 text-navy dark:text-navy-tint">
+                                                        <span className="px-2 py-0.5 rounded-full text-label bg-blue-500/10 dark:bg-blue-500/20 text-navy dark:text-navy-tint">
                                                             {formatCategory(team.category, t)}
                                                         </span>
                                                     )}
                                                     {team.division && (
-                                                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-violet-500/10 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300">
+                                                        <span className="px-2 py-0.5 rounded-full text-label bg-violet-500/10 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300">
                                                             {team.division}
                                                         </span>
                                                     )}
                                                 </div>
-                                                <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-navy dark:group-hover:text-navy-tint transition-colors truncate">
+                                                <h3 className="text-h3 text-slate-900 dark:text-white group-hover:text-navy dark:group-hover:text-navy-tint transition-colors truncate">
                                                     {team.name}
                                                 </h3>
                                                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
@@ -496,23 +559,24 @@ export default function TeamsList() {
                                     </div>
 
                                     {/* Card Footer */}
-                                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                                        <div className="flex items-center gap-1.5">
+                                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                                        <div className="flex items-center gap-1.5 shrink-0">
                                             <Users className="w-4 h-4 text-navy dark:text-navy-tint" />
                                             <span>
                                                 {t('teams:list.playersCount', { count: team.playerCount, defaultValue: `${team.playerCount} Players` })}
                                             </span>
                                         </div>
-                                        {team.state && (
-                                            <div className="flex items-center gap-1">
-                                                <MapPin className="w-4 h-4" />
-                                                <span>{team.state}</span>
+                                        {locationLabel && (
+                                            <div className="flex items-center gap-1 min-w-0">
+                                                <MapPin className="w-4 h-4 shrink-0" />
+                                                <span className="truncate">{locationLabel}</span>
                                             </div>
                                         )}
                                     </div>
                                 </GlassCard>
                             </Link>
-                        ))}
+                            );
+                        })}
                     </div>
 
                     {/* Show more button */}

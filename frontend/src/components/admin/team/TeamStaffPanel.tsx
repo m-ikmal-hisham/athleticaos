@@ -211,7 +211,7 @@ export const TeamStaffPanel: React.FC<TeamStaffPanelProps> = ({ teamId, organisa
                                         <button 
                                             type="button" 
                                             onClick={() => setIsRegistering(true)}
-                                            className="text-brand-text hover:underline text-[10px]"
+                                            className="text-brand-text hover:underline text-xs"
                                         >
                                             + Register New Person
                                         </button>
@@ -303,7 +303,9 @@ export const TeamStaffPanel: React.FC<TeamStaffPanelProps> = ({ teamId, organisa
                                     <label className="text-xs text-muted-foreground mb-1 block">Email *</label>
                                     <Input 
                                         type="email"
-                                        required 
+                                        autoComplete="off"
+                                        required
+                                        aria-invalid={Boolean(emailError)}
                                         value={newPerson.email} 
                                         onChange={e => {
                                             setNewPerson({...newPerson, email: e.target.value});
@@ -317,7 +319,7 @@ export const TeamStaffPanel: React.FC<TeamStaffPanelProps> = ({ teamId, organisa
                                     )}
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-2">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     <div>
                                         <Select 
                                             required 
@@ -402,7 +404,7 @@ export const TeamStaffPanel: React.FC<TeamStaffPanelProps> = ({ teamId, organisa
                                                         alt="WR" 
                                                         className="h-3 w-3 object-contain"
                                                     />
-                                                    <span className="text-[10px] font-bold text-navy dark:text-navy-tint uppercase tracking-tight">Certified</span>
+                                                    <span className="text-label text-navy dark:text-navy-tint">Certified</span>
                                                 </div>
                                             )}
                                             <span className="text-xs text-muted-foreground">

@@ -139,6 +139,14 @@ export enum AgeGroup {
     O40 = 'O40',
 }
 
+export enum TeamType {
+    CLUB = 'CLUB',
+    SCHOOL = 'SCHOOL',
+    STATE = 'STATE',
+    NATIONAL = 'NATIONAL',
+    INVITATIONAL = 'INVITATIONAL',
+}
+
 export interface Team {
     id: string;
     organisationId: string;
@@ -149,6 +157,8 @@ export interface Team {
     ageGroup: string;
     division?: string;
     state?: string;
+    teamType?: TeamType | string;
+    countryCode?: string;
     organisationLevel?: string;
     status: string;
     // Tournament context fields (optional)
@@ -166,6 +176,8 @@ export interface TeamCreateRequest {
     ageGroup: AgeGroup;
     logoUrl?: string;
     shortName?: string;
+    teamType?: TeamType | string;
+    countryCode?: string;
 }
 
 // ============================================
@@ -296,6 +308,8 @@ export interface PlayerUpdateRequest {
 // ============================================
 
 export enum TournamentLevel {
+    INTERNATIONAL = 'INTERNATIONAL',
+    CONTINENTAL = 'CONTINENTAL',
     NATIONAL = 'NATIONAL',
     STATE = 'STATE',
     DISTRICT = 'DISTRICT',
@@ -321,6 +335,8 @@ export interface Tournament {
     endDate: string;
     venue: string;
     status: TournamentStatus;
+    published?: boolean;
+    isPublished?: boolean;
     createdAt: string;
     updatedAt: string;
     seasonId?: string;
@@ -515,6 +531,8 @@ export interface Match {
     matchCode?: string;
     /** Sequential number within the tournament (1, 2, 3, …) for easy identification. */
     matchNumber?: number;
+    /** Calculated on read: human-readable fixture reference (e.g. D1-A01, D2-EVA-05). */
+    fixtureRef?: string | null;
     stage?: MatchStage; // Changed from enum
     phase?: string;
     status: MatchStatus;

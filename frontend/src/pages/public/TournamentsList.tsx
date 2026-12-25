@@ -4,7 +4,9 @@ import { CalendarBlank, MapPin, Trophy, MagnifyingGlass, ListBullets } from '@ph
 import { useTranslation } from 'react-i18next';
 import { publicTournamentApi, PublicTournamentSummary } from '../../api/public.api';
 import { LogoImage } from '@/components/public/LogoImage';
+import { PublicPageHeader } from '@/components/public/PublicPageHeader';
 import { GlassCard } from '@/components/GlassCard';
+import { Badge } from '@/components/Badge';
 import { SmartFilterPills } from '@/components/SmartFilterPills';
 import { formatCompetitionType, formatTournamentLevel } from '@/utils/formatters';
 import { sortTournamentsForList } from '@/utils/tournamentSort';
@@ -121,56 +123,50 @@ export default function TournamentsList() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                    <h1 className="font-score text-3xl font-bold text-slate-900 dark:text-white">
-                        {t('tournament:list.title')}
-                    </h1>
-                    <p className="text-slate-600 dark:text-slate-400">
-                        {t('tournament:list.subtitle')}
-                    </p>
-                </div>
-
-                {/* View Switch Segmented Control */}
-                <div
-                    role="tablist"
-                    aria-label={t('tournament:list.viewAriaLabel')}
-                    className="inline-flex p-1 rounded-[12px] bg-surface-sunken border border-line-subtle shadow-2xs self-start sm:self-auto"
-                >
-                    <button
-                        type="button"
-                        role="tab"
-                        id="view-list-tab"
-                        aria-selected={activeView === 'list'}
-                        aria-controls="view-list-panel"
-                        onClick={() => handleViewChange('list')}
-                        className={`min-h-[44px] px-3.5 rounded-[8px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
-                            activeView === 'list'
-                                ? 'bg-surface-card text-content-primary shadow-xs'
-                                : 'text-content-secondary hover:text-content-primary'
-                        }`}
+            <PublicPageHeader
+                title={t('tournament:list.title')}
+                intro={t('tournament:list.subtitle')}
+                action={
+                    <div
+                        role="tablist"
+                        aria-label={t('tournament:list.viewAriaLabel')}
+                        className="inline-flex p-1 rounded-[12px] bg-surface-sunken border border-line-subtle shadow-2xs self-start sm:self-auto"
                     >
-                        <ListBullets size={16} />
-                        <span>{t('calendar:viewList')}</span>
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        id="view-calendar-tab"
-                        aria-selected={activeView === 'calendar'}
-                        aria-controls="view-calendar-panel"
-                        onClick={() => handleViewChange('calendar')}
-                        className={`min-h-[44px] px-3.5 rounded-[8px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
-                            activeView === 'calendar'
-                                ? 'bg-surface-card text-content-primary shadow-xs'
-                                : 'text-content-secondary hover:text-content-primary'
-                        }`}
-                    >
-                        <CalendarBlank size={16} />
-                        <span>{t('calendar:viewCalendar')}</span>
-                    </button>
-                </div>
-            </div>
+                        <button
+                            type="button"
+                            role="tab"
+                            id="view-list-tab"
+                            aria-selected={activeView === 'list'}
+                            aria-controls="view-list-panel"
+                            onClick={() => handleViewChange('list')}
+                            className={`min-h-[44px] px-3.5 rounded-[8px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                                activeView === 'list'
+                                    ? 'bg-surface-card text-content-primary shadow-xs'
+                                    : 'text-content-secondary hover:text-content-primary'
+                            }`}
+                        >
+                            <ListBullets size={16} />
+                            <span>{t('calendar:viewList')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            id="view-calendar-tab"
+                            aria-selected={activeView === 'calendar'}
+                            aria-controls="view-calendar-panel"
+                            onClick={() => handleViewChange('calendar')}
+                            className={`min-h-[44px] px-3.5 rounded-[8px] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                                activeView === 'calendar'
+                                    ? 'bg-surface-card text-content-primary shadow-xs'
+                                    : 'text-content-secondary hover:text-content-primary'
+                            }`}
+                        >
+                            <CalendarBlank size={16} />
+                            <span>{t('calendar:viewCalendar')}</span>
+                        </button>
+                    </div>
+                }
+            />
 
             {/* View Panels */}
             {activeView === 'calendar' ? (
@@ -185,13 +181,15 @@ export default function TournamentsList() {
                     <div className="flex flex-col md:flex-row gap-4">
                         {/* Search */}
                         <div className="flex-1 relative">
-                            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-black/60 dark:text-white/60 pointer-events-none" />
+                            <MagnifyingGlass className="absolute z-10 left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-black/60 dark:text-white/60 pointer-events-none" />
                             <input
+                                enterKeyHint="search"
                                 type="text"
                                 placeholder={t('tournament:list.searchPlaceholder')}
+                                aria-label={t('tournament:list.searchPlaceholder')}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-lg bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint text-slate-900 dark:text-white placeholder-slate-400 text-sm"
+                                className="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-lg bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 text-slate-900 dark:text-white placeholder-slate-400 text-sm"
                             />
                         </div>
 
@@ -252,12 +250,12 @@ export default function TournamentsList() {
                                                     </div>
                                                 )}
                                                 {tournament.completed && (
-                                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glass-bg backdrop-blur-2xl border border-glass-border shadow-lg text-foreground text-xs font-medium">
+                                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glass-bg backdrop-blur-2xl border border-line-subtle shadow-lg text-foreground text-xs font-medium">
                                                         {t('common:status.completed')}
                                                     </div>
                                                 )}
                                                 {!tournament.live && !tournament.completed && (
-                                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glass-bg backdrop-blur-2xl border border-glass-border shadow-lg text-foreground text-xs font-medium">
+                                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glass-bg backdrop-blur-2xl border border-line-subtle shadow-lg text-foreground text-xs font-medium">
                                                         {t('common:status.upcoming')}
                                                     </div>
                                                 )}
@@ -265,8 +263,15 @@ export default function TournamentsList() {
 
                                             {/* Tournament Info & Logo */}
                                             <div className="flex gap-4">
-                                                <div className="flex-1">
-                                                    <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-navy dark:group-hover:text-navy-tint transition-colors line-clamp-2">
+                                                <div className="flex-1 min-w-0">
+                                                    {(tournament.level === 'CONTINENTAL' || tournament.level === 'INTERNATIONAL') && (
+                                                        <div className="mb-1.5">
+                                                            <Badge variant="primary">
+                                                                {formatTournamentLevel(tournament.level, t)}
+                                                            </Badge>
+                                                        </div>
+                                                    )}
+                                                    <h3 className="text-h3 text-slate-900 dark:text-white group-hover:text-navy dark:group-hover:text-navy-tint transition-colors line-clamp-2">
                                                         {tournament.name}
                                                     </h3>
                                                     <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">

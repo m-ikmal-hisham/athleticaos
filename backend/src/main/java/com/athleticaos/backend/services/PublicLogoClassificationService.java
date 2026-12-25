@@ -47,13 +47,7 @@ public class PublicLogoClassificationService {
      * must be published, not deleted, and not in {@link TournamentStatus#DRAFT}.
      */
     public static boolean isTournamentPublicForLogo(Tournament tournament) {
-        if (tournament == null) {
-            return false;
-        }
-        if (!tournament.isPublished() || Boolean.TRUE.equals(tournament.getDeleted())) {
-            return false;
-        }
-        return tournament.getStatus() != TournamentStatus.DRAFT;
+        return com.athleticaos.backend.utils.PublicTournamentRules.isPublic(tournament);
     }
 
     @Transactional(readOnly = true)

@@ -3,6 +3,7 @@
     "title": "Players Directory",
     "subtitle": "Discover rugby players, squad members, and athlete profiles",
     "searchPlaceholder": "Search players by name, team, or position...",
+    "searchPlaceholderShort": "Search players...",
     "positionFilter": "All Positions",
     "stateFilter": "All States",
     "loading": "Loading players…",

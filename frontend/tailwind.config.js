@@ -10,8 +10,17 @@ export default {
             fontFamily: {
                 sans: ['Inter', 'sans-serif'],
                 display: ['Inter', 'sans-serif'],
-                // Oswald: scores, team short names and public page headings only (STYLE_GUIDE §3)
-                score: ['Oswald', 'Inter', 'sans-serif'],
+            },
+            fontSize: {
+                display: ['clamp(2rem, 1.4rem + 2.5vw, 3rem)', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }],
+                h1: ['clamp(1.625rem, 1.25rem + 1.5vw, 2.25rem)', { lineHeight: '1.15', letterSpacing: '-0.015em', fontWeight: '700' }],
+                lead: ['clamp(1rem, 0.925rem + 0.3vw, 1.125rem)', { lineHeight: '1.5', letterSpacing: '0', fontWeight: '400' }],
+                h2: ['clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem)', { lineHeight: '1.25', letterSpacing: '-0.01em', fontWeight: '700' }],
+                h3: ['1.125rem', { lineHeight: '1.35', letterSpacing: '-0.005em', fontWeight: '600' }],
+                h4: ['1rem', { lineHeight: '1.4', letterSpacing: '0', fontWeight: '600' }],
+                label: ['0.75rem', { lineHeight: '1.35', letterSpacing: '0.06em', fontWeight: '600' }],
+                stat: ['clamp(1.75rem, 1.45rem + 1.25vw, 2.25rem)', { lineHeight: '1.1', letterSpacing: '-0.015em', fontWeight: '700' }],
+                score: ['clamp(2.25rem, 1.8rem + 1.9vw, 3rem)', { lineHeight: '1', letterSpacing: '-0.02em', fontWeight: '800' }],
             },
             opacity: {
                 4: '0.04',
@@ -59,9 +68,8 @@ export default {
                 'muted-foreground': 'var(--content-secondary)',
                 border: 'var(--line-subtle)',
 
-                // Glass & Panels
-                'glass-bg': 'var(--bg-glass)',
-                'glass-border': 'var(--border-glass)',
+                // Glass & Panels (legacy; new UI uses .lg-bar / .lg-float / .lg-thin)
+                'glass-bg': 'var(--glass-bg)',
 
                 // Palette tokens
                 navy: '#0047AB',
@@ -111,7 +119,7 @@ export default {
                 xs: '2px',
             },
             boxShadow: {
-                'glass': 'var(--shadow-glass)',
+                'glass': 'var(--glass-shadow)',
                 'glass-sm': '0 4px 16px 0 rgba(0, 0, 0, 0.08)',
             },
             animation: {

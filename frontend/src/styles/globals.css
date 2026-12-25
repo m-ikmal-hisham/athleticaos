@@ -24,6 +24,11 @@
     transition: color 0.3s ease-in-out;
   }
 
+  /* Long hints end in an ellipsis instead of being cut mid-word (#198) */
+  input:placeholder-shown {
+    text-overflow: ellipsis;
+  }
+
 }
 
 
@@ -71,18 +76,6 @@
 
   .input-base::placeholder {
     color: var(--content-tertiary);
-  }
-
-  .input-base:focus {
-    outline: none;
-    border-color: #0047AB;
-    box-shadow: 0 0 0 2px rgba(0, 71, 171, 0.2);
-  }
-
-  [data-theme="dark"] .input-base:focus,
-  .dark .input-base:focus {
-    border-color: #8CACD9;
-    box-shadow: 0 0 0 2px rgba(140, 172, 217, 0.2);
   }
 
   /* Apple-style Table */
@@ -492,10 +485,6 @@
     background-size: 12px 12px;
   }
 
-  .progress-fill {
-    width: var(--progress-width, 0%);
-  }
-
   .glass-card-effect {
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
     backdrop-filter: blur(var(--glass-blur)) saturate(180%);
@@ -593,7 +582,9 @@
   .glass .lg-thin,
   .admin-sidebar-glass .lg-thin,
   .lg-bar .admin-nav-active,
-  .admin-sidebar-glass .admin-nav-active {
+  .admin-sidebar-glass .admin-nav-active,
+  /* Public top bar: its .lg-bar is a sibling surface (so the More menu is not clipped), so mark the header */
+  [data-lg-bar-surface] .lg-thin {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -743,4 +734,93 @@
       animation: stepper-tick-draw 260ms cubic-bezier(0.2, 0, 0, 1) forwards;
     }
   }
+}
+
+@layer utilities {
+  .text-label {
+    text-transform: uppercase;
+  }
+
+  .text-stat,
+  .text-score {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+ * Phones and touch tablets (#198): iOS Safari zooms the page when a focused field is under 16px.
+ * Unlayered and specificity (0,1,1), so it beats single-class utilities such as .text-sm, .text-xs
+ * and sm:text-sm. Fields set larger on purpose (text-lg and up, display type classes) are excluded,
+ * so this never shrinks a field. Desktop (wider than 639px with a fine pointer) is unaffected.
+ */
+@media (max-width: 639px), (pointer: coarse) {
+  input:not(
+    [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"],
+    [type="hidden"], [type="submit"], [type="button"], [type="reset"],
+    .text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl, .text-8xl, .text-9xl,
+    .text-h1, .text-h2, .text-h3, .text-display, .text-stat, .text-score, .text-lead
+  ),
+  textarea:not(
+    .text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl, .text-8xl, .text-9xl,
+    .text-h1, .text-h2, .text-h3, .text-display, .text-stat, .text-score, .text-lead
+  ),
+  select:not(
+    .text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl, .text-8xl, .text-9xl,
+    .text-h1, .text-h2, .text-h3, .text-display, .text-stat, .text-score, .text-lead
+  ) {
+    font-size: 16px;
+  }
+}
+
+/*
+ * Unified field focus style (#258): solid 2px navy ring + navy border (navy-tint in dark,
+ * crimson / crimson-tint when aria-invalid="true"). Unlayered with specificity (0,2,1) light
+ * and (0,3,1) dark, beating Tailwind focus:* (0,2,0) and dark:focus:* (0,3,0) without !important.
+ */
+input:not(
+  [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"],
+  [type="hidden"], [type="submit"], [type="button"], [type="reset"], .focus-plain
+):focus,
+textarea:not(.focus-plain):focus,
+select:not(.focus-plain):focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  border-color: rgb(var(--brand));
+  box-shadow: 0 0 0 2px rgb(var(--brand));
+}
+
+:is([data-theme="dark"], .dark) input:not(
+  [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"],
+  [type="hidden"], [type="submit"], [type="button"], [type="reset"], .focus-plain
+):focus,
+:is([data-theme="dark"], .dark) textarea:not(.focus-plain):focus,
+:is([data-theme="dark"], .dark) select:not(.focus-plain):focus {
+  border-color: rgb(var(--brand-text));
+  box-shadow: 0 0 0 2px rgb(var(--brand-text));
+}
+
+input:not(
+  [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"],
+  [type="hidden"], [type="submit"], [type="button"], [type="reset"], .focus-plain
+)[aria-invalid="true"]:focus,
+textarea:not(.focus-plain)[aria-invalid="true"]:focus,
+select:not(.focus-plain)[aria-invalid="true"]:focus {
+  border-color: rgb(var(--accent));
+  box-shadow: 0 0 0 2px rgb(var(--accent));
+}
+
+:is([data-theme="dark"], .dark) input:not(
+  [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"],
+  [type="hidden"], [type="submit"], [type="button"], [type="reset"], .focus-plain
+)[aria-invalid="true"]:focus,
+:is([data-theme="dark"], .dark) textarea:not(.focus-plain)[aria-invalid="true"]:focus,
+:is([data-theme="dark"], .dark) select:not(.focus-plain)[aria-invalid="true"]:focus {
+  border-color: rgb(var(--accent-text));
+  box-shadow: 0 0 0 2px rgb(var(--accent-text));
+}
+
+/* Framed inputs that delegate focus styling to a focus-within parent */
+.focus-plain:focus {
+  outline: none;
+  box-shadow: none;
 }

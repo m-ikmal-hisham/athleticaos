@@ -1,8 +1,6 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { format } from 'date-fns';
-import { getDateLocale } from '@/utils/malaysiaDate';
 import {
     publicProfileApi,
     PublicPlayerDetailResponse,
@@ -13,6 +11,7 @@ import { PositionPitch } from '../../components/profile/PositionPitch';
 import { pickOrgColours } from '../../components/profile/colours';
 import { GlassCard } from '../../components/GlassCard';
 import { CompetitionFilterBar } from '../../components/common/CompetitionFilterBar';
+import { PlayerMatchHistory } from '@/components/player/PlayerMatchHistory';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import {
     Shield,
@@ -24,17 +23,6 @@ import {
     Info,
 } from '@phosphor-icons/react';
 
-interface RecentMatchStat {
-    matchDate?: string;
-    teamName?: string;
-    tournamentName?: string;
-    opponentName?: string;
-    result?: string;
-    tries?: number;
-    points?: number;
-    minutesPlayed?: string | number;
-}
-
 interface PlayerStatsData {
     matchesPlayed?: number;
     totalMinutesPlayed?: number;
@@ -45,7 +33,6 @@ interface PlayerStatsData {
     dropGoals?: number;
     yellowCards?: number;
     redCards?: number;
-    recentMatches?: RecentMatchStat[];
 }
 
 function getUnitCategory(position?: string | null, jerseyNumber?: number | null): 'FORWARDS' | 'BACKS' | null {
@@ -83,7 +70,7 @@ function getUnitCategory(position?: string | null, jerseyNumber?: number | null)
 export function PublicPlayerProfile() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const { t, i18n } = useTranslation(['profile', 'players', 'common']);
+    const { t } = useTranslation(['profile', 'players', 'common']);
     const [player, setPlayer] = useState<PublicPlayerDetailResponse | null>(null);
     const [stats, setStats] = useState<PlayerStatsData | null>(null);
     const [loading, setLoading] = useState(true);
@@ -99,14 +86,17 @@ export function PublicPlayerProfile() {
         setSelectedTournamentId(param || null);
     }, [searchParams]);
 
-    const handleTournamentSelect = (tournamentId: string | null) => {
+    const handleTournamentSelect = useCallback((tournamentId: string | null) => {
         setSelectedTournamentId(tournamentId);
+        const next = new URLSearchParams(searchParams);
         if (tournamentId) {
-            setSearchParams({ tournamentId }, { preventScrollReset: true });
+            next.set('tournamentId', tournamentId);
         } else {
-            setSearchParams({}, { preventScrollReset: true });
+            next.delete('tournamentId');
         }
-    };
+        next.delete('hpage');
+        setSearchParams(next, { replace: true, preventScrollReset: true });
+    }, [searchParams, setSearchParams]);
 
     useEffect(() => {
         const fetchPlayer = async () => {
@@ -303,98 +293,25 @@ export function PublicPlayerProfile() {
                     </div>
                 )}
 
-                {/* 2-Column Grid: Career by tournament on left / Details on right */}
+                {/* 2-Column Grid: Match history on left / Details on right */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Career by Tournament Table (2 Cols) */}
+                    {/* Match History (2 Cols) */}
                     <div className="lg:col-span-2 space-y-6">
                         <GlassCard surface="glass" className="p-6 sm:p-8 rounded-3xl">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
-                                <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                                    <Trophy className="w-5 h-5 text-navy dark:text-navy-tint" />
-                                    <span>{t('player.careerByTournament', 'Career by tournament')}</span>
+                                <h2 className="text-h2 text-slate-900 dark:text-white flex items-center gap-2">
+                                    <Trophy className="w-5 h-5 text-navy dark:text-navy-tint" aria-hidden="true" />
+                                    <span>{t('playerHistory.title', 'Match history')}</span>
                                 </h2>
-                                {selectedTournamentId && (
-                                    <button
-                                        onClick={() => handleTournamentSelect(null)}
-                                        className="min-h-[44px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-navy dark:text-navy-tint bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition-colors"
-                                    >
-                                        <span>{t('players:profile.viewAllTimeCareer', { defaultValue: 'View all-time career' })}</span>
-                                    </button>
-                                )}
                             </div>
 
-                            {/* Recent Matches Table */}
-                            {stats?.recentMatches && stats.recentMatches.length > 0 ? (
-                                <div className="overflow-x-auto -mx-6 sm:mx-0">
-                                    <table className="w-full text-sm">
-                                        <thead>
-                                            <tr className="border-b border-slate-200 dark:border-slate-700/60 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">
-                                                <th className="py-3 px-3 text-left font-semibold">{t('players:profile.table.date', { defaultValue: 'Date' })}</th>
-                                                <th className="py-3 px-3 text-left font-semibold">{t('players:profile.table.team', { defaultValue: 'Team' })}</th>
-                                                <th className="py-3 px-3 text-left font-semibold">{t('players:profile.table.opponent', { defaultValue: 'Opponent' })}</th>
-                                                <th className="py-3 px-3 text-center font-semibold">{t('players:profile.table.result', { defaultValue: 'Result' })}</th>
-                                                <th className="py-3 px-3 text-center font-semibold">{t('players:profile.table.tries', { defaultValue: 'Tries' })}</th>
-                                                <th className="py-3 px-3 text-center font-semibold">{t('players:profile.table.pts', { defaultValue: 'Pts' })}</th>
-                                                <th className="py-3 px-3 text-center font-semibold">{t('players:profile.table.mins', { defaultValue: 'Mins' })}</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-100 dark:divide-slate-700/40">
-                                            {stats.recentMatches.slice(0, 10).map((match, idx) => (
-                                                <tr key={idx} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                                                    <td className="py-3 px-3 text-slate-500 text-xs whitespace-nowrap">
-                                                        {match.matchDate
-                                                            ? format(new Date(match.matchDate), 'd MMM', { locale: getDateLocale(i18n.language) })
-                                                            : '—'}
-                                                    </td>
-                                                    <td className="py-3 px-3">
-                                                        <div className="flex flex-col">
-                                                            <span className="font-semibold text-slate-900 dark:text-white text-xs">
-                                                                {match.teamName || '—'}
-                                                            </span>
-                                                            {match.tournamentName && (
-                                                                <span className="text-slate-400 text-xs truncate max-w-[130px]">
-                                                                    {match.tournamentName}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    </td>
-                                                    <td className="py-3 px-3 font-medium text-slate-900 dark:text-white text-xs truncate max-w-[150px]">
-                                                        {match.opponentName || '—'}
-                                                    </td>
-                                                    <td className="py-3 px-3 text-center">
-                                                        <span
-                                                            className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${
-                                                                match.result?.startsWith('W')
-                                                                    ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                                                                    : match.result?.startsWith('L')
-                                                                    ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-                                                                    : match.result?.startsWith('D')
-                                                                    ? 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300'
-                                                                    : 'text-slate-500'
-                                                            }`}
-                                                        >
-                                                            {match.result || '—'}
-                                                        </span>
-                                                    </td>
-                                                    <td className="py-3 px-3 text-center font-bold text-emerald-600 dark:text-emerald-400 text-xs">
-                                                        {match.tries || 0}
-                                                    </td>
-                                                    <td className="py-3 px-3 text-center font-black text-navy dark:text-navy-tint text-xs">
-                                                        {match.points || 0}
-                                                    </td>
-                                                    <td className="py-3 px-3 text-center text-slate-500 text-xs">
-                                                        {match.minutesPlayed || '—'}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            ) : (
-                                <div className="text-center py-12 text-slate-500 text-sm">
-                                    {t('players:profile.noMatches', { defaultValue: 'No matches recorded for this tournament.' })}
-                                </div>
-                            )}
+                            <PlayerMatchHistory
+                                mode="public"
+                                playerId={player.id}
+                                playerIdOrSlug={id || player.id}
+                                selectedTournamentId={selectedTournamentId}
+                                onTournamentSelect={handleTournamentSelect}
+                            />
                         </GlassCard>
                     </div>
 

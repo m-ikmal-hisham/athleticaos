@@ -9,6 +9,7 @@ import { CheckCircle } from '@phosphor-icons/react';
 import { CONTACT_EMAIL, CONTACT_EMAIL_LIVE } from '@/config/site';
 import { submitContact, type ContactSubjectValue } from '@/api/public.api';
 import { Select } from '@/components/Select';
+import { PublicPageHeader } from '@/components/public/PublicPageHeader';
 
 const VALID_SUBJECT_VALUES: ContactSubjectValue[] = [
     'GENERAL',
@@ -194,14 +195,11 @@ export default function Contact() {
     return (
         // One screen on desktop: intro on the left, form on the right; compact on phones
         <div className="max-w-6xl mx-auto grid gap-3 sm:gap-5 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-3 lg:items-start">
-            <div className="space-y-1 sm:space-y-2 lg:col-start-1 lg:col-span-5 lg:pt-4">
-                <h1 className="font-score text-3xl sm:text-4xl font-bold text-black dark:text-white tracking-tight">
-                    {t('title')}
-                </h1>
-                <p className="text-sm sm:text-base lg:text-lg text-black/72 dark:text-white/72">
-                    {t('subtitle')}
-                </p>
-            </div>
+            <PublicPageHeader
+                title={t('title')}
+                intro={t('subtitle')}
+                className="lg:col-start-1 lg:col-span-5 lg:pt-4"
+            />
 
             {/* Contact form card */}
             <div className="lg:col-start-6 lg:col-span-7 lg:row-start-1 lg:row-span-2 p-3.5 sm:p-6 rounded-2xl glass-card-surface border border-black/10 dark:border-white/12">
@@ -243,7 +241,7 @@ export default function Contact() {
                             id="name"
                             type="text"
                             aria-invalid={!!errors.name}
-                            className={`w-full min-h-[44px] px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border bg-black/4 dark:bg-white/6 text-black dark:text-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint transition-colors ${
+                            className={`w-full min-h-[44px] px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border bg-black/4 dark:bg-white/6 text-black dark:text-white text-base sm:text-sm transition-colors ${
                                 errors.name
                                     ? 'border-crimson dark:border-crimson-tint'
                                     : 'border-black/24 dark:border-white/28'
@@ -269,7 +267,7 @@ export default function Contact() {
                             id="email"
                             type="email"
                             aria-invalid={!!errors.email}
-                            className={`w-full min-h-[44px] px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border bg-black/4 dark:bg-white/6 text-black dark:text-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint transition-colors ${
+                            className={`w-full min-h-[44px] px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border bg-black/4 dark:bg-white/6 text-black dark:text-white text-base sm:text-sm transition-colors ${
                                 errors.email
                                     ? 'border-crimson dark:border-crimson-tint'
                                     : 'border-black/24 dark:border-white/28'
@@ -298,7 +296,7 @@ export default function Contact() {
                             id="organisation"
                             type="text"
                             aria-invalid={!!errors.organisation}
-                            className={`w-full min-h-[44px] px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border bg-black/4 dark:bg-white/6 text-black dark:text-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint transition-colors ${
+                            className={`w-full min-h-[44px] px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border bg-black/4 dark:bg-white/6 text-black dark:text-white text-base sm:text-sm transition-colors ${
                                 errors.organisation
                                     ? 'border-crimson dark:border-crimson-tint'
                                     : 'border-black/24 dark:border-white/28'
@@ -344,7 +342,7 @@ export default function Contact() {
                             id="message"
                             rows={3}
                             aria-invalid={!!errors.message}
-                            className={`w-full px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border bg-black/4 dark:bg-white/6 text-black dark:text-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy dark:focus:ring-navy-tint transition-colors resize-y ${
+                            className={`w-full px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border bg-black/4 dark:bg-white/6 text-black dark:text-white text-base sm:text-sm transition-colors resize-y ${
                                 errors.message
                                     ? 'border-crimson dark:border-crimson-tint'
                                     : 'border-black/24 dark:border-white/28'

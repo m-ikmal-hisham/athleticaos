@@ -246,11 +246,12 @@ export function GroupingEditor({ teams, stages, categoryId, onAssign, readonly =
                             <div className="relative mt-3">
                                 <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                 <input
+                                    enterKeyHint="search"
                                     type="text"
                                     placeholder="Search teams..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full pl-9 pr-3 py-1.5 text-sm bg-background border border-input rounded-lg focus:ring-2 focus:ring-primary outline-none"
+                                    className="w-full pl-9 pr-3 py-1.5 text-sm bg-background border border-input rounded-lg"
                                 />
                             </div>
                         </GlassCardHeader>
@@ -301,7 +302,7 @@ export function GroupingEditor({ teams, stages, categoryId, onAssign, readonly =
                                                             if (e.key === 'Enter') handleSaveRename(stage.id);
                                                             if (e.key === 'Escape') handleCancelRename();
                                                         }}
-                                                        className="px-2 py-1 text-sm font-semibold border border-primary rounded focus:outline-none focus:ring-2 focus:ring-primary"
+                                                        className="px-2 py-1 text-sm font-semibold border border-primary rounded"
                                                         placeholder="Enter pool name"
                                                         aria-label="Pool name"
                                                         autoFocus
@@ -322,14 +323,14 @@ export function GroupingEditor({ teams, stages, categoryId, onAssign, readonly =
                                                     >
                                                         {stage.name}
                                                     </h3>
-                                                    <Badge variant="outline" className="text-[10px] h-5 px-1.5">{poolTeams.length} Teams</Badge>
+                                                    <Badge variant="outline" className="text-xs h-5 px-1.5">{poolTeams.length} Teams</Badge>
                                                 </>
                                             )}
                                         </div>
                                         {!isEditing && (
                                             <button
                                                 onClick={() => handleSelectAll(stage.name)}
-                                                className="text-[10px] font-medium text-navy dark:text-navy-tint hover:text-navy dark:hover:text-navy-tint transition-colors uppercase tracking-wider"
+                                                className="text-label text-navy dark:text-navy-tint hover:text-navy dark:hover:text-navy-tint transition-colors"
                                             >
                                                 {poolTeams.every(t => selectedIds.has(t.id)) && poolTeams.length > 0 ? 'Deselect' : 'Select'}
                                             </button>
@@ -341,7 +342,7 @@ export function GroupingEditor({ teams, stages, categoryId, onAssign, readonly =
                                         <DroppableContainer id={stage.name} className="space-y-1.5 h-full min-h-[100px]">
                                             {poolTeams.map((team) => (
                                                 <div key={team.id} className="relative group">
-                                                    <div className="absolute -left-1 top-1/2 -translate-y-1/2 text-[10px] font-bold text-muted-foreground/40 group-hover:text-brand-text/40 transition-colors">
+                                                    <div className="absolute -left-1 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground/40 group-hover:text-brand-text/40 transition-colors">
                                                         #{team.poolSlot || '?'}
                                                     </div>
                                                     <div className="pl-4">

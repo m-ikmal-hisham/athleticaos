@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Calendar, CalendarPlus, MapPin, Trophy, ShareNetwork, CaretRight, CaretDown, Star, Table, Users, UserCircle, MagnifyingGlass, type Icon } from '@phosphor-icons/react';
 import { useTranslation } from 'react-i18next';
 import { downloadTournamentIcs } from '@/utils/ics';
@@ -24,87 +24,13 @@ import {
 import { PublicTournamentPools } from './components/PublicTournamentPools';
 import { PublicTournamentBracket } from './components/PublicTournamentBracket';
 import { PublicStats } from './components/PublicStats';
-import { formatTournamentLevel } from '@/utils/formatters';
+import { formatTournamentLevel, formatTeamType } from '@/utils/formatters';
+import { formatCountryDisplay } from '@/constants/country-codes';
 import { MatchCard } from '@/components/public/match';
-
-interface PublicVenueGroup {
-    venueName: string;
-    matches: PublicMatchSummary[];
-}
-
-interface DateScheduleGroup {
-    date: string;
-    hasMultipleVenues: boolean;
-    venueGroups: PublicVenueGroup[];
-}
-
-const groupDateMatchesByVenue = (dateMatches: PublicMatchSummary[], isResults: boolean) => {
-    const venues = new Set<string>();
-    let hasTbc = false;
-    dateMatches.forEach(m => {
-        if (m.venue && m.venue.trim()) {
-            venues.add(m.venue.trim());
-        } else {
-            hasTbc = true;
-        }
-    });
-
-    const totalVenues = venues.size + (hasTbc ? 1 : 0);
-
-    const sortMatches = (items: PublicMatchSummary[]) => {
-        return [...items].sort((a, b) => {
-            const tA = a.matchTime || '';
-            const tB = b.matchTime || '';
-            return isResults ? tB.localeCompare(tA) : tA.localeCompare(tB);
-        });
-    };
-
-    if (totalVenues < 2) {
-        return {
-            hasMultipleVenues: false,
-            venueGroups: [{ venueName: '', matches: sortMatches(dateMatches) }]
-        };
-    }
-
-    const sortedVenueNames = Array.from(venues).sort((a, b) => a.localeCompare(b));
-    const venueGroups: PublicVenueGroup[] = [];
-
-    sortedVenueNames.forEach(vName => {
-        const vMatches = dateMatches.filter(m => m.venue?.trim() === vName);
-        venueGroups.push({ venueName: vName, matches: sortMatches(vMatches) });
-    });
-
-    if (hasTbc) {
-        const tbcMatches = dateMatches.filter(m => !m.venue || !m.venue.trim());
-        venueGroups.push({ venueName: 'Venue TBC', matches: sortMatches(tbcMatches) });
-    }
-
-    return { hasMultipleVenues: true, venueGroups };
-};
-
-// Helper: Group matches by date and venue
-const groupMatchesByDate = (matchList: PublicMatchSummary[], isResults: boolean): DateScheduleGroup[] => {
-    const grouped = new Map<string, PublicMatchSummary[]>();
-
-    matchList.forEach(match => {
-        const date = match.matchDate || '';
-        if (!grouped.has(date)) grouped.set(date, []);
-        grouped.get(date)!.push(match);
-    });
-
-    const sortedEntries = Array.from(grouped.entries()).sort((a, b) => {
-        return isResults ? b[0].localeCompare(a[0]) : a[0].localeCompare(b[0]);
-    });
-
-    return sortedEntries.map(([date, dMatches]) => {
-        const { hasMultipleVenues, venueGroups } = groupDateMatchesByVenue(dMatches, isResults);
-        return {
-            date,
-            hasMultipleVenues,
-            venueGroups
-        };
-    });
-};
+import { GlassTabStrip } from '@/components/navigation/GlassTabStrip';
+import { FixturesViewSwitch } from '@/components/common/FixturesViewSwitch';
+import { hasMultipleVenues } from '@/utils/venue';
+import { groupByDate, parseFixturesView, type FixturesView } from '@/utils/fixtureGrouping';
 
 type TabId = 'fixtures' | 'results' | 'standings' | 'bracket' | 'stats' | 'teams' | 'players';
 
@@ -125,7 +51,9 @@ export default function TournamentDetail() {
     const [standings, setStandings] = useState<PublicStanding[]>([]);
     const [placementRoundRobins, setPlacementRoundRobins] = useState<PublicPlacementRoundRobin[]>([]);
     const [loading, setLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState<TabId>('fixtures');
+    // Active tab lives in ?tab= (deep links). Unknown or unavailable values fall back to the default tab.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const requestedTab = searchParams.get('tab');
     const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
     const [selectedVenue, setSelectedVenue] = useState<string>('');
     const [expandedTeams, setExpandedTeams] = useState<Record<string, boolean>>({});
@@ -267,24 +195,6 @@ export default function TournamentDetail() {
         return list.filter(m => m.venue?.trim() === selectedVenue);
     }, [matches, selectedVenue]);
 
-    // Logic for Tabs
-    const isResultsTab = activeTab === 'results';
-    const displayMatches = isResultsTab ? resultsMatches : fixturesMatches;
-    const groupedMatches = useMemo(() => {
-        return groupMatchesByDate(displayMatches, isResultsTab);
-    }, [displayMatches, isResultsTab]);
-    const groupedDates = useMemo(() => groupedMatches.map(g => g.date), [groupedMatches]);
-    const dateGroups = useCollapsibleDates(groupedDates, `${activeTab}:${selectedCategoryId ?? ''}:${selectedVenue}`);
-
-    // The phone tab bar scrolls sideways when the tabs don't fit; keep the active one in view.
-    const mobileTabBarRef = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        const bar = mobileTabBarRef.current;
-        const active = bar?.querySelector<HTMLElement>('[aria-current="page"]');
-        if (!bar || !active) return;
-        bar.scrollTo({ left: active.offsetLeft - (bar.clientWidth - active.clientWidth) / 2, behavior: 'smooth' });
-    }, [activeTab]);
-
     const hasStandings = standings.length > 0;
     const hasPoolMatches = matches.some(m => m.stage?.toLowerCase().includes('pool') || m.stage?.toLowerCase().includes('group'));
     const showPoolTab = hasStandings || hasPoolMatches;
@@ -304,12 +214,56 @@ export default function TournamentDetail() {
         { id: 'players', label: t('tournament:detail.players'), icon: UserCircle, count: null },
     ];
 
+    const activeTab: TabId = tabs.find(tab => tab.id === requestedTab)?.id ?? 'fixtures';
+    const fixturesView: FixturesView = parseFixturesView(searchParams.get('view'));
+    // URL-only change: replace keeps Back leaving the page, and no tournament / match data is refetched
+    const setActiveTab = (tabId: TabId) => {
+        setSearchParams(prev => {
+            const next = new URLSearchParams(prev);
+            next.set('tab', tabId);
+            return next;
+        }, { replace: true, preventScrollReset: true });
+    };
+    const setFixturesView = (nextView: FixturesView) => {
+        setSearchParams(prev => {
+            const next = new URLSearchParams(prev);
+            if (nextView === 'order') {
+                next.set('view', 'order');
+            } else {
+                next.delete('view');
+            }
+            return next;
+        }, { replace: true, preventScrollReset: true });
+    };
+
+    const hasMultiVenues = useMemo(() => hasMultipleVenues(matches), [matches]);
+    const showViewSwitch = (activeTab === 'fixtures' || activeTab === 'results') && hasMultiVenues && !selectedVenue;
+
+    // Logic for Tabs
+    const isResultsTab = activeTab === 'results';
+    const displayMatches = isResultsTab ? resultsMatches : fixturesMatches;
+    const venueTbcLabel = t('tournament:detail.venueTbc');
+    const groupedMatches = useMemo(() => {
+        return groupByDate(displayMatches, {
+            view: fixturesView,
+            newestFirst: isResultsTab,
+            tbcLabel: venueTbcLabel,
+            getDate: (m) => m.matchDate,
+            getTime: (m) => m.matchTime,
+            getVenue: (m) => m.venue,
+            getNumber: (m) => m.matchNumber,
+        });
+    }, [displayMatches, fixturesView, isResultsTab, venueTbcLabel]);
+    const groupedDates = useMemo(() => groupedMatches.map(g => g.date), [groupedMatches]);
+    const dateGroups = useCollapsibleDates(groupedDates, `${activeTab}:${selectedCategoryId ?? ''}:${selectedVenue}`);
+
+
     const renderPublicMatchCard = (match: PublicMatchSummary) => {
         const officialsFooter = match.officials && match.officials.length > 0 ? (
             <div className="flex flex-wrap gap-2 pt-1">
                 {match.officials.map((official, idx) => (
                     <div key={official.id || idx} className="flex flex-col flex-1 min-w-[100px] bg-surface-sunken rounded py-1.5 px-2 border border-line-subtle">
-                        <span className="text-[11px] uppercase font-bold text-content-tertiary mb-0.5">
+                        <span className="text-label text-content-tertiary mb-0.5">
                             {(official.officialRoleName || official.assignedRole || '').replace(/_/g, ' ')}
                         </span>
                         <span className="text-xs font-semibold text-content-primary truncate w-full" title={official.officialName}>
@@ -397,7 +351,14 @@ export default function TournamentDetail() {
                             {/* Text Info */}
                             <div className="flex-1 min-w-0">
                                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-1.5 md:mb-2">
-                                    <Badge variant="outline" className="bg-white/10 text-white border-white/20 backdrop-blur-md">
+                                    <Badge
+                                        variant={tournament.level === 'CONTINENTAL' || tournament.level === 'INTERNATIONAL' ? 'primary' : 'outline'}
+                                        className={
+                                            tournament.level === 'CONTINENTAL' || tournament.level === 'INTERNATIONAL'
+                                                ? 'bg-navy text-white border-white/30 font-semibold backdrop-blur-md'
+                                                : 'bg-white/10 text-white border-white/20 backdrop-blur-md'
+                                        }
+                                    >
                                         {formatTournamentLevel(tournament.level, t)}
                                     </Badge>
                                     {tournament.live && (
@@ -408,7 +369,7 @@ export default function TournamentDetail() {
                                     )}
                                     {tournament.completed && <Badge variant="secondary">{t('tournament:detail.completedBadge')}</Badge>}
                                 </div>
-                                <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black text-white tracking-tight drop-shadow-lg mb-1.5 md:mb-2 leading-tight">
+                                <h1 className="text-h1 text-white drop-shadow-lg mb-1.5 md:mb-2">
                                     {tournament.name}
                                 </h1>
                                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2 text-slate-200 text-xs md:text-sm font-medium drop-shadow-md">
@@ -457,67 +418,32 @@ export default function TournamentDetail() {
                 </div>
             )}
 
-            {/* Phone/tablet tab bar: icon over label, pinned under the site header while scrolling.
-                It sits outside the grid below so sticky has the whole page to travel through. */}
-            <nav
-                ref={mobileTabBarRef}
-                className="lg-bar lg:hidden sticky top-[var(--public-header-offset,4.25rem)] motion-safe:transition-[top] motion-safe:duration-200 z-30 flex overflow-x-auto gap-1 p-1.5 rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-                {tabs.map((tab) => {
-                    const isActive = activeTab === tab.id;
-                    return (
-                        <button
-                            key={tab.id}
-                            onClick={() => setActiveTab(tab.id)}
-                            aria-current={isActive ? 'page' : undefined}
-                            className={`flex-[1_0_auto] min-w-[4.5rem] min-h-[44px] flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap motion-safe:transition-colors ${isActive ? 'lg-thin text-navy dark:text-white' : 'border border-transparent text-content-secondary hover:bg-black/4 dark:hover:bg-white/6 hover:text-content-primary'}`}
-                        >
-                            <span className="relative">
-                                <tab.icon className="w-5 h-5" weight={isActive ? 'fill' : 'duotone'} />
-                                {tab.count !== null && (
-                                    <span className={`absolute -top-1.5 left-full -ml-1.5 min-w-[1.1rem] px-1 rounded-full text-[11px] font-bold leading-4 text-center ${isActive ? 'bg-navy/12 dark:bg-white/18 text-navy dark:text-white' : 'bg-black/8 dark:bg-white/10 text-black/70 dark:text-white/70'}`}>
-                                        {tab.count}
-                                    </span>
-                                )}
-                            </span>
-                            {tab.mobileLabel ?? tab.label}
-                        </button>
-                    );
-                })}
-            </nav>
+            {/* Tournament tabs: one GlassTabStrip at every width, pinned under the site header
+                (--public-header-offset follows the header hide / show). Sits outside the content so
+                sticky has the whole page to travel through. */}
+            <GlassTabStrip
+                tabs={tabs.map(tab => ({
+                    id: tab.id,
+                    label: tab.label,
+                    shortLabel: tab.mobileLabel && tab.mobileLabel !== tab.label ? tab.mobileLabel : undefined,
+                    icon: tab.icon,
+                    count: tab.count,
+                }))}
+                activeTab={activeTab}
+                onTabChange={(tabId) => setActiveTab(tabId as TabId)}
+                ariaLabel={t('tournament:detail.sectionsLabel')}
+                idPrefix="tournament"
+                className="sticky top-[var(--public-header-offset,4.25rem)] z-30 rounded-2xl motion-safe:transition-[top] motion-safe:duration-200"
+            />
 
-            {/* Main Content Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-
-                {/* Left Nav: sidebar on desktop only, phones use the tab bar above - spans 1 */}
-                <div className="hidden lg:block lg:col-span-1">
-                    <nav className="flex flex-col gap-2 sticky top-24">
-                        {tabs.map((tab) => (
-                            <button
-                                key={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
-                                className={`
-                                    flex items-center gap-3 px-5 py-3.5 rounded-xl transition-all font-medium text-sm whitespace-nowrap
-                                    ${activeTab === tab.id
-                                        ? 'bg-navy text-white shadow-sm translate-x-1'
-                                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                                    }
-                                `}
-                            >
-                                <tab.icon className="w-5 h-5" weight={activeTab === tab.id ? 'fill' : 'duotone'} />
-                                <span className="flex-1 text-left">{tab.label}</span>
-                                {tab.count !== null && (
-                                    <span className={`text-xs px-2 py-0.5 rounded-full ${activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
-                                        {tab.count}
-                                    </span>
-                                )}
-                            </button>
-                        ))}
-                    </nav>
-                </div>
-
-                {/* Right Content Area - spans 3 */}
-                <div className="lg:col-span-3 min-h-[500px]">
+            {/* Main Content: full width (the desktop side column was replaced by the strip above) */}
+            <div>
+                <div
+                    id={`tournament-panel-${activeTab}`}
+                    role="tabpanel"
+                    aria-labelledby={`tournament-tab-${activeTab}`}
+                    className="min-h-[500px]"
+                >
                     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                         {loading ? (
                             <div className="space-y-6 animate-pulse pt-4">
@@ -535,7 +461,7 @@ export default function TournamentDetail() {
                             /* Teams Tab Content */
                             <div className="space-y-4">
                                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                                    <h2 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                                    <h2 className="text-h2 text-slate-800 dark:text-white flex items-center gap-2">
                                         <Users className="w-5 h-5 text-navy dark:text-navy-tint" />
                                         {t('tournament:detail.participatingTeams')}
                                         <span className="ml-2 text-sm font-normal text-slate-400">{t('tournament:detail.teamsCount', { count: categoryTeams.length })}</span>
@@ -544,11 +470,13 @@ export default function TournamentDetail() {
                                         <div className="relative w-full sm:w-64">
                                             <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60 dark:text-white/60" />
                                             <input
+                                                enterKeyHint="search"
                                                 type="text"
                                                 placeholder={t('tournament:detail.searchTeams')}
+                                                aria-label={t('tournament:detail.searchTeams')}
                                                 value={teamSearch}
                                                 onChange={(e) => setTeamSearch(e.target.value)}
-                                                className="w-full pl-9 pr-4 min-h-[44px] py-2 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-all"
+                                                className="w-full pl-9 pr-4 min-h-[44px] py-2 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 transition-all"
                                             />
                                         </div>
                                     )}
@@ -572,11 +500,20 @@ export default function TournamentDetail() {
                                                     />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
+                                                    {team.teamType && ['NATIONAL', 'STATE', 'INVITATIONAL'].includes(team.teamType.toUpperCase()) && (
+                                                        <div className="mb-1">
+                                                            <Badge variant="primary">
+                                                                {formatTeamType(team.teamType, t)}
+                                                            </Badge>
+                                                        </div>
+                                                    )}
                                                     <div className="font-bold text-slate-900 dark:text-white truncate group-hover:text-navy dark:group-hover:text-navy-tint transition-colors">
                                                         {team.name}
                                                     </div>
-                                                    {team.shortName && (
-                                                        <div className="text-xs text-slate-400 truncate">{team.shortName}</div>
+                                                    {(team.countryCode || team.shortName) && (
+                                                        <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                                            {[formatCountryDisplay(team.countryCode), team.shortName].filter(Boolean).join(' · ')}
+                                                        </div>
                                                     )}
                                                 </div>
                                                 <CaretRight className="w-4 h-4 text-black/60 dark:text-white/60 group-hover:text-navy dark:group-hover:text-navy-tint transition-colors" />
@@ -593,7 +530,7 @@ export default function TournamentDetail() {
                         ) : activeTab === 'players' ? (
                             /* Players Tab Content - Expandable Team Accordions */
                             <div className="space-y-4">
-                                <h2 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                                <h2 className="text-h2 text-slate-800 dark:text-white flex items-center gap-2">
                                     <UserCircle className="w-5 h-5 text-navy dark:text-navy-tint" />
                                     {t('tournament:detail.tournamentPlayers')}
                                 </h2>
@@ -726,9 +663,20 @@ export default function TournamentDetail() {
                                     </div>
                                 )}
 
-                                {groupedMatches.length > 1 && (
-                                    <div className="flex justify-end">
-                                        <ExpandAllToggle allOpen={dateGroups.allOpen} onChange={dateGroups.setAll} />
+                                {(showViewSwitch || groupedMatches.length > 1) && (
+                                    <div className="flex flex-wrap items-center justify-between gap-3">
+                                        {showViewSwitch ? (
+                                            <FixturesViewSwitch
+                                                value={fixturesView}
+                                                onChange={setFixturesView}
+                                                ariaLabel={t('tournament:detail.fixturesView.label')}
+                                                byVenueLabel={t('tournament:detail.fixturesView.byVenue')}
+                                                byOrderLabel={t('tournament:detail.fixturesView.byOrder')}
+                                            />
+                                        ) : <div />}
+                                        {groupedMatches.length > 1 && (
+                                            <ExpandAllToggle allOpen={dateGroups.allOpen} onChange={dateGroups.setAll} />
+                                        )}
                                     </div>
                                 )}
 
@@ -738,7 +686,7 @@ export default function TournamentDetail() {
                                         <p className="text-slate-500 font-medium">{t('tournament:detail.noMatchesFound')}</p>
                                     </div>
                                 ) : (
-                                    groupedMatches.map(({ date, hasMultipleVenues, venueGroups }) => (
+                                    groupedMatches.map(({ date, hasMultipleVenues: dateHasMultiVenues, venueGroups }) => (
                                         <CollapsibleDateGroup
                                             key={date}
                                             date={date}
@@ -747,10 +695,10 @@ export default function TournamentDetail() {
                                             onToggle={() => dateGroups.toggle(date)}
                                         >
 
-                                            {hasMultipleVenues ? (
+                                            {dateHasMultiVenues ? (
                                                 <div className="space-y-6">
                                                     {venueGroups.map(group => (
-                                                        <div key={group.venueName} className="space-y-3">
+                                                        <div key={group.isTbc ? '__TBC__' : group.venueName} className="space-y-3">
                                                             <div className="flex items-center gap-2 px-1 text-sm font-semibold text-slate-700 dark:text-slate-300">
                                                                 <MapPin className="w-4 h-4 text-navy dark:text-navy-tint" />
                                                                 <span>{group.venueName}</span>

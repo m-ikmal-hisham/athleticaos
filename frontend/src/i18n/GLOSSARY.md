@@ -40,7 +40,7 @@
 | View all | Lihat semua | Lihat semua | no | Section link |
 | Featured tournaments | Kejohanan pilihan | Kejohanan pilihan | no | Curated / spotlight tournaments |
 | Live and upcoming tournaments | Kejohanan langsung dan akan datang | Kejohanan langsung dan akan datang | no | Fallback list header |
-| TEST SITE — data here is not real and may be reset | LAMAN UJIAN — data di sini bukan sebenar dan mungkin ditetapkan semula | Laman ujian — data di sini bukan sebenar dan mungkin ditetapkan semula | no | Staging environment notification ribbon |
+| TEST SITE \| data here is not real and may be reset | LAMAN UJIAN \| data di sini bukan sebenar dan mungkin ditetapkan semula | Laman ujian \| data di sini bukan sebenar dan mungkin ditetapkan semula | no | Staging environment notification ribbon |
 | LOCAL | TEMPATAN | Tempatan | no | Local dev ribbon |
 | Language | Bahasa | Bahasa | no | Language selection label |
 | English | English | Bahasa Inggeris | no | Self-name retained for language switch |
@@ -49,7 +49,7 @@
 | Last updated | Kemas kini terakhir | Kemas kini terakhir | no | Document metadata timestamp |
 | Contents | Kandungan | Kandungan | no | Table of contents header |
 | Close contents | Tutup kandungan | Tutup kandungan | no | TOC bottom sheet close label |
-| Draft — under review | Draf — dalam semakan | Draf — dalam semakan | no | Legal draft status banner |
+| Draft \| under review | Draf \| dalam semakan | Draf \| dalam semakan | no | Legal draft status banner |
 | Copy link to section | Salin pautan ke bahagian | Salin pautan ke bahagian | no | Legal section anchor copy action |
 | Link is in the address bar | Pautan ada di bar alamat | Pautan ada di bar alamat | no | Clipboard fallback status message |
 | This page is being updated. | Halaman ini sedang dikemas kini. | Halaman ini sedang dikemas kini. | no | Production draft gate heading |
@@ -102,7 +102,7 @@
 | Final | Akhir | Akhir | no | Championship match |
 | 3rd place playoff | Penentuan tempat ke-3 | Penentuan tempat ke-3 | no | Bronze medal playoff |
 | Today | Hari ini | Hari ini | no | Calendar filter |
-| Venue TBC | Tempat akan ditentukan | Tempat akan ditentukan | no | Match schedule venue placeholder |
+| Venue TBC | Venue akan ditentukan | Venue akan ditentukan | no | matches 'Semua venue' on the tournament page |
 | Head Coach | Ketua jurulatih | Ketua jurulatih | no | Official role |
 | Assistant Coach | Penolong jurulatih | Penolong jurulatih | no | Official role |
 | Team Manager | Pengurus pasukan | Pengurus pasukan | no | Official role |
@@ -124,4 +124,8 @@
 | Signatory | Penandatangan | Penandatangan | no | Certificate signing authority |
 | Issue date | Tarikh pengeluaran | Tarikh pengeluaran | no | Certificate issuance date |
 | Verification code | Kod semakan | Kod semakan | no | Unique 10-character code |
+| Continental (level) | Benua | Benua | no | Tournament & organisation regional level |
+| Invitational (team type) | Jemputan | Jemputan | no | Team type (alongside Kelab, Sekolah, Negeri, Kebangsaan) |
+| Team type | Jenis pasukan | Jenis pasukan | no | Team classification label & filter |
+| Country | Negara | Negara | no | Team & organisation country label |
 

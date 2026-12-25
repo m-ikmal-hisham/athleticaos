@@ -259,6 +259,7 @@ export function PlayerModal({ isOpen, mode, initialPlayer, onClose, onSubmit }: 
                             <label className="text-sm font-medium text-muted">Email *</label>
                             <input
                                 type="email"
+                                autoComplete="off"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
@@ -269,6 +270,7 @@ export function PlayerModal({ isOpen, mode, initialPlayer, onClose, onSubmit }: 
                             <label className="text-sm font-medium text-muted">Phone</label>
                             <input
                                 type="tel"
+                                autoComplete="off"
                                 value={phone}
                                 onChange={(e) => setPhone(e.target.value)}
                                 className="input-base w-full"
@@ -369,6 +371,7 @@ export function PlayerModal({ isOpen, mode, initialPlayer, onClose, onSubmit }: 
                             <label className="text-sm font-medium text-muted">Height (cm)</label>
                             <input
                                 type="number"
+                                inputMode="numeric"
                                 value={heightCm}
                                 onChange={(e) => setHeightCm(e.target.value)}
                                 className="input-base w-full"
@@ -379,6 +382,7 @@ export function PlayerModal({ isOpen, mode, initialPlayer, onClose, onSubmit }: 
                             <label className="text-sm font-medium text-muted">Weight (kg)</label>
                             <input
                                 type="number"
+                                inputMode="numeric"
                                 value={weightKg}
                                 onChange={(e) => setWeightKg(e.target.value)}
                                 className="input-base w-full"
@@ -470,6 +474,7 @@ export function PlayerModal({ isOpen, mode, initialPlayer, onClose, onSubmit }: 
                                             <label className="text-sm font-medium text-muted">Jersey Number</label>
                                             <input
                                                 type="number"
+                                                inputMode="numeric"
                                                 placeholder="7"
                                                 value={jerseyNumber}
                                                 onChange={(e) => setJerseyNumber(e.target.value)}
