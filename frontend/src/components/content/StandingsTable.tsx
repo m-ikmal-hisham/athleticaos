@@ -77,7 +77,7 @@ const StandingsTable: React.FC<StandingsTableProps> = ({ standings }) => {
 
     if (sortedPoolNames.length === 0) {
         return (
-            <div className="text-center py-12 text-slate-500 glass-panel bg-white/50 backdrop-blur-sm rounded-xl border border-dashed border-slate-300 dark:border-white/10">
+            <div className="text-center py-12 text-content-secondary bg-surface-card rounded-xl border border-dashed border-line-strong">
                 No pool standings available.
             </div>
         );
@@ -94,16 +94,15 @@ const StandingsTable: React.FC<StandingsTableProps> = ({ standings }) => {
                 const poolStandings = groupedStandings[poolName];
                 const hasBonusPoints = poolStandings.some(s => s.bonusPointsEnabled);
                 return (
-                    <div key={poolName} className="glass-panel overflow-hidden bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/20 dark:border-white/5 rounded-2xl shadow-xl shadow-slate-200/20 dark:shadow-none">
+                    <div key={poolName} className="overflow-hidden bg-surface-card border border-line-subtle rounded-[14px]">
                         {/* Pool header folds the table away, like the match days on the schedule */}
                         <button
                             type="button"
                             onClick={() => pools.toggle(poolName)}
                             aria-expanded={pools.isOpen(poolName)}
-                            className={`w-full flex items-center gap-3 px-4 sm:px-6 py-3 sm:py-4 text-left bg-gradient-to-r from-slate-50/80 to-transparent dark:from-white/5 dark:to-transparent hover:from-blue-50/80 dark:hover:from-blue-900/10 transition-colors ${pools.isOpen(poolName) ? 'border-b border-slate-200/50 dark:border-white/5' : ''}`}
+                            className={`w-full flex items-center gap-3 px-4 sm:px-6 py-3 sm:py-4 text-left hover:bg-surface-sunken transition-colors ${pools.isOpen(poolName) ? 'border-b border-line-subtle' : ''}`}
                         >
-                            <h3 className="flex-1 min-w-0 text-base sm:text-xl font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                                <span className="w-1.5 h-5 sm:h-6 bg-navy rounded-full shrink-0" />
+                            <h3 className="flex-1 min-w-0 text-base sm:text-xl font-black text-content-primary uppercase tracking-wider flex items-center gap-2">
                                 <span className="truncate">{poolName}</span>
                             </h3>
                             <span className="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
