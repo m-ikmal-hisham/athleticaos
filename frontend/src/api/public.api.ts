@@ -478,6 +478,26 @@ export interface PublicOrganisationRef {
     secondaryColor?: string | null;
 }
 
+export interface PublicTeamProfileStats {
+    teamId?: string;
+    teamName?: string;
+    organisationName?: string;
+    matchesPlayed: number;
+    wins: number;
+    draws: number;
+    losses: number;
+    pointsFor: number;
+    pointsAgainst: number;
+    pointsDifference?: number;
+    triesScored: number;
+    conversions?: number;
+    penalties?: number;
+    dropGoals?: number;
+    yellowCards: number;
+    redCards: number;
+    tablePoints?: number;
+}
+
 export interface PublicTeamDetailResponse {
     id: string;
     name: string;
@@ -659,7 +679,7 @@ export const publicProfileApi = {
         });
         return response.data;
     },
-    getTeamStats: async (idOrSlug: string, tournamentId?: string): Promise<any> => {
+    getTeamStats: async (idOrSlug: string, tournamentId?: string): Promise<PublicTeamProfileStats> => {
         const response = await publicApi.get(`/teams/${idOrSlug}/stats`, {
             params: { tournamentId }
         });
