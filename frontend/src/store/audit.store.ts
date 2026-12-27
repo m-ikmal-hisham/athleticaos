@@ -8,8 +8,6 @@ interface AuditState {
     error: string | null;
     totalPages: number;
     totalElements: number;
-    currentPage: number;
-    pageSize: number;
 
     fetchGlobalLogs: (params?: AuditLogFilter) => Promise<void>;
     fetchOrgLogs: (orgId: string, params?: AuditLogFilter) => Promise<void>;
@@ -22,7 +20,6 @@ const EMPTY_LOGS_STATE = {
     logs: [] as AuditLogEntry[],
     totalPages: 0,
     totalElements: 0,
-    currentPage: 0,
 };
 
 let requestSeq = 0;
@@ -52,8 +49,6 @@ export const useAuditStore = create<AuditState>((set) => {
                 logs: response.content,
                 totalPages: response.totalPages,
                 totalElements: response.totalElements,
-                currentPage: response.number,
-                pageSize: response.size,
                 isLoading: false,
             });
         } catch (error: unknown) {
@@ -74,7 +69,6 @@ export const useAuditStore = create<AuditState>((set) => {
         ...EMPTY_LOGS_STATE,
         isLoading: false,
         error: null,
-        pageSize: 20,
 
         fetchGlobalLogs: (params) =>
             runFetch('global', () => auditApi.getRecentGlobal(params)),

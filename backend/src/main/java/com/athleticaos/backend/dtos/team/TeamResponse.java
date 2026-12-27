@@ -27,6 +27,7 @@ public class TeamResponse {
     private String state;
     private String status;
     private String logoUrl;
+    private String ownLogoUrl;
     private TeamType teamType;
     private String countryCode;
     private String poolNumber;

@@ -271,4 +271,48 @@ class MatchServiceFixtureRefTest {
         verify(venueRepository, times(2))
                 .findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId);
     }
+
+    @Test
+    void getMatchById_whenTeamLogosAreBlank_fallsBackToOrganisationLogos() {
+        UUID matchId = UUID.randomUUID();
+        com.athleticaos.backend.entities.Organisation homeOrg = com.athleticaos.backend.entities.Organisation.builder()
+                .id(UUID.randomUUID())
+                .name("Home Org")
+                .logoUrl("/api/v1/uploads/home-org.png")
+                .build();
+        com.athleticaos.backend.entities.Organisation awayOrg = com.athleticaos.backend.entities.Organisation.builder()
+                .id(UUID.randomUUID())
+                .name("Away Org")
+                .logoUrl("/api/v1/uploads/away-org.png")
+                .build();
+        com.athleticaos.backend.entities.Team homeTeam = com.athleticaos.backend.entities.Team.builder()
+                .id(UUID.randomUUID())
+                .name("Home XV")
+                .organisation(homeOrg)
+                .logoUrl("   ")
+                .build();
+        com.athleticaos.backend.entities.Team awayTeam = com.athleticaos.backend.entities.Team.builder()
+                .id(UUID.randomUUID())
+                .name("Away XV")
+                .organisation(awayOrg)
+                .logoUrl("")
+                .build();
+        Match match = Match.builder()
+                .id(matchId)
+                .homeTeam(homeTeam)
+                .awayTeam(awayTeam)
+                .status(com.athleticaos.backend.enums.MatchStatus.SCHEDULED)
+                .build();
+
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        when(matchRepository.findByNextMatchIdForWinnerAndWinnerSlot(matchId, "HOME")).thenReturn(List.of());
+        when(matchRepository.findByNextMatchIdForWinnerAndWinnerSlot(matchId, "AWAY")).thenReturn(List.of());
+        when(matchRepository.findByNextMatchIdForLoserAndLoserSlot(matchId, "HOME")).thenReturn(List.of());
+        when(matchRepository.findByNextMatchIdForLoserAndLoserSlot(matchId, "AWAY")).thenReturn(List.of());
+
+        MatchResponse response = matchService.getMatchById(matchId);
+
+        assertThat(response.getHomeTeamLogoUrl()).isEqualTo("/api/v1/uploads/home-org.png");
+        assertThat(response.getAwayTeamLogoUrl()).isEqualTo("/api/v1/uploads/away-org.png");
+    }
 }

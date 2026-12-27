@@ -197,7 +197,7 @@ export const CreatePlayer = () => {
                                 value={photoUrl}
                                 onChange={setPhotoUrl}
                                 label="Profile Photo"
-                                className="w-32"
+                                className="w-[200px] max-w-full text-center"
                             />
                         </div>
 

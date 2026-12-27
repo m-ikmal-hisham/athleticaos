@@ -12,6 +12,7 @@ import { MALAYSIA_STATES } from '@/constants/malaysia-geo';
 import { COUNTRY_OPTIONS } from '@/constants/country-codes';
 import { showToast } from '@/lib/customToast';
 import { TeamCategory, AgeGroup, TeamType } from '@/types';
+import { isTeamStateRequired } from '@/utils/teamState';
 import { ImageUpload } from '@/components/common/ImageUpload';
 import { AGE_GROUP_OPTIONS } from '@/constants/ageGroups';
 import { formatTeamType } from '@/utils/formatters';
@@ -65,6 +66,12 @@ export const CreateTeam = () => {
         }
     };
 
+    const stateRequired = isTeamStateRequired(countryCode, teamType);
+    const malaysiaStateOptions = MALAYSIA_STATES.map(s => ({ value: s.name, label: s.name }));
+    const stateOptions = stateRequired
+        ? malaysiaStateOptions
+        : [{ value: '', label: t('teams:form.noState') }, ...malaysiaStateOptions];
+
     const validate = () => {
         if (!name.trim()) return "Team name is required";
         if (shortName && shortName.length > 5) return "Short name must be at most 5 characters";
@@ -72,7 +79,7 @@ export const CreateTeam = () => {
         if (!category) return "Category is required";
         if (!ageGroup) return "Age group is required";
         if (!division) return "Division is required";
-        if (countryCode === 'MY' && !state) return "State is required";
+        if (stateRequired && !state.trim()) return "State is required";
         return null;
     };
 
@@ -148,7 +155,7 @@ export const CreateTeam = () => {
                                     onChange={setLogoUrl}
                                     label="Team Logo"
                                     purpose="logo"
-                                    className="w-32"
+                                    className="w-[200px] max-w-full text-center"
                                 />
                             </div>
 
@@ -276,11 +283,11 @@ export const CreateTeam = () => {
                                     {countryCode === 'MY' ? (
                                         <SearchableSelect
                                             label="State"
-                                            required
+                                            required={stateRequired}
                                             placeholder="Select State"
                                             value={state}
                                             onChange={(value) => setState(value as string)}
-                                            options={MALAYSIA_STATES.map(s => ({ value: s.name, label: s.name }))}
+                                            options={stateOptions}
                                         />
                                     ) : (
                                         <>

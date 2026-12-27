@@ -869,8 +869,13 @@ public class MatchServiceImpl implements MatchService {
             builder.homeTeamName(match.getHomeTeam().getName());
             
             String homeLogo = match.getHomeTeam().getLogoUrl();
-            if (homeLogo == null && match.getHomeTeam().getOrganisation() != null) {
-                homeLogo = match.getHomeTeam().getOrganisation().getLogoUrl();
+            if (homeLogo == null || homeLogo.isBlank()) {
+                homeLogo = match.getHomeTeam().getOrganisation() != null
+                        ? match.getHomeTeam().getOrganisation().getLogoUrl()
+                        : null;
+            }
+            if (homeLogo != null && homeLogo.isBlank()) {
+                homeLogo = null;
             }
             builder.homeTeamLogoUrl(UrlSanitizer.sanitize(homeLogo));
             
@@ -888,8 +893,13 @@ public class MatchServiceImpl implements MatchService {
             builder.awayTeamName(match.getAwayTeam().getName());
             
             String awayLogo = match.getAwayTeam().getLogoUrl();
-            if (awayLogo == null && match.getAwayTeam().getOrganisation() != null) {
-                awayLogo = match.getAwayTeam().getOrganisation().getLogoUrl();
+            if (awayLogo == null || awayLogo.isBlank()) {
+                awayLogo = match.getAwayTeam().getOrganisation() != null
+                        ? match.getAwayTeam().getOrganisation().getLogoUrl()
+                        : null;
+            }
+            if (awayLogo != null && awayLogo.isBlank()) {
+                awayLogo = null;
             }
             builder.awayTeamLogoUrl(UrlSanitizer.sanitize(awayLogo));
             
