@@ -670,11 +670,11 @@ export function PublicTeamProfile() {
                                                         {formatTournamentLevel(org.level, t)}
                                                     </div>
                                                 </div>
-                                                <div className="w-6 h-6 rounded shrink-0 overflow-hidden flex items-center justify-center">
+                                                <div className="w-6 h-6 rounded-lg shrink-0 overflow-hidden flex items-center justify-center">
                                                     <LogoImage
                                                         src={org.logoUrl}
                                                         name={org.name}
-                                                        className="w-full h-full object-contain"
+                                                        className="w-full h-full"
                                                         icon={<Shield className="w-5 h-5 text-slate-400" />}
                                                     />
                                                 </div>
@@ -694,11 +694,11 @@ export function PublicTeamProfile() {
                                                     {t('teams:profile.thisTeam', { defaultValue: 'THIS TEAM' })}
                                                 </div>
                                             </div>
-                                            <div className="w-7 h-7 rounded shrink-0 overflow-hidden flex items-center justify-center">
+                                            <div className="w-7 h-7 rounded-lg shrink-0 overflow-hidden flex items-center justify-center">
                                                 <LogoImage
                                                     src={team.logoUrl}
                                                     name={team.name}
-                                                    className="w-full h-full object-contain"
+                                                    className="w-full h-full"
                                                     icon={<Shield className="w-5 h-5 text-white/70" />}
                                                 />
                                             </div>

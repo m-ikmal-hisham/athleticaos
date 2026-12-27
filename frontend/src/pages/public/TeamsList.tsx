@@ -500,11 +500,16 @@ export default function TeamsList() {
                                     <div className="space-y-4">
                                         <div className="flex items-start gap-4">
                                             {/* Logo */}
-                                            <div className="w-16 h-16 rounded-2xl bg-white dark:bg-slate-800 p-2 shadow-md border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                                            <div
+                                                className={clsx(
+                                                    'w-16 h-16 rounded-2xl bg-white dark:bg-slate-800 shadow-md border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-center flex-shrink-0 overflow-hidden',
+                                                    !team.logoUrl && 'p-2'
+                                                )}
+                                            >
                                                 <LogoImage
                                                     src={team.logoUrl}
                                                     name={team.name}
-                                                    className="w-full h-full object-contain"
+                                                    className="w-full h-full"
                                                     icon={<Shield className="w-8 h-8 text-slate-400" />}
                                                 />
                                             </div>

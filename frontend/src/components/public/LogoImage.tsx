@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { LogoPlate } from '@/components/common/LogoPlate';
 import { cn } from '@/lib/theme-utils';
 import { resolvePublicLogoUrl } from '@/utils/publicLogo';
 
@@ -54,8 +55,8 @@ export function LogoImage({
     name,
     size,
     alt,
-    className = 'w-full h-full',
-    imgClassName = 'w-full h-full object-contain',
+    className,
+    imgClassName,
     fallbackClassName,
     icon,
     priority = false,
@@ -92,16 +93,18 @@ export function LogoImage({
     }
 
     return (
-        <img
-            src={resolvedSrc}
-            alt={alt ?? (name || '')}
-            width={resolvedDimension}
-            height={resolvedDimension}
-            decoding="async"
-            className={cn(imgClassName, sizeClass, className)}
-            onError={() => setHasError(true)}
-            loading={priority ? 'eager' : 'lazy'}
-            fetchPriority={priority ? 'high' : undefined}
-        />
+        <LogoPlate className={cn(sizeClass, className)}>
+            <img
+                src={resolvedSrc}
+                alt={alt ?? (name || '')}
+                width={resolvedDimension}
+                height={resolvedDimension}
+                decoding="async"
+                className={imgClassName}
+                onError={() => setHasError(true)}
+                loading={priority ? 'eager' : 'lazy'}
+                fetchPriority={priority ? 'high' : undefined}
+            />
+        </LogoPlate>
     );
 }

@@ -364,12 +364,12 @@ export function PhoneWeekAgenda({
                                                         className="p-2.5 rounded-[10px] bg-surface-sunken border border-line-subtle flex items-center justify-between gap-2"
                                                     >
                                                         <div className="flex items-center gap-2 min-w-0">
-                                                            <div className="w-7 h-7 rounded-md bg-surface-card p-0.5 border border-line-subtle shrink-0 flex items-center justify-center overflow-hidden">
+                                                            <div className="w-7 h-7 rounded-md bg-surface-card border border-line-subtle shrink-0 flex items-center justify-center overflow-hidden">
                                                                 {tr.logoUrl || tr.organiserBranding?.logoUrl ? (
                                                                     <TournamentLogo
                                                                         tournamentId={tr.id}
                                                                         logoUrl={tr.logoUrl || tr.organiserBranding?.logoUrl}
-                                                                        className="w-full h-full object-contain"
+                                                                        className="w-full h-full"
                                                                     />
                                                                 ) : (
                                                                     <Trophy size={14} className="text-brand" />

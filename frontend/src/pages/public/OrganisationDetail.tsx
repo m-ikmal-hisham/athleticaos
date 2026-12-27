@@ -182,7 +182,7 @@ export function OrganisationDetail() {
                                                         <LogoImage
                                                             src={child.logoUrl}
                                                             name={child.name}
-                                                            className="w-full h-full object-contain p-1"
+                                                            className="w-full h-full"
                                                             fallbackClassName="text-xs"
                                                         />
                                                     </div>
@@ -252,7 +252,7 @@ export function OrganisationDetail() {
                                                     <LogoImage
                                                         src={team.logoUrl}
                                                         name={team.name}
-                                                        className="w-full h-full object-contain p-1"
+                                                        className="w-full h-full"
                                                         icon={<Shield size={20} weight="duotone" />}
                                                     />
                                                 </div>
@@ -328,7 +328,7 @@ export function OrganisationDetail() {
                                                     <LogoImage
                                                         src={tItem.logoUrl}
                                                         name={tItem.name}
-                                                        className="w-full h-full object-contain p-1"
+                                                        className="w-full h-full"
                                                         icon={<Trophy size={16} weight="duotone" />}
                                                     />
                                                 </div>

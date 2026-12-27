@@ -158,12 +158,12 @@ export function DaySidePanel({ isOpen, onClose, date, isoDate, tournaments }: Da
                                 className="p-3 rounded-[10px] bg-surface-sunken border border-line-subtle flex items-center justify-between gap-3 text-content-primary"
                             >
                                 <div className="flex items-center gap-2.5 min-w-0">
-                                    <div className="w-8 h-8 rounded-md bg-surface-card p-0.5 border border-line-subtle shrink-0 flex items-center justify-center overflow-hidden">
+                                    <div className="w-8 h-8 rounded-md bg-surface-card border border-line-subtle shrink-0 flex items-center justify-center overflow-hidden">
                                         {tournament.logoUrl || tournament.organiserBranding?.logoUrl ? (
                                             <TournamentLogo
                                                 tournamentId={tournament.id}
                                                 logoUrl={tournament.logoUrl || tournament.organiserBranding?.logoUrl}
-                                                className="w-full h-full object-contain"
+                                                className="w-full h-full"
                                             />
                                         ) : (
                                             <Trophy size={16} className="text-brand" />

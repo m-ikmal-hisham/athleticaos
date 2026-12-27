@@ -337,14 +337,14 @@ export default function TournamentDetail() {
                         {/* Content Overlay */}
                         {/* Stacked and centred on phones, logo beside the text from md up */}
                         <div className="relative z-10 p-4 md:p-8 flex flex-col md:flex-row items-center gap-3 md:gap-6 text-center md:text-left">
-                            {/* Logo: no tile behind it, a shadow keeps it readable on the banner */}
+                            {/* Logo: sits on a light plate so dark and light crests stay readable on the banner */}
                             <div className="relative shrink-0">
                                 <LogoImage
                                     src={tournament.logoUrl || tournament.organiserBranding?.logoUrl}
                                     name={tournament.name}
                                     size={112}
                                     priority
-                                    className="w-20 h-20 md:w-28 md:h-28 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)]"
+                                    className="w-20 h-20 md:w-28 md:h-28 rounded-2xl"
                                 />
                             </div>
 
@@ -496,7 +496,7 @@ export default function TournamentDetail() {
                                                         src={team.logoUrl}
                                                         name={team.name}
                                                         size="md"
-                                                        className="w-full h-full object-contain p-1"
+                                                        className="w-full h-full"
                                                     />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
@@ -569,7 +569,7 @@ export default function TournamentDetail() {
                                                                 src={team.logoUrl}
                                                                 name={team.name}
                                                                 size="sm"
-                                                                className="w-full h-full object-contain p-0.5"
+                                                                className="w-full h-full"
                                                             />
                                                         </div>
                                                         <div className="flex-1 min-w-0">

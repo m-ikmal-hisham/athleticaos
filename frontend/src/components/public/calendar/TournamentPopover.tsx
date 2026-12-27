@@ -86,12 +86,12 @@ export function TournamentPopover({ tournament, onClose, anchorRect }: Tournamen
             {/* Header with logo & close */}
             <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-lg p-1 bg-surface-sunken border border-line-subtle shrink-0 flex items-center justify-center overflow-hidden">
+                    <div className="w-10 h-10 rounded-lg bg-surface-sunken border border-line-subtle shrink-0 flex items-center justify-center overflow-hidden">
                         {tournament.logoUrl || tournament.organiserBranding?.logoUrl ? (
                             <TournamentLogo
                                 tournamentId={tournament.id}
                                 logoUrl={tournament.logoUrl || tournament.organiserBranding?.logoUrl}
-                                className="w-full h-full object-contain"
+                                className="w-full h-full"
                             />
                         ) : (
                             <Trophy className="w-5 h-5 text-brand" />
