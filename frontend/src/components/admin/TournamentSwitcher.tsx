@@ -85,7 +85,7 @@ export function TournamentSwitcher({ isOpen, onClose }: TournamentSwitcherProps)
                             <TournamentLogo
                                 tournamentId={item.id}
                                 logoUrl={item.logoUrl || item.organiserBranding?.logoUrl}
-                                className="w-full h-full object-contain"
+                                className="w-full h-full"
                             />
                         ) : (
                             <Trophy size={18} className="text-content-secondary" />

@@ -135,7 +135,8 @@ export function PublicTabBar() {
                                         <TournamentLogo
                                             tournamentId={live.id}
                                             logoUrl={live.logoUrl || live.organiserBranding?.logoUrl}
-                                            className="w-full h-full object-contain"
+                                            round
+                                            className="w-full h-full"
                                         />
                                     </span>
                                     <span className="min-w-0 flex-1 py-1">

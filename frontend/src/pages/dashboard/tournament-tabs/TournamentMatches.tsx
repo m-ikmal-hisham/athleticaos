@@ -755,7 +755,7 @@ function TeamLogo({ url, name, className = '' }: { url?: string | null; name?: s
 function MatchCard({ match, onClick, onEdit, onDelete, hasMultiVenues, canManage }: { match: MatchResponse, onClick: () => void, onEdit: (e: React.MouseEvent) => void, onDelete: (e: React.MouseEvent) => void, hasMultiVenues?: boolean, canManage?: boolean }) {
     return (
         <div
-            className="group relative bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 hover:border-navy dark:hover:border-navy rounded-2xl p-5 transition-all hover:shadow-xl hover:-translate-y-1 block overflow-hidden cursor-pointer"
+            className="group relative bg-white dark:bg-surface-card border border-slate-200 dark:border-slate-800 hover:border-navy dark:hover:border-navy rounded-2xl p-5 transition-all block overflow-hidden cursor-pointer"
             onClick={onClick}
         >
             {/* Admin Controls */}

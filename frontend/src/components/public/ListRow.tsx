@@ -45,12 +45,17 @@ export function ListRow({
             )}
         >
             {/* 40px Logo / Initials / Icon */}
-            <div className="w-10 h-10 rounded-lg p-1 shrink-0 flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 overflow-hidden shadow-2xs">
+            <div
+                className={clsx(
+                    'w-10 h-10 rounded-lg shrink-0 flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 overflow-hidden shadow-2xs',
+                    !logoUrl && 'p-1'
+                )}
+            >
                 {logoUrl ? (
                     <LogoImage
                         src={logoUrl}
                         name={title}
-                        className="w-full h-full object-contain"
+                        className="w-full h-full"
                         icon={icon}
                     />
                 ) : initials ? (

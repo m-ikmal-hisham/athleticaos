@@ -490,7 +490,7 @@ export default function Home() {
                                                     <TournamentLogo
                                                         tournamentId={group.tournamentId}
                                                         logoUrl={group.tournamentLogoUrl}
-                                                        className="w-full h-full object-contain"
+                                                        className="w-full h-full"
                                                     />
                                                 ) : (
                                                     <Trophy size={13} className="text-brand" />
@@ -596,12 +596,12 @@ export default function Home() {
                                     <GlassCard surface="glass" hover className="h-full p-4 relative flex flex-col justify-between gap-3">
                                         {/* Status Badge */}
                                         <div className="flex items-start gap-3">
-                                            <div className="w-10 h-10 rounded-lg bg-surface-sunken border border-line-subtle p-1 shrink-0 flex items-center justify-center overflow-hidden">
+                                            <div className="w-10 h-10 rounded-lg bg-surface-sunken border border-line-subtle shrink-0 flex items-center justify-center overflow-hidden">
                                                 {tournament.logoUrl || tournament.organiserBranding?.logoUrl ? (
                                                     <TournamentLogo
                                                         tournamentId={tournament.id}
                                                         logoUrl={tournament.logoUrl || tournament.organiserBranding?.logoUrl}
-                                                        className="w-full h-full object-contain"
+                                                        className="w-full h-full"
                                                     />
                                                 ) : (
                                                     <Trophy size={18} className="text-brand" />

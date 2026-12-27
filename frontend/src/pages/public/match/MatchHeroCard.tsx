@@ -229,7 +229,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                                 name={match.homeTeamName}
                                 size="xl"
                                 priority
-                                className="w-full h-full object-contain filter drop-shadow-lg"
+                                className="w-full h-full rounded-2xl"
                             />
                         </div>
 
@@ -277,7 +277,7 @@ export const MatchHeroCard = ({ match, lastUpdated, tournamentName }: MatchHeroC
                                 name={match.awayTeamName}
                                 size="xl"
                                 priority
-                                className="w-full h-full object-contain filter drop-shadow-lg"
+                                className="w-full h-full rounded-2xl"
                             />
                         </div>
 

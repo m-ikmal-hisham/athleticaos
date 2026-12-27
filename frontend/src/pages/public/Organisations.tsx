@@ -501,7 +501,7 @@ export function Organisations() {
                         <LogoImage
                             src={org.logoUrl}
                             name={org.name}
-                            className="w-full h-full object-contain p-1"
+                            className="w-full h-full"
                             fallbackClassName="text-xs"
                         />
                     </div>
@@ -580,7 +580,7 @@ export function Organisations() {
                     <LogoImage
                         src={team.logoUrl}
                         name={team.name}
-                        className="w-full h-full object-contain p-1"
+                        className="w-full h-full"
                         icon={<Shield size={16} weight="duotone" />}
                     />
                 </div>

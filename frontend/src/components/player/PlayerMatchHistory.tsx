@@ -543,7 +543,6 @@ export function PlayerMatchHistory({
                                                                 <LogoImage
                                                                     src={item.opponent?.logoUrl ?? undefined}
                                                                     name={opponentName}
-                                                                    className="p-0.5"
                                                                     fallbackClassName="text-xs"
                                                                 />
                                                             </div>
