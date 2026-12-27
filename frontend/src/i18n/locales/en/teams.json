@@ -52,6 +52,7 @@
     "shareText": "View squad and matches for {{name}} on AthleticaOS!"
   },
   "form": {
+    "noState": "No state",
     "selectTeamType": "Select team type",
     "selectCountry": "Select country"
   }

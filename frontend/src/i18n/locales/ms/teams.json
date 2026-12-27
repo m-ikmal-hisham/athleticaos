@@ -52,6 +52,7 @@
     "shareText": "Lihat skuad dan perlawanan untuk {{name}} di AthleticaOS!"
   },
   "form": {
+    "noState": "Tiada negeri",
     "selectTeamType": "Pilih jenis pasukan",
     "selectCountry": "Pilih negara"
   }
