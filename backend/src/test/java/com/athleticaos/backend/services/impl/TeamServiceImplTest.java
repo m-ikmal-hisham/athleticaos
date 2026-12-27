@@ -664,4 +664,167 @@ class TeamServiceImplTest {
         assertThat(team.getState()).isEqualTo("Penang");
         assertThat(updatedNormal.getState()).isEqualTo("Penang");
     }
+
+    @Test
+    void updateTeam_shortName_nullKeeps_emptyAndBlankRemove_valueTrimsAndSaves() {
+        team.setShortName("KLT");
+        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.save(any(Team.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(playerTeamService.getTeamRoster(teamId, null)).thenReturn(Collections.emptyList());
+
+        TeamResponse kept = teamService.updateTeam(
+                teamId,
+                com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder().name("Team Alpha").build(),
+                null);
+        assertThat(team.getShortName()).isEqualTo("KLT");
+        assertThat(kept.getShortName()).isEqualTo("KLT");
+
+        TeamResponse clearedEmpty = teamService.updateTeam(
+                teamId,
+                com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder().shortName("").build(),
+                null);
+        assertThat(team.getShortName()).isNull();
+        assertThat(clearedEmpty.getShortName()).isNull();
+
+        team.setShortName("KLT");
+        TeamResponse clearedBlank = teamService.updateTeam(
+                teamId,
+                com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder().shortName("   ").build(),
+                null);
+        assertThat(team.getShortName()).isNull();
+        assertThat(clearedBlank.getShortName()).isNull();
+
+        TeamResponse savedTrimmed = teamService.updateTeam(
+                teamId,
+                com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder().shortName("  SEL  ").build(),
+                null);
+        assertThat(team.getShortName()).isEqualTo("SEL");
+        assertThat(savedTrimmed.getShortName()).isEqualTo("SEL");
+    }
+
+    @Test
+    void updateTeam_logoUrl_nullKeeps_emptyAndBlankRemove_andFallsBackToOrgLogo() {
+        org.setLogoUrl("/api/v1/uploads/org.png");
+        team.setLogoUrl("/api/v1/uploads/team.png");
+        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.save(any(Team.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(playerTeamService.getTeamRoster(teamId, null)).thenReturn(Collections.emptyList());
+
+        TeamResponse kept = teamService.updateTeam(
+                teamId,
+                com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder().name("Team Alpha").build(),
+                null);
+        assertThat(team.getLogoUrl()).isEqualTo("/api/v1/uploads/team.png");
+        assertThat(kept.getOwnLogoUrl()).isEqualTo("/api/v1/uploads/team.png");
+        assertThat(kept.getLogoUrl()).isEqualTo("/api/v1/uploads/team.png");
+
+        TeamResponse clearedEmpty = teamService.updateTeam(
+                teamId,
+                com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder().logoUrl("").build(),
+                null);
+        assertThat(team.getLogoUrl()).isNull();
+        assertThat(clearedEmpty.getOwnLogoUrl()).isNull();
+        assertThat(clearedEmpty.getLogoUrl()).isEqualTo("/api/v1/uploads/org.png");
+
+        team.setLogoUrl("/api/v1/uploads/team.png");
+        TeamResponse clearedBlank = teamService.updateTeam(
+                teamId,
+                com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder().logoUrl("   ").build(),
+                null);
+        assertThat(team.getLogoUrl()).isNull();
+        assertThat(clearedBlank.getOwnLogoUrl()).isNull();
+        assertThat(clearedBlank.getLogoUrl()).isEqualTo("/api/v1/uploads/org.png");
+
+        TeamResponse savedNew = teamService.updateTeam(
+                teamId,
+                com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder()
+                        .logoUrl("http://staging-api.athleticaos.com:8080/uploads/new.png")
+                        .build(),
+                null);
+        assertThat(team.getLogoUrl()).isEqualTo("http://staging-api.athleticaos.com:8080/uploads/new.png");
+        assertThat(savedNew.getOwnLogoUrl()).isEqualTo("https://staging-api.athleticaos.com/uploads/new.png");
+        assertThat(savedNew.getLogoUrl()).isEqualTo("https://staging-api.athleticaos.com/uploads/new.png");
+    }
+
+    @Test
+    void updateTeam_savingTeamFollowingOrganisation_leavesOwnLogoNull() {
+        org.setLogoUrl("/api/v1/uploads/org.png");
+        team.setLogoUrl(null);
+        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(teamRepository.save(any(Team.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(playerTeamService.getTeamRoster(teamId, null)).thenReturn(Collections.emptyList());
+
+        TeamResponse updated = teamService.updateTeam(
+                teamId,
+                com.athleticaos.backend.dtos.team.TeamUpdateRequest.builder()
+                        .name("Team Alpha Updated")
+                        .logoUrl("")
+                        .shortName("")
+                        .build(),
+                null);
+
+        assertThat(team.getLogoUrl()).isNull();
+        assertThat(updated.getOwnLogoUrl()).isNull();
+        assertThat(updated.getLogoUrl()).isEqualTo("/api/v1/uploads/org.png");
+    }
+
+    @Test
+    void getTeamByIdInScope_whenStoredLogoIsBlank_fallsBackToOrgLogoAndOwnLogoUrlIsNull() {
+        org.setLogoUrl("/api/v1/uploads/org.png");
+        team.setLogoUrl("   ");
+        when(teamRepository.findById(teamId)).thenReturn(Optional.of(team));
+        when(playerTeamService.getTeamRoster(teamId, null)).thenReturn(Collections.emptyList());
+
+        TeamResponse response = teamService.getTeamByIdInScope(teamId);
+
+        assertThat(response.getOwnLogoUrl()).isNull();
+        assertThat(response.getLogoUrl()).isEqualTo("/api/v1/uploads/org.png");
+    }
+
+    @Test
+    void createTeam_andBulkCreate_withBlankShortNameAndLogoUrl_storesNull() {
+        org.setLogoUrl("/api/v1/uploads/org.png");
+        when(organisationRepository.findById(org.getId())).thenReturn(Optional.of(org));
+        when(teamRepository.existsBySlug(any())).thenReturn(false);
+        java.util.List<Team> savedEntities = new java.util.ArrayList<>();
+        when(teamRepository.save(any(Team.class))).thenAnswer(inv -> {
+            Team t = inv.getArgument(0);
+            t.setId(UUID.randomUUID());
+            savedEntities.add(t);
+            return t;
+        });
+        when(playerTeamService.getTeamRoster(any(), any())).thenReturn(Collections.emptyList());
+
+        com.athleticaos.backend.dtos.team.TeamCreateRequest singleReq = com.athleticaos.backend.dtos.team.TeamCreateRequest.builder()
+                .organisationId(org.getId())
+                .name("Blank Fields RFC")
+                .shortName("   ")
+                .logoUrl("")
+                .category("MENS")
+                .ageGroup("SENIOR")
+                .build();
+
+        TeamResponse singleRes = teamService.createTeam(singleReq, null);
+        assertThat(savedEntities.get(0).getShortName()).isNull();
+        assertThat(savedEntities.get(0).getLogoUrl()).isNull();
+        assertThat(singleRes.getShortName()).isNull();
+        assertThat(singleRes.getOwnLogoUrl()).isNull();
+        assertThat(singleRes.getLogoUrl()).isEqualTo("/api/v1/uploads/org.png");
+
+        com.athleticaos.backend.dtos.team.TeamCreateRequest bulkReq = com.athleticaos.backend.dtos.team.TeamCreateRequest.builder()
+                .organisationId(org.getId())
+                .name("Bulk Blank RFC")
+                .shortName("")
+                .logoUrl("   ")
+                .category("MENS")
+                .ageGroup("SENIOR")
+                .build();
+
+        List<TeamResponse> bulkRes = teamService.createBulkTeams(List.of(bulkReq), null);
+        assertThat(bulkRes).hasSize(1);
+        assertThat(savedEntities.get(1).getShortName()).isNull();
+        assertThat(savedEntities.get(1).getLogoUrl()).isNull();
+        assertThat(bulkRes.get(0).getOwnLogoUrl()).isNull();
+        assertThat(bulkRes.get(0).getLogoUrl()).isEqualTo("/api/v1/uploads/org.png");
+    }
 }
