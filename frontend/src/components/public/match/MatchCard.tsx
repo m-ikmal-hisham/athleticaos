@@ -166,7 +166,7 @@ export function MatchCard({
 
             {/* Meta Line (Non-compact only): Badge · Venue · Code */}
             {!compact && (
-                <div className="flex items-center justify-between gap-2 text-xs text-content-secondary pt-2 border-t border-line-subtle/50">
+                <div className="flex items-center justify-between gap-2 text-xs text-content-secondary pt-2 border-t border-line-subtle">
                     <div className="flex items-center gap-2 min-w-0 flex-wrap">
                         {metaExtra}
                         {showStatusBadge && <MatchStatusBadge match={match} />}
@@ -189,7 +189,7 @@ export function MatchCard({
 
             {/* Optional Footer Slot (e.g. Match Officials in TournamentDetail) */}
             {footer && (
-                <div className="pt-2 border-t border-line-subtle/50 text-xs">
+                <div className="pt-2 border-t border-line-subtle text-xs">
                     {footer}
                 </div>
             )}

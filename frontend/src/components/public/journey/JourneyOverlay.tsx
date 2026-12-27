@@ -979,11 +979,11 @@ export function JourneyOverlay({
                                 'rounded-2xl border transition-all duration-200',
                                 isDesktop ? 'p-5' : isExpanded ? 'p-4' : 'px-3.5 py-2.5',
                                 isExpanded
-                                    ? 'bg-white/98 dark:bg-deep-navy/98 backdrop-blur-xl shadow-2xl border-line-subtle ring-1 ring-black/10 dark:ring-white/10 max-h-[50vh] overflow-y-auto'
+                                    ? 'bg-surface-card shadow-2xl border-line-subtle ring-1 ring-black/10 dark:ring-white/10 max-h-[50vh] overflow-y-auto'
                                     : 'glass-card-surface shadow-lg text-content-primary'
                             )}
                         >
-                            <div className={clsx('flex items-center justify-between gap-3 border-b border-line-subtle/80', isDesktop ? 'pb-3' : isExpanded ? 'pb-2.5' : 'pb-1.5')}>
+                            <div className={clsx('flex items-center justify-between gap-3 border-b border-line-subtle', isDesktop ? 'pb-3' : isExpanded ? 'pb-2.5' : 'pb-1.5')}>
                                 <div className="flex items-center gap-2.5 sm:gap-3">
                                     <span
                                         className={clsx(

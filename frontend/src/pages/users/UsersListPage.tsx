@@ -15,7 +15,7 @@ export const UsersListPage = () => {
                 </div>
             </div>
 
-            <Card className="border-border/50">
+            <Card className="border-border">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <Users className="w-5 h-5" />

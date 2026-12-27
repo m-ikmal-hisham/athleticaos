@@ -776,7 +776,7 @@ export default function TournamentDetail() {
                 className={clsx(
                     'sticky z-20 top-[calc(var(--admin-top-chrome,0px)+0.5rem+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px))] lg:top-[calc(1rem+var(--setup-stepper-h,0px)+var(--setup-stepper-gap,0px))]',
                     isJoinedSticky
-                        ? 'rounded-b-2xl rounded-t-none border-t border-black/8 dark:border-white/10'
+                        ? 'rounded-b-2xl rounded-t-none border-t border-black/10 dark:border-white/10'
                         : 'rounded-2xl'
                 )}
             />

@@ -78,7 +78,7 @@ export const ConnectUserModal: React.FC<ConnectUserModalProps> = ({ isOpen, onCl
                     {loading ? (
                         <div className="text-sm text-center py-8 text-muted animate-pulse">Searching for unlinked users...</div>
                     ) : users.length === 0 ? (
-                        <div className="text-sm text-center py-10 text-muted italic border-2 border-dashed rounded-2xl border-border/50">
+                        <div className="text-sm text-center py-10 text-muted italic border-2 border-dashed rounded-2xl border-border">
                             No unlinked users found in this organisation. 
                             <br />
                             <span className="text-xs mt-2 block opacity-60">Ensure the user has been invited via the Users section first.</span>

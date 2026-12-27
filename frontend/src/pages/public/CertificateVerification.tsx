@@ -157,7 +157,7 @@ export default function CertificateVerification() {
                             )}
                         </div>
 
-                        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-black/8 dark:border-white/10">
+                        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-black/10 dark:border-white/10">
                             <div className="flex items-start gap-2.5">
                                 <Users className="w-4 h-4 text-navy dark:text-navy-tint mt-0.5 shrink-0" />
                                 <div className="min-w-0">
@@ -247,7 +247,7 @@ export default function CertificateVerification() {
                             )}
                         </dl>
 
-                        <div className="pt-4 border-t border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-black/60 dark:text-white/60">
+                        <div className="pt-4 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-black/60 dark:text-white/60">
                             <span>{t('verify.fields.code')}</span>
                             <span className="font-mono font-bold text-sm text-black dark:text-white tracking-wider">
                                 {data.code}
