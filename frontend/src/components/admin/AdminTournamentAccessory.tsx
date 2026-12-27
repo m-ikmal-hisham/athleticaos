@@ -40,7 +40,8 @@ export function AdminTournamentAccessory({ onOpenSwitcher, className }: AdminTou
                         <TournamentLogo
                             tournamentId={tournament.id}
                             logoUrl={tournament.logoUrl || tournament.organiserBranding?.logoUrl}
-                            className="w-full h-full object-contain"
+                            round
+                            className="w-full h-full"
                         />
                     ) : (
                         <Trophy size={16} className="text-content-secondary" />

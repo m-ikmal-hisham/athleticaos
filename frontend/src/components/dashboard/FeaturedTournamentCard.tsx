@@ -54,7 +54,7 @@ export const FeaturedTournamentCard = ({ tournament, loading }: FeaturedTourname
                             <TournamentLogo
                                 tournamentId={tournament.id}
                                 logoUrl={tournament.logoUrl || tournament.organiserBranding?.logoUrl}
-                                className="w-full h-full object-cover"
+                                className="w-full h-full"
                             />
                         </div>
                         <div className="pt-1">

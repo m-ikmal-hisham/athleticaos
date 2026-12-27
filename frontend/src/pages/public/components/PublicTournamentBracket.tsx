@@ -142,7 +142,7 @@ export function PublicTournamentBracket({ matches, placementRoundRobins = [] }: 
                                                                         src={match.homeTeamLogoUrl}
                                                                         name={match.homeTeamName || ''}
                                                                         size="sm"
-                                                                        className="w-full h-full object-contain p-0.5"
+                                                                        className="w-full h-full"
                                                                     />
                                                                 </div>
                                                                 <span className={`text-xs truncate ${isHomeWinner ? 'text-slate-900 dark:text-white font-extrabold' : 'text-slate-700 dark:text-slate-300'}`}>
@@ -162,7 +162,7 @@ export function PublicTournamentBracket({ matches, placementRoundRobins = [] }: 
                                                                         src={match.awayTeamLogoUrl}
                                                                         name={match.awayTeamName || ''}
                                                                         size="sm"
-                                                                        className="w-full h-full object-contain p-0.5"
+                                                                        className="w-full h-full"
                                                                     />
                                                                 </div>
                                                                 <span className={`text-xs truncate ${isAwayWinner ? 'text-slate-900 dark:text-white font-extrabold' : 'text-slate-700 dark:text-slate-300'}`}>
@@ -260,7 +260,7 @@ export function PublicTournamentBracket({ matches, placementRoundRobins = [] }: 
                                                             src={row.teamLogoUrl}
                                                             name={row.teamShortName || row.teamName}
                                                             size="sm"
-                                                            className="w-full h-full object-contain filter drop-shadow-sm"
+                                                            className="w-full h-full rounded-lg"
                                                         />
                                                     </div>
                                                     <div className="flex flex-col min-w-0">

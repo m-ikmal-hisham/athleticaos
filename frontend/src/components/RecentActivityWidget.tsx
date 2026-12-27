@@ -112,7 +112,7 @@ export const RecentActivityWidget = memo(({
                 )}
 
                 {logs.length > INITIAL_DISPLAY_COUNT && (
-                    <div className="mt-4 pt-2 border-t border-border/50 flex justify-center">
+                    <div className="mt-4 pt-2 border-t border-border flex justify-center">
                         <Button
                             variant="ghost"
                             size="sm"

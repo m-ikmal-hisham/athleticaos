@@ -456,7 +456,7 @@ export function TeamMatchList({
 
             {/* Desktop pagination (>= 768px) */}
             {!loading && !error && isDesktop && totalPages > 1 && (
-                <div className="flex items-center justify-between gap-3 pt-2 border-t border-line-subtle/60">
+                <div className="flex items-center justify-between gap-3 pt-2 border-t border-line-subtle">
                     <button
                         type="button"
                         disabled={urlPage <= 0}

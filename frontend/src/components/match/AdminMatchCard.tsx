@@ -235,7 +235,6 @@ export function AdminMatchCard({
                             <LogoImage
                                 src={match.homeTeamLogoUrl}
                                 name={homeDisplayName}
-                                className="p-0.5"
                                 fallbackClassName="text-xs"
                             />
                         </div>
@@ -292,7 +291,6 @@ export function AdminMatchCard({
                             <LogoImage
                                 src={match.awayTeamLogoUrl}
                                 name={awayDisplayName}
-                                className="p-0.5"
                                 fallbackClassName="text-xs"
                             />
                         </div>

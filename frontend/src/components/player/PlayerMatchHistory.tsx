@@ -399,7 +399,7 @@ export function PlayerMatchHistory({
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="grid grid-cols-4 gap-2 pt-1.5 border-t border-line-subtle/60 text-xs tabular-nums">
+                                        <div className="grid grid-cols-4 gap-2 pt-1.5 border-t border-line-subtle text-xs tabular-nums">
                                             <div>
                                                 <span className="text-content-tertiary block">{appsShortLabel}</span>
                                                 <span className="font-semibold text-content-primary">{row.appearances}</span>
@@ -543,7 +543,6 @@ export function PlayerMatchHistory({
                                                                 <LogoImage
                                                                     src={item.opponent?.logoUrl ?? undefined}
                                                                     name={opponentName}
-                                                                    className="p-0.5"
                                                                     fallbackClassName="text-xs"
                                                                 />
                                                             </div>
@@ -609,7 +608,7 @@ export function PlayerMatchHistory({
                                                     </div>
 
                                                     {/* Bottom stat strip: Tries, Points, Minutes, Cards */}
-                                                    <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-line-subtle/50 text-xs tabular-nums">
+                                                    <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-line-subtle text-xs tabular-nums">
                                                         <div className="flex items-center gap-3 flex-wrap">
                                                             <span className={item.tries > 0 ? 'font-bold text-emerald-700 dark:text-emerald-400' : 'text-content-tertiary'}>
                                                                 {triesText}
@@ -660,7 +659,7 @@ export function PlayerMatchHistory({
 
             {/* Desktop pagination (>= 768px) */}
             {!loading && !error && isDesktop && totalPages > 1 && (
-                <div className="flex items-center justify-between gap-3 pt-2 border-t border-line-subtle/60">
+                <div className="flex items-center justify-between gap-3 pt-2 border-t border-line-subtle">
                     <button
                         type="button"
                         disabled={urlPage <= 0}

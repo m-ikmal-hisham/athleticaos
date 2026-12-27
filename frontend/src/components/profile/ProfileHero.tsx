@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { JerseyHoops } from './JerseyHoops';
 import { pickOrgColours, rgba, readableOn } from './colours';
+import { LogoPlate } from '@/components/common/LogoPlate';
 import { resolvePublicLogoUrl } from '@/utils/publicLogo';
 
 export interface ProfileHeroStat {
@@ -62,6 +63,13 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
     className = '',
 }) => {
     const isPublic = size === 'public';
+    const [logoError, setLogoError] = useState(false);
+
+    useEffect(() => {
+        setLogoError(false);
+    }, [avatar]);
+
+    const showCrestLogo = Boolean(avatar) && !logoError;
     const { primary, secondary } = pickOrgColours({
         primaryColor: rawPrimary,
         secondaryColor: rawSecondary,
@@ -117,64 +125,62 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                             {variant === 'team' ? (
                                 /* Team Crest Tile */
                                 <div
-                                    className={`${isPublic ? 'w-24 h-24 sm:w-28 sm:h-28' : 'w-18 h-18 sm:w-20 sm:h-20'} rounded-2xl bg-[#0B1522] p-2.5 shadow-2xl overflow-hidden flex items-center justify-center`}
+                                    className={`${isPublic ? 'w-24 h-24 sm:w-28 sm:h-28' : 'w-18 h-18 sm:w-20 sm:h-20'} rounded-2xl ${showCrestLogo ? '' : 'bg-[#0B1522] p-2.5'} shadow-2xl overflow-hidden flex items-center justify-center`}
                                     style={{
                                         boxShadow: `0 0 0 3px ${rgba(activeRingColour, 0.45)}, 0 10px 25px -5px rgba(0, 0, 0, 0.5)`,
                                     }}
                                 >
-                                    {avatar ? (
-                                        <img
-                                            src={resolvePublicLogoUrl(avatar, isPublic ? 112 : 80)}
-                                            alt={title}
-                                            width={isPublic ? 112 : 80}
-                                            height={isPublic ? 112 : 80}
-                                            loading="eager"
-                                            decoding="async"
-                                            fetchPriority="high"
-                                            className="w-full h-full object-contain"
-                                            onError={(e) => {
-                                                (e.target as HTMLImageElement).style.display = 'none';
-                                                (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
-                                            }}
-                                        />
-                                    ) : null}
-                                    <div
-                                        className={`w-full h-full rounded-xl flex items-center justify-center font-black tracking-wider text-white font-sans ${isPublic ? 'text-2xl sm:text-3xl' : 'text-xl'} ${avatar ? 'hidden' : ''}`}
-                                        style={{ backgroundColor: rgba(primary, 0.3) }}
-                                    >
-                                        {initials || title.slice(0, 3).toUpperCase()}
-                                    </div>
+                                    {showCrestLogo && avatar ? (
+                                        <LogoPlate>
+                                            <img
+                                                src={resolvePublicLogoUrl(avatar, isPublic ? 112 : 80)}
+                                                alt={title}
+                                                width={isPublic ? 112 : 80}
+                                                height={isPublic ? 112 : 80}
+                                                loading="eager"
+                                                decoding="async"
+                                                fetchPriority="high"
+                                                onError={() => setLogoError(true)}
+                                            />
+                                        </LogoPlate>
+                                    ) : (
+                                        <div
+                                            className={`w-full h-full rounded-xl flex items-center justify-center font-black tracking-wider text-white font-sans ${isPublic ? 'text-2xl sm:text-3xl' : 'text-xl'}`}
+                                            style={{ backgroundColor: rgba(primary, 0.3) }}
+                                        >
+                                            {initials || title.slice(0, 3).toUpperCase()}
+                                        </div>
+                                    )}
                                 </div>
                             ) : variant === 'organisation' ? (
                                 /* Organisation Round Logo Tile with Primary Ring */
                                 <div
-                                    className={`${isPublic ? 'w-20 h-20 md:w-28 md:h-28' : 'w-18 h-18 sm:w-20 sm:h-20'} rounded-full bg-[#0B1522] p-2 shadow-2xl overflow-hidden flex items-center justify-center`}
+                                    className={`${isPublic ? 'w-20 h-20 md:w-28 md:h-28' : 'w-18 h-18 sm:w-20 sm:h-20'} rounded-full ${showCrestLogo ? '' : 'bg-[#0B1522] p-2'} shadow-2xl overflow-hidden flex items-center justify-center`}
                                     style={{
                                         boxShadow: `0 0 0 4px ${primary}, 0 10px 25px -5px rgba(0, 0, 0, 0.5)`,
                                     }}
                                 >
-                                    {avatar ? (
-                                        <img
-                                            src={resolvePublicLogoUrl(avatar, isPublic ? 112 : 80)}
-                                            alt={title}
-                                            width={isPublic ? 112 : 80}
-                                            height={isPublic ? 112 : 80}
-                                            loading="eager"
-                                            decoding="async"
-                                            fetchPriority="high"
-                                            className="w-full h-full object-contain rounded-full"
-                                            onError={(e) => {
-                                                (e.target as HTMLImageElement).style.display = 'none';
-                                                (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
-                                            }}
-                                        />
-                                    ) : null}
-                                    <div
-                                        className={`w-full h-full rounded-full flex items-center justify-center font-black tracking-wider text-white font-sans ${isPublic ? 'text-2xl sm:text-3xl' : 'text-xl'} ${avatar ? 'hidden' : ''}`}
-                                        style={{ backgroundColor: rgba(primary, 0.3) }}
-                                    >
-                                        {initials || title.split(' ').map(n => n.charAt(0)).slice(0, 3).join('').toUpperCase()}
-                                    </div>
+                                    {showCrestLogo && avatar ? (
+                                        <LogoPlate round>
+                                            <img
+                                                src={resolvePublicLogoUrl(avatar, isPublic ? 112 : 80)}
+                                                alt={title}
+                                                width={isPublic ? 112 : 80}
+                                                height={isPublic ? 112 : 80}
+                                                loading="eager"
+                                                decoding="async"
+                                                fetchPriority="high"
+                                                onError={() => setLogoError(true)}
+                                            />
+                                        </LogoPlate>
+                                    ) : (
+                                        <div
+                                            className={`w-full h-full rounded-full flex items-center justify-center font-black tracking-wider text-white font-sans ${isPublic ? 'text-2xl sm:text-3xl' : 'text-xl'}`}
+                                            style={{ backgroundColor: rgba(primary, 0.3) }}
+                                        >
+                                            {initials || title.split(' ').map(n => n.charAt(0)).slice(0, 3).join('').toUpperCase()}
+                                        </div>
+                                    )}
                                 </div>
                             ) : (
                                 /* Player Circular Avatar */

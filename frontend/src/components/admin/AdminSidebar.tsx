@@ -280,7 +280,7 @@ export function AdminSidebar({
                                             spotlightTournament.logoUrl ||
                                             spotlightTournament.organiserBranding?.logoUrl
                                         }
-                                        className="w-full h-full object-contain"
+                                        className="w-full h-full"
                                     />
                                 ) : (
                                     <Trophy size={14} className="text-content-secondary" />

@@ -273,7 +273,7 @@ export const CreatePersonModal: React.FC<CreatePersonModalProps> = ({ isOpen, on
 
                     {/* Organisation Selector — shown when any role is checked */}
                     {hasAnyRole && (
-                        <div className="pt-2 border-t border-border/50">
+                        <div className="pt-2 border-t border-border">
                             <label className="text-sm font-medium mb-1.5 block text-foreground flex items-center gap-1.5">
                                 <Buildings className="w-4 h-4 text-navy dark:text-navy-tint" />
                                 Assign to Organisation <span className="text-red-500">*</span>

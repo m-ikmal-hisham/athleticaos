@@ -200,7 +200,7 @@ export default function Activity() {
                         )
                     ) : (
                     <Table>
-                        <TableHeader className="border-b border-border/60">
+                        <TableHeader className="border-b border-border">
                             <TableRow className="hover:bg-transparent">
                                 <TableHead className="text-xs font-medium text-muted-foreground">Timestamp</TableHead>
                                 <TableHead className="text-xs font-medium text-muted-foreground">Action</TableHead>
@@ -224,7 +224,7 @@ export default function Activity() {
                                 filteredLogs.map((log) => (
                                     <TableRow
                                         key={log.id}
-                                        className="hover:bg-muted/30 transition-colors border-b border-border/40"
+                                        className="hover:bg-muted/30 transition-colors border-b border-border"
                                     >
                                         <TableCell className="py-4">
                                             <span className="text-sm text-muted-foreground">

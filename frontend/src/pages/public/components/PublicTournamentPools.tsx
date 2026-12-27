@@ -157,7 +157,7 @@ export function PublicTournamentPools({ standings }: PublicTournamentPoolsProps)
                                                                     src={team.teamLogoUrl}
                                                                     name={team.teamShortName || team.teamName}
                                                                     size="md"
-                                                                    className="w-full h-full object-contain filter drop-shadow-md group-hover/link:scale-110 transition-transform duration-300"
+                                                                    className="w-full h-full rounded-lg group-hover/link:scale-110 transition-transform duration-300"
                                                                 />
                                                             </div>
 

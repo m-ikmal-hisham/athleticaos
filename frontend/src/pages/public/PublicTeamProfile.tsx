@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next';
 import {
     publicProfileApi,
     PublicTeamDetailResponse,
+    PublicTeamProfileStats,
     PublicPlayerSummary,
     PublicOrganisationRef,
 } from '../../api/public.api';
+import { getTeamTriesScored } from '@/utils/teamTries';
 import { ProfileHero } from '../../components/profile/ProfileHero';
 import { pickOrgColours } from '../../components/profile/colours';
 import { GlassCard } from '../../components/GlassCard';
@@ -74,6 +76,7 @@ export function PublicTeamProfile() {
     const { t } = useTranslation(['profile', 'teams', 'common']);
     const isCompact = useIsCompactViewport();
     const [team, setTeam] = useState<PublicTeamDetailResponse | null>(null);
+    const [teamStats, setTeamStats] = useState<PublicTeamProfileStats | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -103,23 +106,52 @@ export function PublicTeamProfile() {
     };
 
     useEffect(() => {
+        if (!id) return;
+        let cancelled = false;
+        const tournamentId = selectedTournamentId || undefined;
+
+        setLoading(true);
+        setError(null);
+        setTeamStats(null);
+
         const fetchTeam = async () => {
-            if (!id) return;
             try {
-                setLoading(true);
-                setError(null);
-                const data = await publicProfileApi.getTeam(id, selectedTournamentId || undefined);
-                setTeam(data);
+                const data = await publicProfileApi.getTeam(id, tournamentId);
+                if (!cancelled) {
+                    setTeam(data);
+                }
             } catch (err: unknown) {
-                console.error('Error fetching team:', err);
-                const errorObj = err as { response?: { data?: { message?: string } } };
-                setError(errorObj.response?.data?.message || 'Failed to load team details');
+                if (!cancelled) {
+                    console.error('Error fetching team:', err);
+                    const errorObj = err as { response?: { data?: { message?: string } } };
+                    setError(errorObj.response?.data?.message || 'Failed to load team details');
+                }
             } finally {
-                setLoading(false);
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
         };
 
         fetchTeam();
+
+        publicProfileApi
+            .getTeamStats(id, tournamentId)
+            .then((statsData) => {
+                if (!cancelled) {
+                    setTeamStats(statsData);
+                }
+            })
+            .catch((err: unknown) => {
+                if (!cancelled) {
+                    console.error('Error fetching team stats:', err);
+                    setTeamStats(null);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
     }, [id, selectedTournamentId]);
 
     const handleTournamentSelect = (tournamentId: string | null) => {
@@ -215,12 +247,6 @@ export function PublicTeamProfile() {
         if (!team?.tournaments) return 0;
         return team.tournaments.filter(t => t.status === 'LIVE').length;
     }, [team?.tournaments]);
-
-    // Total tries scored across roster
-    const totalTriesScored = useMemo(() => {
-        if (!team?.players) return 0;
-        return team.players.reduce((sum, p) => sum + (p.tries || 0), 0);
-    }, [team?.players]);
 
     if (loading) {
         return (
@@ -340,7 +366,7 @@ export function PublicTeamProfile() {
                     stats={[
                         { label: t('stats.squad', 'Squad'), value: team.players?.length || 0 },
                         { label: t('stats.tournaments', 'Tournaments'), value: team.tournaments?.length || 0 },
-                        { label: t('stats.triesScored', 'Tries scored'), value: totalTriesScored },
+                        { label: t('stats.triesScored', 'Tries scored'), value: getTeamTriesScored(teamStats) },
                     ]}
                 />
             </div>
@@ -644,11 +670,11 @@ export function PublicTeamProfile() {
                                                         {formatTournamentLevel(org.level, t)}
                                                     </div>
                                                 </div>
-                                                <div className="w-6 h-6 rounded shrink-0 overflow-hidden flex items-center justify-center">
+                                                <div className="w-6 h-6 rounded-lg shrink-0 overflow-hidden flex items-center justify-center">
                                                     <LogoImage
                                                         src={org.logoUrl}
                                                         name={org.name}
-                                                        className="w-full h-full object-contain"
+                                                        className="w-full h-full"
                                                         icon={<Shield className="w-5 h-5 text-slate-400" />}
                                                     />
                                                 </div>
@@ -668,11 +694,11 @@ export function PublicTeamProfile() {
                                                     {t('teams:profile.thisTeam', { defaultValue: 'THIS TEAM' })}
                                                 </div>
                                             </div>
-                                            <div className="w-7 h-7 rounded shrink-0 overflow-hidden flex items-center justify-center">
+                                            <div className="w-7 h-7 rounded-lg shrink-0 overflow-hidden flex items-center justify-center">
                                                 <LogoImage
                                                     src={team.logoUrl}
                                                     name={team.name}
-                                                    className="w-full h-full object-contain"
+                                                    className="w-full h-full"
                                                     icon={<Shield className="w-5 h-5 text-white/70" />}
                                                 />
                                             </div>

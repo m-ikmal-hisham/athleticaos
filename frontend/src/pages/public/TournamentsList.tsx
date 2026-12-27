@@ -285,12 +285,12 @@ export default function TournamentsList() {
                                                     )}
                                                 </div>
                                                 {(tournament.logoUrl || tournament.organiserBranding?.logoUrl) && (
-                                                    <div className="w-12 h-12 flex-shrink-0 bg-white dark:bg-slate-700/50 rounded-lg p-1 border border-slate-200 dark:border-slate-700 overflow-hidden">
+                                                    <div className="w-12 h-12 flex-shrink-0 bg-white dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
                                                         <LogoImage
                                                             src={tournament.logoUrl || tournament.organiserBranding?.logoUrl}
                                                             name={tournament.name}
                                                             size="md"
-                                                            className="w-full h-full object-contain"
+                                                            className="w-full h-full"
                                                         />
                                                     </div>
                                                 )}
