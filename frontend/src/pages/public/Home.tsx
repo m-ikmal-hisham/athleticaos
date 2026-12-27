@@ -314,7 +314,7 @@ export default function Home() {
             />
 
             {/* 1. Masthead (max ~140px on phone, ~180px on desktop) */}
-            <header className="py-2 md:py-4 border-b border-line-subtle/50 text-left">
+            <header className="py-2 md:py-4 border-b border-line-subtle text-left">
                 <div className="flex flex-col gap-1 md:gap-1.5">
                     <div className="flex items-center gap-3 flex-wrap">
                         <h1 className="text-display text-content-primary">
@@ -625,7 +625,7 @@ export default function Home() {
                                             </div>
                                         </div>
 
-                                        <div className="space-y-1 text-xs text-content-secondary pt-2 border-t border-line-subtle/50">
+                                        <div className="space-y-1 text-xs text-content-secondary pt-2 border-t border-line-subtle">
                                             {formattedDates && (
                                                 <div className="flex items-center gap-1.5">
                                                     <CalendarBlank size={13} className="shrink-0 text-content-tertiary" />

@@ -34,7 +34,7 @@ export function MatchCardSkeleton({ className = '' }: { className?: string }) {
                     </div>
 
                     {/* Meta Line: Badge · Venue · Code */}
-                    <div className="flex items-center justify-between gap-2 text-xs text-content-secondary pt-2 border-t border-line-subtle/50">
+                    <div className="flex items-center justify-between gap-2 text-xs text-content-secondary pt-2 border-t border-line-subtle">
                         <div className="flex items-center gap-2 min-w-0 flex-wrap">
                             <div className="h-[22px] w-12 rounded bg-surface-sunken" />
                             <span className="opacity-40" aria-hidden="true">•</span>

@@ -8,9 +8,9 @@ export interface GlassCardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Card Component
- * Solid by default (bg-surface-card border-line-subtle).
- * Public pages pass surface="glass" to activate .glass-card-surface styling.
+ * Solid card component (component name, surface="glass" prop, and
+ * .glass-card-surface class are kept for compatibility).
+ * Always renders a solid card surface using bg-surface-card and border-line-subtle.
  */
 export const GlassCard = forwardRef<HTMLDivElement, GlassCardProps>(
     ({ className, hover = false, variant: _variant = 'default', surface = 'solid', children, ...props }, ref) => {

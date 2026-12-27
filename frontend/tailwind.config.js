@@ -31,6 +31,9 @@ export default {
                 72: '0.72',
                 92: '0.92',
             },
+            borderColor: {
+                DEFAULT: 'var(--line-subtle)',
+            },
             colors: {
                 // Semantic Tokens (§8)
                 brand: {

@@ -356,7 +356,7 @@ export function GroupingEditor({ teams, stages, categoryId, onAssign, readonly =
                                                 </div>
                                             ))}
                                             {poolTeams.length === 0 && (
-                                                <div className="h-full flex items-center justify-center text-xs text-muted-foreground text-center p-4 border-2 border-dashed rounded-lg border-muted/30">
+                                                <div className="h-full flex items-center justify-center text-xs text-muted-foreground text-center p-4 border-2 border-dashed rounded-lg border-line-strong">
                                                     Drop teams here
                                                 </div>
                                             )}

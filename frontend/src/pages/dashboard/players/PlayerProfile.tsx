@@ -435,7 +435,7 @@ export const PlayerProfile = () => {
                                                 View all matches
                                             </button>
                                         </div>
-                                        <div className="divide-y divide-line-subtle/50">
+                                        <div className="divide-y divide-line-subtle">
                                             {overviewMatches.length > 0 ? (
                                                 overviewMatches.map((match) => {
                                                     const opponentName = match.opponent

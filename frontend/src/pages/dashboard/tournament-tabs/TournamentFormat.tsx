@@ -555,7 +555,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                             </div>
                         </div>
 
-                        <div className="pt-2 border-t border-border/50 space-y-3">
+                        <div className="pt-2 border-t border-border space-y-3">
                             <div className="flex items-center space-x-2">
                                 <input
                                     type="checkbox"
@@ -573,7 +573,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                             </p>
 
                             {config.bonusPointsEnabled && (
-                                <div className="pt-3 border-t border-border/40 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                                <div className="pt-3 border-t border-border grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                                     <div className="space-y-2">
                                         <label className="text-sm font-medium">Try bonus points</label>
                                         <Input
@@ -627,7 +627,7 @@ export function TournamentFormat({ tournamentId, onScheduleGenerated, onFormatCh
                         </div>
 
                         {/* Knockout Tie-Break */}
-                        <div className="pt-4 border-t border-border/50 space-y-4">
+                        <div className="pt-4 border-t border-border space-y-4">
                             <div>
                                 <label className="text-sm font-semibold text-content-primary">
                                     {t('tournament:tieBreak.knockoutTieBreakTitle', { defaultValue: 'Knockout Tie-Break' })}

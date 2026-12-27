@@ -367,7 +367,7 @@ export default function TournamentDetail() {
                                             {t('tournament:detail.liveBadge')}
                                         </span>
                                     )}
-                                    {tournament.completed && <Badge variant="secondary">{t('tournament:detail.completedBadge')}</Badge>}
+                                    {tournament.completed && <Badge variant="outline" className="bg-white/10 text-white border-white/20">{t('tournament:detail.completedBadge')}</Badge>}
                                 </div>
                                 <h1 className="text-h1 text-white drop-shadow-lg mb-1.5 md:mb-2">
                                     {tournament.name}
@@ -489,7 +489,7 @@ export default function TournamentDetail() {
                                             <div
                                                 key={team.id}
                                                 onClick={() => navigate(`/teams/${team.slug || team.id}?tournamentId=${tournament?.id}`)}
-                                                className="group flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 hover:border-navy dark:hover:border-navy-tint hover:shadow-lg transition-all cursor-pointer"
+                                                className="group flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-surface-card border border-slate-200 dark:border-slate-800 hover:border-navy dark:hover:border-navy-tint hover:shadow-lg transition-all cursor-pointer"
                                             >
                                                 <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/50 dark:border-slate-700/50 flex items-center justify-center overflow-hidden shrink-0">
                                                     <LogoImage
@@ -521,7 +521,7 @@ export default function TournamentDetail() {
                                         ))}
                                     </div>
                                 ) : (
-                                    <div className="text-center py-20 bg-slate-50 dark:bg-slate-900/50 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
+                                    <div className="text-center py-20 bg-slate-50 dark:bg-surface-card rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
                                         <Users className="w-12 h-12 mx-auto text-black/60 dark:text-white/60 mb-3" />
                                         <p className="text-slate-500 font-medium">{t('tournament:detail.noTeams')}</p>
                                     </div>
@@ -558,7 +558,7 @@ export default function TournamentDetail() {
                                             };
 
                                             return (
-                                                <div key={team.id} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 overflow-hidden transition-all">
+                                                <div key={team.id} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface-card overflow-hidden transition-all">
                                                     {/* Team Header (Click to Expand) */}
                                                     <button
                                                         onClick={toggleTeam}
@@ -631,7 +631,7 @@ export default function TournamentDetail() {
                                         })}
                                     </div>
                                 ) : (
-                                    <div className="text-center py-20 bg-slate-50 dark:bg-slate-900/50 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
+                                    <div className="text-center py-20 bg-slate-50 dark:bg-surface-card rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
                                         <UserCircle className="w-12 h-12 mx-auto text-black/60 dark:text-white/60 mb-3" />
                                         <p className="text-slate-500 font-medium">{t('tournament:detail.noPlayers')}</p>
                                     </div>
@@ -681,7 +681,7 @@ export default function TournamentDetail() {
                                 )}
 
                                 {groupedMatches.length === 0 ? (
-                                    <div className="text-center py-20 bg-slate-50 dark:bg-slate-900/50 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
+                                    <div className="text-center py-20 bg-slate-50 dark:bg-surface-card rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
                                         <Trophy className="w-12 h-12 mx-auto text-black/60 dark:text-white/60 mb-3" />
                                         <p className="text-slate-500 font-medium">{t('tournament:detail.noMatchesFound')}</p>
                                     </div>

@@ -322,7 +322,7 @@ export default function TeamDetail() {
                             <CardHeader>
                                 <CardTitle className="flex flex-wrap items-center justify-between gap-2">
                                     <span>Team Statistics</span>
-                                    <span className="text-xs font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                                    <span className="text-xs font-normal text-content-secondary bg-surface-sunken border border-line-subtle px-2 py-0.5 rounded-full">
                                         {selectedTournamentName}
                                     </span>
                                 </CardTitle>
@@ -353,7 +353,7 @@ export default function TeamDetail() {
                                         <span className="text-muted-foreground">Losses</span>
                                         <span className="text-foreground font-medium">{stats.losses}</span>
                                     </div>
-                                    <div className="flex justify-between border-t border-border/50 pt-2">
+                                    <div className="flex justify-between border-t border-border pt-2">
                                         <span className="text-muted-foreground font-medium">Tries Scored</span>
                                         <span className="text-foreground font-bold">{stats.triesScored}</span>
                                     </div>
@@ -369,7 +369,7 @@ export default function TeamDetail() {
                                         <span className="text-muted-foreground">Drop Goals</span>
                                         <span className="text-foreground font-medium">{stats.dropGoals}</span>
                                     </div>
-                                    <div className="flex justify-between border-t border-border/50 pt-2">
+                                    <div className="flex justify-between border-t border-border pt-2">
                                         <span className="text-muted-foreground">Points For</span>
                                         <span className="text-foreground font-medium">{stats.pointsFor}</span>
                                     </div>
@@ -383,7 +383,7 @@ export default function TeamDetail() {
                                             {stats.pointsDifference > 0 ? `+${stats.pointsDifference}` : stats.pointsDifference}
                                         </span>
                                     </div>
-                                    <div className="flex justify-between border-t border-border/50 pt-2">
+                                    <div className="flex justify-between border-t border-border pt-2">
                                         <span className="text-muted-foreground flex items-center gap-1.5">
                                             <span className="w-2.5 h-3.5 bg-yellow-400 rounded-[2px]" /> Yellow Cards
                                         </span>
@@ -395,7 +395,7 @@ export default function TeamDetail() {
                                         </span>
                                         <span className="text-foreground font-medium">{stats.redCards}</span>
                                     </div>
-                                    <div className="flex justify-between pt-3 border-t border-border/50">
+                                    <div className="flex justify-between pt-3 border-t border-border">
                                         <span className="text-muted-foreground">Win Rate</span>
                                         <span className="text-foreground font-bold">
                                             {stats.matchesPlayed > 0
@@ -455,7 +455,7 @@ export default function TeamDetail() {
                                         />
                                     </div>
                                 )}
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border/50 mb-4 pb-2 gap-4">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border mb-4 pb-2 gap-4">
                                     <div className="flex gap-2">
                                         <button
                                             onClick={(e) => {
