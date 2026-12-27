@@ -2,6 +2,7 @@ package com.athleticaos.backend.controllers;
 
 import com.athleticaos.backend.entities.*;
 import com.athleticaos.backend.enums.MatchStatus;
+import com.athleticaos.backend.enums.OrganisationLevel;
 import com.athleticaos.backend.enums.TournamentStatus;
 import com.athleticaos.backend.repositories.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -86,6 +87,9 @@ class PublicLazyLoadingIntegrationTest {
     @Autowired
     private MatchOfficialRepository matchOfficialRepository;
 
+    @Autowired
+    private MatchEventRepository matchEventRepository;
+
     private static boolean seeded = false;
     private static UUID tournamentId;
     private static String tournamentSlug;
@@ -102,11 +106,19 @@ class PublicLazyLoadingIntegrationTest {
             return;
         }
 
-        // 1. Two organisations
+        // 1. Parent organisation + two club organisations
+        Organisation parentOrg = organisationRepository.saveAndFlush(Organisation.builder()
+                .name("Test Parent Union")
+                .orgType("UNION")
+                .orgLevel(OrganisationLevel.STATE)
+                .slug("test-parent-union")
+                .build());
+
         Organisation orgA = organisationRepository.saveAndFlush(Organisation.builder()
                 .name("Test Club A Org")
                 .orgType("CLUB")
                 .slug("test-club-a-org")
+                .parentOrg(parentOrg)
                 .build());
 
         Organisation orgB = organisationRepository.saveAndFlush(Organisation.builder()
@@ -269,13 +281,15 @@ class PublicLazyLoadingIntegrationTest {
                 .andExpect(jsonPath("$", not(empty())))
                 .andExpect(jsonPath("$[0].organisationName", notNullValue()));
 
-        // With tournamentId
+        // With tournamentId (orgA has a lazy parentOrg; must return 200 without LazyInitializationException)
         mockMvc.perform(get("/api/public/teams")
                         .param("tournamentId", tournamentId.toString())
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", not(empty())))
-                .andExpect(jsonPath("$[0].organisationName", notNullValue()));
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id", equalTo(teamAId.toString())))
+                .andExpect(jsonPath("$[0].name", equalTo("Test Club A")))
+                .andExpect(jsonPath("$[0].organisationName", equalTo("Test Club A Org")));
     }
 
     @Test
@@ -383,5 +397,70 @@ class PublicLazyLoadingIntegrationTest {
                 .doesNotContain("\"phone\"")
                 .doesNotContain("\"registrationNo\"")
                 .doesNotContain("\"dob\"");
+    }
+
+    @Test
+    @DisplayName("GET /api/public/matches/{id} loads substitution relatedPlayer without lazy error, hides INJURY, and omits notes")
+    void getPublicMatch_loadsRelatedPlayerAndFiltersPublicEvents() throws Exception {
+        Tournament tournament = tournamentRepository.findById(tournamentId).orElseThrow();
+        Team teamA = teamRepository.findById(teamAId).orElseThrow();
+        Team teamB = teamRepository.findBySlug("test-club-b").orElseThrow();
+        Player playerA = playerRepository.findById(playerAId).orElseThrow();
+        Player playerB = playerRepository.findBySlug("player-b").orElseThrow();
+
+        // Separate match so existing seeded match and tests remain unaffected
+        Match eventsMatch = matchRepository.saveAndFlush(Match.builder()
+                .tournament(tournament)
+                .homeTeam(teamA)
+                .awayTeam(teamB)
+                .matchCode("M-900002")
+                .matchDate(LocalDate.now())
+                .kickOffTime(java.time.LocalTime.of(16, 0))
+                .status(MatchStatus.COMPLETED)
+                .venue("Pitch 2")
+                .build());
+
+        matchEventRepository.saveAndFlush(MatchEvent.builder()
+                .match(eventsMatch)
+                .team(teamA)
+                .player(playerA)
+                .relatedPlayer(playerB)
+                .eventType(com.athleticaos.backend.enums.MatchEventType.SUBSTITUTION)
+                .minute(42)
+                .notes("OUT: Player A | IN: Player B")
+                .build());
+
+        matchEventRepository.saveAndFlush(MatchEvent.builder()
+                .match(eventsMatch)
+                .team(teamA)
+                .player(playerA)
+                .eventType(com.athleticaos.backend.enums.MatchEventType.RED_CARD)
+                .minute(58)
+                .notes(com.athleticaos.backend.utils.MatchEventNotes.AUTOMATIC_RED_CARD_NOTE)
+                .build());
+
+        matchEventRepository.saveAndFlush(MatchEvent.builder()
+                .match(eventsMatch)
+                .team(teamA)
+                .player(playerA)
+                .eventType(com.athleticaos.backend.enums.MatchEventType.INJURY)
+                .minute(61)
+                .notes("Private medical note")
+                .build());
+
+        MvcResult result = mockMvc.perform(get("/api/public/matches/" + eventsMatch.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.events", hasSize(2)))
+                .andExpect(jsonPath("$.events[0].eventType", equalTo("SUBSTITUTION")))
+                .andExpect(jsonPath("$.events[0].playerInName", equalTo("Player B")))
+                .andExpect(jsonPath("$.events[0].secondYellow", equalTo(false)))
+                .andExpect(jsonPath("$.events[1].eventType", equalTo("RED_CARD")))
+                .andExpect(jsonPath("$.events[1].secondYellow", equalTo(true)))
+                .andReturn();
+
+        String body = result.getResponse().getContentAsString();
+        assertThat(body).doesNotContain("\"notes\"")
+                .doesNotContain("INJURY")
+                .doesNotContain("Private medical note");
     }
 }

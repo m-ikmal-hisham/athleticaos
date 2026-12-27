@@ -229,7 +229,7 @@ export const AddressInputs = ({ data, onChange, errors = {}, disabled = false, s
             <div className="col-span-2">
                 <Select
                     label={showLabels ? "Country" : undefined}
-                    value={data.countryCode || 'MY'}
+                    value={data.countryCode ?? 'MY'}
                     onChange={(val) => handleCountryChange(String(val))}
                     disabled={disabled}
                     aria-label="Country"
@@ -248,6 +248,7 @@ export const AddressInputs = ({ data, onChange, errors = {}, disabled = false, s
                     onChange={(e) => onChange({ ...data, addressLine1: e.target.value })}
                     placeholder="Unit No, Building Name"
                     disabled={disabled}
+                    aria-invalid={Boolean(errors.addressLine1)}
                     className={errors.addressLine1 ? 'border-red-500' : ''}
                 />
             </div>
@@ -266,6 +267,7 @@ export const AddressInputs = ({ data, onChange, errors = {}, disabled = false, s
                 <Input
                     value={data.postcode || ''}
                     onChange={handlePostcodeChange}
+                    inputMode={(data.countryCode ?? 'MY') === 'MY' ? 'numeric' : undefined}
                     placeholder="e.g. 96400"
                     disabled={disabled}
                 />

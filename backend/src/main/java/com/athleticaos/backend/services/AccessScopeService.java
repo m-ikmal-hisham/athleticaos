@@ -52,4 +52,15 @@ public interface AccessScopeService {
     boolean canWriteMatch(UUID matchId);
 
     Set<UUID> getAccessibleTournamentIds();
+
+    /**
+     * Tournaments the current user can read even while unpublished (draft):
+     * returns {@code null} for super admins (unrestricted), otherwise the union of
+     * tournaments organised by the user's accessible organisations and tournaments
+     * where the user is assigned as a tournament or match official.
+     * Unlike {@link #getAccessibleTournamentIds()}, this intentionally excludes
+     * tournaments where the user's organisation only participates as a team, so
+     * another organiser's unpublished drafts are never exposed.
+     */
+    Set<UUID> getOrganiserOrAssignedTournamentIds();
 }

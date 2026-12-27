@@ -5,6 +5,7 @@ import com.athleticaos.backend.entities.Person;
 import com.athleticaos.backend.entities.Player;
 import com.athleticaos.backend.entities.PlayerTeam;
 import com.athleticaos.backend.entities.Team;
+import com.athleticaos.backend.enums.TeamType;
 import com.athleticaos.backend.entities.TournamentPlayer;
 import com.athleticaos.backend.entities.TournamentTeam;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -108,13 +109,14 @@ public final class PublicDirectorySpecifications {
             }
 
             if (tournamentId != null) {
-                // Same rule as TournamentPlayerRepository.findByTournamentIdAndIsActiveTrueWithPlayerAndPerson
+                // Same rule as TournamentPlayerRepository.findPublicByTournamentIdAndIsActiveTrueWithPlayerAndPerson
                 Subquery<Integer> sub = query.subquery(Integer.class);
                 Root<TournamentPlayer> tp = sub.from(TournamentPlayer.class);
                 sub.select(cb.literal(1)).where(
                         cb.equal(tp.get("player"), root),
                         cb.isTrue(tp.get("isActive")),
-                        cb.equal(tp.get("tournament").get("id"), tournamentId));
+                        cb.equal(tp.get("tournament").get("id"), tournamentId),
+                        com.athleticaos.backend.utils.PublicTournamentRules.isPublicPredicate(tp.get("tournament"), cb));
                 predicates.add(cb.exists(sub));
             }
 
@@ -134,6 +136,16 @@ public final class PublicDirectorySpecifications {
     }
 
     public static Specification<Team> publicTeams(String search, String category, String state, UUID tournamentId) {
+        return publicTeams(search, category, state, tournamentId, null, null);
+    }
+
+    public static Specification<Team> publicTeams(
+            String search,
+            String category,
+            String state,
+            UUID tournamentId,
+            TeamType teamType,
+            String countryCode) {
         return (root, query, cb) -> {
             boolean count = isCountQuery(query);
             Join<Team, Organisation> organisation = count
@@ -164,6 +176,15 @@ public final class PublicDirectorySpecifications {
                 predicates.add(cb.equal(cb.lower(root.get("state")), st));
             }
 
+            if (teamType != null) {
+                predicates.add(cb.equal(root.get("teamType"), teamType));
+            }
+
+            String cc = normalizeOption(countryCode);
+            if (cc != null) {
+                predicates.add(cb.equal(cb.upper(root.get("countryCode")), cc.toUpperCase(Locale.ROOT)));
+            }
+
             if (tournamentId != null) {
                 Subquery<Integer> sub = query.subquery(Integer.class);
                 Root<TournamentTeam> tt = sub.from(TournamentTeam.class);
@@ -171,7 +192,8 @@ public final class PublicDirectorySpecifications {
                         cb.equal(tt.get("team"), root),
                         cb.isTrue(tt.get("isActive")),
                         cb.isFalse(tt.get("deleted")),
-                        cb.equal(tt.get("tournament").get("id"), tournamentId));
+                        cb.equal(tt.get("tournament").get("id"), tournamentId),
+                        com.athleticaos.backend.utils.PublicTournamentRules.isPublicPredicate(tt.get("tournament"), cb));
                 predicates.add(cb.exists(sub));
             }
 

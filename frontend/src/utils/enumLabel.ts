@@ -5,6 +5,7 @@ export type EnumLabelGroup =
     | 'stage'
     | 'competitionType'
     | 'level'
+    | 'teamType'
     | 'category'
     | 'ageGroup'
     | 'tier';

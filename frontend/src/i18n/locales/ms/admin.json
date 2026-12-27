@@ -81,7 +81,16 @@
   },
   "matches": {
     "filterChip": "Kejohanan: {{name}}",
-    "clearFilter": "Kosongkan penapis kejohanan"
+    "clearFilter": "Kosongkan penapis kejohanan",
+    "statusFullTime": "Masa penuh",
+    "venueTba": "Tempat akan ditentukan",
+    "teamTbc": "Akan ditentukan",
+    "start": "Mula",
+    "openMatchAria": "Buka perlawanan: {{home}} lwn {{away}}",
+    "selectMatchAria": "Pilih perlawanan: {{home}} lwn {{away}}",
+    "startMatchAria": "Mulakan perlawanan: {{home}} lwn {{away}}",
+    "editMatchAria": "Sunting perlawanan: {{home}} lwn {{away}}",
+    "deleteMatchAria": "Padam perlawanan: {{home}} lwn {{away}}"
   },
   "accessory": {
     "openSwitcher": "Tukar kejohanan"
@@ -303,6 +312,8 @@
     "ariaLabel": "Kemajuan persediaan kejohanan",
     "progress": "{{completed}} daripada {{total}} selesai",
     "complete": "Persediaan kejohanan selesai",
+    "showSteps": "Tunjuk langkah",
+    "hideSteps": "Sembunyi langkah",
     "stepsDoneWithErrors_one": "Langkah persediaan selesai · {{count}} isu perlu dibaiki dalam Semakan persediaan",
     "stepsDoneWithErrors_other": "Langkah persediaan selesai · {{count}} isu perlu dibaiki dalam Semakan persediaan",
     "steps": {
@@ -311,6 +322,13 @@
       "matches": "Perlawanan",
       "bracket": "Carta kalah mati",
       "rosters": "Senarai pemain"
+    },
+    "stepsShort": {
+      "teams": "Pasukan",
+      "format": "Format",
+      "matches": "Perlawanan",
+      "bracket": "Braket",
+      "rosters": "Senarai"
     }
   }
 }

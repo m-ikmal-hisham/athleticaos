@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DownloadSimple, PencilSimple, EyeSlash, HandPalm, Info, ArrowRight } from '@phosphor-icons/react';
+import { PublicPageHeader } from '@/components/public/PublicPageHeader';
 
 interface RequestOptionDef {
     type: 'copy' | 'correct' | 'remove' | 'withdraw';
@@ -53,12 +54,10 @@ export default function DataRequests() {
         <div className="max-w-4xl mx-auto py-4 sm:py-8 space-y-8">
             {/* Header */}
             <div className="space-y-3">
-                <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-content-primary">
-                    {t('title')}
-                </h1>
-                <p className="text-base sm:text-lg text-content-secondary leading-relaxed">
-                    {t('description')}
-                </p>
+                <PublicPageHeader
+                    title={t('title')}
+                    intro={t('description')}
+                />
                 <div className="text-sm text-content-secondary">
                     <Link
                         to="/privacy#your-rights"

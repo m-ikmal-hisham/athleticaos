@@ -42,11 +42,16 @@ public final class VenueUtils {
      * @return the formatted placeholder string
      */
     public static String formatFeederPlaceholder(String placeholder, java.util.UUID targetVenueId, com.athleticaos.backend.entities.Match feeder) {
-        return formatFeederPlaceholder(placeholder, targetVenueId, feeder, "Winner");
+        return formatFeederPlaceholder(placeholder, targetVenueId, feeder, "Winner", null);
     }
 
     public static String formatFeederPlaceholder(String placeholder, java.util.UUID targetVenueId,
             com.athleticaos.backend.entities.Match feeder, String defaultOutcome) {
+        return formatFeederPlaceholder(placeholder, targetVenueId, feeder, defaultOutcome, null);
+    }
+
+    public static String formatFeederPlaceholder(String placeholder, java.util.UUID targetVenueId,
+            com.athleticaos.backend.entities.Match feeder, String defaultOutcome, String feederRef) {
         if (feeder == null) {
             return placeholder;
         }
@@ -58,6 +63,13 @@ public final class VenueUtils {
             if (m.find()) {
                 prefix = m.group(1);
             }
+        }
+
+        // When the feeder has a fixture reference (e.g. "D1-B03"), use it directly with no venue
+        // name in brackets — the reference already encodes the field code.
+        String trimmedRef = feederRef != null ? feederRef.trim() : "";
+        if (!trimmedRef.isEmpty()) {
+            return prefix + " " + trimmedRef;
         }
 
         // Always rebuild the label from the feeder's CURRENT number. Stored placeholders carry the
@@ -81,11 +93,16 @@ public final class VenueUtils {
     }
 
     public static String formatFeederPlaceholder(String placeholder, String targetVenue, com.athleticaos.backend.entities.Match feeder) {
-        return formatFeederPlaceholder(placeholder, targetVenue, feeder, "Winner");
+        return formatFeederPlaceholder(placeholder, targetVenue, feeder, "Winner", null);
     }
 
     public static String formatFeederPlaceholder(String placeholder, String targetVenue,
             com.athleticaos.backend.entities.Match feeder, String defaultOutcome) {
+        return formatFeederPlaceholder(placeholder, targetVenue, feeder, defaultOutcome, null);
+    }
+
+    public static String formatFeederPlaceholder(String placeholder, String targetVenue,
+            com.athleticaos.backend.entities.Match feeder, String defaultOutcome, String feederRef) {
         if (feeder == null) {
             return placeholder;
         }
@@ -93,7 +110,7 @@ public final class VenueUtils {
         if (feeder.getVenueId() != null && targetVenue != null) {
             try {
                 java.util.UUID targetVenueId = java.util.UUID.fromString(targetVenue.trim());
-                return formatFeederPlaceholder(placeholder, targetVenueId, feeder, defaultOutcome);
+                return formatFeederPlaceholder(placeholder, targetVenueId, feeder, defaultOutcome, feederRef);
             } catch (IllegalArgumentException ignored) {
                 // targetVenue is a name string, continue with name comparison
             }
@@ -105,6 +122,11 @@ public final class VenueUtils {
             if (m.find()) {
                 prefix = m.group(1);
             }
+        }
+
+        String trimmedRef = feederRef != null ? feederRef.trim() : "";
+        if (!trimmedRef.isEmpty()) {
+            return prefix + " " + trimmedRef;
         }
 
         String identifier = feeder.getMatchNumber() != null
@@ -127,6 +149,21 @@ public final class VenueUtils {
             java.util.Map<java.util.UUID, com.athleticaos.backend.entities.Match> matchesById,
             java.util.Map<Integer, com.athleticaos.backend.entities.Match> matchesByNumber,
             java.util.Map<String, com.athleticaos.backend.entities.Match> matchesByCode) {
+        return formatFeederPlaceholder(targetMatch, placeholder, slot, matchesById, matchesByNumber, matchesByCode, null);
+    }
+
+    /**
+     * Resolves and formats a feeder placeholder from a collection of tournament matches,
+     * using the feeder's fixture reference when present in {@code fixtureRefsById}.
+     */
+    public static String formatFeederPlaceholder(
+            com.athleticaos.backend.entities.Match targetMatch,
+            String placeholder,
+            String slot,
+            java.util.Map<java.util.UUID, com.athleticaos.backend.entities.Match> matchesById,
+            java.util.Map<Integer, com.athleticaos.backend.entities.Match> matchesByNumber,
+            java.util.Map<String, com.athleticaos.backend.entities.Match> matchesByCode,
+            java.util.Map<java.util.UUID, String> fixtureRefsById) {
 
         if (targetMatch == null) {
             return placeholder;
@@ -175,10 +212,13 @@ public final class VenueUtils {
         }
 
         if (feeder != null) {
+            String feederRef = (fixtureRefsById != null && feeder.getId() != null)
+                    ? fixtureRefsById.get(feeder.getId())
+                    : null;
             if (targetMatch.getVenueId() != null || feeder.getVenueId() != null) {
-                return formatFeederPlaceholder(placeholder, targetMatch.getVenueId(), feeder, linkOutcome);
+                return formatFeederPlaceholder(placeholder, targetMatch.getVenueId(), feeder, linkOutcome, feederRef);
             }
-            return formatFeederPlaceholder(placeholder, targetMatch.getVenue(), feeder, linkOutcome);
+            return formatFeederPlaceholder(placeholder, targetMatch.getVenue(), feeder, linkOutcome, feederRef);
         }
 
         return placeholder;

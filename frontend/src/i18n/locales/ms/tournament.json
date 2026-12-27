@@ -1,7 +1,7 @@
 {
   "list": {
     "title": "Kejohanan",
-    "subtitle": "Layari kejohanan ragbi — langsung, akan datang dan selesai",
+    "subtitle": "Layari kejohanan ragbi: langsung, akan datang dan selesai",
     "searchPlaceholder": "Cari kejohanan...",
     "viewAriaLabel": "Paparan kejohanan",
     "filterLive": "Langsung",
@@ -57,10 +57,16 @@
     "allVenues": "Semua venue",
     "venueLabel": "Venue:",
     "venueTbc": "Venue akan ditentukan",
+    "fixturesView": {
+      "label": "Papar jadual perlawanan",
+      "byVenue": "Ikut venue",
+      "byOrder": "Ikut urutan perlawanan"
+    },
     "liveBadge": "LANGSUNG SEKARANG",
     "completedBadge": "Selesai",
     "shareTitle": "{{name}} di AthleticaOS",
-    "shareText": "Lihat jadual perlawanan, kedudukan dan keputusan {{name}} di AthleticaOS!"
+    "shareText": "Lihat jadual perlawanan, kedudukan dan keputusan {{name}} di AthleticaOS!",
+    "sectionsLabel": "Bahagian kejohanan"
   },
   "bracket": {
     "title": "Peringkat kalah mati",
@@ -128,6 +134,14 @@
     "points": "Mata",
     "conversions": "Conversion",
     "penalties": "Penalti",
+    "tryCount_one": "{{count}} try",
+    "tryCount_other": "{{count}} try",
+    "conversionCount_one": "{{count}} conversion",
+    "conversionCount_other": "{{count}} conversion",
+    "penaltyCount_one": "{{count}} penalti",
+    "penaltyCount_other": "{{count}} penalti",
+    "dropGoalCount_one": "{{count}} drop goal",
+    "dropGoalCount_other": "{{count}} drop goal",
     "cards": "Disiplin",
     "discipline": "Disiplin",
     "yellow": "Kuning",
@@ -147,6 +161,10 @@
     "loadError": "Gagal memuatkan statistik.",
     "redCards": "Kad merah",
     "yellowCards": "Kad kuning",
+    "redCardCount_one": "{{count}} kad merah",
+    "redCardCount_other": "{{count}} kad merah",
+    "yellowCardCount_one": "{{count}} kad kuning",
+    "yellowCardCount_other": "{{count}} kad kuning",
     "disciplineSummary": "Ringkasan disiplin kejohanan"
   },
   "tieBreak": {

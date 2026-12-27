@@ -146,7 +146,7 @@ export function ScrollableTabStrip({
                                               {tab.count !== null && tab.count !== undefined && (
                                                   <span
                                                       className={clsx(
-                                                          'absolute -top-1.5 left-full -ml-1.5 min-w-[1.1rem] px-1 rounded-full text-[11px] font-bold leading-4 text-center',
+                                                          'absolute -top-1.5 left-full -ml-1.5 min-w-[1.1rem] px-1 rounded-full text-xs font-bold leading-4 text-center',
                                                           isActive
                                                               ? 'bg-white/20 text-white'
                                                               : 'bg-black/8 dark:bg-white/10 text-black/70 dark:text-white/70'

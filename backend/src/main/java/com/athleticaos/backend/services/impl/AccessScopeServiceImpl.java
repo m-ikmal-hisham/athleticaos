@@ -359,4 +359,23 @@ public class AccessScopeServiceImpl implements AccessScopeService {
         }
         return ids;
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> getOrganiserOrAssignedTournamentIds() {
+        Set<UUID> accessibleOrgIds = userService.getAccessibleOrgIdsForCurrentUser();
+        if (accessibleOrgIds == null) {
+            return null;
+        }
+        Set<UUID> ids = new HashSet<>();
+        if (!accessibleOrgIds.isEmpty()) {
+            ids.addAll(tournamentRepository.findIdsByOrganiserOrg_IdIn(accessibleOrgIds));
+        }
+        UUID currentUserId = getCurrentUserId();
+        if (currentUserId != null) {
+            ids.addAll(tournamentOfficialRepository.findTournamentIdsByAssignedUser(currentUserId));
+            ids.addAll(matchOfficialRepository.findTournamentIdsByAssignedMatchOfficialUser(currentUserId));
+        }
+        return ids;
+    }
 }

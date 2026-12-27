@@ -336,7 +336,7 @@ export const BulkPasteRosterModal: React.FC<BulkPasteRosterModalProps> = ({
                             <p className="text-muted-foreground text-sm mt-1 max-w-md">
                                 Copy columns from Excel/Google Sheets in this order:
                             </p>
-                            <div className="text-[10px] text-brand-text/70 bg-primary-500/10 border border-primary-500/20 px-3 py-1.5 rounded-lg mt-3 font-mono font-medium tracking-wide">
+                            <div className="text-xs text-brand-text/70 bg-primary-500/10 border border-primary-500/20 px-3 py-1.5 rounded-lg mt-3 font-mono font-medium tracking-wide">
                                 First Name | Last Name | Gender (MALE/FEMALE) | DOB (YYYY-MM-DD) | Nationality | Email | State | Medical Notes
                             </div>
                         </div>
@@ -385,7 +385,7 @@ export const BulkPasteRosterModal: React.FC<BulkPasteRosterModalProps> = ({
                                                     {isRowInvalid ? (
                                                         <div className="group relative flex justify-center cursor-pointer">
                                                             <WarningCircle className="w-5 h-5 text-crimson dark:text-crimson-tint" />
-                                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 hidden group-hover:block bg-red-950/95 border border-red-500/50 p-2.5 rounded-lg text-[10px] w-64 text-left shadow-xl z-20 space-y-1">
+                                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 hidden group-hover:block bg-red-950/95 border border-red-500/50 p-2.5 rounded-lg text-xs w-64 text-left shadow-xl z-20 space-y-1">
                                                                 {errors[rIdx] && Object.values(errors[rIdx]).map((msg, eIdx) => (
                                                                     <div key={eIdx}>• {msg}</div>
                                                                 ))}
@@ -397,13 +397,13 @@ export const BulkPasteRosterModal: React.FC<BulkPasteRosterModalProps> = ({
                                                     ) : isRowDuplicate ? (
                                                         <div className="group relative flex flex-col items-center justify-center cursor-pointer">
                                                             <WarningCircle className="w-5 h-5" />
-                                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 hidden group-hover:block bg-amber-950/95 border border-amber-500/50 p-2.5 rounded-lg text-[10px] w-64 text-left shadow-xl z-20 space-y-1 text-amber-200">
+                                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 hidden group-hover:block bg-amber-950/95 border border-amber-500/50 p-2.5 rounded-lg text-xs w-64 text-left shadow-xl z-20 space-y-1 text-amber-200">
                                                                 <div className="font-semibold text-amber-300">Possible Duplicate</div>
                                                                 {rowDuplicateWarnings.map((msg, eIdx) => (
                                                                     <div key={eIdx}>• {msg}</div>
                                                                 ))}
                                                             </div>
-                                                            <label className="flex items-center gap-1 text-[9px] text-amber-400 cursor-pointer mt-0.5 whitespace-nowrap" title="Create anyway">
+                                                            <label className="flex items-center gap-1 text-xs text-amber-400 cursor-pointer mt-0.5 whitespace-nowrap" title="Create anyway">
                                                                 <input
                                                                     type="checkbox"
                                                                     checked={!!row.confirmPossibleDuplicate}
@@ -439,7 +439,8 @@ export const BulkPasteRosterModal: React.FC<BulkPasteRosterModalProps> = ({
                                                                 value={(row[fieldName] as string) || ''}
                                                                 onChange={e => handleCellChange(rIdx, fieldName, e.target.value)}
                                                                 onKeyDown={e => handleKeyDown(e, rIdx, col.colIdx)}
-                                                                className={`w-full px-2 py-1.5 bg-transparent text-xs text-foreground focus:outline-none focus:bg-white/5 border rounded transition-all placeholder-white/20 ${fieldErr ? 'border-red-500/50 focus:border-red-500' : 'border-transparent focus:border-white/20'}`}
+                                                                aria-invalid={Boolean(fieldErr)}
+                                                                className={`w-full px-2 py-1.5 bg-transparent text-xs leading-normal sm:leading-4 text-foreground focus:bg-white/5 border rounded transition-all placeholder-white/20 ${fieldErr ? 'border-red-500/50' : 'border-transparent'}`}
                                                                 placeholder="Enter value"
                                                             />
                                                         </td>
@@ -473,8 +474,9 @@ export const BulkPasteRosterModal: React.FC<BulkPasteRosterModalProps> = ({
                                                         value={row.dob}
                                                         onChange={e => handleCellChange(rIdx, 'dob', e.target.value)}
                                                         onKeyDown={e => handleKeyDown(e, rIdx, 3)}
+                                                        aria-invalid={Boolean(errors[rIdx]?.dob)}
                                                         placeholder="YYYY-MM-DD"
-                                                        className={`w-full px-2 py-1.5 bg-transparent text-xs text-foreground focus:outline-none focus:bg-white/5 border rounded transition-all placeholder-white/20 ${errors[rIdx]?.dob ? 'border-red-500/50 focus:border-red-500' : 'border-transparent focus:border-white/20'}`}
+                                                        className={`w-full px-2 py-1.5 bg-transparent text-xs leading-normal sm:leading-4 text-foreground focus:bg-white/5 border rounded transition-all placeholder-white/20 ${errors[rIdx]?.dob ? 'border-red-500/50' : 'border-transparent'}`}
                                                     />
                                                 </td>
 
@@ -495,8 +497,9 @@ export const BulkPasteRosterModal: React.FC<BulkPasteRosterModalProps> = ({
                                                                 value={(row[fieldName] as string) || ''}
                                                                 onChange={e => handleCellChange(rIdx, fieldName, e.target.value)}
                                                                 onKeyDown={e => handleKeyDown(e, rIdx, col.colIdx)}
+                                                                aria-invalid={Boolean(fieldErr)}
                                                                 placeholder={col.placeholder}
-                                                                className={`w-full px-2 py-1.5 bg-transparent text-xs text-foreground focus:outline-none focus:bg-white/5 border rounded transition-all placeholder-white/20 ${fieldErr ? 'border-red-500/50 focus:border-red-500' : 'border-transparent focus:border-white/20'}`}
+                                                                className={`w-full px-2 py-1.5 bg-transparent text-xs leading-normal sm:leading-4 text-foreground focus:bg-white/5 border rounded transition-all placeholder-white/20 ${fieldErr ? 'border-red-500/50' : 'border-transparent'}`}
                                                             />
                                                         </td>
                                                     );

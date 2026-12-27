@@ -1044,5 +1044,74 @@ class BracketServiceImplTest {
         assertNull(m1.getHomeTeam());
         assertEquals("Champion", m1.getHomeTeamPlaceholder());
     }
+
+    @Test
+    void getBracketForTournament_populatesFixtureRefOncePerTournament() {
+        var tournamentRepository = org.mockito.Mockito.mock(com.athleticaos.backend.repositories.TournamentRepository.class);
+        var stageRepository = org.mockito.Mockito.mock(com.athleticaos.backend.repositories.TournamentStageRepository.class);
+        var matchRepository = org.mockito.Mockito.mock(com.athleticaos.backend.repositories.MatchRepository.class);
+        var venueRepository = org.mockito.Mockito.mock(com.athleticaos.backend.repositories.TournamentVenueRepository.class);
+
+        BracketServiceImpl service = new BracketServiceImpl(
+                tournamentRepository,
+                stageRepository,
+                matchRepository,
+                org.mockito.Mockito.mock(com.athleticaos.backend.repositories.TournamentTeamRepository.class),
+                org.mockito.Mockito.mock(com.athleticaos.backend.repositories.MatchEventRepository.class),
+                org.mockito.Mockito.mock(com.athleticaos.backend.repositories.MatchLineupRepository.class),
+                org.mockito.Mockito.mock(com.athleticaos.backend.repositories.MatchOfficialRepository.class),
+                org.mockito.Mockito.mock(com.athleticaos.backend.repositories.PlayerSuspensionRepository.class),
+                org.mockito.Mockito.mock(com.athleticaos.backend.repositories.MediaAssetRepository.class),
+                org.mockito.Mockito.mock(com.athleticaos.backend.repositories.EventRepository.class),
+                venueRepository
+        );
+
+        UUID tournamentId = UUID.randomUUID();
+        UUID stageId = UUID.randomUUID();
+        UUID venueId = UUID.randomUUID();
+        UUID poolMatchId = UUID.randomUUID();
+        UUID sfMatchId = UUID.randomUUID();
+        java.time.LocalDate start = java.time.LocalDate.of(2026, 6, 1);
+
+        var tournament = com.athleticaos.backend.entities.Tournament.builder()
+                .id(tournamentId)
+                .name("Cup")
+                .startDate(start)
+                .endDate(start.plusDays(1))
+                .status(com.athleticaos.backend.enums.TournamentStatus.PUBLISHED)
+                .deleted(false)
+                .build();
+        var venue = com.athleticaos.backend.entities.TournamentVenue.builder()
+                .id(venueId).tournament(tournament).name("Eva Pitch").shortName("EVA").displayOrder(0).deleted(false).build();
+        var sfStage = com.athleticaos.backend.entities.TournamentStage.builder()
+                .id(stageId).tournament(tournament).name("Cup Semi Final")
+                .stageType(com.athleticaos.backend.enums.TournamentStageType.SEMI_FINAL)
+                .displayOrder(2).isKnockoutStage(true).build();
+        var sfMatch = com.athleticaos.backend.entities.Match.builder()
+                .id(sfMatchId).tournament(tournament).stage(sfStage)
+                .matchDate(start.plusDays(1)).kickOffTime(java.time.LocalTime.of(10, 0))
+                .tournamentVenue(venue).venue("Eva Pitch").matchNumber(5)
+                .status(com.athleticaos.backend.enums.MatchStatus.SCHEDULED).deleted(false).build();
+
+        org.mockito.Mockito.when(tournamentRepository.findById(tournamentId)).thenReturn(java.util.Optional.of(tournament));
+        org.mockito.Mockito.when(stageRepository.findByTournamentIdOrderByDisplayOrderAsc(tournamentId)).thenReturn(List.of(sfStage));
+        org.mockito.Mockito.when(matchRepository.findByStageId(stageId)).thenReturn(List.of(sfMatch));
+        org.mockito.Mockito.when(matchRepository.findFixtureRowsByTournamentId(tournamentId)).thenReturn(List.of(
+                new com.athleticaos.backend.services.fixture.FixtureMatchRow(
+                        poolMatchId, tournamentId, start, start.plusDays(1), java.time.LocalTime.of(9, 0), venueId, "Eva Pitch", 4),
+                new com.athleticaos.backend.services.fixture.FixtureMatchRow(
+                        sfMatchId, tournamentId, start, start.plusDays(1), java.time.LocalTime.of(10, 0), venueId, "Eva Pitch", 5)
+        ));
+        org.mockito.Mockito.when(venueRepository.findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId))
+                .thenReturn(List.of(venue));
+
+        var bracket = service.getBracketForTournament(tournamentId);
+
+        assertEquals(1, bracket.getStages().size());
+        assertEquals("D2-EVA-02", bracket.getStages().get(0).getMatches().get(0).getFixtureRef());
+        org.mockito.Mockito.verify(matchRepository, org.mockito.Mockito.times(1)).findFixtureRowsByTournamentId(tournamentId);
+        org.mockito.Mockito.verify(venueRepository, org.mockito.Mockito.times(1))
+                .findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId);
+    }
 }
 

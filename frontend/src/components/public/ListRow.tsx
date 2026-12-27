@@ -45,12 +45,17 @@ export function ListRow({
             )}
         >
             {/* 40px Logo / Initials / Icon */}
-            <div className="w-10 h-10 rounded-lg p-1 shrink-0 flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 overflow-hidden shadow-2xs">
+            <div
+                className={clsx(
+                    'w-10 h-10 rounded-lg shrink-0 flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 overflow-hidden shadow-2xs',
+                    !logoUrl && 'p-1'
+                )}
+            >
                 {logoUrl ? (
                     <LogoImage
                         src={logoUrl}
                         name={title}
-                        className="w-full h-full object-contain"
+                        className="w-full h-full"
                         icon={icon}
                     />
                 ) : initials ? (
@@ -65,7 +70,7 @@ export function ListRow({
             {/* Title & Meta Line */}
             <div className="flex-1 min-w-0 pr-1">
                 <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm text-slate-900 dark:text-white line-clamp-2 leading-snug group-hover:text-navy dark:group-hover:text-navy-tint transition-colors">
+                    <span className="text-h4 text-slate-900 dark:text-white line-clamp-2 group-hover:text-navy dark:group-hover:text-navy-tint transition-colors">
                         {title}
                     </span>
                     {badge && <span className="shrink-0">{badge}</span>}

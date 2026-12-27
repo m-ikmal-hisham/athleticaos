@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MagnifyingGlass, Funnel, ArrowsClockwise } from '@phosphor-icons/react';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/Button';
@@ -12,14 +12,21 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/Table';
-import { Badge } from '@/components/Badge';
+import { Badge, type BadgeVariant } from '@/components/Badge';
+import { RecordCard, RecordCardList } from '@/components/RecordCard';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
 import { useAuditStore } from '@/store/audit.store';
 import { useAuthStore } from '@/store/auth.store';
+import { formatActivitySummary } from '@/utils/activitySummary';
 import { format } from 'date-fns';
 
+const ACTIVITY_PAGE = 0;
+const ACTIVITY_PAGE_SIZE = 20;
+
 export default function Activity() {
+    const isCompact = useIsCompactViewport();
     const { user: currentUser } = useAuthStore();
-    const { logs, isLoading, fetchGlobalLogs, fetchOrgLogs, fetchUserLogs, currentPage, pageSize } = useAuditStore();
+    const { logs, isLoading, totalElements, fetchGlobalLogs, fetchOrgLogs, fetchUserLogs } = useAuditStore();
 
     const isSuperAdmin = currentUser?.roles?.includes('ROLE_SUPER_ADMIN');
     const isOrgAdmin = currentUser?.roles?.includes('ROLE_ORG_ADMIN');
@@ -34,29 +41,35 @@ export default function Activity() {
     const [activeTab, setActiveTab] = useState<'global' | 'org' | 'user'>(getDefaultTab());
     const [searchQuery, setSearchQuery] = useState('');
 
-    useEffect(() => {
-        loadLogs();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeTab, currentPage]);
-
-    const loadLogs = () => {
-        const params = { page: currentPage, size: pageSize };
+    const loadLogs = useCallback(() => {
+        const params = { page: ACTIVITY_PAGE, size: ACTIVITY_PAGE_SIZE };
         if (activeTab === 'global' && isSuperAdmin) {
             fetchGlobalLogs(params);
         } else if (activeTab === 'org' && (isOrgAdmin || isSuperAdmin) && currentUser?.organisationId) {
             fetchOrgLogs(currentUser.organisationId, params);
-        } else {
-            if (currentUser?.id) {
-                fetchUserLogs(currentUser.id, params);
-            }
+        } else if (currentUser?.id) {
+            fetchUserLogs(currentUser.id, params);
         }
-    };
+    }, [
+        activeTab,
+        isSuperAdmin,
+        isOrgAdmin,
+        currentUser?.organisationId,
+        currentUser?.id,
+        fetchGlobalLogs,
+        fetchOrgLogs,
+        fetchUserLogs,
+    ]);
+
+    useEffect(() => {
+        loadLogs();
+    }, [loadLogs]);
 
     const handleTabChange = (tab: 'global' | 'org' | 'user') => {
         setActiveTab(tab);
     };
 
-    const getActionBadgeVariant = (actionType: string) => {
+    const getActionBadgeVariant = (actionType: string): BadgeVariant => {
         if (actionType.includes('CREATED')) return 'success';
         if (actionType.includes('UPDATED')) return 'warning';
         if (actionType.includes('DELETED')) return 'destructive';
@@ -64,11 +77,24 @@ export default function Activity() {
         return 'secondary';
     };
 
-    const filteredLogs = logs.filter(log =>
-        log.entitySummary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        log.actionType.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        log.actorEmail.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const formatTimestamp = (timestamp: string) =>
+        format(new Date(timestamp), 'MMM d, yyyy HH:mm:ss');
+
+    const trimmedSearch = searchQuery.trim().toLowerCase();
+    const filteredLogs = trimmedSearch
+        ? logs.filter(log =>
+            log.entitySummary.toLowerCase().includes(trimmedSearch) ||
+            log.actionType.toLowerCase().includes(trimmedSearch) ||
+            log.actorEmail.toLowerCase().includes(trimmedSearch)
+        )
+        : logs;
+
+    const summaryText = formatActivitySummary({
+        shownCount: filteredLogs.length,
+        loadedCount: logs.length,
+        totalCount: totalElements,
+        hasSearch: trimmedSearch.length > 0,
+    });
 
     return (
         <div className="space-y-6">
@@ -84,7 +110,7 @@ export default function Activity() {
             />
 
             {/* Tabs */}
-            <div className="flex space-x-1 bg-glass-bg/50 p-1 rounded-lg w-fit border border-glass-border">
+            <div className="flex space-x-1 bg-glass-bg/50 p-1 rounded-lg w-fit border border-line-subtle">
                 <button
                     onClick={() => handleTabChange('user')}
                     className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${activeTab === 'user'
@@ -118,12 +144,13 @@ export default function Activity() {
                 )}
             </div>
 
-            <Card>
+            <Card className="p-4 sm:p-6">
                 <CardContent className="p-0">
-                    <div className="p-4 border-b border-glass-border flex justify-between items-center">
+                    <div className="px-0 py-4 sm:p-4 border-b border-line-subtle flex justify-between items-center">
                         <div className="relative w-full max-w-md">
                             <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
                             <Input
+                                enterKeyHint="search"
                                 placeholder="Search logs..."
                                 className="pl-9 bg-glass-bg/50"
                                 value={searchQuery}
@@ -138,8 +165,42 @@ export default function Activity() {
                         </div>
                     </div>
 
+                    {isCompact ? (
+                        isLoading ? (
+                            <div className="text-center py-8 px-4 text-muted-foreground">Loading logs...</div>
+                        ) : filteredLogs.length === 0 ? (
+                            <div className="text-center py-8 px-4 text-muted-foreground">No activity found</div>
+                        ) : (
+                            <RecordCardList className="py-4" aria-label="Activity logs">
+                                {filteredLogs.map((log) => (
+                                    <RecordCard
+                                        key={log.id}
+                                        title={
+                                            <Badge
+                                                variant={getActionBadgeVariant(log.actionType)}
+                                                className="text-xs whitespace-nowrap"
+                                            >
+                                                {log.actionType}
+                                            </Badge>
+                                        }
+                                        subtitle={
+                                            <span className="tabular-nums">
+                                                {formatTimestamp(log.timestamp)}
+                                            </span>
+                                        }
+                                        fields={[
+                                            { label: 'Summary', value: log.entitySummary, fullWidth: true },
+                                            { label: 'Actor', value: log.actorEmail, fullWidth: true },
+                                            { label: 'Role', value: log.actorRole, fullWidth: true },
+                                            { label: 'IP Address', value: log.ipAddress || undefined },
+                                        ]}
+                                    />
+                                ))}
+                            </RecordCardList>
+                        )
+                    ) : (
                     <Table>
-                        <TableHeader className="border-b border-border/60">
+                        <TableHeader className="border-b border-border">
                             <TableRow className="hover:bg-transparent">
                                 <TableHead className="text-xs font-medium text-muted-foreground">Timestamp</TableHead>
                                 <TableHead className="text-xs font-medium text-muted-foreground">Action</TableHead>
@@ -163,17 +224,16 @@ export default function Activity() {
                                 filteredLogs.map((log) => (
                                     <TableRow
                                         key={log.id}
-                                        className="hover:bg-muted/30 transition-colors border-b border-border/40"
+                                        className="hover:bg-muted/30 transition-colors border-b border-border"
                                     >
                                         <TableCell className="py-4">
                                             <span className="text-sm text-muted-foreground">
-                                                {format(new Date(log.timestamp), 'MMM d, yyyy HH:mm:ss')}
+                                                {formatTimestamp(log.timestamp)}
                                             </span>
                                         </TableCell>
                                         <TableCell className="py-4">
                                             <Badge
-                                                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                                variant={getActionBadgeVariant(log.actionType) as any}
+                                                variant={getActionBadgeVariant(log.actionType)}
                                                 className="text-xs"
                                             >
                                                 {log.actionType}
@@ -198,11 +258,10 @@ export default function Activity() {
                             )}
                         </TableBody>
                     </Table>
+                    )}
 
-                    {/* Pagination (Simple implementation for now) */}
-                    <div className="p-4 border-t border-glass-border flex justify-between items-center text-sm text-muted-foreground">
-                        <span>Showing {filteredLogs.length} of {activeTab === 'user' ? 'recent' : 'many'} logs</span>
-                        {/* Add pagination controls if needed later */}
+                    <div className="p-4 border-t border-line-subtle flex justify-between items-center text-sm text-muted-foreground">
+                        <span>{summaryText}</span>
                     </div>
                 </CardContent>
             </Card>

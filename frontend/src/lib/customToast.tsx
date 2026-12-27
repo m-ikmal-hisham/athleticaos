@@ -17,14 +17,7 @@ const CustomToast = ({
             className={`${t.visible ? 'animate-enter' : 'animate-leave'
                 } max-w-md w-full bg-surface-card border border-line-subtle shadow-md rounded-[10px] pointer-events-auto flex overflow-hidden relative text-content-primary`}
         >
-            {/* Accent Bar */}
-            <div className={`absolute top-0 bottom-0 left-0 w-1.5 ${type === 'success' ? 'bg-navy' :
-                type === 'error' ? 'bg-crimson' :
-                    type === 'loading' ? 'bg-navy' :
-                        'bg-black/24 dark:bg-white/28'
-                }`} />
-
-            <div className="flex-1 w-0 p-4 pl-5">
+            <div className="flex-1 w-0 p-4">
                 <div className="flex items-start">
                     <div className="flex-shrink-0 pt-0.5">
                         {type === 'success' && <CheckCircle className="h-6 w-6 text-navy dark:text-navy-tint" />}

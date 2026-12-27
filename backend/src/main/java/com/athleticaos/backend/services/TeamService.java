@@ -24,6 +24,7 @@ public interface TeamService {
             String category,
             String ageGroup,
             String state,
+            String teamType,
             String sort);
 
     com.athleticaos.backend.dtos.team.AdminTeamFiltersResponse getTeamFilters();
@@ -32,7 +33,8 @@ public interface TeamService {
             String search,
             UUID organisationId,
             String ageGroup,
-            String state);
+            String state,
+            String teamType);
 
     List<com.athleticaos.backend.dtos.team.TeamOptionDTO> getTeamOptions(UUID organisationId);
 

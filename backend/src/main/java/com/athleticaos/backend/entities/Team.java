@@ -1,5 +1,6 @@
 package com.athleticaos.backend.entities;
 
+import com.athleticaos.backend.enums.TeamType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -53,6 +54,14 @@ public class Team {
     @Column
     @Builder.Default
     private String status = "Active"; // Active, Inactive
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "team_type", nullable = false, length = 20)
+    @Builder.Default
+    private TeamType teamType = TeamType.CLUB;
+
+    @Column(name = "country_code", length = 2)
+    private String countryCode;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

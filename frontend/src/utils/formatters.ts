@@ -4,7 +4,7 @@ import type { TFunction } from 'i18next';
  * Formatting utilities for displaying enum values and other data types user-friendly.
  */
 
-import { TournamentLevel } from "@/types";
+import type { TournamentLevel } from "@/types";
 
 /**
  * Formats a competition type enum string into a user-friendly label.
@@ -115,6 +115,23 @@ export const formatOrgType = (type: string | undefined | null): string => {
 export const formatTeamCategory = (category: string | undefined | null): string => {
     if (!category) return '';
     return category
+        .replace(/_/g, ' ')
+        .toLowerCase()
+        .replace(/\b\w/g, c => c.toUpperCase());
+};
+
+/**
+ * Formats a team type enum string using common:teamType.* when t is provided.
+ * Example: 'INVITATIONAL' -> 'Invitational' / 'Jemputan'
+ */
+export const formatTeamType = (teamType: string | undefined | null, t?: TFunction): string => {
+    if (!teamType) return '';
+    const key = teamType.toString().toUpperCase();
+    if (t) {
+        const translated = t(`common:teamType.${key}`, { defaultValue: '' }) as string;
+        if (translated) return translated;
+    }
+    return key
         .replace(/_/g, ' ')
         .toLowerCase()
         .replace(/\b\w/g, c => c.toUpperCase());

@@ -1,11 +1,12 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../../components/Card';
 import { Button } from '../../../components/Button';
 import { RosterList } from '../../../components/RosterList';
-import { fetchTeamBySlug, fetchTeamById, fetchTeamStats, fetchTeamMatches, fetchTeamPlayers } from '../../../api/teams.api';
+import { fetchTeamBySlug, fetchTeamById, fetchTeamStats, fetchTeamPlayers } from '../../../api/teams.api';
 import { getOrganisationById } from '@/api/organisations.api';
 import { removePlayersFromTeam } from '../../../api/playerTeams.api';
 import { usePlayersStore } from '../../../store/players.store';
@@ -13,8 +14,10 @@ import { Users, Trophy, Target, CaretDown, CaretUp, MagnifyingGlass, Trash, Arro
 import { RecentActivityWidget } from '@/components/RecentActivityWidget';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getImageUrl } from '@/utils/image';
-import { formatTeamCategory, formatAgeGroup, formatMatchStatus } from "@/utils/formatters";
+import { formatTeamCategory, formatAgeGroup, formatTeamType } from "@/utils/formatters";
+import { formatCountryDisplay } from "@/constants/country-codes";
 import { TeamStaffPanel } from '@/components/admin/team/TeamStaffPanel';
+import { TeamMatchList } from '@/components/team/TeamMatchList';
 import { useAuthStore } from '../../../store/auth.store';
 import { BulkPasteRosterModal } from '@/components/modals/BulkPasteRosterModal';
 import ConfirmDeleteModal from '../../../components/modals/ConfirmDeleteModal';
@@ -30,6 +33,8 @@ interface TeamDetail {
     ageGroup: string;
     division: string;
     state: string;
+    teamType?: string;
+    countryCode?: string;
     status: string;
     organisationId: string;
     organisationName?: string;
@@ -57,19 +62,10 @@ interface TeamStats {
     tablePoints: number;
 }
 
-interface Match {
-    id: string;
-    homeTeamName: string;
-    awayTeamName: string;
-    homeScore: number;
-    awayScore: number;
-    status: string;
-    scheduledTime: string;
-}
-
 const COLLAPSED_LIMIT = 5;
 
 export default function TeamDetail() {
+    const { t } = useTranslation(['teams', 'common']);
     const { slug } = useParams<{ slug: string }>();
     const navigate = useNavigate();
     const { openPlayerDrawer } = usePlayersStore();
@@ -79,7 +75,6 @@ export default function TeamDetail() {
 
     const [team, setTeam] = useState<TeamDetail | null>(null);
     const [stats, setStats] = useState<TeamStats | null>(null);
-    const [matches, setMatches] = useState<Match[]>([]);
     const [teamPlayers, setTeamPlayers] = useState<any[]>([]);
     const [staffPersonIds, setStaffPersonIds] = useState<string[]>([]);
     const [loading, setLoading] = useState(true);
@@ -130,12 +125,8 @@ export default function TeamDetail() {
 
                 const teamId = teamData.id;
 
-                const [statsRes, matchesRes] = await Promise.all([
-                    fetchTeamStats(teamId).catch(() => ({ data: null })),
-                    fetchTeamMatches(teamId).catch(() => ({ data: [] })),
-                ]);
+                const statsRes = await fetchTeamStats(teamId).catch(() => ({ data: null }));
                 setStats(statsRes.data);
-                setMatches(matchesRes.data || []);
             } catch (err) {
                 setError('Failed to load team details');
                 console.error(err);
@@ -240,8 +231,6 @@ export default function TeamDetail() {
         );
     }
 
-    const recentMatches = matches.slice(0, 5);
-
     return (
         <div className="container mx-auto max-w-[1400px]">
             {/* Profile Hero (compact admin header) */}
@@ -256,10 +245,11 @@ export default function TeamDetail() {
                     initials={team.shortName || team.name.split(/\s+/).map(n => n.charAt(0)).slice(0, 3).join('').toUpperCase()}
                     title={team.name}
                     chips={[
+                        team.teamType ? formatTeamType(team.teamType, t) : undefined,
                         formatTeamCategory(team.category),
                         formatAgeGroup(team.ageGroup),
                         team.division,
-                        team.state,
+                        formatCountryDisplay(team.countryCode) || team.state,
                     ].filter(Boolean) as string[]}
                     subtitleLinks={
                         team.organisationName
@@ -299,7 +289,7 @@ export default function TeamDetail() {
             {/* Desktop 2-column layout, Mobile stacked */}
             <div className="grid grid-cols-1 md:grid-cols-[minmax(300px,1fr)] lg:grid-cols-[1fr,1.5fr] gap-6">
                 {/* Left Column */}
-                <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-6 min-w-0">
                     {/* Team Info */}
                     <Card>
                         <CardHeader>
@@ -332,7 +322,7 @@ export default function TeamDetail() {
                             <CardHeader>
                                 <CardTitle className="flex flex-wrap items-center justify-between gap-2">
                                     <span>Team Statistics</span>
-                                    <span className="text-xs font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                                    <span className="text-xs font-normal text-content-secondary bg-surface-sunken border border-line-subtle px-2 py-0.5 rounded-full">
                                         {selectedTournamentName}
                                     </span>
                                 </CardTitle>
@@ -342,14 +332,14 @@ export default function TeamDetail() {
                                     <div className="stat-card">
                                         <Target className="w-5 h-5 text-brand-text" />
                                         <div>
-                                            <p className="text-2xl font-bold text-foreground">{stats.matchesPlayed}</p>
+                                            <p className="text-h2 tabular-nums text-foreground">{stats.matchesPlayed}</p>
                                             <p className="text-sm text-muted-foreground">Played</p>
                                         </div>
                                     </div>
                                     <div className="stat-card">
                                         <Trophy className="w-5 h-5 text-brand-text" />
                                         <div>
-                                            <p className="text-2xl font-bold text-foreground">{stats.wins}</p>
+                                            <p className="text-h2 tabular-nums text-foreground">{stats.wins}</p>
                                             <p className="text-sm text-muted-foreground">Wins</p>
                                         </div>
                                     </div>
@@ -363,7 +353,7 @@ export default function TeamDetail() {
                                         <span className="text-muted-foreground">Losses</span>
                                         <span className="text-foreground font-medium">{stats.losses}</span>
                                     </div>
-                                    <div className="flex justify-between border-t border-border/50 pt-2">
+                                    <div className="flex justify-between border-t border-border pt-2">
                                         <span className="text-muted-foreground font-medium">Tries Scored</span>
                                         <span className="text-foreground font-bold">{stats.triesScored}</span>
                                     </div>
@@ -379,7 +369,7 @@ export default function TeamDetail() {
                                         <span className="text-muted-foreground">Drop Goals</span>
                                         <span className="text-foreground font-medium">{stats.dropGoals}</span>
                                     </div>
-                                    <div className="flex justify-between border-t border-border/50 pt-2">
+                                    <div className="flex justify-between border-t border-border pt-2">
                                         <span className="text-muted-foreground">Points For</span>
                                         <span className="text-foreground font-medium">{stats.pointsFor}</span>
                                     </div>
@@ -393,7 +383,7 @@ export default function TeamDetail() {
                                             {stats.pointsDifference > 0 ? `+${stats.pointsDifference}` : stats.pointsDifference}
                                         </span>
                                     </div>
-                                    <div className="flex justify-between border-t border-border/50 pt-2">
+                                    <div className="flex justify-between border-t border-border pt-2">
                                         <span className="text-muted-foreground flex items-center gap-1.5">
                                             <span className="w-2.5 h-3.5 bg-yellow-400 rounded-[2px]" /> Yellow Cards
                                         </span>
@@ -405,7 +395,7 @@ export default function TeamDetail() {
                                         </span>
                                         <span className="text-foreground font-medium">{stats.redCards}</span>
                                     </div>
-                                    <div className="flex justify-between pt-3 border-t border-border/50">
+                                    <div className="flex justify-between pt-3 border-t border-border">
                                         <span className="text-muted-foreground">Win Rate</span>
                                         <span className="text-foreground font-bold">
                                             {stats.matchesPlayed > 0
@@ -420,7 +410,7 @@ export default function TeamDetail() {
                 </div>
 
                 {/* Right Column */}
-                <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-6 min-w-0">
                     {/* Roster (collapsible + searchable) */}
                     <Card>
                         <CardHeader
@@ -455,16 +445,17 @@ export default function TeamDetail() {
                                     <div className="relative mb-4">
                                         <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                         <input
+                                            enterKeyHint="search"
                                             type="text"
                                             placeholder="Search players..."
                                             value={rosterSearch}
                                             onChange={(e) => setRosterSearch(e.target.value)}
                                             onClick={(e) => e.stopPropagation()}
-                                            className="w-full pl-9 pr-4 py-2 text-sm bg-muted/30 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 text-foreground placeholder:text-muted-foreground"
+                                            className="w-full pl-9 pr-4 py-2 text-sm bg-surface-page border border-border rounded-lg text-foreground placeholder:text-muted-foreground"
                                         />
                                     </div>
                                 )}
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border/50 mb-4 pb-2 gap-4">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border mb-4 pb-2 gap-4">
                                     <div className="flex gap-2">
                                         <button
                                             onClick={(e) => {
@@ -565,50 +556,28 @@ export default function TeamDetail() {
                         )}
                     </Card>
 
-                    {/* Recent Matches */}
+                    {/* Fixtures and results */}
                     <Card>
                         <CardHeader>
-                            <div className="flex justify-between items-center">
-                                <CardTitle>Recent Matches</CardTitle>
-                                {matches.length > 0 && (
-                                    <Button onClick={handleViewMatches} size="sm" variant="outline">
-                                        View All
-                                    </Button>
-                                )}
+                            <div className="flex flex-wrap justify-between items-center gap-2">
+                                <CardTitle>Fixtures and results</CardTitle>
+                                <Button onClick={handleViewMatches} size="sm" variant="outline" className="min-h-[44px]">
+                                    View matches
+                                </Button>
                             </div>
                         </CardHeader>
                         <CardContent>
-                            {recentMatches.length === 0 ? (
-                                <p className="text-muted-foreground">No matches found</p>
-                            ) : (
-                                <div className="flex flex-col gap-3">
-                                    {recentMatches.map((match) => (
-                                        <div key={match.id} className="match-row">
-                                            <div className="flex-1">
-                                                <p className="text-foreground font-medium text-sm">
-                                                    {match.homeTeamName} vs {match.awayTeamName}
-                                                </p>
-                                                <p className="text-muted-foreground text-xs">
-                                                    {new Date(match.scheduledTime).toLocaleDateString()}
-                                                </p>
-                                            </div>
-                                            <div className="text-right">
-                                                <p className="text-foreground font-bold">
-                                                    {match.homeScore} - {match.awayScore}
-                                                </p>
-                                                <span className={`status-pill status-${match.status.toLowerCase()} text-[0.7rem]`}>
-                                                    {formatMatchStatus(match.status)}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
+                            <TeamMatchList
+                                mode="admin"
+                                teamId={team.id}
+                                teamIdOrSlug={team.id}
+                                tournaments={team.tournaments}
+                            />
                         </CardContent>
                     </Card>
 
                     {/* Recent Activity */}
-                    {team && (
+                    {team && isAdmin && (
                         <div className="h-[400px]">
                             <RecentActivityWidget
                                 entityType="TEAM"

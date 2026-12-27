@@ -57,3 +57,9 @@ export const fetchPlayersPage = (params: GetAdminPlayersPageParams = {}): Promis
 export const fetchPlayerStatusCounts = (params?: PlayerStatusCountsParams): Promise<Record<string, number>> =>
     api.get("/players/status-counts", { params }).then(res => res.data);
 
+export const fetchAdminPlayerMatches = (
+    playerId: string,
+    params?: import("./public.api").GetPlayerMatchesParams
+): Promise<import("./public.api").PlayerMatchesPageResponse> =>
+    api.get(`/players/${playerId}/matches`, { params }).then(res => res.data);
+

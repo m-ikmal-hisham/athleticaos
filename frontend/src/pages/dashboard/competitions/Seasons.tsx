@@ -126,10 +126,11 @@ export const Seasons = () => {
                 <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
                     <div className="flex gap-2 w-full md:w-auto flex-1 max-w-lg">
                         <div className="relative flex-1">
-                            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-glass-border" />
+                            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-line-subtle" />
                             <Input
+                                enterKeyHint="search"
                                 placeholder="Search seasons..."
-                                className="pl-9 bg-glass-bg border-glass-border focus:border-primary-500/50 transition-colors"
+                                className="pl-9 bg-glass-bg border-line-subtle transition-colors"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
@@ -223,7 +224,7 @@ export const Seasons = () => {
                                         {season.name}
                                     </h3>
                                     <div className="flex gap-2 mt-2">
-                                        <Badge variant="secondary" className="text-[10px]">{season.level}</Badge>
+                                        <Badge variant="secondary" className="text-xs">{season.level}</Badge>
                                     </div>
                                 </div>
 

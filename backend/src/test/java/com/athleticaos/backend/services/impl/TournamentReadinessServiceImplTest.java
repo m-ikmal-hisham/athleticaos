@@ -42,6 +42,9 @@ class TournamentReadinessServiceImplTest {
     @Mock
     private TournamentPlayerRepository tournamentPlayerRepository;
 
+    @Mock
+    private TournamentVenueRepository venueRepository;
+
     @InjectMocks
     private TournamentReadinessServiceImpl readinessService;
 
@@ -477,6 +480,108 @@ class TournamentReadinessServiceImplTest {
         );
         assertThat(res.getIssues()).anyMatch(i ->
                 "SLOT_WILL_NOT_SEED".equals(i.getCode()) && i.getMessage().contains("Champion")
+        );
+    }
+
+    @Test
+    @DisplayName("Readiness messages use fixture reference when present and fall back to Match {number} otherwise")
+    void readinessMessages_useFixtureRefWhenPresent_andMatchNumberWhenAbsent() {
+        LocalDate day1 = LocalDate.of(2026, 8, 1);
+        tournament.setStartDate(day1);
+
+        TournamentVenue venueA = TournamentVenue.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .name("Field A")
+                .shortName("A")
+                .displayOrder(0)
+                .deleted(false)
+                .build();
+        TournamentVenue venueB = TournamentVenue.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .name("Field B")
+                .shortName("B")
+                .displayOrder(1)
+                .deleted(false)
+                .build();
+
+        TournamentStage koStage = TournamentStage.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .name("Cup Final")
+                .stageType(TournamentStageType.FINAL)
+                .isKnockoutStage(true)
+                .category(categoryOpen)
+                .build();
+
+        UUID targetWithRefId = UUID.randomUUID();
+        Match targetWithRef = Match.builder()
+                .id(targetWithRefId)
+                .tournament(tournament)
+                .stage(koStage)
+                .category(categoryOpen)
+                .homeTeam(null)
+                .homeTeamPlaceholder(null) // triggers SLOT_EMPTY -> D1-A01
+                .awayTeam(Team.builder().id(UUID.randomUUID()).name("Away Team").build())
+                .tournamentVenue(venueA)
+                .venue("Field A")
+                .matchNumber(11)
+                .matchDate(day1)
+                .kickOffTime(LocalTime.of(10, 0))
+                .build();
+
+        // Feeder scheduled LATER than targetWithRef (14:00 vs 10:00) on Field B -> D1-B01
+        Match laterFeeder = Match.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .stage(koStage)
+                .category(categoryOpen)
+                .homeTeam(Team.builder().id(UUID.randomUUID()).name("Team X").build())
+                .awayTeam(Team.builder().id(UUID.randomUUID()).name("Team Y").build())
+                .tournamentVenue(venueB)
+                .venue("Field B")
+                .matchNumber(2)
+                .matchDate(day1)
+                .kickOffTime(LocalTime.of(14, 0))
+                .nextMatchIdForWinner(targetWithRefId)
+                .winnerSlot("AWAY")
+                .build();
+
+        // Unscheduled knockout match -> no fixture ref -> falls back to "Match 25"
+        Match matchWithoutRef = Match.builder()
+                .id(UUID.randomUUID())
+                .tournament(tournament)
+                .stage(koStage)
+                .category(categoryOpen)
+                .homeTeam(null)
+                .homeTeamPlaceholder(null) // triggers SLOT_EMPTY -> Match 25
+                .awayTeam(Team.builder().id(UUID.randomUUID()).name("Away 2").build())
+                .matchNumber(25)
+                .matchDate(null)
+                .kickOffTime(null)
+                .build();
+
+        when(stageRepository.findByTournamentIdOrderByDisplayOrderAsc(tournamentId)).thenReturn(List.of(koStage));
+        when(matchRepository.findByTournamentId(tournamentId))
+                .thenReturn(List.of(targetWithRef, laterFeeder, matchWithoutRef));
+        when(tournamentTeamRepository.findByTournamentId(tournamentId)).thenReturn(Collections.emptyList());
+        when(venueRepository.findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId))
+                .thenReturn(List.of(venueA, venueB));
+
+        TournamentReadinessResponse res = readinessService.checkReadiness(tournamentId);
+
+        assertThat(res.getIssues()).anyMatch(i ->
+                "SLOT_EMPTY".equals(i.getCode()) &&
+                i.getMessage().startsWith("D1-A01 | Home slot is not set yet.")
+        );
+        assertThat(res.getIssues()).anyMatch(i ->
+                "LOSER_WINNER_LINK_DUPLICATE".equals(i.getCode()) &&
+                "D1-A01 is fed by D1-B01 which is scheduled later.".equals(i.getMessage())
+        );
+        assertThat(res.getIssues()).anyMatch(i ->
+                "SLOT_EMPTY".equals(i.getCode()) &&
+                i.getMessage().startsWith("Match 25 | Home slot is not set yet.")
         );
     }
 }

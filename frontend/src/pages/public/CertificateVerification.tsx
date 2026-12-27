@@ -14,6 +14,7 @@ import {
 } from '@phosphor-icons/react';
 import { certificatesApi, type PublicCertificateVerification } from '@/api/certificates.api';
 import { SEO } from '@/components/common/SEO';
+import { PublicPageHeader } from '@/components/public/PublicPageHeader';
 
 function formatDate(dateStr: string | null, lang: string): string {
     if (!dateStr) return '—';
@@ -95,12 +96,11 @@ export default function CertificateVerification() {
                     <div className="w-12 h-12 mx-auto rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center">
                         <WarningCircle className="w-7 h-7" weight="duotone" />
                     </div>
-                    <h1 className="text-xl sm:text-2xl font-bold text-black dark:text-white">
-                        {t('verify.notFoundTitle')}
-                    </h1>
-                    <p className="text-sm text-black/70 dark:text-white/70 max-w-md mx-auto">
-                        {t('verify.notFoundBody', { code: code ?? '' })}
-                    </p>
+                    <PublicPageHeader
+                        title={t('verify.notFoundTitle')}
+                        intro={t('verify.notFoundBody', { code: code ?? '' })}
+                        align="center"
+                    />
                     <div className="pt-2">
                         <Link
                             to="/"
@@ -129,8 +129,8 @@ export default function CertificateVerification() {
                             <h1
                                 className={
                                     isRevoked
-                                        ? 'text-lg sm:text-xl font-bold text-crimson'
-                                        : 'text-lg sm:text-xl font-bold text-emerald-800 dark:text-emerald-300'
+                                        ? 'text-h1 text-crimson'
+                                        : 'text-h1 text-emerald-800 dark:text-emerald-300'
                                 }
                             >
                                 {isRevoked ? t('verify.revokedBadge') : t('verify.validBadge')}
@@ -157,7 +157,7 @@ export default function CertificateVerification() {
                             )}
                         </div>
 
-                        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-black/8 dark:border-white/10">
+                        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-black/10 dark:border-white/10">
                             <div className="flex items-start gap-2.5">
                                 <Users className="w-4 h-4 text-navy dark:text-navy-tint mt-0.5 shrink-0" />
                                 <div className="min-w-0">
@@ -247,7 +247,7 @@ export default function CertificateVerification() {
                             )}
                         </dl>
 
-                        <div className="pt-4 border-t border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-black/60 dark:text-white/60">
+                        <div className="pt-4 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-black/60 dark:text-white/60">
                             <span>{t('verify.fields.code')}</span>
                             <span className="font-mono font-bold text-sm text-black dark:text-white tracking-wider">
                                 {data.code}

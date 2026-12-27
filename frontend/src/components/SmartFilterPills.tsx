@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { twMerge } from 'tailwind-merge';
+import { twMerge } from '@/lib/theme-utils';
 
 
 export interface FilterOption {

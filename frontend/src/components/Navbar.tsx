@@ -71,7 +71,7 @@ export const Navbar = ({ onMenuClick }: NavbarProps) => {
                                     onClick={() => setShowUserMenu(false)}
                                 />
                                 <div className="absolute right-0 mt-2 w-56 glass-card z-20 animate-fade-in p-1">
-                                    <div className="p-3 border-b border-glass-border mb-1">
+                                    <div className="p-3 border-b border-line-subtle mb-1">
                                         <p className="text-sm font-medium text-foreground">
                                             {user?.firstName} {user?.lastName}
                                         </p>

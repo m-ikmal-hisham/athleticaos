@@ -36,6 +36,13 @@ import { useVisitorTour } from '@/components/tours/visitorTourContext';
 const focusRing =
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint';
 
+// Desktop nav item: same Liquid Glass thin pill as the phone tab bar for the active item (STYLE_GUIDE §4)
+const navPillBase =
+    'inline-flex items-center h-10 px-2 xl:px-3 rounded-full text-sm font-medium whitespace-nowrap border motion-safe:transition-colors motion-safe:duration-200';
+const navPillActive = 'lg-thin text-navy dark:text-white';
+const navPillInactive =
+    'border-transparent text-black/72 dark:text-white/72 [@media(hover:hover)]:hover:text-navy dark:[@media(hover:hover)]:hover:text-navy-tint [@media(hover:hover)]:hover:bg-black/4 dark:[@media(hover:hover)]:hover:bg-white/6';
+
 const footerLink = clsx(
     'inline-flex items-center min-h-[44px] rounded-sm hover:text-navy dark:hover:text-navy-tint motion-safe:transition-colors',
     focusRing
@@ -125,13 +132,7 @@ function DesktopMoreMenu({ pathname }: { pathname: string }) {
                         setOpen(true);
                     }
                 }}
-                className={clsx(
-                    'inline-flex items-center gap-1 h-full px-1 text-sm font-medium border-b-2 motion-safe:transition-colors',
-                    focusRing,
-                    moreActive
-                        ? 'text-navy dark:text-navy-tint border-navy dark:border-navy-tint'
-                        : 'text-black/72 dark:text-white/72 border-transparent hover:text-navy dark:hover:text-navy-tint'
-                )}
+                className={clsx(navPillBase, focusRing, 'gap-1', moreActive ? navPillActive : navPillInactive)}
             >
                 {t('nav.more')}
                 <CaretDown
@@ -165,7 +166,7 @@ function DesktopMoreMenu({ pathname }: { pathname: string }) {
                                         focusRing,
                                         active
                                             ? 'lg-thin text-navy dark:text-white'
-                                            : 'text-black/90 dark:text-white/92 hover:bg-black/4 dark:hover:bg-white/6'
+                                            : 'border border-transparent text-black/90 dark:text-white/92 [@media(hover:hover)]:hover:bg-black/4 dark:[@media(hover:hover)]:hover:bg-white/6'
                                     )}
                                 >
                                     <Icon size={20} weight={active ? 'fill' : 'duotone'} aria-hidden="true" />
@@ -211,22 +212,44 @@ export default function PublicLayout() {
         }
     };
 
-    // < lg: hide the top bar while scrolling down, show it again on any scroll up
+    // < lg: hide the top bar while scrolling down, show it again on any scroll up (from lg it never hides,
+    // so --public-header-offset stays at the full bar height there).
+    // All sizes: once the page has scrolled > 8 px the bar gets a hairline bottom edge and a soft shadow.
     const [isHeaderHidden, setIsHeaderHidden] = useState(false);
+    const [isScrolled, setIsScrolled] = useState(false);
+    const [isDesktop, setIsDesktop] = useState(
+        () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(min-width: 1024px)').matches)
+    );
     useEffect(() => {
         let lastY = window.scrollY;
+        const desktopMq = window.matchMedia?.('(min-width: 1024px)');
         const onScroll = () => {
             const y = window.scrollY;
-            if (y < 64) setIsHeaderHidden(false);
-            else if (y - lastY > 8) setIsHeaderHidden(true);
+            const desktop = Boolean(desktopMq?.matches);
+            setIsDesktop(desktop);
+            setIsScrolled(y > 8);
+            if (desktop || y < 64) {
+                setIsHeaderHidden(false);
+                lastY = y;
+                return;
+            }
+            if (y - lastY > 8) setIsHeaderHidden(true);
             else if (lastY - y > 8) setIsHeaderHidden(false);
             else return;
             lastY = y;
         };
+        onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
+        desktopMq?.addEventListener('change', onScroll);
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            desktopMq?.removeEventListener('change', onScroll);
+        };
     }, []);
-    useEffect(() => setIsHeaderHidden(false), [location.pathname]);
+    useEffect(() => {
+        setIsHeaderHidden(false);
+        setIsScrolled(window.scrollY > 8);
+    }, [location.pathname]);
     useEffect(() => {
         trackPublicPageView(location.pathname);
     }, [location.pathname]);
@@ -266,15 +289,22 @@ export default function PublicLayout() {
 
             {/* Top bar: sticky on every size; on phones it slides away while scrolling down */}
             <header
+                data-lg-bar-surface=""
                 className={clsx(
                     'print:hidden sticky top-0 z-50 pt-[env(safe-area-inset-top,0px)] motion-safe:transition-transform motion-safe:duration-200 lg:translate-y-0 focus-within:translate-y-0',
                     isHeaderHidden && '-translate-y-full'
                 )}
             >
                 {/* Sibling glass surface so DesktopMoreMenu dropdown is not clipped by an ancestor backdrop-filter root */}
+                {/* At the top: no bottom edge and no outer shadow. Scrolled (> 8 px): hairline + soft shadow. */}
                 <div
                     aria-hidden="true"
-                    className="lg-bar lg-fixed border-x-0 border-t-0 absolute inset-0 -z-10 pointer-events-none"
+                    className={clsx(
+                        'lg-bar lg-fixed border-x-0 border-t-0 absolute inset-0 -z-10 pointer-events-none motion-safe:transition-[box-shadow,border-color] motion-safe:duration-200',
+                        isScrolled
+                            ? 'border-b-line-subtle'
+                            : 'border-b-transparent shadow-[inset_0_1px_0_0_var(--lg-bar-specular)]'
+                    )}
                 />
                 <a
                     href="#main-content"
@@ -282,10 +312,10 @@ export default function PublicLayout() {
                 >
                     {t('nav.skipToContent')}
                 </a>
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between gap-4 h-16">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 xl:px-8">
+                    <div className="flex items-center justify-between gap-4 lg:gap-2 xl:gap-4 h-16">
                         {/* Logo */}
-                        <Link to="/" className={clsx('flex items-center gap-2 sm:gap-3 shrink-0 min-w-0 rounded-[10px]', focusRing)}>
+                        <Link to="/" className={clsx('flex items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-3 shrink-0 min-w-0 rounded-[10px]', focusRing)}>
                             <img
                                 src={logoSrc}
                                 alt="AthleticaOS Logo"
@@ -302,24 +332,18 @@ export default function PublicLayout() {
                         </Link>
 
                         {/* Desktop / large tablet (≥ lg) */}
-                        <div className="hidden lg:flex items-center gap-3 xl:gap-6 h-full">
+                        <div className="hidden lg:flex items-center gap-1.5 xl:gap-4 h-full min-w-0">
                             <nav aria-label={t('nav.primaryNav')} className="h-full">
-                                <ul className="flex items-center gap-4 xl:gap-6 h-full">
+                                <ul className="flex items-center gap-0 xl:gap-1 h-full">
                                     {PUBLIC_DESKTOP_PRIMARY_NAV.map((item) => {
                                         const active = isNavItemActive(item, location.pathname);
                                         return (
-                                            <li key={item.key} className="h-full">
+                                            <li key={item.key} className="h-full flex items-center">
                                                 <Link
                                                     to={item.to}
                                                     data-tour={TOUR_ANCHORS.publicNav(item.key)}
                                                     aria-current={active ? 'page' : undefined}
-                                                    className={clsx(
-                                                        'inline-flex items-center h-full px-1 text-sm font-medium border-b-2 motion-safe:transition-colors whitespace-nowrap',
-                                                        focusRing,
-                                                        active
-                                                            ? 'text-navy dark:text-navy-tint border-navy dark:border-navy-tint'
-                                                            : 'text-black/72 dark:text-white/72 border-transparent hover:text-navy dark:hover:text-navy-tint'
-                                                    )}
+                                                    className={clsx(navPillBase, focusRing, active ? navPillActive : navPillInactive)}
                                                 >
                                                     {item.tabLabelKey ? (
                                                         <>
@@ -338,9 +362,9 @@ export default function PublicLayout() {
                                     </li>
                                 </ul>
                             </nav>
-                            <LanguageSwitch dataTour={TOUR_ANCHORS.publicLanguage} />
-                            <PublicThemeToggle />
-                            <Button variant="secondary" size="sm" onClick={() => navigate(auth.to)}>
+                            <LanguageSwitch dataTour={TOUR_ANCHORS.publicLanguage} className="shrink-0" />
+                            <PublicThemeToggle className="shrink-0" />
+                            <Button variant="secondary" size="sm" className="shrink-0 whitespace-nowrap lg:px-2.5 xl:px-3" onClick={() => navigate(auth.to)}>
                                 {auth.label}
                             </Button>
                         </div>
@@ -393,11 +417,14 @@ export default function PublicLayout() {
             </main>
 
             {/* Footer */}
-            <footer className="mt-16 border-t border-black/10 dark:border-white/12 bg-white/50 dark:bg-deep-navy/50 relative z-10">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                        <div className="text-sm text-black/72 dark:text-white/72 text-center md:text-left">
-                            <p className="font-semibold text-black dark:text-white mb-1">
+            {/* Footer. Below lg (incl. 768 / 820 px tablets) the brand, links and language/copyright stack and
+                the links wrap in centred rows; from lg they sit in one row. Bottom padding keeps the last row
+                clear of the floating visitor tour prompt. */}
+            <footer className="mt-16 border-t border-line-subtle bg-white/50 dark:bg-deep-navy/50 relative z-10">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-[calc(var(--public-bottom-chrome,0px)+var(--public-tour-chip-h,0px)+2rem)]">
+                    <div className="flex flex-col lg:flex-row items-center lg:items-start justify-between gap-6 lg:gap-8">
+                        <div className="text-sm text-black/72 dark:text-white/72 text-center lg:text-left lg:shrink-0 lg:max-w-xs">
+                            <p className="font-semibold text-black dark:text-white mb-1 whitespace-nowrap">
                                 {SITE_NAME}
                             </p>
                             {SHOW_OWNER && (
@@ -412,7 +439,7 @@ export default function PublicLayout() {
                             )}
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-center gap-x-5 md:gap-x-6 gap-y-0 text-sm font-medium text-black/72 dark:text-white/72">
+                        <div className="flex flex-wrap items-center justify-center gap-x-5 md:gap-x-6 lg:gap-x-5 gap-y-0 max-w-2xl lg:max-w-none lg:flex-1 text-sm font-medium text-black/72 dark:text-white/72">
                             <Link to="/how-it-works" className={footerLink}>{t('nav.about')}</Link>
                             <Link to="/journey" className={footerLink}>{t('nav.journey')}</Link>
                             <Link to="/contact" className={footerLink}>{t('nav.contact')}</Link>
@@ -424,7 +451,7 @@ export default function PublicLayout() {
                             <Link to={auth.to} className={footerLink}>{auth.label}</Link>
                         </div>
 
-                        <div className="text-xs text-black/72 dark:text-white/72 flex flex-col items-center md:items-end gap-2">
+                        <div className="text-xs text-black/72 dark:text-white/72 flex flex-col items-center lg:items-end gap-2 lg:shrink-0">
                             {/* Language link pair */}
                             <div className="flex items-center gap-1.5 text-xs text-black/72 dark:text-white/72" aria-label={t('language.label')}>
                                 <button
@@ -468,9 +495,9 @@ export default function PublicLayout() {
     return (
         <div
             data-animated-bg={isAnimatedBgOn ? 'on' : 'off'}
-            className="min-h-[100dvh] bg-background motion-safe:transition-colors motion-safe:duration-300 relative pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pb-[var(--public-bottom-chrome)] lg:pb-0"
+            className="min-h-[100dvh] bg-background motion-safe:transition-colors motion-safe:duration-300 relative pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
             style={{
-                '--public-bottom-chrome': staticBottomChrome,
+                '--public-bottom-chrome': isDesktop ? '0px' : staticBottomChrome,
                 '--journey-bottom-chrome': journeyBottomChrome,
                 '--public-header-offset': headerOffset,
             } as React.CSSProperties}

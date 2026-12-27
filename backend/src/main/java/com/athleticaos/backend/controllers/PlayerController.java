@@ -4,8 +4,10 @@ import com.athleticaos.backend.audit.AuditLogger;
 import com.athleticaos.backend.dtos.player.PlayerCreateRequest;
 import com.athleticaos.backend.dtos.player.PlayerUpdateRequest;
 import com.athleticaos.backend.dtos.player.PlayerResponse;
+import com.athleticaos.backend.dtos.public_api.PlayerMatchesPageResponse;
 import com.athleticaos.backend.entities.Player;
 import com.athleticaos.backend.repositories.PlayerRepository;
+import com.athleticaos.backend.services.PlayerMatchesService;
 import com.athleticaos.backend.services.PlayerService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -25,6 +27,7 @@ import java.util.UUID;
 public class PlayerController {
 
     private final PlayerService playerService;
+    private final PlayerMatchesService playerMatchesService;
     private final PlayerRepository playerRepository;
     private final AuditLogger auditLogger;
 
@@ -67,6 +70,16 @@ public class PlayerController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<PlayerResponse> getPlayerById(@PathVariable String idOrSlug) {
         return ResponseEntity.ok(playerService.getPlayerInScope(idOrSlug));
+    }
+
+    @GetMapping("/{id}/matches")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<PlayerMatchesPageResponse> getPlayerMatches(
+            @PathVariable UUID id,
+            @RequestParam(required = false) UUID tournamentId,
+            @RequestParam(required = false, defaultValue = "0") int page,
+            @RequestParam(required = false) Integer size) {
+        return ResponseEntity.ok(playerMatchesService.getAdminPlayerMatches(id, tournamentId, page, size));
     }
 
     @PostMapping

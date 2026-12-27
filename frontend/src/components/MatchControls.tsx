@@ -85,11 +85,12 @@ export const MatchControls = ({
 
                     {/* Manual Time Input & Display */}
                     <div className="flex flex-col items-center">
-                        <div className="flex items-center justify-center bg-white/50 dark:bg-black/20 rounded px-2 py-1 border border-slate-200/50 dark:border-white/5">
+                        <div className="flex items-center justify-center bg-white/50 dark:bg-black/20 rounded px-2 py-1 border border-slate-200/50 dark:border-white/5 focus-within:outline focus-within:outline-2 focus-within:outline-transparent focus-within:outline-offset-2 focus-within:border-navy dark:focus-within:border-navy-tint focus-within:ring-2 focus-within:ring-navy dark:focus-within:ring-navy-tint">
                             <input
                                 type="number"
+                                inputMode="numeric"
                                 min="0"
-                                className="w-8 bg-transparent text-right font-mono font-bold text-lg text-slate-700 dark:text-white focus:outline-none focus:ring-0 appearance-none m-0 p-0 leading-none"
+                                className="focus-plain w-10 bg-transparent text-right font-mono font-bold text-lg text-slate-700 dark:text-white appearance-none m-0 p-0 leading-none"
                                 value={Math.floor(matchTimeSeconds / 60)}
                                 onChange={(e) => {
                                     const newMin = parseInt(e.target.value) || 0;
@@ -145,12 +146,12 @@ export const MatchControls = ({
                             Start Match
                         </Button>
                         {startMatchDisabledReason && (
-                            <div className="text-[10px] text-red-500 bg-red-50 dark:bg-red-900/10 p-1.5 rounded border border-red-100 dark:border-red-900/20 flex items-start gap-1">
+                            <div className="text-xs text-red-500 bg-red-50 dark:bg-red-900/10 p-1.5 rounded border border-red-100 dark:border-red-900/20 flex items-start gap-1">
                                 <span className="font-bold">!</span> {startMatchDisabledReason}
                             </div>
                         )}
                         {!startMatchDisabledReason && startMatchNote && (
-                            <div className="text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/10 p-1.5 rounded border border-amber-200 dark:border-amber-900/30">
+                            <div className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/10 p-1.5 rounded border border-amber-200 dark:border-amber-900/30">
                                 {startMatchNote}
                             </div>
                         )}

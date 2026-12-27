@@ -13,11 +13,11 @@ export default function HowItWorks() {
         <div className="max-w-4xl mx-auto py-12 px-4 space-y-16">
             {/* Header */}
             <div className="text-center space-y-6">
-                <span className="text-navy dark:text-navy-tint font-bold tracking-wider uppercase text-sm">{t('howItWorks.tag')}</span>
-                <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+                <span className="text-label text-navy dark:text-navy-tint">{t('howItWorks.tag')}</span>
+                <h1 className="text-display text-slate-900 dark:text-white">
                     {t('howItWorks.title')}
                 </h1>
-                <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+                <p className="text-lead text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
                     {t('howItWorks.subtitle')}
                 </p>
                 {canTakeTour && (
@@ -57,7 +57,7 @@ export default function HowItWorks() {
             {/* FAQ Section */}
             <div className="max-w-2xl mx-auto space-y-8">
                 <div className="text-center">
-                    <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{t('howItWorks.faqTitle')}</h2>
+                    <h2 className="text-h2 text-slate-900 dark:text-white">{t('howItWorks.faqTitle')}</h2>
                 </div>
                 <div className="space-y-4">
                     <FAQItem

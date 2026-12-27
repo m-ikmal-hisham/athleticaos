@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { LogoPlate } from '@/components/common/LogoPlate';
 import { cn } from '@/lib/theme-utils';
 import { resolvePublicLogoUrl } from '@/utils/publicLogo';
 
@@ -54,8 +55,8 @@ export function LogoImage({
     name,
     size,
     alt,
-    className = 'w-full h-full',
-    imgClassName = 'w-full h-full object-contain',
+    className,
+    imgClassName,
     fallbackClassName,
     icon,
     priority = false,
@@ -79,7 +80,7 @@ export function LogoImage({
         return (
             <div
                 className={cn(
-                    'w-full h-full flex items-center justify-center font-bold select-none text-slate-500 dark:text-slate-400 font-score tracking-wider',
+                    'w-full h-full flex items-center justify-center font-bold select-none text-slate-500 dark:text-slate-400 font-sans tracking-wider',
                     sizeClass,
                     className,
                     fallbackClassName
@@ -92,16 +93,18 @@ export function LogoImage({
     }
 
     return (
-        <img
-            src={resolvedSrc}
-            alt={alt ?? (name || '')}
-            width={resolvedDimension}
-            height={resolvedDimension}
-            decoding="async"
-            className={cn(imgClassName, sizeClass, className)}
-            onError={() => setHasError(true)}
-            loading={priority ? 'eager' : 'lazy'}
-            fetchPriority={priority ? 'high' : undefined}
-        />
+        <LogoPlate className={cn(sizeClass, className)}>
+            <img
+                src={resolvedSrc}
+                alt={alt ?? (name || '')}
+                width={resolvedDimension}
+                height={resolvedDimension}
+                decoding="async"
+                className={imgClassName}
+                onError={() => setHasError(true)}
+                loading={priority ? 'eager' : 'lazy'}
+                fetchPriority={priority ? 'high' : undefined}
+            />
+        </LogoPlate>
     );
 }

@@ -776,7 +776,7 @@ export function JourneyOverlay({
                         top: `${startPillY}px`,
                         transform: 'translate(-50%, -50%)',
                     }}
-                    className="absolute pointer-events-none px-2.5 py-1 rounded-full bg-navy/90 dark:bg-navy-tint/90 text-white dark:text-black text-[11px] font-bold uppercase tracking-wider shadow-sm whitespace-nowrap"
+                    className="absolute pointer-events-none px-2.5 py-1 rounded-full bg-navy/90 dark:bg-navy-tint/90 text-white dark:text-black text-label shadow-sm whitespace-nowrap"
                 >
                     {startText}
                 </div>
@@ -891,7 +891,7 @@ export function JourneyOverlay({
                     </p>
                 ) : (
                     <div className="space-y-0.5">
-                        <p className="text-[11px] font-bold text-navy-tint tracking-tight uppercase">
+                        <p className="text-label text-navy-tint">
                             {activeMilestone.date}
                         </p>
                         <p className="text-xs font-medium leading-tight text-white line-clamp-2">
@@ -963,7 +963,7 @@ export function JourneyOverlay({
                                     {selectedMilestone.title[lang]}
                                 </span>
                             </div>
-                            <span className="shrink-0 text-[11px] font-bold text-navy dark:text-navy-tint">
+                            <span className="shrink-0 text-xs font-bold text-navy dark:text-navy-tint">
                                 {selectedMilestone.status === 'current'
                                     ? 'LIVE'
                                     : selectedMilestone.status === 'done'
@@ -979,11 +979,11 @@ export function JourneyOverlay({
                                 'rounded-2xl border transition-all duration-200',
                                 isDesktop ? 'p-5' : isExpanded ? 'p-4' : 'px-3.5 py-2.5',
                                 isExpanded
-                                    ? 'bg-white/98 dark:bg-deep-navy/98 backdrop-blur-xl shadow-2xl border-line-subtle ring-1 ring-black/10 dark:ring-white/10 max-h-[50vh] overflow-y-auto'
+                                    ? 'bg-surface-card shadow-2xl border-line-subtle ring-1 ring-black/10 dark:ring-white/10 max-h-[50vh] overflow-y-auto'
                                     : 'glass-card-surface shadow-lg text-content-primary'
                             )}
                         >
-                            <div className={clsx('flex items-center justify-between gap-3 border-b border-line-subtle/80', isDesktop ? 'pb-3' : isExpanded ? 'pb-2.5' : 'pb-1.5')}>
+                            <div className={clsx('flex items-center justify-between gap-3 border-b border-line-subtle', isDesktop ? 'pb-3' : isExpanded ? 'pb-2.5' : 'pb-1.5')}>
                                 <div className="flex items-center gap-2.5 sm:gap-3">
                                     <span
                                         className={clsx(
@@ -999,7 +999,7 @@ export function JourneyOverlay({
                                         <SetPieceIcon piece={selectedMilestone.setPiece} width={isDesktop || isExpanded ? 16 : 14} height={isDesktop || isExpanded ? 16 : 14} />
                                     </span>
                                     <div>
-                                        <span className="text-[11px] font-bold uppercase tracking-wider text-black/60 dark:text-white/60 block leading-tight">
+                                        <span className="text-label text-black/60 dark:text-white/60 block leading-tight">
                                             {selectedMilestone.setPiece}
                                         </span>
                                         <span className="text-xs font-semibold text-navy dark:text-navy-tint leading-tight">

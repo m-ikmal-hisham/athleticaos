@@ -7,6 +7,8 @@ import com.athleticaos.backend.enums.MatchStatus;
 import com.athleticaos.backend.enums.TournamentStageType;
 import com.athleticaos.backend.repositories.*;
 import com.athleticaos.backend.services.BracketService;
+import com.athleticaos.backend.services.fixture.FixtureMatchRow;
+import com.athleticaos.backend.services.fixture.FixtureReferenceCalculator;
 import com.athleticaos.backend.services.standings.MatchPointsCalculator;
 import com.athleticaos.backend.services.standings.MatchPointsResult;
 import com.athleticaos.backend.services.standings.ScoringRules;
@@ -101,11 +103,17 @@ public class BracketServiceImpl implements BracketService {
 
         List<TournamentStage> stages = stageRepository.findByTournamentIdOrderByDisplayOrderAsc(tournamentId);
 
+        List<FixtureMatchRow> fixtureRows = matchRepository.findFixtureRowsByTournamentId(tournamentId);
+        List<TournamentVenue> venues = venueRepository
+                .findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(tournamentId);
+        Map<UUID, String> fixtureRefs = FixtureReferenceCalculator.calculateFromRows(
+                tournament.getStartDate(), fixtureRows, venues);
+
         List<TournamentStageBracket> stageBrackets = stages.stream()
                 .map(stage -> {
                     List<Match> matches = matchRepository.findByStageId(stage.getId());
                     List<MatchResponse> matchResponses = matches.stream()
-                            .map(this::mapMatchToResponse)
+                            .map(m -> mapMatchToResponse(m, fixtureRefs.get(m.getId())))
                             .collect(Collectors.toList());
 
                     return TournamentStageBracket.builder()
@@ -1899,7 +1907,7 @@ public class BracketServiceImpl implements BracketService {
     }
 
     // Mappers
-    private MatchResponse mapMatchToResponse(Match match) {
+    private MatchResponse mapMatchToResponse(Match match, String fixtureRef) {
         return MatchResponse.builder()
                 .id(match.getId())
                 .tournamentId(match.getTournament().getId())
@@ -1927,6 +1935,7 @@ public class BracketServiceImpl implements BracketService {
                 .awayScore(match.getAwayScore())
                 .matchCode(match.getMatchCode())
                 .matchNumber(match.getMatchNumber())
+                .fixtureRef(fixtureRef)
                 .homeTeamPlaceholder(match.getHomeTeamPlaceholder())
                 .awayTeamPlaceholder(match.getAwayTeamPlaceholder())
                 .build();

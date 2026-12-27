@@ -28,7 +28,7 @@ export const CompetitionOversight = () => {
 
     return (
         <div className="space-y-6">
-            <h1 className="text-3xl font-bold">Competition Oversight</h1>
+            <h1 className="text-h1">Competition Oversight</h1>
 
             {/* Top Metrics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

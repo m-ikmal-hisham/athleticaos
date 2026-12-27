@@ -73,7 +73,7 @@ export const ShareMatchCard = ({ match, tournamentName }: ShareMatchCardProps) =
                                 <span className="text-slate-300 dark:text-slate-600 text-xl">-</span>
                                 <span>{match.awayScore ?? 0}</span>
                             </div>
-                            <div className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 dark:bg-blue-900/30 text-navy dark:text-navy-tint uppercase tracking-wide">
+                            <div className="px-2 py-0.5 rounded text-label bg-blue-100 dark:bg-blue-900/30 text-navy dark:text-navy-tint">
                                 {match.status ? enumLabel(t, 'status', match.status) : t('common:status.fullTime')}
                             </div>
                         </div>
@@ -84,8 +84,6 @@ export const ShareMatchCard = ({ match, tournamentName }: ShareMatchCardProps) =
                             </div>
                         </div>
                     </div>
-
-                    <div className="w-full h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-20 mt-2" />
                 </div>
             </div>
 
@@ -117,7 +115,7 @@ export const ShareMatchCard = ({ match, tournamentName }: ShareMatchCardProps) =
                     value={url}
                     readOnly
                     aria-label={t('match:share.matchUrl')}
-                    className="w-full pl-3 pr-10 py-2 text-xs rounded-lg bg-slate-50 dark:bg-black/20 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 outline-none"
+                    className="w-full pl-3 pr-10 py-2 text-xs rounded-lg bg-slate-50 dark:bg-black/20 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400"
                 />
                 <button
                     onClick={handleCopy}

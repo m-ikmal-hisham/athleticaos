@@ -6,5 +6,6 @@ public enum TournamentLevel {
     DISTRICT,
     CLUB,
     SCHOOL,
+    CONTINENTAL,
     INTERNATIONAL
 }

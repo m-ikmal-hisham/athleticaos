@@ -78,12 +78,12 @@ export function AudienceKpiGrid({ summary, isLoading, t }: AudienceKpiGridProps)
             {/* Views */}
             <Card className="p-4 md:p-5 flex flex-col justify-between gap-2">
                 <div className="flex items-center justify-between gap-2 text-content-secondary">
-                    <span className="text-xs font-semibold uppercase tracking-wider">
+                    <span className="text-label">
                         {t('audience.kpi.views')}
                     </span>
                     <Eye className="w-5 h-5 shrink-0 text-brand-text" aria-hidden="true" />
                 </div>
-                <p className="text-2xl md:text-3xl font-bold text-content-primary tabular-nums">
+                <p className="text-stat text-content-primary">
                     {formatNumber(totalViews)}
                 </p>
             </Card>
@@ -92,7 +92,7 @@ export function AudienceKpiGrid({ summary, isLoading, t }: AudienceKpiGridProps)
             <Card className="p-4 md:p-5 flex flex-col justify-between gap-2 relative">
                 <div className="flex items-center justify-between gap-2 text-content-secondary">
                     <div className="flex items-center gap-1 min-w-0" ref={tipContainerRef}>
-                        <span className="text-xs font-semibold uppercase tracking-wider truncate">
+                        <span className="text-label truncate">
                             {isVisitorDays
                                 ? t('audience.kpi.visitorDays')
                                 : t('audience.kpi.visitors')}
@@ -125,7 +125,7 @@ export function AudienceKpiGrid({ summary, isLoading, t }: AudienceKpiGridProps)
                     </div>
                     <Users className="w-5 h-5 shrink-0 text-brand-text" aria-hidden="true" />
                 </div>
-                <p className="text-2xl md:text-3xl font-bold text-content-primary tabular-nums">
+                <p className="text-stat text-content-primary">
                     {formatNumber(totalVisitors)}
                 </p>
             </Card>
@@ -133,12 +133,12 @@ export function AudienceKpiGrid({ summary, isLoading, t }: AudienceKpiGridProps)
             {/* Phone share */}
             <Card className="p-4 md:p-5 flex flex-col justify-between gap-2">
                 <div className="flex items-center justify-between gap-2 text-content-secondary">
-                    <span className="text-xs font-semibold uppercase tracking-wider">
+                    <span className="text-label">
                         {t('audience.kpi.phoneShare')}
                     </span>
                     <DeviceMobile className="w-5 h-5 shrink-0 text-brand-text" aria-hidden="true" />
                 </div>
-                <p className="text-2xl md:text-3xl font-bold text-content-primary tabular-nums">
+                <p className="text-stat text-content-primary">
                     {formatPct(summary?.phoneSharePct ?? 0, totalViews)}
                 </p>
             </Card>
@@ -146,12 +146,12 @@ export function AudienceKpiGrid({ summary, isLoading, t }: AudienceKpiGridProps)
             {/* Bahasa Melayu share */}
             <Card className="p-4 md:p-5 flex flex-col justify-between gap-2">
                 <div className="flex items-center justify-between gap-2 text-content-secondary">
-                    <span className="text-xs font-semibold uppercase tracking-wider">
+                    <span className="text-label">
                         {t('audience.kpi.msShare')}
                     </span>
                     <Translate className="w-5 h-5 shrink-0 text-brand-text" aria-hidden="true" />
                 </div>
-                <p className="text-2xl md:text-3xl font-bold text-content-primary tabular-nums">
+                <p className="text-stat text-content-primary">
                     {formatPct(summary?.msSharePct ?? 0, totalViews)}
                 </p>
             </Card>

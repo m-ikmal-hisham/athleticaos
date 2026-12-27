@@ -6,6 +6,7 @@ export interface MatchLabelInput {
     phase?: string | null;
     round?: string | null;
     matchNumber?: number | null;
+    fixtureRef?: string | null;
     code?: string | null;
     matchCode?: string | null;
 }
@@ -126,6 +127,11 @@ export function formatStageShortName(input: MatchLabelInput): string {
     return cleanName.toUpperCase().slice(0, 14).trim();
 }
 
+function resolveFixtureRef(input: MatchLabelInput): string | null {
+    const ref = input.fixtureRef?.trim();
+    return ref && ref.length > 0 ? ref : null;
+}
+
 function resolveMatchNumber(input: MatchLabelInput): number | null {
     if (typeof input.matchNumber === 'number' && Number.isFinite(input.matchNumber) && input.matchNumber > 0) {
         return Math.trunc(input.matchNumber);
@@ -139,6 +145,40 @@ function resolveMatchNumber(input: MatchLabelInput): number | null {
         }
     }
     return null;
+}
+
+export interface MatchLabelParts {
+    ref: string | null;
+    stage: string | null;
+}
+
+/**
+ * Splits a match label into its fixture reference (or match number) and short stage name,
+ * without a dot separator. Never returns the raw matchCode/code.
+ */
+export function getMatchLabelParts(
+    input: MatchLabelInput,
+    options: FormatMatchLabelOptions = {}
+): MatchLabelParts {
+    const { t, includeStage = true } = options;
+    const stageShort = includeStage ? formatStageShortName(input) : '';
+    const ref = resolveFixtureRef(input);
+
+    if (ref) {
+        return { ref, stage: stageShort || null };
+    }
+
+    const num = resolveMatchNumber(input);
+    if (num !== null) {
+        const numLabel = stageShort
+            ? `M${num}`
+            : t
+                ? t('match:hero.match', { number: num, defaultValue: `Match ${num}` })
+                : `M${num}`;
+        return { ref: numLabel, stage: stageShort || null };
+    }
+
+    return { ref: null, stage: stageShort || null };
 }
 
 /**
@@ -157,6 +197,12 @@ export function formatMatchLabel(
 ): string {
     const { t, includeStage = true } = options;
     const stageShort = includeStage ? formatStageShortName(input) : '';
+    const ref = resolveFixtureRef(input);
+
+    if (ref) {
+        return stageShort ? `${stageShort} · ${ref}` : ref;
+    }
+
     const num = resolveMatchNumber(input);
 
     if (stageShort && num !== null) {

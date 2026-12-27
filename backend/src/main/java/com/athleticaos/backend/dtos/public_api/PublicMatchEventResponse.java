@@ -13,7 +13,10 @@ public class PublicMatchEventResponse {
     private Integer minute;
     private String teamName;
     private String playerName;
-    private String eventType; // TRY, CONVERSION, PENALTY, YELLOW_CARD, RED_CARD, SUBSTITUTION
+    private boolean playerRemoved;
+    private String playerInName;
+    private boolean playerInRemoved;
+    private boolean secondYellow;
+    private String eventType; // TRY, SUPER_TRY, CONVERSION, PENALTY, DROP_GOAL, PENALTY_TRY, YELLOW_CARD, RED_CARD, SUBSTITUTION, SCRUM, LINEOUT
     private Integer points;
-    private String notes;
 }

@@ -59,6 +59,8 @@ public class MatchResponse {
     private String matchCode;
     /** Sequential number within the tournament (1, 2, 3, …) for easy identification. */
     private Integer matchNumber;
+    /** Calculated on read: human-readable fixture reference (e.g. D1-A01, D2-EVA-05). */
+    private String fixtureRef;
     private StageInfo stage;
 
     private java.util.UUID homeFromWinnerOfMatchId;

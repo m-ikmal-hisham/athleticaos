@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { JerseyHoops } from './JerseyHoops';
 import { pickOrgColours, rgba, readableOn } from './colours';
+import { LogoPlate } from '@/components/common/LogoPlate';
 import { resolvePublicLogoUrl } from '@/utils/publicLogo';
 
 export interface ProfileHeroStat {
@@ -62,6 +63,13 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
     className = '',
 }) => {
     const isPublic = size === 'public';
+    const [logoError, setLogoError] = useState(false);
+
+    useEffect(() => {
+        setLogoError(false);
+    }, [avatar]);
+
+    const showCrestLogo = Boolean(avatar) && !logoError;
     const { primary, secondary } = pickOrgColours({
         primaryColor: rawPrimary,
         secondaryColor: rawSecondary,
@@ -94,7 +102,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
             {watermark && (
                 <div
                     aria-hidden="true"
-                    className="absolute right-4 sm:right-8 md:right-16 top-1/2 -translate-y-1/2 pointer-events-none select-none z-0 font-black tracking-tighter text-white/[0.04] text-[120px] sm:text-[180px] md:text-[240px] leading-none uppercase font-score"
+                    className="absolute right-4 sm:right-8 md:right-16 top-1/2 -translate-y-1/2 pointer-events-none select-none z-0 font-black tracking-tighter text-white/[0.04] text-[120px] sm:text-[180px] md:text-[240px] leading-none uppercase font-sans"
                 >
                     {watermark}
                 </div>
@@ -117,64 +125,62 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                             {variant === 'team' ? (
                                 /* Team Crest Tile */
                                 <div
-                                    className={`${isPublic ? 'w-24 h-24 sm:w-28 sm:h-28' : 'w-18 h-18 sm:w-20 sm:h-20'} rounded-2xl bg-[#0B1522] p-2.5 shadow-2xl overflow-hidden flex items-center justify-center`}
+                                    className={`${isPublic ? 'w-24 h-24 sm:w-28 sm:h-28' : 'w-18 h-18 sm:w-20 sm:h-20'} rounded-2xl ${showCrestLogo ? '' : 'bg-[#0B1522] p-2.5'} shadow-2xl overflow-hidden flex items-center justify-center`}
                                     style={{
                                         boxShadow: `0 0 0 3px ${rgba(activeRingColour, 0.45)}, 0 10px 25px -5px rgba(0, 0, 0, 0.5)`,
                                     }}
                                 >
-                                    {avatar ? (
-                                        <img
-                                            src={resolvePublicLogoUrl(avatar, isPublic ? 112 : 80)}
-                                            alt={title}
-                                            width={isPublic ? 112 : 80}
-                                            height={isPublic ? 112 : 80}
-                                            loading="eager"
-                                            decoding="async"
-                                            fetchPriority="high"
-                                            className="w-full h-full object-contain"
-                                            onError={(e) => {
-                                                (e.target as HTMLImageElement).style.display = 'none';
-                                                (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
-                                            }}
-                                        />
-                                    ) : null}
-                                    <div
-                                        className={`w-full h-full rounded-xl flex items-center justify-center font-black tracking-wider text-white font-score ${isPublic ? 'text-2xl sm:text-3xl' : 'text-xl'} ${avatar ? 'hidden' : ''}`}
-                                        style={{ backgroundColor: rgba(primary, 0.3) }}
-                                    >
-                                        {initials || title.slice(0, 3).toUpperCase()}
-                                    </div>
+                                    {showCrestLogo && avatar ? (
+                                        <LogoPlate>
+                                            <img
+                                                src={resolvePublicLogoUrl(avatar, isPublic ? 112 : 80)}
+                                                alt={title}
+                                                width={isPublic ? 112 : 80}
+                                                height={isPublic ? 112 : 80}
+                                                loading="eager"
+                                                decoding="async"
+                                                fetchPriority="high"
+                                                onError={() => setLogoError(true)}
+                                            />
+                                        </LogoPlate>
+                                    ) : (
+                                        <div
+                                            className={`w-full h-full rounded-xl flex items-center justify-center font-black tracking-wider text-white font-sans ${isPublic ? 'text-2xl sm:text-3xl' : 'text-xl'}`}
+                                            style={{ backgroundColor: rgba(primary, 0.3) }}
+                                        >
+                                            {initials || title.slice(0, 3).toUpperCase()}
+                                        </div>
+                                    )}
                                 </div>
                             ) : variant === 'organisation' ? (
                                 /* Organisation Round Logo Tile with Primary Ring */
                                 <div
-                                    className={`${isPublic ? 'w-20 h-20 md:w-28 md:h-28' : 'w-18 h-18 sm:w-20 sm:h-20'} rounded-full bg-[#0B1522] p-2 shadow-2xl overflow-hidden flex items-center justify-center`}
+                                    className={`${isPublic ? 'w-20 h-20 md:w-28 md:h-28' : 'w-18 h-18 sm:w-20 sm:h-20'} rounded-full ${showCrestLogo ? '' : 'bg-[#0B1522] p-2'} shadow-2xl overflow-hidden flex items-center justify-center`}
                                     style={{
                                         boxShadow: `0 0 0 4px ${primary}, 0 10px 25px -5px rgba(0, 0, 0, 0.5)`,
                                     }}
                                 >
-                                    {avatar ? (
-                                        <img
-                                            src={resolvePublicLogoUrl(avatar, isPublic ? 112 : 80)}
-                                            alt={title}
-                                            width={isPublic ? 112 : 80}
-                                            height={isPublic ? 112 : 80}
-                                            loading="eager"
-                                            decoding="async"
-                                            fetchPriority="high"
-                                            className="w-full h-full object-contain rounded-full"
-                                            onError={(e) => {
-                                                (e.target as HTMLImageElement).style.display = 'none';
-                                                (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
-                                            }}
-                                        />
-                                    ) : null}
-                                    <div
-                                        className={`w-full h-full rounded-full flex items-center justify-center font-black tracking-wider text-white font-score ${isPublic ? 'text-2xl sm:text-3xl' : 'text-xl'} ${avatar ? 'hidden' : ''}`}
-                                        style={{ backgroundColor: rgba(primary, 0.3) }}
-                                    >
-                                        {initials || title.split(' ').map(n => n.charAt(0)).slice(0, 3).join('').toUpperCase()}
-                                    </div>
+                                    {showCrestLogo && avatar ? (
+                                        <LogoPlate round>
+                                            <img
+                                                src={resolvePublicLogoUrl(avatar, isPublic ? 112 : 80)}
+                                                alt={title}
+                                                width={isPublic ? 112 : 80}
+                                                height={isPublic ? 112 : 80}
+                                                loading="eager"
+                                                decoding="async"
+                                                fetchPriority="high"
+                                                onError={() => setLogoError(true)}
+                                            />
+                                        </LogoPlate>
+                                    ) : (
+                                        <div
+                                            className={`w-full h-full rounded-full flex items-center justify-center font-black tracking-wider text-white font-sans ${isPublic ? 'text-2xl sm:text-3xl' : 'text-xl'}`}
+                                            style={{ backgroundColor: rgba(primary, 0.3) }}
+                                        >
+                                            {initials || title.split(' ').map(n => n.charAt(0)).slice(0, 3).join('').toUpperCase()}
+                                        </div>
+                                    )}
                                 </div>
                             ) : (
                                 /* Player Circular Avatar */
@@ -196,7 +202,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                                         />
                                     ) : null}
                                     <div
-                                        className={`w-full h-full rounded-full flex items-center justify-center font-black text-white font-score ${isPublic ? 'text-2xl sm:text-3xl' : 'text-lg'} ${avatar ? 'hidden' : ''}`}
+                                        className={`w-full h-full rounded-full flex items-center justify-center font-black text-white font-sans ${isPublic ? 'text-2xl sm:text-3xl' : 'text-lg'} ${avatar ? 'hidden' : ''}`}
                                         style={{ backgroundColor: rgba(primary, 0.3) }}
                                     >
                                         {initials || title.split(' ').map(n => n.charAt(0)).slice(0, 2).join('').toUpperCase()}
@@ -208,7 +214,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                             {badgeText !== undefined && badgeText !== null && badgeText !== '' && (
                                 <div
                                     aria-label={`Jersey number ${badgeText}`}
-                                    className="absolute -bottom-1.5 -right-1.5 min-w-[28px] h-7 px-1.5 rounded-full bg-[#C1121F] text-white flex items-center justify-center text-xs font-black shadow-lg border-2 border-[#0D1B2A] font-score"
+                                    className="absolute -bottom-1.5 -right-1.5 min-w-[28px] h-7 px-1.5 rounded-full bg-[#C1121F] text-white flex items-center justify-center text-xs font-black shadow-lg border-2 border-[#0D1B2A] font-sans tabular-nums"
                                 >
                                     {badgeText}
                                 </div>
@@ -265,7 +271,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                             {/* Title */}
                             <h1
                                 title={title}
-                                className={`${isPublic ? 'text-2xl sm:text-3xl md:text-4xl' : 'text-xl sm:text-2xl md:text-3xl'} font-black text-white leading-tight mb-1.5 break-words [overflow-wrap:anywhere] [text-wrap:balance] line-clamp-3 sm:line-clamp-2`}
+                                className="text-h1 text-white mb-1.5 break-words [overflow-wrap:anywhere] [text-wrap:balance] line-clamp-3 sm:line-clamp-2"
                             >
                                 {title}
                             </h1>
@@ -322,11 +328,11 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                                 key={idx}
                                 className={`flex flex-col items-center sm:items-start ${idx > 0 ? 'sm:pl-8' : ''}`}
                             >
-                                <div className="text-lg sm:text-2xl font-black text-white font-score tracking-tight tabular-nums flex items-baseline gap-0.5">
+                                <div className="text-h2 tabular-nums text-white flex items-baseline gap-0.5">
                                     <span>{stat.value}</span>
                                     {stat.suffix && <span className="text-xs font-bold text-white/70">{stat.suffix}</span>}
                                 </div>
-                                <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-white/70 mt-0.5 text-center sm:text-left">
+                                <div className="text-label text-white/70 mt-0.5 text-center sm:text-left">
                                     {stat.label}
                                 </div>
                             </div>

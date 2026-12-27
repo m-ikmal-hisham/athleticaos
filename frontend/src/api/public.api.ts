@@ -58,6 +58,8 @@ export interface PublicTeamSummary {
     slug: string;
     shortName?: string;
     logoUrl?: string;
+    teamType?: string;
+    countryCode?: string;
     categoryId?: string | null;
     categoryName?: string | null;
 }
@@ -94,6 +96,7 @@ export interface PublicMatchSummary {
     round?: string;
     officials?: { id?: string, officialName?: string, assignedRole?: string, officialRoleName?: string }[];
     matchNumber?: number;
+    fixtureRef?: string | null;
     hasMultipleVenues?: boolean;
 }
 
@@ -103,12 +106,110 @@ export type PublicMatchFeedItem = PublicMatchSummary & {
     tournamentSlug?: string;
     tournamentLogoUrl?: string;
     tournamentStatus: string;
+    /** Present only on the admin team matches endpoint. */
+    tournamentPublished?: boolean;
     categoryName?: string | null;
     homeTeamSlug?: string | null;
     awayTeamSlug?: string | null;
     livestreamUrl?: string | null;
     updatedAt?: string | null;
 };
+
+export type TeamMatchView = 'upcoming' | 'results';
+
+export interface TeamMatchCounts {
+    upcoming: number;
+    results: number;
+}
+
+export interface TeamMatchesPageResponse {
+    items: PublicMatchFeedItem[];
+    view: TeamMatchView;
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+    hasNext: boolean;
+    counts: TeamMatchCounts;
+}
+
+export interface GetTeamMatchesParams {
+    view?: TeamMatchView;
+    tournamentId?: string;
+    page?: number;
+    size?: number;
+}
+
+export interface PlayerMatchTeamRef {
+    id?: string | null;
+    name: string;
+    shortName?: string | null;
+    logoUrl?: string | null;
+}
+
+export interface PlayerMatchTournamentRef {
+    id: string;
+    name: string;
+    slug?: string | null;
+}
+
+export interface PlayerMatchHistoryItem {
+    matchId: string;
+    matchDate?: string | null;
+    kickOffTime?: string | null;
+    status?: string | null;
+    resultType?: 'NORMAL' | 'WALKOVER' | 'BYE' | string | null;
+    decidedBy?: string | null;
+    team?: PlayerMatchTeamRef | null;
+    opponent?: PlayerMatchTeamRef | null;
+    scoreFor?: number | null;
+    scoreAgainst?: number | null;
+    outcome?: 'W' | 'L' | 'D' | null;
+    tries: number;
+    points: number;
+    yellowCards: number;
+    redCards: number;
+    minutes: number;
+    role?: string | null;
+    didNotPlay?: boolean;
+    tournament?: PlayerMatchTournamentRef | null;
+    stageLabel?: string | null;
+    fixtureRef?: string | null;
+    /** Present only on the admin player matches endpoint. */
+    tournamentPublished?: boolean;
+}
+
+export interface PlayerTournamentSummary {
+    tournamentId: string;
+    name: string;
+    slug?: string | null;
+    firstMatchDate?: string | null;
+    lastMatchDate?: string | null;
+    appearances: number;
+    tries: number;
+    points: number;
+    minutes: number;
+    yellowCards: number;
+    redCards: number;
+    /** Present only on the admin player matches endpoint. */
+    tournamentPublished?: boolean;
+}
+
+export interface PlayerMatchesPageResponse {
+    items: PlayerMatchHistoryItem[];
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+    hasNext: boolean;
+    summary: PlayerTournamentSummary[];
+}
+
+export interface GetPlayerMatchesParams {
+    tournamentId?: string;
+    page?: number;
+    size?: number;
+}
 
 export interface PublicMatchFeedCounts {
     live: number;
@@ -173,10 +274,14 @@ export interface PublicMatchDetail extends PublicMatchSummary {
 export interface PublicMatchEvent {
     minute?: number;
     teamName: string;
-    playerName?: string;
+    playerName?: string | null;
+    playerRemoved?: boolean;
+    playerInName?: string | null;
+    playerInRemoved?: boolean;
+    secondYellow?: boolean;
     eventType: string;
     points?: number;
-    notes?: string; // Added for substitutions validation
+    notes?: string; // Used by the admin Moments tab and as a fallback for an older backend
 }
 
 export interface PublicTeamStats {
@@ -209,8 +314,9 @@ export interface PublicStanding {
 }
 
 export interface PublicPlayerStatEntry {
-    playerId: string;
-    name: string;
+    playerId?: string | null;
+    name?: string | null;
+    playerRemoved?: boolean;
     teamName: string;
     tries: number;
     conversions: number;
@@ -322,12 +428,14 @@ export const publicMatchApi = {
 export interface PublicSubstitutionEntry {
     minute: number;
     direction: 'OFF' | 'ON';
-    otherPlayerName?: string;
+    otherPlayerName?: string | null;
+    otherPlayerRemoved?: boolean;
     otherJerseyNumber?: number;
 }
 
 export interface PublicLineupEntry {
-    playerName: string;
+    playerName?: string | null;
+    playerRemoved?: boolean;
     jerseyNumber?: number;
     captain: boolean;
     role: string; // 'STARTER' | 'BENCH' | 'RESERVE'
@@ -370,6 +478,26 @@ export interface PublicOrganisationRef {
     secondaryColor?: string | null;
 }
 
+export interface PublicTeamProfileStats {
+    teamId?: string;
+    teamName?: string;
+    organisationName?: string;
+    matchesPlayed: number;
+    wins: number;
+    draws: number;
+    losses: number;
+    pointsFor: number;
+    pointsAgainst: number;
+    pointsDifference?: number;
+    triesScored: number;
+    conversions?: number;
+    penalties?: number;
+    dropGoals?: number;
+    yellowCards: number;
+    redCards: number;
+    tablePoints?: number;
+}
+
 export interface PublicTeamDetailResponse {
     id: string;
     name: string;
@@ -380,6 +508,8 @@ export interface PublicTeamDetailResponse {
     ageGroup: string;
     division?: string;
     state?: string;
+    teamType?: string;
+    countryCode?: string;
     organisationName?: string;
     organisation?: PublicOrganisationRef | null;
     affiliation?: PublicOrganisationRef[];
@@ -423,6 +553,8 @@ export interface PublicTeamDirectoryItem {
     ageGroup?: string;
     division?: string;
     state?: string;
+    teamType?: string;
+    countryCode?: string;
     organisationName?: string;
     playerCount: number;
     tournaments?: {
@@ -484,6 +616,8 @@ export interface GetPublicTeamsPageParams {
     search?: string;
     category?: string;
     state?: string;
+    teamType?: string;
+    countryCode?: string;
     tournamentId?: string;
     sort?: string;
 }
@@ -494,6 +628,8 @@ export const publicProfileApi = {
         tournamentId?: string;
         category?: string;
         state?: string;
+        teamType?: string;
+        countryCode?: string;
     }): Promise<PublicTeamDirectoryItem[]> => {
         const response = await publicApi.get('/teams', { params });
         return response.data;
@@ -543,10 +679,18 @@ export const publicProfileApi = {
         });
         return response.data;
     },
-    getTeamStats: async (idOrSlug: string, tournamentId?: string): Promise<any> => {
+    getTeamStats: async (idOrSlug: string, tournamentId?: string): Promise<PublicTeamProfileStats> => {
         const response = await publicApi.get(`/teams/${idOrSlug}/stats`, {
             params: { tournamentId }
         });
+        return response.data;
+    },
+    getTeamMatches: async (idOrSlug: string, params?: GetTeamMatchesParams): Promise<TeamMatchesPageResponse> => {
+        const response = await publicApi.get<TeamMatchesPageResponse>(`/teams/${idOrSlug}/matches`, { params });
+        return response.data;
+    },
+    getPlayerMatches: async (idOrSlug: string, params?: GetPlayerMatchesParams): Promise<PlayerMatchesPageResponse> => {
+        const response = await publicApi.get<PlayerMatchesPageResponse>(`/players/${idOrSlug}/matches`, { params });
         return response.data;
     }
 };
@@ -612,6 +756,8 @@ export interface PublicOrganisationTreeTeam {
     category?: string | null;
     ageGroup?: string | null;
     division?: string | null;
+    teamType?: string | null;
+    countryCode?: string | null;
     playerCount: number;
     logoUrl?: string | null;
 }

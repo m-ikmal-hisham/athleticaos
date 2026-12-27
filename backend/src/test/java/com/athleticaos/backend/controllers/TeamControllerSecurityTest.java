@@ -8,6 +8,7 @@ import com.athleticaos.backend.exceptions.GlobalExceptionHandler;
 import com.athleticaos.backend.security.JwtAuthenticationFilter;
 import com.athleticaos.backend.security.SecurityConfig;
 import com.athleticaos.backend.services.PlayerService;
+import com.athleticaos.backend.services.TeamMatchesService;
 import com.athleticaos.backend.services.TeamService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,6 +49,9 @@ public class TeamControllerSecurityTest {
 
     @MockBean
     private PlayerService playerService;
+
+    @MockBean
+    private TeamMatchesService teamMatchesService;
 
     @MockBean
     private AuditLogger auditLogger;
@@ -254,5 +258,48 @@ public class TeamControllerSecurityTest {
                 .andExpect(jsonPath("$[0].name").value("Alpha Team"));
 
         verify(teamService).getTeamOptions(any());
+    }
+
+    @Test
+    void anonymousCannotAccessGetTeamMatches() throws Exception {
+        mockMvc.perform(get("/api/v1/teams/{teamId}/matches", UUID.randomUUID()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ORG_ADMIN")
+    void getTeamMatches_authenticated_returns200WithTournamentPublished() throws Exception {
+        UUID teamId = UUID.randomUUID();
+        UUID matchId = UUID.randomUUID();
+        var item = com.athleticaos.backend.dtos.public_api.PublicMatchFeedItemResponse.builder()
+                .id(matchId)
+                .homeTeamName("Harimau")
+                .awayTeamName("Lions")
+                .fixtureRef("D1-A02")
+                .tournamentPublished(false)
+                .build();
+        var page = new com.athleticaos.backend.dtos.public_api.TeamMatchesPageResponse(
+                List.of(item), "upcoming", 0, 10, 1L, 1, false,
+                new com.athleticaos.backend.dtos.public_api.TeamMatchCounts(1L, 0L));
+        when(teamMatchesService.getAdminTeamMatches(eq(teamId), eq("upcoming"), eq(null), eq(0), eq(10)))
+                .thenReturn(page);
+
+        mockMvc.perform(get("/api/v1/teams/{teamId}/matches?view=upcoming&page=0&size=10", teamId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.view").value("upcoming"))
+                .andExpect(jsonPath("$.items[0].id").value(matchId.toString()))
+                .andExpect(jsonPath("$.items[0].tournamentPublished").value(false))
+                .andExpect(jsonPath("$.counts.upcoming").value(1));
+    }
+
+    @Test
+    @WithMockUser(roles = "ORG_ADMIN")
+    void getTeamMatches_unknownTeam_returns404() throws Exception {
+        UUID teamId = UUID.randomUUID();
+        when(teamMatchesService.getAdminTeamMatches(eq(teamId), any(), any(), eq(0), any()))
+                .thenThrow(new EntityNotFoundException("Team not found"));
+
+        mockMvc.perform(get("/api/v1/teams/{teamId}/matches", teamId))
+                .andExpect(status().isNotFound());
     }
 }

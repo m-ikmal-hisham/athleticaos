@@ -34,6 +34,7 @@
         "district": "District",
         "school": "School",
         "club": "Club",
+        "continental": "Continental",
         "international": "International"
     },
     "competitionType": {

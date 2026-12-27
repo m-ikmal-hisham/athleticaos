@@ -113,11 +113,12 @@ export function PlayerSelectionModal({
                     <div className="relative">
                         <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60 dark:text-white/60" />
                         <input
+                            enterKeyHint="search"
                             type="text"
                             placeholder="Search players by name or number..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-navy"
+                            className="w-full pl-10 pr-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none"
                         />
                     </div>
 
@@ -170,6 +171,7 @@ export function PlayerSelectionModal({
                                     {selectedPlayerIds.has(player.playerId) && (
                                         <input
                                             type="number"
+                                            inputMode="numeric"
                                             min={1}
                                             value={numberDrafts[player.playerId] ?? (player.jerseyNumber?.toString() || '')}
                                             onClick={(e) => e.stopPropagation()}

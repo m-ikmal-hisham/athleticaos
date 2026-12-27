@@ -1,5 +1,6 @@
 package com.athleticaos.backend.dtos.public_api;
 
+import com.athleticaos.backend.enums.TeamType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -22,6 +23,8 @@ public class PublicTeamDetailResponse {
     private String ageGroup;
     private String division;
     private String state;
+    private TeamType teamType;
+    private String countryCode;
     private String organisationName;
     private PublicOrganisationRef organisation;
     private List<PublicOrganisationRef> affiliation;

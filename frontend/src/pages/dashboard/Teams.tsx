@@ -1,9 +1,11 @@
 import { useEffect, useState, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { deleteTeam, createBulkTeams } from "../../api/teams.api";
 import { BulkUploadModal } from "../../components/modals/BulkUploadModal";
 import { GlassCard } from "../../components/GlassCard";
+import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import { Select } from "../../components/Select";
@@ -15,13 +17,23 @@ import { SmartFilterPills, FilterOption } from "../../components/SmartFilterPill
 import { EmptyState } from "../../components/EmptyState";
 import { useAuthStore } from "../../store/auth.store";
 import ConfirmDeleteModal from "../../components/modals/ConfirmDeleteModal";
-import { Team } from "../../types";
+import { Team, TeamType } from "../../types";
 import { getImageUrl } from "../../utils/image";
-import { formatTeamCategory, formatAgeGroup } from "../../utils/formatters";
+import { formatTeamCategory, formatAgeGroup, formatTeamType } from "../../utils/formatters";
+import { formatCountryDisplay } from "../../constants/country-codes";
 import { useAdminTeams, useAdminTeamFilters, useAdminTeamCategoryCounts } from "../../hooks/admin";
 import { SquadsSegmentedSwitch } from "@/components/admin/SquadsSegmentedSwitch";
 
+const TEAM_TYPE_OPTIONS: TeamType[] = [
+    TeamType.CLUB,
+    TeamType.SCHOOL,
+    TeamType.STATE,
+    TeamType.NATIONAL,
+    TeamType.INVITATIONAL,
+];
+
 export default function Teams() {
+    const { t } = useTranslation(['teams', 'common']);
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const queryClient = useQueryClient();
@@ -31,6 +43,7 @@ export default function Teams() {
     const urlOrganisation = searchParams.get('organisationId') || '';
     const urlAgeGroup = searchParams.get('ageGroup') || '';
     const urlState = searchParams.get('state') || '';
+    const urlTeamType = searchParams.get('teamType') || '';
 
     const [searchInput, setSearchInput] = useState(urlSearch);
     const [showFilters, setShowFilters] = useState(false);
@@ -70,10 +83,11 @@ export default function Teams() {
             organisationId: urlOrganisation || undefined,
             ageGroup: urlAgeGroup || undefined,
             state: urlState || undefined,
+            teamType: urlTeamType || undefined,
             size: 24,
             sort: 'name',
         }),
-        [urlSearch, urlCategory, urlOrganisation, urlAgeGroup, urlState]
+        [urlSearch, urlCategory, urlOrganisation, urlAgeGroup, urlState, urlTeamType]
     );
 
     const {
@@ -93,8 +107,9 @@ export default function Teams() {
             organisationId: urlOrganisation || undefined,
             ageGroup: urlAgeGroup || undefined,
             state: urlState || undefined,
+            teamType: urlTeamType || undefined,
         }),
-        [urlSearch, urlOrganisation, urlAgeGroup, urlState]
+        [urlSearch, urlOrganisation, urlAgeGroup, urlState, urlTeamType]
     );
 
     const { data: categoryCounts } = useAdminTeamCategoryCounts(categoryCountsParams);
@@ -225,6 +240,18 @@ export default function Teams() {
         }, { preventScrollReset: true });
     };
 
+    const handleTeamTypeChange = (val: string | number) => {
+        setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            if (val) {
+                next.set('teamType', String(val));
+            } else {
+                next.delete('teamType');
+            }
+            return next;
+        }, { preventScrollReset: true });
+    };
+
     const clearFilters = () => {
         setSearchInput('');
         setSearchParams(new URLSearchParams(), { preventScrollReset: true });
@@ -293,6 +320,14 @@ export default function Teams() {
         })) ?? []),
     ], [filtersData?.states]);
 
+    const teamTypeOptions = useMemo(() => [
+        { value: '', label: t('teams:list.typeFilter') },
+        ...TEAM_TYPE_OPTIONS.map((tt) => ({
+            value: tt,
+            label: formatTeamType(tt, t),
+        })),
+    ], [t]);
+
     return (
         <div className="space-y-6 animate-in fade-in duration-500">
             <div className="lg:hidden">
@@ -322,10 +357,11 @@ export default function Teams() {
                 <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
                     <div className="flex gap-2 w-full md:w-auto flex-1 max-w-lg">
                         <div className="relative flex-1">
-                            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-glass-border" />
+                            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted border-line-subtle" />
                             <Input
+                                enterKeyHint="search"
                                 placeholder="Search by name, organisation..."
-                                className="pl-9 pr-9 bg-glass-bg border-glass-border focus:border-primary-500/50 transition-colors"
+                                className="pl-9 pr-9 bg-glass-bg border-line-subtle transition-colors"
                                 value={searchInput}
                                 onChange={(e) => setSearchInput(e.target.value)}
                             />
@@ -365,12 +401,19 @@ export default function Teams() {
                 </div>
 
                 {/* Secondary Filters with shared Select component */}
-                <div className={`grid grid-cols-1 sm:grid-cols-3 gap-4 transition-all duration-300 ${showFilters ? 'block' : 'hidden md:grid'}`}>
+                <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 transition-all duration-300 ${showFilters ? 'block' : 'hidden md:grid'}`}>
                     <Select
                         placeholder="All Organisations"
                         value={urlOrganisation}
                         onChange={handleOrgChange}
                         options={organisationOptions}
+                    />
+
+                    <Select
+                        placeholder={t('teams:list.typeFilter')}
+                        value={urlTeamType}
+                        onChange={handleTeamTypeChange}
+                        options={teamTypeOptions}
                     />
 
                     <Select
@@ -420,41 +463,41 @@ export default function Teams() {
             ) : (
                 <div className="space-y-6">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                        {allTeams.map((t) => (
+                        {allTeams.map((team) => (
                             <GlassCard
-                                key={t.id}
+                                key={team.id}
                                 hover={true}
                                 className="group relative flex flex-col p-5 transition-all duration-300 cursor-pointer"
-                                onClick={() => handleCardClick(t)}
+                                onClick={() => handleCardClick(team)}
                             >
                                 <div className="flex justify-between items-start mb-4">
                                     <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 overflow-hidden">
-                                        {t.logoUrl ? (
+                                        {team.logoUrl ? (
                                             <img
-                                                src={getImageUrl(t.logoUrl)}
-                                                alt={t.name}
+                                                src={getImageUrl(team.logoUrl)}
+                                                alt={team.name}
                                                 className="w-full h-full object-cover"
                                             />
                                         ) : (
                                             <span className="text-orange-500 text-lg font-bold">
-                                                {t.name.substring(0, 2).toUpperCase()}
+                                                {team.name.substring(0, 2).toUpperCase()}
                                             </span>
                                         )}
                                     </div>
                                     <div className="flex gap-2">
-                                        <StatusPill status={t.status} />
+                                        <StatusPill status={team.status} />
                                         {isAdmin && (
                                             <>
                                                 <button
-                                                    onClick={(e) => handleEdit(e, t.id)}
+                                                    onClick={(e) => handleEdit(e, team.id)}
                                                     className="w-8 h-8 rounded-full flex items-center justify-center text-black/60 dark:text-white/60 hover:bg-navy/10 hover:text-navy dark:hover:bg-navy-tint/15 dark:hover:text-navy-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint transition-colors"
                                                     aria-label="Edit team"
                                                 >
                                                     <PencilSimple className="w-4 h-4" />
                                                 </button>
-                                                {canDeleteTeam(t) && (
+                                                {canDeleteTeam(team) && (
                                                     <button
-                                                        onClick={(e) => handleDeleteClick(e, t)}
+                                                        onClick={(e) => handleDeleteClick(e, team)}
                                                         className="w-8 h-8 rounded-full flex items-center justify-center text-black/60 dark:text-white/60 hover:bg-crimson/10 hover:text-crimson dark:hover:bg-crimson-tint/15 dark:hover:text-crimson-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson dark:focus-visible:ring-crimson-tint transition-colors"
                                                         aria-label="Delete team"
                                                     >
@@ -466,21 +509,30 @@ export default function Teams() {
                                     </div>
                                 </div>
 
-                                <div className="space-y-1 mb-4 flex-1">
-                                    <h3 className="font-semibold text-lg leading-tight truncate text-foreground group-hover:text-primary-400 transition-colors">
-                                        {t.name}
+                                <div className="space-y-1.5 mb-4 flex-1">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                        {team.teamType && (
+                                            <Badge variant={team.teamType === 'NATIONAL' || team.teamType === 'STATE' || team.teamType === 'INVITATIONAL' ? 'primary' : 'secondary'}>
+                                                {formatTeamType(team.teamType, t)}
+                                            </Badge>
+                                        )}
+                                    </div>
+                                    <h3 className="text-h3 truncate text-foreground group-hover:text-primary-400 transition-colors">
+                                        {team.name}
                                     </h3>
-                                    <p className="text-sm text-muted-foreground truncate">{t.organisationName || "No Organisation"}</p>
+                                    <p className="text-sm text-muted-foreground truncate">{team.organisationName || "No Organisation"}</p>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-2 pt-4 border-t border-white/5 text-xs text-muted-foreground">
                                     <div>
-                                        <span className="block text-[10px] uppercase tracking-wider opacity-60">Category</span>
-                                        <span className="font-medium text-foreground">{formatTeamCategory(t.category)} ({formatAgeGroup(t.ageGroup)})</span>
+                                        <span className="block text-label opacity-60">Category</span>
+                                        <span className="font-medium text-foreground">{formatTeamCategory(team.category)} ({formatAgeGroup(team.ageGroup)})</span>
                                     </div>
                                     <div className="text-right">
-                                        <span className="block text-[10px] uppercase tracking-wider opacity-60">State</span>
-                                        <span className="font-medium text-foreground">{t.state || "-"}</span>
+                                        <span className="block text-label opacity-60">{t('common:filter.country')}</span>
+                                        <span className="font-medium text-foreground truncate block">
+                                            {formatCountryDisplay(team.countryCode) || team.state || "-"}
+                                        </span>
                                     </div>
                                 </div>
                             </GlassCard>

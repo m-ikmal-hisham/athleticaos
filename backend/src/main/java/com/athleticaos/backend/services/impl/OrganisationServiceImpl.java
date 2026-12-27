@@ -58,6 +58,16 @@ public class OrganisationServiceImpl implements OrganisationService {
     private final ObjectProvider<HttpServletRequest> requestProvider;
     private final AccessScopeService accessScopeService;
 
+    private static final java.util.regex.Pattern COUNTRY_CODE_PATTERN = java.util.regex.Pattern.compile("^[A-Z]{2}$");
+
+    private static String normalizeCountryCodeOrNull(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String trimmed = raw.trim().toUpperCase(java.util.Locale.ROOT);
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
     @Transactional(readOnly = true)
     public List<OrganisationResponse> getAllOrganisations() {
         java.util.Set<UUID> accessibleIds = userService.getAccessibleOrgIdsForCurrentUser();
@@ -164,7 +174,7 @@ public class OrganisationServiceImpl implements OrganisationService {
                 .postcode(request.getPostcode())
                 .city(request.getCity())
                 .stateCode(request.getStateCode())
-                .countryCode(request.getCountryCode())
+                .countryCode(normalizeCountryCodeOrNull(request.getCountryCode()))
                 .slug(slug)
                 .status("Active")
                 .build();
@@ -240,11 +250,16 @@ public class OrganisationServiceImpl implements OrganisationService {
         if (request.getCity() != null) {
             org.setCity(request.getCity());
         }
+        String oldCountryCode = normalizeCountryCodeOrNull(org.getCountryCode());
+        String updatedCountryCode = null;
+        boolean countryCodeProvided = request.getCountryCode() != null;
+
         if (request.getStateCode() != null) {
             org.setStateCode(request.getStateCode());
         }
-        if (request.getCountryCode() != null) {
-            org.setCountryCode(request.getCountryCode());
+        if (countryCodeProvided) {
+            updatedCountryCode = normalizeCountryCodeOrNull(request.getCountryCode());
+            org.setCountryCode(updatedCountryCode);
         }
 
         // Handle Parent Org update and recursive state resolution
@@ -293,7 +308,35 @@ public class OrganisationServiceImpl implements OrganisationService {
 
         validateHierarchy(org);
 
-        return mapToResponse(organisationRepository.save(org));
+        Organisation saved = organisationRepository.save(org);
+
+        // Cascade countryCode change to teams whose country_code matched the effective old org country
+        // (old org country, or 'MY' when NULL/empty, matching V179) or was NULL.
+        // Skip cascade when the new countryCode is empty (e.g. a Continental body).
+        if (countryCodeProvided
+                && updatedCountryCode != null
+                && COUNTRY_CODE_PATTERN.matcher(updatedCountryCode).matches()
+                && !updatedCountryCode.equals(oldCountryCode)) {
+            String effectiveOldCountry = oldCountryCode != null ? oldCountryCode : "MY";
+            List<Team> orgTeams = teamRepository.findByOrganisationId(saved.getId());
+            if (orgTeams != null && !orgTeams.isEmpty()) {
+                List<Team> teamsToUpdate = new java.util.ArrayList<>();
+                for (Team team : orgTeams) {
+                    String currentTeamCountry = normalizeCountryCodeOrNull(team.getCountryCode());
+                    boolean matchesOldOrNull = currentTeamCountry == null
+                            || currentTeamCountry.equals(effectiveOldCountry);
+                    if (matchesOldOrNull && !updatedCountryCode.equals(currentTeamCountry)) {
+                        team.setCountryCode(updatedCountryCode);
+                        teamsToUpdate.add(team);
+                    }
+                }
+                if (!teamsToUpdate.isEmpty()) {
+                    teamRepository.saveAll(teamsToUpdate);
+                }
+            }
+        }
+
+        return mapToResponse(saved);
     }
 
     private OrganisationResponse mapToResponse(Organisation org) {

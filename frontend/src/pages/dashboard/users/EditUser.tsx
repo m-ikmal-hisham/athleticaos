@@ -179,7 +179,7 @@ export const EditUser = () => {
                             value={formData.avatarUrl}
                             onChange={(url) => setFormData(prev => ({ ...prev, avatarUrl: url }))}
                             label="Profile Photo"
-                            className="w-32"
+                            className="w-[200px] max-w-full text-center"
                         />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -200,6 +200,7 @@ export const EditUser = () => {
                     <Input
                         label="Email"
                         type="email"
+                        autoComplete="off"
                         value={formData.email}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, email: e.target.value })}
                         required

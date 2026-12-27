@@ -9,5 +9,8 @@ import java.util.UUID;
 public interface MatchLineupService {
     List<MatchLineupEntryDTO> getLineup(UUID matchId, UUID teamId);
 
+    List<com.athleticaos.backend.dtos.public_api.PublicMatchLineupsResponse.PublicLineupEntry> getPublicLineup(
+            UUID matchId, UUID teamId);
+
     List<MatchLineupEntryDTO> updateLineup(UUID matchId, MatchLineupUpdateRequest request);
 }

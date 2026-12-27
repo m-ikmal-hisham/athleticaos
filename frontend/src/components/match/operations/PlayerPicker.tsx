@@ -46,7 +46,7 @@ export const PlayerPicker = ({ teamName, players, onSelect, onCancel, isSubstitu
                             `}
                         >
                             <span className="text-2xl font-black">{player.number}</span>
-                            <span className="text-[10px] opacity-70 truncate max-w-full px-1">{player.name.split(' ')[0]}</span>
+                            <span className="text-xs opacity-70 truncate max-w-full px-1">{player.name.split('')[0]}</span>
                         </button>
                     ))}
                 </div>

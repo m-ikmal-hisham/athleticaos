@@ -43,7 +43,7 @@ export const en: LegalDoc = {
                     rows: [
                         [
                             'Visitors',
-                            'IP address, browser type, pages requested and time — in server logs',
+                            'IP address, browser type, pages requested and time (kept in server logs)',
                             'Keep the service secure and working, and investigate faults',
                         ],
                         [
@@ -53,7 +53,7 @@ export const en: LegalDoc = {
                         ],
                         [
                             'Players, officials, staff',
-                            'Name, photo, date of birth, gender, nationality, team and organisation, playing position, jersey number, state/city/country, and — not shown publicly — email, phone and address; registration number issued by the organiser; match records (appearances, scores, cards)',
+                            'Name, photo, date of birth, gender, nationality, team and organisation, playing position, jersey number, state/city/country; email, phone and address (not shown publicly); registration number issued by the organiser; match records (appearances, scores, cards)',
                             'Run competitions: registration, team lists, line-ups, fixtures, results, statistics and discipline',
                         ],
                         [
@@ -282,7 +282,7 @@ export const ms: LegalDoc = {
                     rows: [
                         [
                             'Pelawat',
-                            'Alamat IP, jenis pelayar, halaman yang diminta dan masa — dalam log pelayan',
+                            'Alamat IP, jenis pelayar, halaman yang diminta dan masa (disimpan dalam log pelayan)',
                             'Memastikan perkhidmatan selamat dan berfungsi, serta menyiasat kerosakan',
                         ],
                         [
@@ -292,7 +292,7 @@ export const ms: LegalDoc = {
                         ],
                         [
                             'Pemain, pegawai, kakitangan',
-                            'Nama, gambar, tarikh lahir, jantina, kewarganegaraan, pasukan dan organisasi, posisi bermain, nombor jersi, negeri/bandar/negara, dan — tidak dipaparkan kepada umum — e-mel, telefon dan alamat; nombor pendaftaran yang dikeluarkan oleh penganjur; rekod perlawanan (penampilan, mata, kad)',
+                            'Nama, gambar, tarikh lahir, jantina, kewarganegaraan, pasukan dan organisasi, posisi bermain, nombor jersi, negeri/bandar/negara; e-mel, telefon dan alamat (tidak dipaparkan kepada umum); nombor pendaftaran yang dikeluarkan oleh penganjur; rekod perlawanan (penampilan, mata, kad)',
                             'Mengendalikan pertandingan: pendaftaran, senarai pasukan, barisan pemain, jadual perlawanan, keputusan, statistik dan disiplin',
                         ],
                         [

@@ -5,6 +5,7 @@ import com.athleticaos.backend.entities.Person;
 import com.athleticaos.backend.entities.Player;
 import com.athleticaos.backend.entities.PlayerTeam;
 import com.athleticaos.backend.entities.Team;
+import com.athleticaos.backend.enums.TeamType;
 import jakarta.persistence.criteria.*;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -129,6 +130,21 @@ public final class AdminDirectorySpecifications {
             Collection<UUID> targetOrgIds,
             boolean restrictToOrgIds,
             boolean isDisjoint) {
+        return adminTeams(search, category, ageGroup, state, null, targetOrgIds, restrictToOrgIds, isDisjoint);
+    }
+
+    /**
+     * Builds a specification for admin teams list and category counts with optional teamType filter.
+     */
+    public static Specification<Team> adminTeams(
+            String search,
+            String category,
+            String ageGroup,
+            String state,
+            TeamType teamType,
+            Collection<UUID> targetOrgIds,
+            boolean restrictToOrgIds,
+            boolean isDisjoint) {
         return (root, query, cb) -> {
             if (isDisjoint) {
                 return cb.disjunction();
@@ -173,6 +189,10 @@ public final class AdminDirectorySpecifications {
             String st = normalizeOption(state);
             if (st != null) {
                 predicates.add(cb.equal(cb.lower(root.get("state")), st));
+            }
+
+            if (teamType != null) {
+                predicates.add(cb.equal(root.get("teamType"), teamType));
             }
 
             if (canFetch && query != null) {

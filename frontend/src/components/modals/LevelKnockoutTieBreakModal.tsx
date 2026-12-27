@@ -231,7 +231,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                 </div>
 
                 {mayShareFinal && (
-                    <div className="space-y-2 border-t border-border/50 pt-3">
+                    <div className="space-y-2 border-t border-border pt-3">
                         <p className="text-sm text-muted-foreground">{t('match:tieBreak.jointWinnersHint')}</p>
                         <Button type="button" variant="outline" disabled={loading} onClick={() => setConfirmJointWinners(true)}>
                             {t('match:tieBreak.declareJointWinners')}
@@ -240,7 +240,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                 )}
 
                 {/* Tab Navigation when falling through to ET sequence */}
-                <div className="flex border-b border-border/50 gap-2 pb-1 text-xs">
+                <div className="flex border-b border-border gap-2 pb-1 text-xs">
                     {configuredMethod === 'FIRST_TRY' && (
                         <button
                             type="button"
@@ -297,7 +297,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                                 Loading first-try event...
                             </div>
                         ) : suggestion?.hasTryEvents ? (
-                            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-border/60 space-y-3">
+                            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-border space-y-3">
                                 <div className="text-sm font-semibold text-content-primary">
                                     {t('match:tieBreak.firstTrySuggestion', {
                                         team: suggestion.suggestedWinnerTeamName,
@@ -319,7 +319,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                                 </div>
                             </div>
                         ) : (
-                            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-border/60 space-y-3">
+                            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-border space-y-3">
                                 <div className="text-sm font-medium text-content-secondary">
                                     {t('match:tieBreak.noTryHint')}
                                 </div>
@@ -366,7 +366,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                 {/* EXTRA TIME STEP */}
                 {activeTab === 'EXTRA_TIME' && (
                     <div className="space-y-4">
-                        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-border/60 space-y-2">
+                        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-border space-y-2">
                             <div className="flex items-center gap-2 text-sm font-semibold">
                                 <Clock className="w-5 h-5 text-brand-text" />
                                 <span>{t('match:tieBreak.startExtraTime', { minutes: configuredMinutes })}</span>
@@ -400,7 +400,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                 {/* DROP KICKS STEP */}
                 {activeTab === 'DROP_KICKS' && (
                     <div className="space-y-4">
-                        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-border/60 space-y-3">
+                        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-border space-y-3">
                             <div className="flex items-center gap-2 text-sm font-semibold">
                                 <Flag className="w-5 h-5 text-brand-text" />
                                 <span>{t('match:tieBreak.dropKicksTitle')}</span>
@@ -414,6 +414,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                                     <label className="text-xs font-semibold">{homeName}</label>
                                     <Input
                                         type="number"
+                                        inputMode="numeric"
                                         min={0}
                                         max={20}
                                         value={dropKicksHome}
@@ -424,6 +425,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                                     <label className="text-xs font-semibold">{awayName}</label>
                                     <Input
                                         type="number"
+                                        inputMode="numeric"
                                         min={0}
                                         max={20}
                                         value={dropKicksAway}
@@ -458,7 +460,7 @@ export const LevelKnockoutTieBreakModal: React.FC<LevelKnockoutTieBreakModalProp
                 {/* COIN TOSS STEP */}
                 {activeTab === 'COIN_TOSS' && (
                     <div className="space-y-4">
-                        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-border/60 space-y-3">
+                        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-border space-y-3">
                             <div className="flex items-center gap-2 text-sm font-semibold">
                                 <Coin className="w-5 h-5 text-brand-text" />
                                 <span>{t('match:tieBreak.coinTossTitle')}</span>

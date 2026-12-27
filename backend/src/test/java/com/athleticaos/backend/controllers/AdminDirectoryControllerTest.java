@@ -10,7 +10,9 @@ import com.athleticaos.backend.repositories.PlayerRepository;
 import com.athleticaos.backend.repositories.TeamRepository;
 import com.athleticaos.backend.security.JwtAuthenticationFilter;
 import com.athleticaos.backend.security.SecurityConfig;
+import com.athleticaos.backend.services.PlayerMatchesService;
 import com.athleticaos.backend.services.PlayerService;
+import com.athleticaos.backend.services.TeamMatchesService;
 import com.athleticaos.backend.services.TeamService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -46,7 +48,13 @@ public class AdminDirectoryControllerTest {
     private PlayerService playerService;
 
     @MockBean
+    private PlayerMatchesService playerMatchesService;
+
+    @MockBean
     private TeamService teamService;
+
+    @MockBean
+    private TeamMatchesService teamMatchesService;
 
     @MockBean
     private PlayerRepository playerRepository;
@@ -167,7 +175,7 @@ public class AdminDirectoryControllerTest {
                 .andExpect(jsonPath("$[0].name", is("Harlequins")));
 
         verify(teamService).getAllTeams(null);
-        verify(teamService, never()).getTeamsPage(anyInt(), any(), any(), any(), any(), any(), any(), any());
+        verify(teamService, never()).getTeamsPage(anyInt(), any(), any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -188,7 +196,7 @@ public class AdminDirectoryControllerTest {
                 false
         );
 
-        when(teamService.getTeamsPage(0, 24, "Sara", null, "Men", null, null, "name"))
+        when(teamService.getTeamsPage(0, 24, "Sara", null, "Men", null, null, "NATIONAL", "name"))
                 .thenReturn(pageResponse);
 
         mockMvc.perform(get("/api/v1/teams")
@@ -196,6 +204,7 @@ public class AdminDirectoryControllerTest {
                         .param("size", "24")
                         .param("search", "Sara")
                         .param("category", "Men")
+                        .param("teamType", "NATIONAL")
                         .param("sort", "name"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items", hasSize(1)))
@@ -203,7 +212,7 @@ public class AdminDirectoryControllerTest {
                 .andExpect(jsonPath("$.totalItems", is(1)))
                 .andExpect(jsonPath("$.items[0].name", is("Saracens")));
 
-        verify(teamService).getTeamsPage(0, 24, "Sara", null, "Men", null, null, "name");
+        verify(teamService).getTeamsPage(0, 24, "Sara", null, "Men", null, null, "NATIONAL", "name");
         verify(teamService, never()).getAllTeams(any());
     }
 
@@ -239,7 +248,7 @@ public class AdminDirectoryControllerTest {
     @WithMockUser(roles = "SUPER_ADMIN")
     void testGetTeamCategoryCountsRoute() throws Exception {
         Map<String, Long> counts = Map.of("MEN", 15L, "WOMEN", 8L, "ALL", 23L);
-        when(teamService.getTeamCategoryCounts(null, null, null, null)).thenReturn(counts);
+        when(teamService.getTeamCategoryCounts(null, null, null, null, null)).thenReturn(counts);
 
         mockMvc.perform(get("/api/v1/teams/category-counts"))
                 .andExpect(status().isOk())
@@ -247,7 +256,7 @@ public class AdminDirectoryControllerTest {
                 .andExpect(jsonPath("$.WOMEN", is(8)))
                 .andExpect(jsonPath("$.ALL", is(23)));
 
-        verify(teamService).getTeamCategoryCounts(null, null, null, null);
+        verify(teamService).getTeamCategoryCounts(null, null, null, null, null);
         verify(teamService, never()).getTeamById(any());
     }
 }

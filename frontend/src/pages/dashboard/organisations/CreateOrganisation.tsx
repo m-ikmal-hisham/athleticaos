@@ -112,11 +112,8 @@ export const CreateOrganisation = () => {
             const submitData = {
                 ...formData,
                 parentOrgId: formData.parentOrgId === '' ? undefined : formData.parentOrgId,
+                countryCode: formData.countryCode === '' ? undefined : formData.countryCode,
                 logoUrl: finalLogoUrl,
-                // teamIds mapping isn't standard in createOrganisation usually, but if API supports it:
-                // Note: The modal had logic for it, assuming the generic create endpoint handles it.
-                // If not, we might need separate calls, but let's stick to modal logic.
-                // Looking at API types, CreateRequest matches.
             };
 
             await createOrganisation(submitData as any); // Casting as API types might be slightly loose
@@ -159,6 +156,7 @@ export const CreateOrganisation = () => {
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                 placeholder="e.g. Mukah Rugby Club"
+                                aria-invalid={Boolean(errors.name)}
                                 className={errors.name ? 'border-red-500' : ''}
                             />
                             {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
@@ -226,7 +224,7 @@ export const CreateOrganisation = () => {
                                     postcode: newData.postcode || '',
                                     state: newData.state || '',
                                     stateCode: newData.stateCode || '',
-                                    countryCode: newData.countryCode || 'MY'
+                                    countryCode: newData.countryCode ?? ''
                                 });
                             }}
                         />

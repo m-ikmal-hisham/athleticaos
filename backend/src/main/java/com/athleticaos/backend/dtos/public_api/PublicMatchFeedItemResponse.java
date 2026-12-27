@@ -1,5 +1,6 @@
 package com.athleticaos.backend.dtos.public_api;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -20,6 +21,8 @@ public class PublicMatchFeedItemResponse extends PublicMatchSummaryResponse {
     private String tournamentSlug;
     private String tournamentLogoUrl;
     private String tournamentStatus;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean tournamentPublished;
     private String categoryName;
     private String homeTeamSlug;
     private String awayTeamSlug;

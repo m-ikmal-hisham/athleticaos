@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
 import { GlassCard } from '@/components/GlassCard';
 import { PageHeader } from '@/components/PageHeader';
@@ -8,12 +9,24 @@ import { ArrowLeft } from '@phosphor-icons/react';
 import { createTeam } from '@/api/teams.api';
 import { fetchOrganisations, Organisation } from '@/api/organisations.api';
 import { MALAYSIA_STATES } from '@/constants/malaysia-geo';
+import { COUNTRY_OPTIONS } from '@/constants/country-codes';
 import { showToast } from '@/lib/customToast';
-import { TeamCategory, AgeGroup } from '@/types';
+import { TeamCategory, AgeGroup, TeamType } from '@/types';
+import { isTeamStateRequired } from '@/utils/teamState';
 import { ImageUpload } from '@/components/common/ImageUpload';
 import { AGE_GROUP_OPTIONS } from '@/constants/ageGroups';
+import { formatTeamType } from '@/utils/formatters';
+
+const TEAM_TYPE_VALUES: TeamType[] = [
+    TeamType.CLUB,
+    TeamType.SCHOOL,
+    TeamType.STATE,
+    TeamType.NATIONAL,
+    TeamType.INVITATIONAL,
+];
 
 export const CreateTeam = () => {
+    const { t } = useTranslation(['teams', 'common']);
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [organisations, setOrganisations] = useState<Organisation[]>([]);
@@ -23,6 +36,9 @@ export const CreateTeam = () => {
     const [shortName, setShortName] = useState("");
     const [logoUrl, setLogoUrl] = useState("");
     const [organisationId, setOrganisationId] = useState("");
+    const [teamType, setTeamType] = useState<TeamType>(TeamType.CLUB);
+    const [countryCode, setCountryCode] = useState("MY");
+    const [countryManuallySet, setCountryManuallySet] = useState(false);
     const [division, setDivision] = useState("");
     const [category, setCategory] = useState<TeamCategory | "">("");
     const [ageGroup, setAgeGroup] = useState<AgeGroup | "">("");
@@ -41,6 +57,21 @@ export const CreateTeam = () => {
         loadReferenceData();
     }, []);
 
+    const handleOrganisationChange = (orgId: string) => {
+        setOrganisationId(orgId);
+        if (!countryManuallySet) {
+            const selectedOrg = organisations.find(o => o.id === orgId);
+            const orgCountry = selectedOrg?.countryCode?.trim().toUpperCase();
+            setCountryCode(orgCountry && /^[A-Z]{2}$/.test(orgCountry) ? orgCountry : 'MY');
+        }
+    };
+
+    const stateRequired = isTeamStateRequired(countryCode, teamType);
+    const malaysiaStateOptions = MALAYSIA_STATES.map(s => ({ value: s.name, label: s.name }));
+    const stateOptions = stateRequired
+        ? malaysiaStateOptions
+        : [{ value: '', label: t('teams:form.noState') }, ...malaysiaStateOptions];
+
     const validate = () => {
         if (!name.trim()) return "Team name is required";
         if (shortName && shortName.length > 5) return "Short name must be at most 5 characters";
@@ -48,7 +79,7 @@ export const CreateTeam = () => {
         if (!category) return "Category is required";
         if (!ageGroup) return "Age group is required";
         if (!division) return "Division is required";
-        if (!state) return "State is required";
+        if (stateRequired && !state.trim()) return "State is required";
         return null;
     };
 
@@ -67,10 +98,12 @@ export const CreateTeam = () => {
             shortName: shortName || undefined,
             logoUrl: logoUrl || undefined,
             organisationId,
+            teamType,
+            countryCode: countryCode || undefined,
             division,
             category: category as string, // Cast to string if API expects string but types are Enum
             ageGroup: ageGroup as string,
-            state
+            state: state || undefined,
         };
 
         try {
@@ -122,7 +155,7 @@ export const CreateTeam = () => {
                                     onChange={setLogoUrl}
                                     label="Team Logo"
                                     purpose="logo"
-                                    className="w-32"
+                                    className="w-[200px] max-w-full text-center"
                                 />
                             </div>
 
@@ -145,7 +178,7 @@ export const CreateTeam = () => {
                                     required
                                     placeholder="Select Organisation"
                                     value={organisationId}
-                                    onChange={(value) => setOrganisationId(value as string)}
+                                    onChange={(value) => handleOrganisationChange(value as string)}
                                     options={organisations
                                         .sort((a, b) => a.name.localeCompare(b.name))
                                         .map(org => ({
@@ -161,6 +194,39 @@ export const CreateTeam = () => {
                                 Classification
                             </h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="space-y-1.5">
+                                    <SearchableSelect
+                                        label={t('common:filter.teamType')}
+                                        required
+                                        placeholder={t('teams:form.selectTeamType')}
+                                        value={teamType}
+                                        onChange={(value) => setTeamType(value as TeamType)}
+                                        options={TEAM_TYPE_VALUES.map(v => ({
+                                            value: v,
+                                            label: formatTeamType(v, t),
+                                        }))}
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <SearchableSelect
+                                        label={t('common:filter.country')}
+                                        required
+                                        placeholder={t('teams:form.selectCountry')}
+                                        value={countryCode}
+                                        onChange={(value) => {
+                                            const next = String(value);
+                                            setCountryCode(next);
+                                            setCountryManuallySet(true);
+                                            if (next !== 'MY') {
+                                                setState('');
+                                            }
+                                        }}
+                                        options={COUNTRY_OPTIONS.map(c => ({
+                                            value: c.value,
+                                            label: c.label,
+                                        }))}
+                                    />
+                                </div>
                                 <div className="space-y-1.5">
                                     <SearchableSelect
                                         label="Category"
@@ -214,14 +280,28 @@ export const CreateTeam = () => {
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <SearchableSelect
-                                        label="State"
-                                        required
-                                        placeholder="Select State"
-                                        value={state}
-                                        onChange={(value) => setState(value as string)}
-                                        options={MALAYSIA_STATES.map(s => ({ value: s.name, label: s.name }))}
-                                    />
+                                    {countryCode === 'MY' ? (
+                                        <SearchableSelect
+                                            label="State"
+                                            required={stateRequired}
+                                            placeholder="Select State"
+                                            value={state}
+                                            onChange={(value) => setState(value as string)}
+                                            options={stateOptions}
+                                        />
+                                    ) : (
+                                        <>
+                                            <label className="text-sm font-medium text-muted-foreground">State / Region</label>
+                                            <input
+                                                type="text"
+                                                value={state}
+                                                onChange={(e) => setState(e.target.value)}
+                                                className="input-base w-full"
+                                                placeholder="Optional"
+                                                aria-label="State / Region"
+                                            />
+                                        </>
+                                    )}
                                 </div>
                             </div>
                         </div>

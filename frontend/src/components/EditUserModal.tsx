@@ -155,6 +155,7 @@ export const EditUserModal = ({ isOpen, onClose, onSuccess, initialData }: EditU
                 <Input
                     label="Email"
                     type="email"
+                    autoComplete="off"
                     value={formData.email}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, email: e.target.value })}
                     required

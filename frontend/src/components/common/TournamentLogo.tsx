@@ -1,21 +1,18 @@
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 import { useState, useEffect } from 'react';
 import { Trophy } from '@phosphor-icons/react';
+import { LogoPlate } from './LogoPlate';
 import { getImageUrl } from '@/utils/image';
-
-// Utility for merging tailwind classes
-function cn(...inputs: ClassValue[]) {
-    return twMerge(clsx(inputs));
-}
+import { cn } from '@/lib/theme-utils';
 
 interface TournamentLogoProps {
     tournamentId?: string;
     logoUrl?: string | null;
     className?: string;
+    imgClassName?: string;
+    round?: boolean;
 }
 
-export const TournamentLogo = ({ logoUrl, className }: TournamentLogoProps) => {
+export const TournamentLogo = ({ logoUrl, className, imgClassName, round = false }: TournamentLogoProps) => {
     const [imgError, setImgError] = useState(false);
 
     // Reset error state if logoUrl changes
@@ -35,13 +32,15 @@ export const TournamentLogo = ({ logoUrl, className }: TournamentLogoProps) => {
 
     if (finalUrl && !imgError) {
         return (
-            <img
-                src={finalUrl}
-                alt="Tournament Logo"
-                className={cn("object-cover w-full h-full transition-opacity duration-300", className)}
-                onError={() => setImgError(true)}
-                loading="lazy"
-            />
+            <LogoPlate round={round} className={className}>
+                <img
+                    src={finalUrl}
+                    alt="Tournament Logo"
+                    className={cn("transition-opacity duration-300", imgClassName)}
+                    onError={() => setImgError(true)}
+                    loading="lazy"
+                />
+            </LogoPlate>
         );
     }
 

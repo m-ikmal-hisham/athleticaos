@@ -136,6 +136,7 @@ public class PublicDirectoryRepositoryIntegrationTest {
                 .slug("malaysia-super-7s")
                 .level("NATIONAL")
                 .status(com.athleticaos.backend.enums.TournamentStatus.PUBLISHED)
+                .isPublished(true)
                 .startDate(LocalDate.of(2026, 11, 1))
                 .endDate(LocalDate.of(2026, 11, 3))
                 .venue("National Stadium Bukit Jalil")

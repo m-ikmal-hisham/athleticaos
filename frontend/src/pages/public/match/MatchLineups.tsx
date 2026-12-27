@@ -99,7 +99,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
 
         return (
             <div
-                key={`${player.playerName}-${index}`}
+                key={`${player.orderIndex ?? index}-${index}`}
                 className={`
                     flex items-center gap-3 px-4 py-3 rounded-xl transition-all
                     ${isStarter
@@ -121,10 +121,10 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                         <span className={`font-semibold truncate ${isStarter ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
-                            {player.playerName}
+                            {player.playerRemoved ? t('common:player.removed') : player.playerName}
                         </span>
                         {player.captain && (
-                            <span className="flex-shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-[11px] font-bold uppercase tracking-wider border border-amber-200 dark:border-amber-800">
+                            <span className="flex-shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-label border border-amber-200 dark:border-amber-800">
                                 <Shield className="w-3 h-3" weight="fill" />
                                 {t('match:lineup.captain')}
                             </span>
@@ -134,13 +134,16 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                         {player.substitutions && player.substitutions.length > 0 ? (
                             player.substitutions.map((sub, sIdx) => {
                                 const isOff = sub.direction === 'OFF';
+                                const otherName = sub.otherPlayerRemoved
+                                    ? t('common:player.removed')
+                                    : (sub.otherPlayerName || '');
                                 const subText = isOff
                                     ? t('common:lineup.off', { minute: sub.minute }) + ' ' + (sub.otherJerseyNumber != null
-                                        ? t('common:lineup.replacedByWithNumber', { name: sub.otherPlayerName || '', number: sub.otherJerseyNumber })
-                                        : t('common:lineup.replacedBy', { name: sub.otherPlayerName || '' }))
+                                        ? t('common:lineup.replacedByWithNumber', { name: otherName, number: sub.otherJerseyNumber })
+                                        : t('common:lineup.replacedBy', { name: otherName }))
                                     : t('common:lineup.on', { minute: sub.minute }) + ' ' + (sub.otherJerseyNumber != null
-                                        ? t('common:lineup.forPlayerWithNumber', { name: sub.otherPlayerName || '', number: sub.otherJerseyNumber })
-                                        : t('common:lineup.forPlayer', { name: sub.otherPlayerName || '' }));
+                                        ? t('common:lineup.forPlayerWithNumber', { name: otherName, number: sub.otherJerseyNumber })
+                                        : t('common:lineup.forPlayer', { name: otherName }));
 
                                 return (
                                     <span
@@ -185,8 +188,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
     };
 
     const renderTeamLineup = (
-        teamLineup: PublicLineupEntry[],
-        accentColor: string
+        teamLineup: PublicLineupEntry[]
     ) => {
         const starters = teamLineup
             .filter(p => p.role === 'STARTER')
@@ -207,8 +209,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                 {/* Starters */}
                 <div>
                     <div className="flex items-center gap-2 mb-3">
-                        <div className={`w-1 h-5 rounded-full ${accentColor}`} />
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                        <h4 className="text-sm font-bold text-content-primary uppercase tracking-wider">
                             {getStartingTitle(teamFormat)}
                         </h4>
                         <span className="text-xs text-slate-400 font-medium">
@@ -219,7 +220,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                     {/* Forwards */}
                     {forwards.length > 0 && (
                         <div className="mb-4">
-                            <div className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2 px-1">
+                            <div className="text-label text-slate-400 dark:text-slate-500 mb-2 px-1">
                                 {t('match:lineup.forwards')}
                             </div>
                             <div className="space-y-1.5">
@@ -231,7 +232,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                     {/* Backs */}
                     {backs.length > 0 && (
                         <div className="mb-4">
-                            <div className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2 px-1">
+                            <div className="text-label text-slate-400 dark:text-slate-500 mb-2 px-1">
                                 {t('match:lineup.backs')}
                             </div>
                             <div className="space-y-1.5">
@@ -252,8 +253,7 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                 {bench.length > 0 && (
                     <div>
                         <div className="flex items-center gap-2 mb-3">
-                            <div className="w-1 h-5 rounded-full bg-slate-300 dark:bg-slate-600" />
-                            <h4 className="text-sm font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                            <h4 className="text-sm font-bold text-content-secondary uppercase tracking-wider">
                                 {t('match:lineup.replacements')}
                             </h4>
                             <span className="text-xs text-slate-400 font-medium">
@@ -309,21 +309,20 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                 {/* Home Team */}
                 <div className={`${activeTeam !== 'home' ? 'hidden lg:block' : ''}`}>
                     <GlassCard className="p-5 md:p-6">
-                        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-slate-200/50 dark:border-white/10">
-                            <div className="w-1.5 h-8 rounded-full bg-navy" />
+                        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-line-subtle">
                             <div>
-                                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                                <h3 className="text-base font-bold text-content-primary">
                                     {match.homeTeamName}
                                 </h3>
-                                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider">
+                                <span className="text-xs text-content-secondary font-medium uppercase tracking-wider">
                                     {t('match:lineup.home')}
                                 </span>
                             </div>
                         </div>
                         {homeLineup.length > 0 ? (
-                            renderTeamLineup(homeLineup, 'bg-navy')
+                            renderTeamLineup(homeLineup)
                         ) : (
-                            <p className="text-sm text-slate-400 text-center py-8">{t('match:lineup.notSubmitted')}</p>
+                            <p className="text-sm text-content-tertiary text-center py-8">{t('match:lineup.notSubmitted')}</p>
                         )}
                     </GlassCard>
                 </div>
@@ -331,21 +330,20 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                 {/* Away Team */}
                 <div className={`${activeTeam !== 'away' ? 'hidden lg:block' : ''}`}>
                     <GlassCard className="p-5 md:p-6">
-                        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-slate-200/50 dark:border-white/10">
-                            <div className="w-1.5 h-8 rounded-full bg-red-500" />
+                        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-line-subtle">
                             <div>
-                                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                                <h3 className="text-base font-bold text-content-primary">
                                     {match.awayTeamName}
                                 </h3>
-                                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider">
+                                <span className="text-xs text-content-secondary font-medium uppercase tracking-wider">
                                     {t('match:lineup.away')}
                                 </span>
                             </div>
                         </div>
                         {awayLineup.length > 0 ? (
-                            renderTeamLineup(awayLineup, 'bg-red-500')
+                            renderTeamLineup(awayLineup)
                         ) : (
-                            <p className="text-sm text-slate-400 text-center py-8">{t('match:lineup.notSubmitted')}</p>
+                            <p className="text-sm text-content-tertiary text-center py-8">{t('match:lineup.notSubmitted')}</p>
                         )}
                     </GlassCard>
                 </div>

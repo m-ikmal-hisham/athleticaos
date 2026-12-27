@@ -8,6 +8,7 @@ import com.athleticaos.backend.dtos.team.TeamResponse;
 import com.athleticaos.backend.dtos.team.TeamUpdateRequest;
 import com.athleticaos.backend.entities.Organisation;
 import com.athleticaos.backend.entities.Team;
+import com.athleticaos.backend.enums.TeamType;
 import com.athleticaos.backend.repositories.OrganisationRepository;
 import com.athleticaos.backend.repositories.TeamRepository;
 import com.athleticaos.backend.repositories.TournamentTeamRepository;
@@ -61,6 +62,9 @@ public class TeamServiceImpl implements TeamService {
     private final TournamentTeamRepository tournamentTeamRepository;
     private final AccessScopeService accessScopeService;
     private final jakarta.persistence.EntityManager entityManager;
+
+    private static final java.util.regex.Pattern COUNTRY_CODE_PATTERN = java.util.regex.Pattern.compile("^[A-Z]{2}$");
+    private static final String DEFAULT_COUNTRY_CODE = "MY";
 
     @Transactional(readOnly = true)
     public List<TeamResponse> getAllTeams(UUID organisationId) {
@@ -130,7 +134,9 @@ public class TeamServiceImpl implements TeamService {
             String category,
             String ageGroup,
             String state,
+            String teamType,
             String sort) {
+        TeamType parsedTeamType = parseTeamTypeFilter(teamType);
         TeamScopeResolution scope = resolveTeamScope(organisationId);
         int safeSize = clampPageSize(size);
         int safePage = Math.max(0, page);
@@ -146,6 +152,7 @@ public class TeamServiceImpl implements TeamService {
                 category,
                 ageGroup,
                 state,
+                parsedTeamType,
                 scope.targetOrgIds(),
                 scope.restrictToOrgIds(),
                 scope.isDisjoint());
@@ -233,7 +240,9 @@ public class TeamServiceImpl implements TeamService {
             String search,
             UUID organisationId,
             String ageGroup,
-            String state) {
+            String state,
+            String teamType) {
+        TeamType parsedTeamType = parseTeamTypeFilter(teamType);
         TeamScopeResolution scope = resolveTeamScope(organisationId);
         Map<String, Long> counts = new java.util.LinkedHashMap<>();
         counts.put("ALL", 0L);
@@ -251,6 +260,7 @@ public class TeamServiceImpl implements TeamService {
                 null,
                 ageGroup,
                 state,
+                parsedTeamType,
                 scope.targetOrgIds(),
                 scope.restrictToOrgIds(),
                 scope.isDisjoint());
@@ -333,6 +343,41 @@ public class TeamServiceImpl implements TeamService {
         return teams.stream()
                 .map(t -> mapToResponse(t, tournamentsByTeamId.getOrDefault(t.getId(), List.of())))
                 .collect(Collectors.toList());
+    }
+
+    private static TeamType parseTeamTypeFilter(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty() || "all".equalsIgnoreCase(trimmed)) {
+            return null;
+        }
+        try {
+            return TeamType.valueOf(trimmed.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid teamType: " + raw);
+        }
+    }
+
+    private static void validateCountryCode(String countryCode) {
+        if (countryCode != null && !COUNTRY_CODE_PATTERN.matcher(countryCode).matches()) {
+            throw new IllegalArgumentException("Country code must be 2 uppercase letters (ISO 3166-1 alpha-2)");
+        }
+    }
+
+    private static String resolveCreateCountryCode(String requested, Organisation org) {
+        if (requested != null) {
+            validateCountryCode(requested);
+            return requested;
+        }
+        if (org != null && org.getCountryCode() != null) {
+            String normalizedOrgCountry = org.getCountryCode().trim().toUpperCase(Locale.ROOT);
+            if (COUNTRY_CODE_PATTERN.matcher(normalizedOrgCountry).matches()) {
+                return normalizedOrgCountry;
+            }
+        }
+        return DEFAULT_COUNTRY_CODE;
     }
 
     private static int clampPageSize(Integer size) {
@@ -468,19 +513,23 @@ public class TeamServiceImpl implements TeamService {
         }
 
         // Generate unique slug
-        // Generate unique slug
         String slug = SlugGenerator.generateUniqueSlug(request.getName(), teamRepository::existsBySlug);
+
+        TeamType resolvedTeamType = request.getTeamType() != null ? request.getTeamType() : TeamType.CLUB;
+        String resolvedCountryCode = resolveCreateCountryCode(request.getCountryCode(), org);
 
         Team team = Team.builder()
                 .organisation(org)
                 .slug(slug)
                 .name(request.getName())
-                .shortName(request.getShortName())
+                .shortName(normalizeOptionalText(request.getShortName()))
                 .category(request.getCategory())
                 .ageGroup(request.getAgeGroup())
                 .division(request.getDivision())
                 .state(request.getState())
-                .logoUrl(request.getLogoUrl())
+                .logoUrl(normalizeOptionalText(request.getLogoUrl()))
+                .teamType(resolvedTeamType)
+                .countryCode(resolvedCountryCode)
                 .status("Active")
                 .build();
 
@@ -516,16 +565,24 @@ public class TeamServiceImpl implements TeamService {
             team.setDivision(request.getDivision());
         }
         if (request.getState() != null) {
-            team.setState(request.getState());
+            String trimmedState = request.getState().trim();
+            team.setState(trimmedState.isEmpty() ? null : trimmedState);
         }
         if (request.getStatus() != null) {
             team.setStatus(request.getStatus());
         }
         if (request.getLogoUrl() != null) {
-            team.setLogoUrl(request.getLogoUrl());
+            team.setLogoUrl(normalizeOptionalText(request.getLogoUrl()));
         }
         if (request.getShortName() != null) {
-            team.setShortName(request.getShortName());
+            team.setShortName(normalizeOptionalText(request.getShortName()));
+        }
+        if (request.getTeamType() != null) {
+            team.setTeamType(request.getTeamType());
+        }
+        if (request.getCountryCode() != null) {
+            validateCountryCode(request.getCountryCode());
+            team.setCountryCode(request.getCountryCode());
         }
         if (request.getOrganisationId() != null) {
             Organisation newOrg = organisationRepository.findById(request.getOrganisationId())
@@ -550,7 +607,21 @@ public class TeamServiceImpl implements TeamService {
         return mapToResponse(team, tournamentsList);
     }
 
+    private static String normalizeOptionalText(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
     private TeamResponse mapToResponse(Team team, List<TeamResponse.TournamentSummary> tournamentsList) {
+        String ownLogo = normalizeOptionalText(team.getLogoUrl());
+        String orgLogo = team.getOrganisation() != null
+                ? normalizeOptionalText(team.getOrganisation().getLogoUrl())
+                : null;
+        String effectiveLogo = ownLogo != null ? ownLogo : orgLogo;
+
         return TeamResponse.builder()
                 .id(team.getId())
                 .organisationId(team.getOrganisation() != null ? team.getOrganisation().getId() : null)
@@ -565,7 +636,10 @@ public class TeamServiceImpl implements TeamService {
                 .organisationLevel(team.getOrganisation() != null && team.getOrganisation().getOrgLevel() != null ? team.getOrganisation().getOrgLevel().name() : null)
                 .state(team.getState())
                 .status(team.getStatus())
-                .logoUrl(UrlSanitizer.sanitize(team.getLogoUrl() != null ? team.getLogoUrl() : (team.getOrganisation() != null ? team.getOrganisation().getLogoUrl() : null)))
+                .teamType(team.getTeamType() != null ? team.getTeamType() : TeamType.CLUB)
+                .countryCode(team.getCountryCode())
+                .logoUrl(UrlSanitizer.sanitize(effectiveLogo))
+                .ownLogoUrl(UrlSanitizer.sanitize(ownLogo))
                 .players(playerTeamService.getTeamRoster(team.getId(), null))
                 .tournaments(tournamentsList)
                 .build();

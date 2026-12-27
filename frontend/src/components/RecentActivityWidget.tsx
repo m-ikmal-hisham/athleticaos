@@ -101,7 +101,7 @@ export const RecentActivityWidget = memo(({
                                         {log.entitySummary}
                                     </p>
                                     <div className="flex items-center gap-2 pt-1">
-                                        <Badge variant={getActionBadgeVariant(log.actionType) as any} className="text-[10px] px-1.5 py-0 h-5">
+                                        <Badge variant={getActionBadgeVariant(log.actionType) as any} className="text-xs px-1.5 py-0 h-5">
                                             {log.actorEmail}
                                         </Badge>
                                     </div>
@@ -112,7 +112,7 @@ export const RecentActivityWidget = memo(({
                 )}
 
                 {logs.length > INITIAL_DISPLAY_COUNT && (
-                    <div className="mt-4 pt-2 border-t border-border/50 flex justify-center">
+                    <div className="mt-4 pt-2 border-t border-border flex justify-center">
                         <Button
                             variant="ghost"
                             size="sm"

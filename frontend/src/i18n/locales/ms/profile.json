@@ -8,6 +8,7 @@
   "activeRoster": "Skuad aktif",
   "playersCount": "{{count}} pemain",
   "searchPlayerPlaceholder": "Cari skuad mengikut nama, posisi atau jersi...",
+  "searchPlayerPlaceholderShort": "Cari skuad...",
   "noPlayersFound": "Tiada pemain sepadan dengan \"{{search}}\"",
   "noRosterData": "Tiada data skuad tersedia untuk pasukan ini.",
   "positionGroups": {
@@ -69,7 +70,67 @@
   },
   "tabs": {
     "squad": "Skuad",
+    "matches": "Perlawanan",
     "tournaments": "Kejohanan",
     "club": "Kelab"
+  },
+  "matches": {
+    "title": "Jadual dan keputusan",
+    "upcoming": "Akan datang",
+    "results": "Keputusan",
+    "viewAria": "Paparan senarai perlawanan",
+    "allTournaments": "Semua kejohanan",
+    "filterByTournament": "Tapis mengikut kejohanan",
+    "noUpcoming": "Tiada perlawanan akan datang",
+    "noResults": "Tiada keputusan lagi",
+    "loadError": "Tidak dapat memuatkan perlawanan.",
+    "previous": "Sebelumnya",
+    "next": "Seterusnya",
+    "pageOf": "Halaman {{page}} daripada {{total}}",
+    "outcomeWinShort": "M",
+    "outcomeWin": "Menang",
+    "outcomeLossShort": "K",
+    "outcomeLoss": "Kalah",
+    "outcomeDrawShort": "S",
+    "outcomeDraw": "Seri"
+  },
+  "roster": {
+    "listLabel": "Skuad",
+    "name": "Nama",
+    "loading": "Memuatkan skuad...",
+    "empty": "Tiada pemain ditugaskan ke pasukan ini",
+    "statShort": {
+      "app": "Main",
+      "try": "Try",
+      "con": "Con",
+      "pen": "Pen",
+      "dg": "DG",
+      "yc": "YC",
+      "rc": "RC"
+    }
+  },
+  "playerHistory": {
+    "title": "Sejarah perlawanan",
+    "summaryTitle": "Mengikut kejohanan",
+    "allTournaments": "Semua kejohanan",
+    "tournament": "Kejohanan",
+    "appsShort": "Pen.",
+    "triesShort": "Try",
+    "ptsShort": "Mata",
+    "minsShort": "Min",
+    "triesCount": "{{count}} try",
+    "triesCount_one": "{{count}} try",
+    "ptsCount": "{{count}} mata",
+    "minsValue": "{{count}}'",
+    "subShort": "Ganti",
+    "dnp": "Tidak beraksi",
+    "vs": "lwn",
+    "forTeam": "Untuk {{team}}",
+    "noMatches": "Tiada perlawanan direkodkan lagi.",
+    "noMatchesInTournament": "Tiada perlawanan direkodkan untuk kejohanan ini.",
+    "loadError": "Tidak dapat memuatkan sejarah perlawanan.",
+    "yellowCard": "Kad kuning",
+    "redCard": "Kad merah",
+    "tbd": "Akan ditentukan"
   }
 }

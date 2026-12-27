@@ -4,6 +4,8 @@ import com.athleticaos.backend.dtos.playerteam.PlayerInTeamDTO;
 import com.athleticaos.backend.dtos.team.TeamCreateRequest;
 import com.athleticaos.backend.dtos.team.TeamResponse;
 import com.athleticaos.backend.dtos.team.TeamUpdateRequest;
+import com.athleticaos.backend.dtos.public_api.TeamMatchesPageResponse;
+import com.athleticaos.backend.services.TeamMatchesService;
 import com.athleticaos.backend.services.TeamService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,7 @@ public class TeamController {
 
     private final TeamService teamService;
     private final PlayerService playerService;
+    private final TeamMatchesService teamMatchesService;
     private final com.athleticaos.backend.audit.AuditLogger auditLogger;
 
     @PreAuthorize("isAuthenticated()")
@@ -48,8 +51,9 @@ public class TeamController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String ageGroup,
             @RequestParam(required = false) String state,
+            @RequestParam(required = false) String teamType,
             @RequestParam(required = false) String sort) {
-        return ResponseEntity.ok(teamService.getTeamsPage(page, size, search, organisationId, category, ageGroup, state, sort));
+        return ResponseEntity.ok(teamService.getTeamsPage(page, size, search, organisationId, category, ageGroup, state, teamType, sort));
     }
 
     @PreAuthorize("isAuthenticated()")
@@ -64,8 +68,9 @@ public class TeamController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) UUID organisationId,
             @RequestParam(required = false) String ageGroup,
-            @RequestParam(required = false) String state) {
-        return ResponseEntity.ok(teamService.getTeamCategoryCounts(search, organisationId, ageGroup, state));
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false) String teamType) {
+        return ResponseEntity.ok(teamService.getTeamCategoryCounts(search, organisationId, ageGroup, state, teamType));
     }
 
     @PreAuthorize("isAuthenticated()")
@@ -112,6 +117,17 @@ public class TeamController {
             @RequestBody @Valid TeamUpdateRequest request, HttpServletRequest httpRequest) {
         log.info("Admin updating team {}", id);
         return ResponseEntity.ok(teamService.updateTeam(id, request, httpRequest));
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/{teamId}/matches")
+    public ResponseEntity<TeamMatchesPageResponse> getTeamMatches(
+            @PathVariable UUID teamId,
+            @RequestParam(required = false) String view,
+            @RequestParam(required = false) UUID tournamentId,
+            @RequestParam(required = false, defaultValue = "0") int page,
+            @RequestParam(required = false) Integer size) {
+        return ResponseEntity.ok(teamMatchesService.getAdminTeamMatches(teamId, view, tournamentId, page, size));
     }
 
     @PreAuthorize("isAuthenticated()")

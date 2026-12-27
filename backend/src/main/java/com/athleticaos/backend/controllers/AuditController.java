@@ -1,6 +1,8 @@
 package com.athleticaos.backend.controllers;
 
 import com.athleticaos.backend.dtos.audit.AuditLogResponse;
+import com.athleticaos.backend.repositories.TeamRepository;
+import com.athleticaos.backend.services.AccessScopeService;
 import com.athleticaos.backend.services.AuditLogService;
 import com.athleticaos.backend.services.UserService;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +11,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Set;
@@ -25,8 +29,14 @@ public class AuditController {
 
     private final AuditLogService auditLogService;
     private final UserService userService;
+    private final AccessScopeService accessScopeService;
+    private final TeamRepository teamRepository;
 
     private static final int MAX_PAGE_SIZE = 100;
+    private static final Set<String> ADMIN_AUTHORITIES = Set.of(
+            "ROLE_SUPER_ADMIN",
+            "ROLE_ORG_ADMIN",
+            "ROLE_CLUB_ADMIN");
 
     /**
      * Get recent audit logs globally (SUPER_ADMIN only).
@@ -75,12 +85,17 @@ public class AuditController {
     public ResponseEntity<Page<AuditLogResponse>> getRecentForUser(
             @PathVariable UUID userId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size,
+            Authentication authentication) {
 
         var currentUser = userService.getCurrentUser();
 
         // Users can always view their own logs
         if (!currentUser.getId().equals(userId)) {
+            if (!hasAdminAuthority(authentication)) {
+                return ResponseEntity.status(403).build();
+            }
+
             // For viewing other users' logs, check if they're in the same organisation
             // hierarchy
             Set<UUID> accessibleOrgIds = userService.getAccessibleOrgIdsForCurrentUser();
@@ -106,32 +121,38 @@ public class AuditController {
      * Access control is based on organisation scope.
      */
     @GetMapping("/recent/entity")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyAuthority('ROLE_SUPER_ADMIN', 'ROLE_ORG_ADMIN', 'ROLE_CLUB_ADMIN')")
     public ResponseEntity<Page<AuditLogResponse>> getRecentForEntity(
             @RequestParam String entityType,
             @RequestParam UUID entityId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        Pageable pageable = createPageable(page, size);
-        Page<AuditLogResponse> logs = auditLogService.getRecentForEntity(entityType, entityId, pageable);
-
-        // Filter logs based on organisation access
-        Set<UUID> accessibleOrgIds = userService.getAccessibleOrgIdsForCurrentUser();
-
-        // If accessibleOrgIds is null (SUPER_ADMIN), return all logs
-        if (accessibleOrgIds == null) {
-            return ResponseEntity.ok(logs);
+        if (!accessScopeService.isSuperAdmin() && !canAdminReadEntity(entityType, entityId)) {
+            return ResponseEntity.status(403).build();
         }
 
-        // Filter logs to only include those from accessible organisations
-        Page<AuditLogResponse> filteredLogs = logs.map(log -> {
-            // This is a simple implementation - in production, you might want to
-            // filter at the database level for better performance
-            return log;
-        });
+        Pageable pageable = createPageable(page, size);
+        Page<AuditLogResponse> logs = auditLogService.getRecentForEntity(entityType, entityId, pageable);
+        return ResponseEntity.ok(logs);
+    }
 
-        return ResponseEntity.ok(filteredLogs);
+    private boolean canAdminReadEntity(String entityType, UUID entityId) {
+        if ("TEAM".equals(entityType)) {
+            return teamRepository.findByIdWithOrganisation(entityId)
+                    .map(accessScopeService::isTeamInScope)
+                    .orElse(false);
+        }
+        if ("ORGANISATION".equals(entityType)) {
+            return accessScopeService.isOrganisationInScope(entityId);
+        }
+        return false;
+    }
+
+    private boolean hasAdminAuthority(Authentication authentication) {
+        return authentication != null && authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(ADMIN_AUTHORITIES::contains);
     }
 
     /**

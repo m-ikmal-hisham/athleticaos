@@ -86,12 +86,12 @@ export function TournamentPopover({ tournament, onClose, anchorRect }: Tournamen
             {/* Header with logo & close */}
             <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-lg p-1 bg-surface-sunken border border-line-subtle shrink-0 flex items-center justify-center overflow-hidden">
+                    <div className="w-10 h-10 rounded-lg bg-surface-sunken border border-line-subtle shrink-0 flex items-center justify-center overflow-hidden">
                         {tournament.logoUrl || tournament.organiserBranding?.logoUrl ? (
                             <TournamentLogo
                                 tournamentId={tournament.id}
                                 logoUrl={tournament.logoUrl || tournament.organiserBranding?.logoUrl}
-                                className="w-full h-full object-contain"
+                                className="w-full h-full"
                             />
                         ) : (
                             <Trophy className="w-5 h-5 text-brand" />
@@ -123,7 +123,7 @@ export function TournamentPopover({ tournament, onClose, anchorRect }: Tournamen
             {/* Status Pill */}
             <div className="mb-3">
                 {tournament.live ? (
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-crimson text-white">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-label bg-crimson text-white">
                         <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                         {t('calendar:status.live')}
                     </span>

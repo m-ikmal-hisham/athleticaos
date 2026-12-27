@@ -248,12 +248,12 @@ export const MatchOfficialAssignments: React.FC<MatchOfficialAssignmentsProps> =
                                                     {assignment.officialName}
                                                 </p>
                                                 <div className="flex items-center gap-2 mt-0.5">
-                                                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${badgeColor}`}>
+                                                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold ${badgeColor}`}>
                                                         {roleName}
                                                     </span>
                                                     <Badge
                                                         variant={assignment.isConfirmed ? 'default' : 'secondary'}
-                                                        className="text-[10px] h-4 px-1"
+                                                        className="text-xs px-1.5"
                                                     >
                                                         {assignment.isConfirmed ? (
                                                             <span className="inline-flex items-center gap-1">

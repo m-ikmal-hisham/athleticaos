@@ -77,7 +77,7 @@ export const EditOrganisation = () => {
                         postcode: data.postcode || '',
                         city: data.city || '',
                         stateCode: data.stateCode || '',
-                        countryCode: data.countryCode || 'MY'
+                        countryCode: data.countryCode || ''
                     });
                     setLogoPreview(data.logoUrl || '');
                 }
@@ -197,6 +197,7 @@ export const EditOrganisation = () => {
                             <Input
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                aria-invalid={Boolean(errors.name)}
                                 className={errors.name ? 'border-red-500' : ''}
                             />
                             {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
@@ -264,7 +265,7 @@ export const EditOrganisation = () => {
                                     postcode: newData.postcode || '',
                                     state: newData.state || '',
                                     stateCode: newData.stateCode || '',
-                                    countryCode: newData.countryCode || 'MY'
+                                    countryCode: newData.countryCode ?? ''
                                 });
                             }}
                         />

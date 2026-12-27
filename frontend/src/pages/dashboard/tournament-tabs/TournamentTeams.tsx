@@ -12,9 +12,10 @@ import { Select } from '@/components/Select';
 interface TournamentTeamsProps {
     tournamentId: string;
     canManage?: boolean;
+    onTeamsChanged?: () => void;
 }
 
-export function TournamentTeams({ tournamentId, canManage = false }: TournamentTeamsProps) {
+export function TournamentTeams({ tournamentId, canManage = false, onTeamsChanged }: TournamentTeamsProps) {
     const [teams, setTeams] = useState<Team[]>([]);
     const [categories, setCategories] = useState<TournamentCategory[]>([]);
     const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
@@ -104,6 +105,7 @@ export function TournamentTeams({ tournamentId, canManage = false }: TournamentT
             await tournamentService.addTeams(tournamentId, Array.from(selectedTeamIds), selectedCategoryId || undefined);
             setShowAddModal(false);
             setRefreshTrigger(prev => prev + 1);
+            onTeamsChanged?.();
         } catch (error) {
             console.error('Failed to add teams:', error);
         }
@@ -120,6 +122,7 @@ export function TournamentTeams({ tournamentId, canManage = false }: TournamentT
                 try {
                     await tournamentService.removeTeam(tournamentId, teamId);
                     setRefreshTrigger(prev => prev + 1);
+                    onTeamsChanged?.();
                     setSelectedRegisteredTeamIds(prev => {
                         const next = new Set(prev);
                         next.delete(teamId);
@@ -143,6 +146,7 @@ export function TournamentTeams({ tournamentId, canManage = false }: TournamentT
                 try {
                     await tournamentService.removeTeams(tournamentId, Array.from(selectedRegisteredTeamIds));
                     setRefreshTrigger(prev => prev + 1);
+                    onTeamsChanged?.();
                     setSelectedRegisteredTeamIds(new Set());
                 } catch (error) {
                     console.error('Failed to remove teams:', error);
@@ -155,6 +159,7 @@ export function TournamentTeams({ tournamentId, canManage = false }: TournamentT
         try {
             await tournamentService.addTeams(tournamentId, Array.from(selectedRegisteredTeamIds), categoryId);
             setRefreshTrigger(prev => prev + 1);
+            onTeamsChanged?.();
             setSelectedRegisteredTeamIds(new Set());
         } catch (error) {
             console.error('Failed to assign category:', error);
@@ -340,11 +345,12 @@ export function TournamentTeams({ tournamentId, canManage = false }: TournamentT
                             <div className="relative">
                                 <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60 dark:text-white/60" />
                                 <input
+                                    enterKeyHint="search"
                                     type="text"
                                     placeholder="Search teams..."
                                     value={searchTerm}
                                     onChange={e => setSearchTerm(e.target.value)}
-                                    className="w-full pl-9 pr-4 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-md focus:ring-2 focus:ring-navy"
+                                    className="w-full pl-9 pr-4 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-md"
                                 />
                             </div>
                         </div>

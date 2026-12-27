@@ -13,6 +13,8 @@ public interface TournamentVenueRepository extends JpaRepository<TournamentVenue
 
     List<TournamentVenue> findByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(UUID tournamentId);
 
+    List<TournamentVenue> findByTournamentIdInAndDeletedFalseOrderByDisplayOrderAscNameAsc(java.util.Collection<UUID> tournamentIds);
+
     Optional<TournamentVenue> findByIdAndTournamentIdAndDeletedFalse(UUID id, UUID tournamentId);
 
     Optional<TournamentVenue> findFirstByTournamentIdAndDeletedFalseOrderByDisplayOrderAscNameAsc(UUID tournamentId);

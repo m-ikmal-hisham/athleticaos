@@ -36,7 +36,7 @@ export const ComplianceReports = () => {
 
     return (
         <div className="space-y-6">
-            <h1 className="text-3xl font-bold">Compliance Reports</h1>
+            <h1 className="text-h1">Compliance Reports</h1>
 
             <div className="flex gap-4 mb-4">
                 <Card className="flex-1 bg-red-50 dark:bg-red-900/10 border-red-100 dark:border-red-900/20">

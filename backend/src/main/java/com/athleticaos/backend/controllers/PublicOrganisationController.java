@@ -235,6 +235,8 @@ public class PublicOrganisationController {
                         .category(t.getCategory())
                         .ageGroup(t.getAgeGroup())
                         .division(t.getDivision())
+                        .teamType(t.getTeamType() != null ? t.getTeamType() : com.athleticaos.backend.enums.TeamType.CLUB)
+                        .countryCode(t.getCountryCode())
                         .playerCount(playerCountByTeam.getOrDefault(t.getId(), 0))
                         .logoUrl(publicLogoUrlResolver.resolveTeamOrOrg(
                                 t.getId(),
@@ -339,6 +341,8 @@ public class PublicOrganisationController {
                         .category(t.getCategory())
                         .ageGroup(t.getAgeGroup())
                         .division(t.getDivision())
+                        .teamType(t.getTeamType() != null ? t.getTeamType() : com.athleticaos.backend.enums.TeamType.CLUB)
+                        .countryCode(t.getCountryCode())
                         .playerCount(directPlayerCounts.getOrDefault(t.getId(), 0))
                         .logoUrl(publicLogoUrlResolver.resolveTeamOrOrg(t.getId(), t.getLogoUrl(), org.getId(), org.getLogoUrl()))
                         .build())

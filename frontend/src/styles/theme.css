@@ -8,6 +8,7 @@
   --surface-page: rgb(255 255 255);
   --surface-card: rgb(255 255 255);
   --surface-sunken: rgb(0 0 0 / 0.04);
+  --logo-plate: #FFFFFF;
   --line-subtle: rgb(0 0 0 / 0.10);
   --line-strong: rgb(0 0 0 / 0.24);
   --content-primary: rgb(0 0 0 / 0.90);
@@ -40,6 +41,7 @@
   --glass-border: rgb(255 255 255 / 0.55);
   --glass-outline: rgb(0 0 0 / 0.08);
   --glass-blur: 20px;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
   --glass-shadow: var(--shadow-md);
 
@@ -70,17 +72,6 @@
   --lg-thin-edge: rgb(255 255 255 / 0.65);
   --lg-thin-specular: rgb(255 255 255 / 0.94);
   --lg-thin-shadow: 0 2px 8px rgb(13 27 42 / 0.08);
-
-  /* Glass Card System (Public pages under [data-animated-bg="on"]) */
-  --glass-card-bg: rgb(255 255 255 / 0.78);
-  --glass-card-bg-mobile: rgb(255 255 255 / 0.88);
-  --glass-card-gradient: linear-gradient(135deg, rgb(255 255 255 / 0.82) 0%, rgb(240 245 255 / 0.75) 100%);
-  --glass-card-gradient-mobile: linear-gradient(135deg, rgb(255 255 255 / 0.90) 0%, rgb(240 245 255 / 0.86) 100%);
-  --glass-card-edge: rgb(255 255 255 / 0.55);
-  --glass-card-outline: rgb(0 71 171 / 0.08);
-  --glass-card-hover-border: rgb(0 71 171 / 0.22);
-  --glass-card-hover-bg: rgb(255 255 255 / 0.85);
-  --glass-card-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
 
   /* Locked Glassmorphism System */
   --glass-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
@@ -135,19 +126,9 @@
   --glass-border: rgb(255 255 255 / 0.12);
   --glass-outline: rgb(0 0 0 / 0.40);
   --glass-blur: 20px;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.30);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.40);
   --glass-shadow: var(--shadow-md);
-
-  /* Glass Card System (Public pages under [data-animated-bg="on"]) */
-  --glass-card-bg: rgb(13 27 42 / 0.72);
-  --glass-card-bg-mobile: rgb(13 27 42 / 0.88);
-  --glass-card-gradient: linear-gradient(135deg, rgb(18 36 56 / 0.76) 0%, rgb(13 27 42 / 0.70) 100%);
-  --glass-card-gradient-mobile: linear-gradient(135deg, rgb(18 36 56 / 0.90) 0%, rgb(13 27 42 / 0.86) 100%);
-  --glass-card-edge: rgb(255 255 255 / 0.10);
-  --glass-card-outline: rgb(0 0 0 / 0.40);
-  --glass-card-hover-border: rgb(140 172 217 / 0.25);
-  --glass-card-hover-bg: rgb(18 36 56 / 0.80);
-  --glass-card-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.30);
 
   --text-color: var(--content-primary);
   --text-muted: var(--content-secondary);
@@ -160,6 +141,7 @@
 
 [data-theme="dark"],
 .dark {
+  --logo-plate: #F7F9FC;
   /* Liquid Glass Material System (#235) — Dark */
   --lg-bar-bg: rgb(13 27 42 / 0.68);
   --lg-bar-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.07) 0%, rgb(255 255 255 / 0) 44%);
@@ -195,9 +177,7 @@ body {
   transition: background 0.3s ease, color 0.3s ease;
 }
 
-/* Default / Solid Fallback for .glass-card-surface:
-   Used when not inside [data-animated-bg="on"], or when reduced transparency is requested,
-   or when backdrop-filter is unsupported */
+/* Solid surface for public cards (class name kept for compatibility) */
 .glass-card-surface {
   background-color: var(--surface-card);
   border: 1px solid var(--line-subtle);
@@ -209,29 +189,32 @@ body {
               box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Glass Card styling: active ONLY inside public [data-animated-bg="on"] */
-@supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
-  @media not (prefers-reduced-transparency: reduce) {
-    [data-animated-bg="on"] .glass-card-surface {
-      background: var(--glass-card-gradient-mobile, var(--glass-card-bg-mobile));
-      border: 1px solid var(--glass-card-edge);
-      box-shadow: 0 0 0 1px var(--glass-card-outline), var(--glass-card-shadow);
-    }
+.glass-card-surface.glass-card-interactive:hover,
+a.glass-card-surface:hover,
+a:hover > .glass-card-surface,
+a.group:hover .glass-card-surface {
+  border-color: var(--line-strong);
+}
 
-    @media (min-width: 1024px) {
-      [data-animated-bg="on"] .glass-card-surface {
-        background: var(--glass-card-gradient, var(--glass-card-bg));
-        backdrop-filter: blur(12px) saturate(140%);
-        -webkit-backdrop-filter: blur(12px) saturate(140%);
-      }
-    }
+/* Light plate for team, organisation, and tournament logos (#276) */
+.logo-plate {
+  background: var(--logo-plate);
+  box-shadow: inset 0 0 0 1px rgb(13 27 42 / 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
 
-    [data-animated-bg="on"] .glass-card-surface.glass-card-interactive:hover,
-    [data-animated-bg="on"] a.glass-card-surface:hover,
-    [data-animated-bg="on"] a:hover > .glass-card-surface,
-    [data-animated-bg="on"] a.group:hover .glass-card-surface {
-      border-color: var(--glass-card-hover-border);
-      box-shadow: 0 0 0 1px var(--glass-card-hover-border), var(--shadow-md);
-    }
-  }
+.logo-plate > img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 0.75px rgb(13 27 42 / 0.9))
+          drop-shadow(0 0 0.75px rgb(13 27 42 / 0.5));
+}
+
+.logo-plate-round > img {
+  width: 70%;
+  height: 70%;
 }

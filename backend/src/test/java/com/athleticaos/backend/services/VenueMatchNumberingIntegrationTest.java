@@ -424,7 +424,8 @@ public class VenueMatchNumberingIntegrationTest {
         String[] matchesLines = matchesCsv.split("\r?\n");
         assertThat(matchesLines.length).isGreaterThanOrEqualTo(1);
         String[] matchHeaders = matchesLines[0].split(",");
-        assertThat(matchHeaders.length).isEqualTo(10);
+        assertThat(matchHeaders.length).isEqualTo(11);
+        assertThat(matchHeaders[1]).isEqualTo("FixtureRef");
 
         MvcResult resultsResult = mockMvc.perform(get("/api/v1/tournaments/{idOrSlug}/export/results", tournament.getId()))
                 .andExpect(status().isOk())
@@ -434,7 +435,8 @@ public class VenueMatchNumberingIntegrationTest {
         String[] resultsLines = resultsCsv.split("\r?\n");
         assertThat(resultsLines.length).isGreaterThanOrEqualTo(1);
         String[] resultHeaders = resultsLines[0].split(",");
-        assertThat(resultHeaders.length).isEqualTo(12);
+        assertThat(resultHeaders.length).isEqualTo(13);
+        assertThat(resultHeaders[1]).isEqualTo("FixtureRef");
     }
 
     @Test
@@ -497,16 +499,18 @@ public class VenueMatchNumberingIntegrationTest {
                 .filter(m -> m.getId().equals(sameVenueTarget.getId()))
                 .findFirst().orElseThrow();
 
-        assertThat(crossResponse.getHomeTeamPlaceholder()).isEqualTo("Lose 77 (Venue B)");
-        assertThat(sameResponse.getHomeTeamPlaceholder()).isEqualTo("Lose 78");
+        // Scheduled feeders at declared venues use their fixture reference without venue brackets
+        // ("Venue A" -> A, "Venue B - Pitch A" -> B, "Venue B" -> C; match 77 -> D1-C01, match 78 -> D1-C02).
+        assertThat(crossResponse.getHomeTeamPlaceholder()).isEqualTo("Lose D1-C01");
+        assertThat(sameResponse.getHomeTeamPlaceholder()).isEqualTo("Lose D1-C02");
 
         MvcResult matchesResult = mockMvc.perform(get("/api/v1/tournaments/{idOrSlug}/export/matches", tournament.getId()))
                 .andExpect(status().isOk())
                 .andReturn();
 
         String matchesCsv = matchesResult.getResponse().getContentAsString();
-        assertThat(matchesCsv).contains("Lose 77 (Venue B)");
-        assertThat(matchesCsv).contains("Lose 78");
+        assertThat(matchesCsv).contains("Lose D1-C01");
+        assertThat(matchesCsv).contains("Lose D1-C02");
     }
 
     @Test
@@ -542,13 +546,12 @@ public class VenueMatchNumberingIntegrationTest {
         Match storedTarget = reloadMatch(target.getId());
         assertThat(storedTarget.getHomeTeamPlaceholder()).isEqualTo("Winner TEST-SF1");
 
-        // Rendered label resolves the feeder's current number, in the list and for a single match.
+        // Rendered label resolves the feeder's current fixture reference, in the list and for a single match.
         assertThat(placeholderOf(matchService.getMatchesByTournament(tournament.getId()), target.getId()))
-                .isEqualTo("Winner 1");
-        assertThat(matchService.getMatchById(target.getId()).getHomeTeamPlaceholder()).isEqualTo("Winner 1");
+                .isEqualTo("Winner D1-A01");
+        assertThat(matchService.getMatchById(target.getId()).getHomeTeamPlaceholder()).isEqualTo("Winner D1-A01");
 
-        // An earlier match added afterwards takes number 1 once the tournament is renumbered,
-        // pushing the feeder to 2.
+        // An earlier match added afterwards takes slot 01 once scheduled, pushing the feeder to D1-A02.
         matchService.createMatch(MatchCreateRequest.builder()
                 .tournamentId(tournament.getId())
                 .venue("Venue A")
@@ -559,15 +562,15 @@ public class VenueMatchNumberingIntegrationTest {
 
         assertThat(reloadMatch(feeder.getId()).getMatchNumber()).isEqualTo(2);
 
-        // Stored text is untouched by the renumber; only the rendered number moves.
+        // Stored text is untouched by the renumber; only the rendered reference moves.
         assertThat(reloadMatch(target.getId()).getHomeTeamPlaceholder()).isEqualTo("Winner TEST-SF1");
         assertThat(placeholderOf(matchService.getMatchesByTournament(tournament.getId()), target.getId()))
-                .isEqualTo("Winner 2");
-        assertThat(matchService.getMatchById(target.getId()).getHomeTeamPlaceholder()).isEqualTo("Winner 2");
+                .isEqualTo("Winner D1-A02");
+        assertThat(matchService.getMatchById(target.getId()).getHomeTeamPlaceholder()).isEqualTo("Winner D1-A02");
     }
 
     @Test
-    @DisplayName("A feeder at another venue is named with its venue")
+    @DisplayName("A scheduled feeder at another venue uses its fixture reference without venue brackets")
     void feederAtAnotherVenueIsNamedWithItsVenue() {
         Tournament tournament = createTournament("Cross Venue Cup", "cross-venue-cup");
         declareVenues(tournament, "Venue A", "Venue B - Pitch A", "Venue B");
@@ -594,7 +597,7 @@ public class VenueMatchNumberingIntegrationTest {
 
         assertThat(reloadMatch(target.getId()).getHomeTeamPlaceholder()).isEqualTo("Lose TEST-VB1");
         assertThat(placeholderOf(matchService.getMatchesByTournament(tournament.getId()), target.getId()))
-                .isEqualTo("Lose " + feeder.getMatchNumber() + " (Venue B - Pitch A)");
+                .isEqualTo("Lose D1-B01");
     }
 
     private String placeholderOf(java.util.List<MatchResponse> matches, UUID matchId) {

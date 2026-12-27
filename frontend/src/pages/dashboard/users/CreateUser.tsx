@@ -163,6 +163,7 @@ export const CreateUser = () => {
                     <Input
                         label={formData.role === 'PLAYER' && !accountEmailsEnabled ? "Email (Optional)" : "Email"}
                         type="email"
+                        autoComplete="off"
                         value={formData.email}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, email: e.target.value })}
                         required={formData.role !== 'PLAYER' || inviteMethod === 'EMAIL'}

@@ -5,16 +5,20 @@ import com.athleticaos.backend.dtos.match.MatchResponse;
 import com.athleticaos.backend.dtos.public_api.*;
 import com.athleticaos.backend.dtos.standing.StandingsResponse;
 import com.athleticaos.backend.dtos.tournament.TournamentResponse;
+import com.athleticaos.backend.enums.MatchEventType;
 import com.athleticaos.backend.services.MatchService;
 import com.athleticaos.backend.services.StandingsService;
 import com.athleticaos.backend.services.TournamentService;
+import com.athleticaos.backend.utils.MatchEventNotes;
 import lombok.RequiredArgsConstructor;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -23,6 +27,20 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @lombok.extern.slf4j.Slf4j
 public class PublicTournamentController {
+
+    private static final Set<MatchEventType> PUBLIC_EVENT_TYPES = Collections.unmodifiableSet(EnumSet.of(
+            MatchEventType.TRY,
+            MatchEventType.SUPER_TRY,
+            MatchEventType.CONVERSION,
+            MatchEventType.PENALTY,
+            MatchEventType.DROP_GOAL,
+            MatchEventType.PENALTY_TRY,
+            MatchEventType.YELLOW_CARD,
+            MatchEventType.RED_CARD,
+            MatchEventType.SUBSTITUTION,
+            MatchEventType.SCRUM,
+            MatchEventType.LINEOUT
+    ));
 
     private final TournamentService tournamentService;
     private final MatchService matchService;
@@ -83,7 +101,7 @@ public class PublicTournamentController {
         try {
             TournamentResponse tournament = fetchTournament(idOrSlug);
 
-            if ("Draft".equalsIgnoreCase(tournament.getStatus())) {
+            if (!com.athleticaos.backend.utils.PublicTournamentRules.isPublic(tournament)) {
                 return ResponseEntity.notFound().build();
             }
 
@@ -101,9 +119,9 @@ public class PublicTournamentController {
             @RequestParam(required = false) UUID categoryId) {
 
         try {
-            // Verify tournament is published
+            // Verify tournament is publicly visible
             TournamentResponse tournament = fetchTournament(idOrSlug);
-            if ("Draft".equalsIgnoreCase(tournament.getStatus())) {
+            if (!com.athleticaos.backend.utils.PublicTournamentRules.isPublic(tournament)) {
                 return ResponseEntity.notFound().build();
             }
 
@@ -181,24 +199,7 @@ public class PublicTournamentController {
     @GetMapping("/matches/{idOrSlug}")
     public ResponseEntity<PublicMatchDetailResponse> getMatchDetail(@PathVariable String idOrSlug) {
         try {
-            // Resolve UUID or matchCode
-            UUID matchId;
-            try {
-                matchId = UUID.fromString(idOrSlug);
-            } catch (IllegalArgumentException e) {
-                // Not a UUID, try to find by matchCode
-                MatchResponse matchByCode = matchService.getMatchByCode(idOrSlug);
-                matchId = matchByCode.getId();
-            }
-
-            MatchResponse match = matchService.getMatchById(matchId);
-
-            // Verify tournament is published
-            TournamentResponse tournament = tournamentService.getTournamentById(match.getTournamentId());
-            if ("Draft".equalsIgnoreCase(tournament.getStatus())) {
-                return ResponseEntity.notFound().build();
-            }
-
+            MatchResponse match = matchService.getPublicMatchByIdOrCode(idOrSlug);
             PublicMatchDetailResponse response = mapToPublicMatchDetail(match);
             return ResponseEntity.ok(response);
         } catch (EntityNotFoundException e) {
@@ -209,73 +210,23 @@ public class PublicTournamentController {
     @GetMapping("/matches/{idOrSlug}/lineups")
     public ResponseEntity<PublicMatchLineupsResponse> getMatchLineups(@PathVariable String idOrSlug) {
         try {
-            // Resolve match ID
-            UUID matchId;
-            try {
-                matchId = UUID.fromString(idOrSlug);
-            } catch (IllegalArgumentException e) {
-                MatchResponse matchByCode = matchService.getMatchByCode(idOrSlug);
-                matchId = matchByCode.getId();
-            }
+            MatchResponse match = matchService.getPublicMatchByIdOrCode(idOrSlug);
+            UUID matchId = match.getId();
 
-            MatchResponse match = matchService.getMatchById(matchId);
-
-            // Verify tournament is published
-            TournamentResponse tournament = tournamentService.getTournamentById(match.getTournamentId());
-            if ("Draft".equalsIgnoreCase(tournament.getStatus())) {
-                return ResponseEntity.notFound().build();
-            }
-
-            // Get lineups for both teams
+            // Get public lineups for both teams (deleted players redacted via PublicPlayerDisplay)
             UUID homeTeamId = match.getHomeTeamId();
             UUID awayTeamId = match.getAwayTeamId();
 
-            List<com.athleticaos.backend.dtos.roster.MatchLineupEntryDTO> homeEntries = matchLineupService
-                    .getLineup(matchId, homeTeamId);
-            List<com.athleticaos.backend.dtos.roster.MatchLineupEntryDTO> awayEntries = matchLineupService
-                    .getLineup(matchId, awayTeamId);
+            List<PublicMatchLineupsResponse.PublicLineupEntry> homeLineup = matchLineupService
+                    .getPublicLineup(matchId, homeTeamId);
+            List<PublicMatchLineupsResponse.PublicLineupEntry> awayLineup = matchLineupService
+                    .getPublicLineup(matchId, awayTeamId);
 
             PublicMatchLineupsResponse response = PublicMatchLineupsResponse.builder()
                     .homeTeamName(match.getHomeTeamName())
                     .awayTeamName(match.getAwayTeamName())
-                    .homeLineup(homeEntries.stream()
-                            .map(e -> PublicMatchLineupsResponse.PublicLineupEntry.builder()
-                                    .playerName(e.getPlayerName())
-                                    .jerseyNumber(e.getJerseyNumber())
-                                    .captain(e.isCaptain())
-                                    .role(e.getRole() != null ? e.getRole().name() : "STARTER")
-                                    .orderIndex(e.getOrderIndex())
-                                    .positionDisplay(e.getPositionDisplay())
-                                    .played(e.isPlayed())
-                                    .substitutions(e.getSubstitutions() != null ? e.getSubstitutions().stream()
-                                            .map(s -> PublicMatchLineupsResponse.PublicSubstitutionEntry.builder()
-                                                    .minute(s.getMinute())
-                                                    .direction(s.getDirection())
-                                                    .otherPlayerName(s.getOtherPlayerName())
-                                                    .otherJerseyNumber(s.getOtherJerseyNumber())
-                                                    .build())
-                                            .collect(Collectors.toList()) : Collections.emptyList())
-                                    .build())
-                            .collect(Collectors.toList()))
-                    .awayLineup(awayEntries.stream()
-                            .map(e -> PublicMatchLineupsResponse.PublicLineupEntry.builder()
-                                    .playerName(e.getPlayerName())
-                                    .jerseyNumber(e.getJerseyNumber())
-                                    .captain(e.isCaptain())
-                                    .role(e.getRole() != null ? e.getRole().name() : "STARTER")
-                                    .orderIndex(e.getOrderIndex())
-                                    .positionDisplay(e.getPositionDisplay())
-                                    .played(e.isPlayed())
-                                    .substitutions(e.getSubstitutions() != null ? e.getSubstitutions().stream()
-                                            .map(s -> PublicMatchLineupsResponse.PublicSubstitutionEntry.builder()
-                                                    .minute(s.getMinute())
-                                                    .direction(s.getDirection())
-                                                    .otherPlayerName(s.getOtherPlayerName())
-                                                    .otherJerseyNumber(s.getOtherJerseyNumber())
-                                                    .build())
-                                            .collect(Collectors.toList()) : Collections.emptyList())
-                                    .build())
-                            .collect(Collectors.toList()))
+                    .homeLineup(homeLineup != null ? homeLineup : Collections.emptyList())
+                    .awayLineup(awayLineup != null ? awayLineup : Collections.emptyList())
                     .build();
 
             return ResponseEntity.ok(response);
@@ -289,9 +240,9 @@ public class PublicTournamentController {
             @PathVariable String idOrSlug,
             @RequestParam(required = false) UUID categoryId) {
         try {
-            // Verify tournament is published
+            // Verify tournament is publicly visible
             TournamentResponse tournament = fetchTournament(idOrSlug);
-            if ("Draft".equalsIgnoreCase(tournament.getStatus())) {
+            if (!com.athleticaos.backend.utils.PublicTournamentRules.isPublic(tournament)) {
                 return ResponseEntity.notFound().build();
             }
 
@@ -322,7 +273,7 @@ public class PublicTournamentController {
             @RequestParam(required = false) UUID categoryId) {
         try {
             TournamentResponse tournament = fetchTournament(idOrSlug);
-            if ("Draft".equalsIgnoreCase(tournament.getStatus())) {
+            if (!com.athleticaos.backend.utils.PublicTournamentRules.isPublic(tournament)) {
                 return ResponseEntity.notFound().build();
             }
 
@@ -352,16 +303,12 @@ public class PublicTournamentController {
             @RequestParam(required = false) UUID categoryId) {
         try {
             TournamentResponse tournament = fetchTournament(idOrSlug);
-            if ("Draft".equalsIgnoreCase(tournament.getStatus())) {
+            if (!com.athleticaos.backend.utils.PublicTournamentRules.isPublic(tournament)) {
                 return ResponseEntity.notFound().build();
             }
 
-            com.athleticaos.backend.dtos.stats.leaderboard.TournamentLeaderboardResponse leaderboard = statisticsService
-                    .getTournamentLeaderboard(tournament.getId(), categoryId);
-            com.athleticaos.backend.dtos.stats.TournamentStatsSummaryResponse summary = statisticsService
-                    .getTournamentSummary(tournament.getId(), categoryId);
-
-            PublicTournamentStatsResponse response = mapToPublicStats(leaderboard, summary);
+            PublicTournamentStatsResponse response = statisticsService
+                    .getPublicTournamentStats(tournament.getId(), categoryId);
             return ResponseEntity.ok(response);
         } catch (EntityNotFoundException e) {
             return ResponseEntity.notFound().build();
@@ -382,7 +329,7 @@ public class PublicTournamentController {
     private PublicTournamentSummaryResponse mapToPublicSummary(
             TournamentResponse t,
             java.util.Map<UUID, com.athleticaos.backend.entities.Organisation> orgsById) {
-        boolean logoPublicEligible = t.isPublished() && !"Draft".equalsIgnoreCase(t.getStatus());
+        boolean logoPublicEligible = com.athleticaos.backend.utils.PublicTournamentRules.isPublic(t);
         String resolvedLogo = logoPublicEligible
                 ? publicLogoUrlResolver.resolve(
                         com.athleticaos.backend.services.PublicLogoAssetToken.EntityType.TOURNAMENT,
@@ -482,6 +429,8 @@ public class PublicTournamentController {
                             .slug(team.getSlug())
                             .shortName(team.getShortName())
                             .logoUrl(resolvedTeamLogo)
+                            .teamType(team.getTeamType() != null ? team.getTeamType() : com.athleticaos.backend.enums.TeamType.CLUB)
+                            .countryCode(team.getCountryCode())
                             .categoryId(tt.getCategory() != null ? tt.getCategory().getId() : null)
                             .categoryName(tt.getCategory() != null ? tt.getCategory().getName() : null)
                             .build();
@@ -509,7 +458,7 @@ public class PublicTournamentController {
                         .build())
                 .collect(Collectors.toList());
 
-        String resolvedTournamentLogo = (t.isPublished() && !"Draft".equalsIgnoreCase(t.getStatus()))
+        String resolvedTournamentLogo = com.athleticaos.backend.utils.PublicTournamentRules.isPublic(t)
                 ? publicLogoUrlResolver.resolve(
                         com.athleticaos.backend.services.PublicLogoAssetToken.EntityType.TOURNAMENT,
                         t.getId(),
@@ -577,22 +526,39 @@ public class PublicTournamentController {
         // Fetch match events
         List<com.athleticaos.backend.entities.MatchEvent> matchEvents = matchEventRepository.findByMatchId(m.getId());
 
-        // Map events to public response
+        // Map match-fact events to public response (excluding INJURY, OTHER, and future unapproved types)
         List<PublicMatchEventResponse> events = matchEvents.stream()
+                .filter(event -> event.getEventType() != null && PUBLIC_EVENT_TYPES.contains(event.getEventType()))
                 .map(event -> {
-                    String playerName = null;
-                    if (event.getPlayer() != null) {
-                        com.athleticaos.backend.entities.Player player = event.getPlayer();
-                        playerName = player.getPerson().getFirstName() + " " + player.getPerson().getLastName();
+                    var playerIdentity = com.athleticaos.backend.utils.PublicPlayerDisplay.from(event.getPlayer());
+                    String playerName = playerIdentity.fullName();
+                    boolean playerRemoved = playerIdentity.removed();
+
+                    String playerInName = null;
+                    boolean playerInRemoved = false;
+                    if (event.getEventType() == MatchEventType.SUBSTITUTION) {
+                        if (event.getRelatedPlayer() != null) {
+                            var relatedIdentity = com.athleticaos.backend.utils.PublicPlayerDisplay.from(event.getRelatedPlayer());
+                            playerInName = relatedIdentity.fullName();
+                            playerInRemoved = relatedIdentity.removed();
+                        } else {
+                            playerInName = MatchEventNotes.substitutedOnName(event.getNotes());
+                        }
                     }
+
+                    boolean secondYellow = event.getEventType() == MatchEventType.RED_CARD
+                            && MatchEventNotes.isAutomaticRedCard(event.getNotes());
 
                     return PublicMatchEventResponse.builder()
                             .minute(event.getMinute())
                             .teamName(event.getTeam().getName())
                             .playerName(playerName)
+                            .playerRemoved(playerRemoved)
+                            .playerInName(playerInName)
+                            .playerInRemoved(playerInRemoved)
+                            .secondYellow(secondYellow)
                             .eventType(event.getEventType().name())
                             .points(statisticsService.getPointsForEventType(event.getEventType()))
-                            .notes(event.getNotes())
                             .build();
                 })
                 .collect(Collectors.toList());
@@ -631,6 +597,7 @@ public class PublicTournamentController {
 
         return PublicMatchDetailResponse.builder()
                 .matchNumber(m.getMatchNumber())
+                .fixtureRef(m.getFixtureRef())
                 .hasMultipleVenues(multipleVenues)
                 .id(m.getId())
                 .code(m.getMatchCode())

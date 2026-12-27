@@ -109,6 +109,7 @@ public class FeaturedTournamentsIntegrationTest {
                 .endDate(LocalDate.now().plusDays(8))
                 .venue("IT Field")
                 .isPublished(true)
+                .status(com.athleticaos.backend.enums.TournamentStatus.PUBLISHED)
                 .build());
     }
 

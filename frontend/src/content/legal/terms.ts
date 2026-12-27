@@ -40,7 +40,7 @@ export const en: LegalDoc = {
                     type: 'ul',
                     items: [
                         'Accounts are created for authorised people of an organisation or tournament. Keep your password private; you are responsible for what is done with your account. Tell us at once if you think it has been misused.',
-                        "Only enter data you are allowed to enter. Before adding players, officials or staff, the organiser must have their consent — and a parent's or guardian's consent for anyone under 18 — for the uses in the Privacy Notice, including publication of results and profiles.",
+                        "Only enter data you are allowed to enter. Before adding players, officials or staff, the organiser must have their consent, and a parent's or guardian's consent for anyone under 18, for the uses in the Privacy Notice, including publication of results and profiles.",
                         "Data must be accurate. Do not upload anything unlawful, offensive, or that infringes someone else's rights (including photos and logos you do not have permission to use).",
                         'We may suspend an account that breaks these terms or puts the platform or other users at risk.',
                     ],
@@ -165,7 +165,7 @@ export const ms: LegalDoc = {
                     type: 'ul',
                     items: [
                         'Akaun diwujudkan untuk individu yang diberi kuasa oleh organisasi atau kejohanan. Rahsiakan kata laluan anda; anda bertanggungjawab atas apa yang dilakukan menggunakan akaun anda. Maklumkan kami segera jika anda rasa akaun anda telah disalahgunakan.',
-                        'Masukkan hanya data yang anda dibenarkan masukkan. Sebelum menambah pemain, pegawai atau kakitangan, penganjur mesti mendapatkan persetujuan mereka — dan persetujuan ibu bapa atau penjaga bagi sesiapa yang berumur bawah 18 tahun — untuk kegunaan yang dinyatakan dalam Notis Privasi, termasuk penerbitan keputusan dan profil.',
+                        'Masukkan hanya data yang anda dibenarkan masukkan. Sebelum menambah pemain, pegawai atau kakitangan, penganjur mesti mendapatkan persetujuan mereka, dan persetujuan ibu bapa atau penjaga bagi sesiapa yang berumur bawah 18 tahun, untuk kegunaan yang dinyatakan dalam Notis Privasi, termasuk penerbitan keputusan dan profil.',
                         'Data mesti tepat. Jangan memuat naik apa-apa yang menyalahi undang-undang, menyinggung perasaan, atau melanggar hak orang lain (termasuk gambar dan logo yang anda tidak mempunyai kebenaran untuk digunakan).',
                         'Kami boleh menggantung akaun yang melanggar terma ini atau membahayakan platform atau pengguna lain.',
                     ],

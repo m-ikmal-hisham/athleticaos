@@ -15,6 +15,9 @@ import { getImageUrl } from '../../../utils/image';
 import { MALAYSIA_STATES } from '../../../constants/malaysia-geo';
 import { RosterList } from '../../../components/RosterList';
 import { LoadingSkeleton } from '../../../components/LoadingSkeleton';
+import { RecordCard, RecordCardList } from '@/components/RecordCard';
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
+import { useAuthStore } from '@/store/auth.store';
 import { useNavigate, useParams } from 'react-router-dom';
 
 interface ChildOrgTeamGroup {
@@ -83,7 +86,7 @@ const OrgTreeNodeView = ({ node }: { node: OrgTreeNode }) => {
                         >
                             {node.org.name}
                         </button>
-                        <Badge variant="outline" className="text-[10px] px-1.5 h-4 shrink-0">
+                        <Badge variant="outline" className="text-xs px-1.5 shrink-0">
                             {formatOrgType(node.org.orgType)}
                         </Badge>
                     </div>
@@ -105,7 +108,7 @@ const OrgTreeNodeView = ({ node }: { node: OrgTreeNode }) => {
                     {/* Render Teams of this node */}
                     {hasTeams && (
                         <div>
-                            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold block mb-1.5">Teams</span>
+                            <span className="text-label text-muted-foreground block mb-1.5">Teams</span>
                             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                                 {node.teams.map(team => (
                                     <div
@@ -113,11 +116,11 @@ const OrgTreeNodeView = ({ node }: { node: OrgTreeNode }) => {
                                         className="p-2.5 rounded-lg bg-white/5 border border-white/10 hover:border-primary-500/50 transition-all cursor-pointer group"
                                         onClick={() => navigate(`/dashboard/teams/${team.slug || team.id}`)}
                                     >
-                                        <div className="flex justify-between items-start mb-1">
+                                        <div className="flex justify-between items-start gap-2 mb-1">
                                             <span className="font-medium text-xs text-foreground group-hover:text-primary-500 transition-colors truncate">{team.name}</span>
-                                            <Badge variant="secondary" className="text-[9px] px-1 h-3.5">{team.status}</Badge>
+                                            <Badge variant="secondary" className="text-xs px-1.5 shrink-0">{team.status}</Badge>
                                         </div>
-                                        <p className="text-[10px] text-muted-foreground truncate">{team.category} • {team.division}</p>
+                                        <p className="text-xs text-muted-foreground truncate">{team.category} • {team.division}</p>
                                     </div>
                                 ))}
                             </div>
@@ -164,8 +167,11 @@ const TabLoadState = ({ state, onRetry, children }: { state?: TabLoad; onRetry: 
 };
 
 const OrganisationDetail = () => {
+    const isCompact = useIsCompactViewport();
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const { user } = useAuthStore();
+    const isAdmin = user?.roles?.some(r => ['ROLE_SUPER_ADMIN', 'ROLE_ORG_ADMIN', 'ROLE_CLUB_ADMIN'].includes(r));
     const [organisation, setOrganisation] = useState<Organisation | null>(null);
     const [teams, setTeams] = useState<any[]>([]);
     const [players, setPlayers] = useState<any[]>([]);
@@ -371,7 +377,7 @@ const OrganisationDetail = () => {
 
                     <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                            <h1 className="text-3xl font-bold">{organisation.name}</h1>
+                            <h1 className="text-h1">{organisation.name}</h1>
                             <Badge variant={organisation.status === 'Active' ? 'success' : 'secondary'}>
                                 {organisation.status || 'Active'}
                             </Badge>
@@ -407,8 +413,8 @@ const OrganisationDetail = () => {
                 </TabsList>
 
                 <TabsContent value="overview" className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <GlassCard className="p-6 md:col-span-2">
+                    <div className={isAdmin ? "grid grid-cols-1 md:grid-cols-3 gap-6" : "grid grid-cols-1 gap-6"}>
+                        <GlassCard className={isAdmin ? "p-6 md:col-span-2" : "p-6"}>
                             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
                                 <ChartBar className="w-5 h-5 text-navy dark:text-navy-tint" />
                                 Activity Summary
@@ -417,14 +423,16 @@ const OrganisationDetail = () => {
                                 Activity stats will be displayed here soon.
                             </div>
                         </GlassCard>
-                        <div className="md:col-span-1 h-full">
-                            <RecentActivityWidget
-                                scope="org"
-                                entityId={id}
-                                title="Recent Activity"
-                                limit={5}
-                            />
-                        </div>
+                        {isAdmin && (
+                            <div className="md:col-span-1 h-full">
+                                <RecentActivityWidget
+                                    scope="org"
+                                    entityId={id}
+                                    title="Recent Activity"
+                                    limit={5}
+                                />
+                            </div>
+                        )}
                     </div>
                 </TabsContent>
 
@@ -532,7 +540,7 @@ const OrganisationDetail = () => {
                                                     <div className="flex items-center gap-2">
                                                         <span className="font-semibold text-sm truncate">{group.orgName}</span>
                                                         {group.orgType && (
-                                                            <Badge variant="outline" className="text-[10px] px-1.5 h-4 shrink-0">
+                                                            <Badge variant="outline" className="text-xs px-1.5 shrink-0">
                                                                 {formatOrgType(group.orgType)}
                                                             </Badge>
                                                         )}
@@ -562,7 +570,7 @@ const OrganisationDetail = () => {
                                                             >
                                                                 <div className="flex justify-between items-start mb-1.5">
                                                                     <h4 className="font-medium text-sm text-foreground group-hover:text-primary-500 transition-colors">{team.name}</h4>
-                                                                    <Badge variant="secondary" className="text-[10px]">{team.status}</Badge>
+                                                                    <Badge variant="secondary" className="text-xs">{team.status}</Badge>
                                                                 </div>
                                                                 <p className="text-xs text-muted-foreground">{team.category} • {team.division}</p>
                                                                 <p className="text-xs text-muted-foreground">{team.ageGroup}</p>
@@ -596,6 +604,26 @@ const OrganisationDetail = () => {
                                 <div className="text-center py-8 text-muted-foreground text-sm border border-dashed border-white/10 rounded-lg">
                                     No users found.
                                 </div>
+                            ) : isCompact ? (
+                                <RecordCardList aria-label="Users and managers">
+                                    {users.map((user) => {
+                                        const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+                                        return (
+                                            <RecordCard
+                                                key={user.id}
+                                                title={fullName || user.email}
+                                                status={
+                                                    user.role
+                                                        ? <Badge variant="outline">{user.role.replace('ROLE_', '')}</Badge>
+                                                        : undefined
+                                                }
+                                                fields={[
+                                                    { label: 'Email', value: user.email, fullWidth: true },
+                                                ]}
+                                            />
+                                        );
+                                    })}
+                                </RecordCardList>
                             ) : (
                                 <div className="overflow-x-auto">
                                     <table className="glass-table w-full">

@@ -103,6 +103,7 @@ export const TeamModal = ({ isOpen, mode, initialData, onClose, onSubmit, onSucc
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                             placeholder="e.g. KL Tigers"
+                            aria-invalid={Boolean(errors.name)}
                             className={errors.name ? 'border-red-500' : ''}
                         />
                         {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}

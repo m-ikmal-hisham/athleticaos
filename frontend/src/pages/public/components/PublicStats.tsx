@@ -1,15 +1,16 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { publicTournamentApi, PublicTournamentStats, PublicPlayerStatEntry } from '../../../api/public.api';
-import { CircleNotch, Trophy, Medal, Warning, Shield, Target, Lightning, MagnifyingGlass, CaretDown, CaretUp, Football } from '@phosphor-icons/react';
+import { CircleNotch, Shield, MagnifyingGlass, CaretDown, CaretUp } from '@phosphor-icons/react';
+import { GlassCard } from '@/components/GlassCard';
 
 interface PublicStatsProps {
     tournamentId: string;
     categoryId?: string;
 }
 
-// ─── Reusable expandable player list with search ───────────────────────────
+// Reusable expandable player list with search
 interface PlayerListSectionProps {
     players: PublicPlayerStatEntry[];
     renderRow: (player: PublicPlayerStatEntry, idx: number) => React.ReactNode;
@@ -25,19 +26,19 @@ const PlayerListSection: React.FC<PlayerListSectionProps> = ({
     emptyMessage,
     defaultVisible = 5,
 }) => {
-    const { t } = useTranslation('tournament');
+    const { t } = useTranslation(['tournament', 'common']);
     const [search, setSearch] = useState('');
     const [expanded, setExpanded] = useState(false);
 
     const filtered = useMemo(() => {
         if (!search.trim()) return players;
         const q = search.toLowerCase();
-        return players.filter(
-            (p) =>
-                p.name.toLowerCase().includes(q) ||
-                (p.teamName && p.teamName.toLowerCase().includes(q))
-        );
-    }, [players, search]);
+        const removedLabel = t('common:player.removed').toLowerCase();
+        return players.filter((p) => {
+            const nameText = p.playerRemoved ? removedLabel : (p.name || '').toLowerCase();
+            return nameText.includes(q) || (p.teamName && p.teamName.toLowerCase().includes(q));
+        });
+    }, [players, search, t]);
 
     const isSearchActive = search.trim().length > 0;
     const visible = isSearchActive || expanded ? filtered : filtered.slice(0, defaultVisible);
@@ -45,7 +46,7 @@ const PlayerListSection: React.FC<PlayerListSectionProps> = ({
 
     if (players.length === 0) {
         return (
-            <div className="h-32 flex flex-col items-center justify-center text-skin-muted opacity-60">
+            <div className="h-32 flex flex-col items-center justify-center text-content-secondary">
                 {emptyIcon || <Shield className="w-8 h-8 mb-2" />}
                 <span className="text-sm">{emptyMessage || t('stats.noData')}</span>
             </div>
@@ -53,23 +54,25 @@ const PlayerListSection: React.FC<PlayerListSectionProps> = ({
     }
 
     return (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
             {/* Search input */}
             <div className="relative">
-                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-skin-muted pointer-events-none" />
+                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-tertiary pointer-events-none" />
                 <input
+                    enterKeyHint="search"
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder={t('stats.searchPlaceholder')}
-                    className="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-white/30 dark:bg-white/5 border border-white/20 dark:border-white/10 text-skin-base placeholder:text-skin-muted/60 focus:outline-none focus:ring-2 focus:ring-blue-400/40 dark:focus:ring-cyan-400/40 transition-all"
+                    aria-label={t('stats.searchPlaceholder')}
+                    className="w-full pl-9 pr-3 py-2 text-sm rounded-[10px] bg-surface-sunken border border-line-strong text-content-primary placeholder:text-content-tertiary transition-colors"
                 />
             </div>
 
             {/* Player rows */}
-            <div className="space-y-2">
+            <div className="divide-y divide-line-subtle">
                 {visible.map((player, idx) => (
-                    <React.Fragment key={player.playerId + '-' + idx}>
+                    <React.Fragment key={`${player.playerId ?? 'removed'}-${idx}`}>
                         {renderRow(player, idx)}
                     </React.Fragment>
                 ))}
@@ -78,17 +81,18 @@ const PlayerListSection: React.FC<PlayerListSectionProps> = ({
             {/* Show more / show less toggle */}
             {hasMore && (
                 <button
+                    type="button"
                     onClick={() => setExpanded(!expanded)}
-                    className="mt-1 flex items-center justify-center gap-1.5 text-xs font-semibold text-navy dark:text-navy-tint dark:text-cyan-400 hover:text-navy dark:hover:text-navy-tint dark:hover:text-cyan-300 transition-colors py-2 rounded-xl hover:bg-white/20 dark:hover:bg-white/5"
+                    className="flex items-center justify-center gap-1.5 min-h-[44px] text-xs font-semibold text-brand-text [@media(hover:hover)]:hover:bg-surface-sunken transition-colors py-2 rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint"
                 >
                     {expanded ? (
                         <>
-                            <CaretUp className="w-3 h-3" weight="bold" />
+                            <CaretUp className="w-3 h-3" weight="bold" aria-hidden="true" />
                             {t('stats.showLess')}
                         </>
                     ) : (
                         <>
-                            <CaretDown className="w-3 h-3" weight="bold" />
+                            <CaretDown className="w-3 h-3" weight="bold" aria-hidden="true" />
                             {t('stats.showAll', { count: filtered.length })}
                         </>
                     )}
@@ -97,7 +101,7 @@ const PlayerListSection: React.FC<PlayerListSectionProps> = ({
 
             {/* No results from search */}
             {isSearchActive && filtered.length === 0 && (
-                <div className="text-center text-sm text-skin-muted py-4 opacity-60">
+                <div className="text-center text-sm text-content-secondary py-4">
                     {t('stats.noMatchSearch', { search })}
                 </div>
             )}
@@ -105,10 +109,32 @@ const PlayerListSection: React.FC<PlayerListSectionProps> = ({
     );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────────
+interface PlayerRowContainerProps {
+    player: PublicPlayerStatEntry;
+    children: React.ReactNode;
+}
+
+const PlayerRowContainer: React.FC<PlayerRowContainerProps> = ({ player, children }) => {
+    const isLinked = !player.playerRemoved && Boolean(player.playerId);
+    const baseClasses = 'flex items-center justify-between gap-3 py-2.5 px-2 min-h-[44px]';
+
+    if (isLinked) {
+        return (
+            <Link
+                to={`/players/${player.playerId}`}
+                className={`${baseClasses} [@media(hover:hover)]:hover:bg-surface-sunken transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy dark:focus-visible:ring-navy-tint`}
+            >
+                {children}
+            </Link>
+        );
+    }
+
+    return <div className={baseClasses}>{children}</div>;
+};
+
+// Main Component
 export const PublicStats: React.FC<PublicStatsProps> = ({ tournamentId, categoryId }) => {
-    const { t } = useTranslation('tournament');
-    const navigate = useNavigate();
+    const { t } = useTranslation(['tournament', 'common']);
     const [stats, setStats] = useState<PublicTournamentStats | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -124,7 +150,7 @@ export const PublicStats: React.FC<PublicStatsProps> = ({ tournamentId, category
                 setError(null);
             } catch (err) {
                 if (!active) return;
-                console.error("Failed to load stats", err);
+                console.error('Failed to load stats', err);
                 setError(t('stats.loadError'));
             } finally {
                 if (active) setLoading(false);
@@ -140,23 +166,26 @@ export const PublicStats: React.FC<PublicStatsProps> = ({ tournamentId, category
     if (loading) {
         return (
             <div className="flex justify-center items-center py-12">
-                <CircleNotch className="w-8 h-8 animate-spin text-skin-base" />
+                <CircleNotch className="w-8 h-8 animate-spin text-content-primary" />
             </div>
         );
     }
 
     if (error || !stats) {
         return (
-            <div className="text-center py-12 text-skin-muted">
+            <div className="text-center py-12 text-content-secondary">
                 {error || t('stats.noStatsRecorded')}
             </div>
         );
     }
 
+    // Point scorers: exclude players with 0 points on the client side
+    const pointScorers: PublicPlayerStatEntry[] = stats.topScorers.filter((p) => p.totalPoints > 0);
+
     // Derive try scorers: prefer dedicated list, fallback to re-sorting topScorers
     const tryScorers: PublicPlayerStatEntry[] = (stats.topTryScorers && stats.topTryScorers.length > 0)
         ? stats.topTryScorers
-        : [...stats.topScorers].sort((a, b) => b.tries - a.tries).filter(p => p.tries > 0);
+        : [...stats.topScorers].sort((a, b) => b.tries - a.tries).filter((p) => p.tries > 0);
 
     // Checking if we have any data to show
     const hasData = stats.topScorers.length > 0 || stats.topOffenders.length > 0 || tryScorers.length > 0;
@@ -164,170 +193,188 @@ export const PublicStats: React.FC<PublicStatsProps> = ({ tournamentId, category
     const totalRedCards = stats.totalRedCards ?? stats.topOffenders.reduce((total, player) => total + player.redCards, 0);
     const totalDoubleYellowRedCards = stats.totalDoubleYellowRedCards ?? 0;
     const totalStraightRedCards = stats.totalStraightRedCards ?? Math.max(0, totalRedCards - totalDoubleYellowRedCards);
-    const disciplinedPlayers = stats.topOffenders.filter(player => player.yellowCards > 0 || player.redCards > 0).length;
+    const disciplinedPlayers = stats.topOffenders.filter((player) => player.yellowCards > 0 || player.redCards > 0).length;
 
     if (!hasData) {
         return (
-            <div className="text-center py-12 text-skin-muted">
+            <div className="text-center py-12 text-content-secondary">
                 {t('stats.noStatsRecorded')}
             </div>
         );
     }
 
+    const formatScoringBreakdown = (player: PublicPlayerStatEntry) => {
+        const parts: string[] = [];
+        if (player.tries > 0) parts.push(t('stats.tryCount', { count: player.tries }));
+        if (player.conversions > 0) parts.push(t('stats.conversionCount', { count: player.conversions }));
+        if (player.penalties > 0) parts.push(t('stats.penaltyCount', { count: player.penalties }));
+        if (player.dropGoals > 0) parts.push(t('stats.dropGoalCount', { count: player.dropGoals }));
+        return parts.join(', ');
+    };
+
     return (
         <div className="space-y-6 animate-in fade-in duration-500">
             {/* Tournament Global Summary Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="p-4 rounded-2xl border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/40 backdrop-blur-md shadow-sm flex flex-col items-center justify-center text-center">
-                    <Medal className="w-6 h-6 text-navy dark:text-navy-tint mb-2" />
-                    <div className="text-2xl font-black text-skin-base">{stats.totalTries ?? 0}</div>
-                    <div className="text-xs font-semibold text-skin-muted uppercase tracking-wider">{t('stats.tries')}</div>
+            <GlassCard className="overflow-hidden">
+                <div className="grid grid-cols-2 md:grid-cols-4">
+                    <div className="p-4 text-center border-b border-r border-line-subtle md:border-b-0">
+                        <div className="text-stat tabular-nums text-content-primary">{stats.totalTries ?? 0}</div>
+                        <div className="mt-1 text-xs font-medium text-content-secondary">{t('stats.tries')}</div>
+                    </div>
+                    <div className="p-4 text-center border-b border-line-subtle md:border-b-0 md:border-r">
+                        <div className="text-stat tabular-nums text-content-primary">{stats.totalPoints ?? 0}</div>
+                        <div className="mt-1 text-xs font-medium text-content-secondary">{t('stats.points')}</div>
+                    </div>
+                    <div className="p-4 text-center border-r border-line-subtle">
+                        <div className="text-stat tabular-nums text-content-primary">{stats.totalConversions ?? 0}</div>
+                        <div className="mt-1 text-xs font-medium text-content-secondary">{t('stats.conversions')}</div>
+                    </div>
+                    <div className="p-4 text-center">
+                        <div className="text-stat tabular-nums text-content-primary">{stats.totalPenalties ?? 0}</div>
+                        <div className="mt-1 text-xs font-medium text-content-secondary">{t('stats.penalties')}</div>
+                    </div>
                 </div>
-                <div className="p-4 rounded-2xl border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/40 backdrop-blur-md shadow-sm flex flex-col items-center justify-center text-center">
-                    <Trophy className="w-6 h-6 text-navy dark:text-navy-tint mb-2" />
-                    <div className="text-2xl font-black text-skin-base">{stats.totalPoints ?? 0}</div>
-                    <div className="text-xs font-semibold text-skin-muted uppercase tracking-wider">{t('stats.points')}</div>
-                </div>
-                <div className="p-4 rounded-2xl border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/40 backdrop-blur-md shadow-sm flex flex-col items-center justify-center text-center">
-                    <Target className="w-6 h-6 text-navy dark:text-navy-tint mb-2" />
-                    <div className="text-2xl font-black text-skin-base">{stats.totalConversions ?? 0}</div>
-                    <div className="text-xs font-semibold text-skin-muted uppercase tracking-wider">{t('stats.conversions')}</div>
-                </div>
-                <div className="p-4 rounded-2xl border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/40 backdrop-blur-md shadow-sm flex flex-col items-center justify-center text-center">
-                    <Lightning className="w-6 h-6 text-navy dark:text-navy-tint mb-2" />
-                    <div className="text-2xl font-black text-skin-base">{stats.totalPenalties ?? 0}</div>
-                    <div className="text-xs font-semibold text-skin-muted uppercase tracking-wider">{t('stats.penalties')}</div>
-                </div>
-            </div>
+            </GlassCard>
 
-            {/* Top Point Scorers — Full Width */}
-            <div className="relative group overflow-hidden rounded-2xl border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/40 backdrop-blur-md shadow-xl transition-all duration-300 hover:shadow-2xl">
-                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-green-400 to-emerald-500 dark:from-blue-500 dark:to-cyan-500" />
-                <div className="p-6">
-                    <h3 className="text-xl font-bold mb-4 flex items-center gap-2 text-skin-base">
-                        <Medal className="w-5 h-5" />
-                        {t('stats.topPointScorers')}
-                    </h3>
+            {/* Top Point Scorers */}
+            <GlassCard className="p-6">
+                <h3 className="text-h3 text-content-primary mb-4">
+                    {t('stats.topPointScorers')}
+                </h3>
 
-                    <PlayerListSection
-                        players={stats.topScorers}
-                        emptyMessage={t('stats.noScoringData')}
-                        renderRow={(player) => (
-                            <div
-                                className="flex items-center gap-4 p-3 rounded-xl bg-white/30 dark:bg-white/5 border border-white/10 hover:bg-white/40 dark:hover:bg-white/10 transition-colors cursor-pointer group"
-                                onClick={() => navigate(`/players/${player.playerId}`)}
-                            >
+                <PlayerListSection
+                    players={pointScorers}
+                    emptyMessage={t('stats.noScoringData')}
+                    renderRow={(player) => {
+                        const displayName = player.playerRemoved ? t('common:player.removed') : player.name;
+                        const breakdown = formatScoringBreakdown(player);
+                        return (
+                            <PlayerRowContainer player={player}>
                                 <div className="flex-1 min-w-0">
-                                    <div className="font-semibold text-skin-base truncate">{player.name}</div>
-                                    <div className="text-xs text-skin-muted truncate">{player.teamName}</div>
-                                    <div className="flex gap-3 mt-1.5 text-[11px] uppercase font-bold text-skin-muted">
-                                        <span>{player.tries} T</span>
-                                        <span className="text-green-500 dark:text-green-400">{player.conversions} C</span>
-                                        <span className="text-orange-500 dark:text-orange-400">{player.penalties} P</span>
-                                        {player.dropGoals > 0 && (
-                                            <span className="text-purple-500 dark:text-purple-400">{player.dropGoals} DG</span>
-                                        )}
-                                    </div>
+                                    <div className="text-sm font-semibold text-content-primary break-words">{displayName}</div>
+                                    <div className="text-xs text-content-secondary break-words">{player.teamName}</div>
+                                    {breakdown && (
+                                        <div className="mt-0.5 text-xs text-content-secondary leading-snug break-words">
+                                            {breakdown}
+                                        </div>
+                                    )}
                                 </div>
-                                <div className="text-right">
-                                    <div className="text-lg font-bold text-skin-base">{player.totalPoints}</div>
-                                    <div className="text-[11px] uppercase text-skin-muted font-bold">{t('stats.pts')}</div>
+                                <div className="shrink-0 text-right tabular-nums">
+                                    <div className="text-base font-bold text-content-primary">{player.totalPoints}</div>
+                                    <div className="text-xs text-content-secondary">{t('stats.pts')}</div>
                                 </div>
-                            </div>
-                        )}
-                    />
-                </div>
-            </div>
+                            </PlayerRowContainer>
+                        );
+                    }}
+                />
+            </GlassCard>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Discipline (Cards) */}
-                <div className="relative group overflow-hidden rounded-2xl border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/40 backdrop-blur-md shadow-xl transition-all duration-300 hover:shadow-2xl">
-                    <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-red-500 to-red-700" />
-                    <div className="p-6 h-full">
-                        <h3 className="text-xl font-bold mb-4 flex items-center gap-2 text-skin-base">
-                            <Warning className="w-5 h-5 text-crimson dark:text-crimson-tint" />
-                            {t('stats.discipline')}
-                        </h3>
+                <GlassCard className="p-6">
+                    <h3 className="text-h3 text-content-primary mb-4">
+                        {t('stats.discipline')}
+                    </h3>
 
-                        <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 mb-4" aria-label={t('stats.disciplineSummary')}>
-                            <div className="rounded-xl border border-yellow-300/50 dark:border-yellow-500/20 bg-yellow-50/70 dark:bg-yellow-500/10 p-3 text-center">
-                                <div className="text-xl font-black text-yellow-700 dark:text-yellow-400">{totalYellowCards}</div>
-                                <div className="text-[11px] font-bold uppercase tracking-wide text-yellow-700/70 dark:text-yellow-400/70">{t('stats.yellow')}</div>
-                            </div>
-                            <div className="rounded-xl border border-amber-300/50 dark:border-amber-500/20 bg-amber-50/70 dark:bg-amber-500/10 p-3 text-center">
-                                <div className="text-xl font-black text-amber-700 dark:text-amber-400">{totalDoubleYellowRedCards}</div>
-                                <div className="text-[11px] font-bold uppercase tracking-wide text-amber-700/70 dark:text-amber-400/70">{t('stats.doubleYellow')}</div>
-                            </div>
-                            <div className="rounded-xl border border-red-300/50 dark:border-red-500/20 bg-red-50/70 dark:bg-red-500/10 p-3 text-center">
-                                <div className="text-xl font-black text-red-700 dark:text-red-400">{totalStraightRedCards}</div>
-                                <div className="text-[11px] font-bold uppercase tracking-wide text-red-700/70 dark:text-red-400/70">{t('stats.straightRed')}</div>
-                            </div>
-                            <div className="rounded-xl border border-slate-200/70 dark:border-white/10 bg-white/40 dark:bg-white/5 p-3 text-center">
-                                <div className="text-xl font-black text-skin-base">{disciplinedPlayers}</div>
-                                <div className="text-[11px] font-bold uppercase tracking-wide text-skin-muted">{t('stats.players')}</div>
+                    <div
+                        className="rounded-[10px] border border-line-subtle grid grid-cols-2 xl:grid-cols-4 mb-4 overflow-hidden"
+                        aria-label={t('stats.disciplineSummary')}
+                    >
+                        <div className="p-3 text-center border-b border-r border-line-subtle xl:border-b-0">
+                            <div className="text-h2 tabular-nums text-content-primary">{totalYellowCards}</div>
+                            <div className="mt-1 inline-flex items-center justify-center gap-1.5 text-xs text-content-secondary">
+                                <span className="w-2 h-3 rounded-[2px] bg-card-yellow border border-line-subtle inline-block shrink-0" aria-hidden="true" />
+                                <span>{t('stats.yellow')}</span>
                             </div>
                         </div>
+                        <div className="p-3 text-center border-b border-line-subtle xl:border-b-0 xl:border-r">
+                            <div className="text-h2 tabular-nums text-content-primary">{totalDoubleYellowRedCards}</div>
+                            <div className="mt-1 inline-flex items-center justify-center gap-1.5 text-xs text-content-secondary">
+                                <span className="inline-flex items-center gap-0.5 shrink-0" aria-hidden="true">
+                                    <span className="w-2 h-3 rounded-[2px] bg-card-yellow border border-line-subtle inline-block" />
+                                    <span className="w-2 h-3 rounded-[2px] bg-crimson inline-block" />
+                                </span>
+                                <span>{t('stats.doubleYellow')}</span>
+                            </div>
+                        </div>
+                        <div className="p-3 text-center border-r border-line-subtle">
+                            <div className="text-h2 tabular-nums text-content-primary">{totalStraightRedCards}</div>
+                            <div className="mt-1 inline-flex items-center justify-center gap-1.5 text-xs text-content-secondary">
+                                <span className="w-2 h-3 rounded-[2px] bg-crimson inline-block shrink-0" aria-hidden="true" />
+                                <span>{t('stats.straightRed')}</span>
+                            </div>
+                        </div>
+                        <div className="p-3 text-center">
+                            <div className="text-h2 tabular-nums text-content-primary">{disciplinedPlayers}</div>
+                            <div className="mt-1 text-xs text-content-secondary">{t('stats.players')}</div>
+                        </div>
+                    </div>
 
-                        <PlayerListSection
-                            players={stats.topOffenders}
-                            emptyIcon={<Shield className="w-8 h-8 mb-2" />}
-                            emptyMessage={t('stats.cleanPlay')}
-                            renderRow={(player) => (
-                                <div
-                                    className="flex items-center justify-between text-sm p-2.5 rounded-xl bg-white/20 dark:bg-white/5 border border-white/10 hover:bg-white/30 dark:hover:bg-white/10 transition-colors cursor-pointer group"
-                                    onClick={() => navigate(`/players/${player.playerId}`)}
-                                >
-                                    <div className="truncate pr-2">
-                                        <div className="font-medium text-skin-base">{player.name}</div>
-                                        <div className="text-xs text-skin-muted truncate">{player.teamName}</div>
+                    <PlayerListSection
+                        players={stats.topOffenders}
+                        emptyIcon={<Shield className="w-8 h-8 mb-2" />}
+                        emptyMessage={t('stats.cleanPlay')}
+                        renderRow={(player) => {
+                            const displayName = player.playerRemoved ? t('common:player.removed') : player.name;
+                            return (
+                                <PlayerRowContainer player={player}>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="text-sm font-semibold text-content-primary break-words">{displayName}</div>
+                                        <div className="text-xs text-content-secondary break-words">{player.teamName}</div>
                                     </div>
-                                    <div className="flex gap-2 shrink-0">
+                                    <div className="flex items-center gap-3 shrink-0 tabular-nums">
                                         {player.redCards > 0 && (
-                                            <span className="flex items-center justify-center w-6 h-8 bg-red-600 text-white text-xs font-bold rounded-sm shadow-sm" title={t('stats.redCards')}>
-                                                {player.redCards}
+                                            <span
+                                                className="inline-flex items-center gap-1.5 text-sm font-semibold text-content-primary"
+                                                title={t('stats.redCardCount', { count: player.redCards })}
+                                            >
+                                                <span className="w-2.5 h-3.5 rounded-[2px] bg-crimson inline-block shrink-0" aria-hidden="true" />
+                                                <span aria-hidden="true">{player.redCards}</span>
+                                                <span className="sr-only">{t('stats.redCardCount', { count: player.redCards })}</span>
                                             </span>
                                         )}
                                         {player.yellowCards > 0 && (
-                                            <span className="flex items-center justify-center w-6 h-8 bg-yellow-400 text-yellow-900 text-xs font-bold rounded-sm shadow-sm" title={t('stats.yellowCards')}>
-                                                {player.yellowCards}
+                                            <span
+                                                className="inline-flex items-center gap-1.5 text-sm font-semibold text-content-primary"
+                                                title={t('stats.yellowCardCount', { count: player.yellowCards })}
+                                            >
+                                                <span className="w-2.5 h-3.5 rounded-[2px] bg-card-yellow border border-line-subtle inline-block shrink-0" aria-hidden="true" />
+                                                <span aria-hidden="true">{player.yellowCards}</span>
+                                                <span className="sr-only">{t('stats.yellowCardCount', { count: player.yellowCards })}</span>
                                             </span>
                                         )}
                                     </div>
-                                </div>
-                            )}
-                        />
-                    </div>
-                </div>
+                                </PlayerRowContainer>
+                            );
+                        }}
+                    />
+                </GlassCard>
 
                 {/* Top Try Scorers */}
-                <div className="relative group overflow-hidden rounded-2xl border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/40 backdrop-blur-md shadow-xl transition-all duration-300 hover:shadow-2xl">
-                    <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 to-green-600" />
-                    <div className="p-6 h-full">
-                        <h3 className="text-xl font-bold mb-4 flex items-center gap-2 text-skin-base">
-                            <Football className="w-6 h-6" />
-                            {t('stats.topTryScorers')}
-                        </h3>
+                <GlassCard className="p-6">
+                    <h3 className="text-h3 text-content-primary mb-4">
+                        {t('stats.topTryScorers')}
+                    </h3>
 
-                        <PlayerListSection
-                            players={tryScorers}
-                            emptyMessage={t('stats.noTriesScored')}
-                            renderRow={(player) => (
-                                <div
-                                    className="flex items-center justify-between text-sm p-2.5 rounded-xl bg-white/20 dark:bg-white/5 border border-white/10 hover:bg-white/30 dark:hover:bg-white/10 transition-colors cursor-pointer group"
-                                    onClick={() => navigate(`/players/${player.playerId}`)}
-                                >
-                                    <div className="truncate pr-2">
-                                        <div className="font-medium text-skin-base">{player.name}</div>
-                                        <div className="text-xs text-skin-muted truncate">{player.teamName}</div>
+                    <PlayerListSection
+                        players={tryScorers}
+                        emptyMessage={t('stats.noTriesScored')}
+                        renderRow={(player) => {
+                            const displayName = player.playerRemoved ? t('common:player.removed') : player.name;
+                            return (
+                                <PlayerRowContainer player={player}>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="text-sm font-semibold text-content-primary break-words">{displayName}</div>
+                                        <div className="text-xs text-content-secondary break-words">{player.teamName}</div>
                                     </div>
-                                    <div className="font-bold text-lg text-emerald-600 dark:text-emerald-400 shrink-0">
+                                    <div className="text-base font-bold tabular-nums text-content-primary shrink-0">
                                         {player.tries}
                                     </div>
-                                </div>
-                            )}
-                        />
-                    </div>
-                </div>
+                                </PlayerRowContainer>
+                            );
+                        }}
+                    />
+                </GlassCard>
             </div>
         </div>
     );

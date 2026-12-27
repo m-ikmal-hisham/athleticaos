@@ -156,7 +156,7 @@ public class ContactEmailRenderer {
 
         // f. Button & helper text
         innerBody.append(EmailLayout.renderButton(mailtoHref, "Reply to " + escName));
-        innerBody.append("              <p style=\"font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #6B7280; text-align: center; margin: 0 0 16px 0; padding: 0;\">Or press Reply \u2014 it goes straight to ").append(escEmail).append(".</p>\n");
+        innerBody.append("              <p style=\"font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #6B7280; text-align: center; margin: 0 0 16px 0; padding: 0;\">Or press Reply. It goes straight to ").append(escEmail).append(".</p>\n");
 
         String footer = "Sent from the contact form on www.athleticaos.com · Ref " + shortId;
 

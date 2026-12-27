@@ -62,7 +62,7 @@
     "liveListTitle": "Live now"
   },
   "ribbon": {
-    "staging": "TEST SITE — data here is not real and may be reset",
+    "staging": "TEST SITE | data here is not real and may be reset",
     "local": "LOCAL"
   },
   "dialog": {
@@ -123,7 +123,15 @@
     "DIVISION": "Division",
     "CLUB": "Club",
     "SCHOOL": "School",
+    "CONTINENTAL": "Continental",
     "INTERNATIONAL": "International"
+  },
+  "teamType": {
+    "CLUB": "Club",
+    "SCHOOL": "School",
+    "STATE": "State",
+    "NATIONAL": "National",
+    "INVITATIONAL": "Invitational"
   },
   "competitionType": {
     "GROUP_KNOCKOUT": "Group + knockout",
@@ -202,6 +210,9 @@
     "forPlayerWithNumber": "for {{name}} ({{number}})",
     "didNotPlay": "Did not play"
   },
+  "player": {
+    "removed": "Removed player"
+  },
   "eventType": {
     "TRY": "Try",
     "SUPER_TRY": "Super Try",
@@ -232,7 +243,9 @@
     "all": "All",
     "category": "Category",
     "state": "State",
-    "position": "Position"
+    "position": "Position",
+    "teamType": "Team type",
+    "country": "Country"
   },
   "visitorTour": {
     "chipRegion": "Quick site tour",

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Compass, X } from '@phosphor-icons/react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
@@ -13,9 +14,35 @@ interface VisitorTourChipProps {
  */
 export function VisitorTourChip({ onStart, onDismiss }: VisitorTourChipProps) {
     const { t } = useTranslation('common');
+    const asideRef = useRef<HTMLElement>(null);
+
+    // Publish the chip's height (+ its 24px bottom offset at lg+) so PublicLayout's footer stays clear above it
+    useEffect(() => {
+        const el = asideRef.current;
+        if (!el) return;
+        const root = document.documentElement;
+        const desktopMq = window.matchMedia?.('(min-width: 1024px)');
+
+        const update = () => {
+            const h = Math.ceil(el.getBoundingClientRect().height);
+            const extra = desktopMq?.matches ? 24 : 0;
+            root.style.setProperty('--public-tour-chip-h', h > 0 ? `${h + extra}px` : '0px');
+        };
+
+        update();
+        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+        ro?.observe(el);
+        desktopMq?.addEventListener('change', update);
+        return () => {
+            ro?.disconnect();
+            desktopMq?.removeEventListener('change', update);
+            root.style.removeProperty('--public-tour-chip-h');
+        };
+    }, []);
 
     return (
         <aside
+            ref={asideRef}
             role="region"
             aria-label={t('visitorTour.chipRegion')}
             data-no-kick=""

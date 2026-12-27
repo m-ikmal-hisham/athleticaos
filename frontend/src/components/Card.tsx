@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
     hover?: boolean;
+    /** "glass" is kept for compatibility; both values render a solid card surface. */
     surface?: 'solid' | 'glass';
 }
 
