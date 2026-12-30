@@ -13,7 +13,7 @@
   "status": {
     "done": "Selesai",
     "upcoming": "Akan datang",
-    "live": "LIVE"
+    "current": "Kini"
   },
   "card": {
     "readMore": "Baca lagi",
