@@ -965,7 +965,7 @@ export function JourneyOverlay({
                             </div>
                             <span className="shrink-0 text-xs font-bold text-navy dark:text-navy-tint">
                                 {selectedMilestone.status === 'current'
-                                    ? 'LIVE'
+                                    ? t('status.current')
                                     : selectedMilestone.status === 'done'
                                       ? t('status.done')
                                       : t('status.upcoming')}
@@ -1012,11 +1012,7 @@ export function JourneyOverlay({
                                 <div>
                                     {selectedMilestone.status === 'current' && (
                                         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-crimson text-white uppercase tracking-wider">
-                                            <span
-                                                className="w-1.5 h-1.5 rounded-full bg-white motion-safe:animate-pulse"
-                                                aria-hidden="true"
-                                            />
-                                            {t('common:status.live')}
+                                            {t('status.current')}
                                         </span>
                                     )}
                                     {selectedMilestone.status === 'done' && (

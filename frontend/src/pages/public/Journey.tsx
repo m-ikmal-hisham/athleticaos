@@ -291,11 +291,7 @@ export default function Journey() {
                                 <div>
                                     {selectedMilestone.status === 'current' && (
                                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-crimson text-white uppercase tracking-wider">
-                                            <span
-                                                className="w-1.5 h-1.5 rounded-full bg-white motion-safe:animate-pulse"
-                                                aria-hidden="true"
-                                            />
-                                            {t('common:status.live')}
+                                            {t('status.current')}
                                         </span>
                                     )}
                                     {selectedMilestone.status === 'done' && (
