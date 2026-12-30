@@ -1,8 +1,10 @@
 package com.athleticaos.backend.security;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Header;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -97,6 +99,13 @@ public class JwtService {
     private Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSignInKey())
+                // Accept only the format the app issues.
+                .setCompressionCodecResolver(header -> {
+                    if (header.containsKey(Header.COMPRESSION_ALGORITHM)) {
+                        throw new UnsupportedJwtException("Unsupported session format");
+                    }
+                    return null;
+                })
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
