@@ -13,7 +13,7 @@
   "status": {
     "done": "Done",
     "upcoming": "Upcoming",
-    "live": "LIVE"
+    "current": "Now"
   },
   "card": {
     "readMore": "Read more",

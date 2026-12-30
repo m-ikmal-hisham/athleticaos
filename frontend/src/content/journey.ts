@@ -264,120 +264,78 @@ export const JOURNEY_2: Journey = {
     },
     milestones: [
         {
-            id: 'restart',
-            date: '15 Oct 2026',
-            setPiece: 'kick',
-            status: 'done',
-            title: {
-                en: 'Restart',
-                ms: 'Bermula semula',
-            },
-            text: {
-                en: 'Continuous improvement, one release at a time.',
-                ms: 'Peningkatan berterusan, satu keluaran pada satu masa.',
-            },
-        },
-        {
-            id: 'phone-first-navigation',
+            id: 'phone-first-in-two-languages',
             date: 'Oct 2026',
             setPiece: 'scrum',
             status: 'done',
             title: {
-                en: 'Phone-first navigation',
-                ms: 'Navigasi mesra telefon',
+                en: 'Phone-first, in two languages',
+                ms: 'Mesra telefon, dalam dua bahasa',
             },
             text: {
-                en: 'A bottom tab bar and a new admin layout for phones and tablets.',
-                ms: 'Bar tab bawah dan susun atur pentadbir baharu untuk telefon dan tablet.',
+                en: 'A site made for phones, in English and Bahasa Melayu.',
+                ms: 'Laman yang direka untuk telefon, dalam Bahasa Inggeris dan Bahasa Melayu.',
             },
         },
         {
-            id: 'public-site-in-bahasa-melayu',
+            id: 'calendar-and-matchday-home',
             date: 'Oct 2026',
             setPiece: 'phase',
             status: 'done',
             title: {
-                en: 'Public site in Bahasa Melayu',
-                ms: 'Laman awam dalam Bahasa Melayu',
+                en: 'Calendar and matchday home',
+                ms: 'Kalendar dan laman hari perlawanan',
             },
             text: {
-                en: 'Every public page available in Bahasa Melayu.',
-                ms: 'Setiap halaman awam tersedia dalam Bahasa Melayu.',
+                en: "Live matches, today's fixtures and results in one place.",
+                ms: 'Perlawanan langsung, jadual hari ini dan keputusan di satu tempat.',
             },
         },
         {
-            id: 'tournament-setup-round-2',
-            date: 'Oct 2026',
-            setPiece: 'ruck',
-            status: 'done',
-            title: {
-                en: 'Tournament setup round 2',
-                ms: 'Persediaan kejohanan, fasa 2',
-            },
-            text: {
-                en: 'Seed knockouts by league position, remove empty stages and edit brackets on phones.',
-                ms: 'Susun pasukan kalah mati ikut kedudukan liga, padam peringkat kosong dan sunting braket di telefon.',
-            },
-        },
-        {
-            id: 'tournament-calendar',
-            date: 'Oct 2026',
-            setPiece: 'phase',
-            status: 'done',
-            title: {
-                en: 'Tournament calendar',
-                ms: 'Kalendar kejohanan',
-            },
-            text: {
-                en: 'Every match day in one view.',
-                ms: 'Setiap hari perlawanan dalam satu paparan.',
-            },
-        },
-        {
-            id: 'matchday-home',
-            date: 'Oct 2026',
-            setPiece: 'phase',
-            status: 'done',
-            title: {
-                en: 'Matchday home',
-                ms: 'Laman hari perlawanan',
-            },
-            text: {
-                en: 'Live, today and results in one place.',
-                ms: 'Langsung, hari ini dan keputusan di satu tempat.',
-            },
-        },
-        {
-            id: 'animated-stadium',
-            date: 'Oct 2026',
-            setPiece: 'phase',
-            status: 'done',
-            title: {
-                en: 'Animated stadium',
-                ms: 'Stadium beranimasi',
-            },
-            text: {
-                en: 'The animated 3D pitch and stadium behind the public pages.',
-                ms: 'Padang dan stadium 3D beranimasi di belakang halaman awam.',
-            },
-        },
-        {
-            id: 'johor-rugby-league-2026',
-            date: '24 Oct 2026',
+            id: '2026-national-7s',
+            date: '13–15 Nov 2026',
             setPiece: 'maul',
+            status: 'done',
+            title: {
+                en: '2026 National 7s',
+                ms: '2026 National 7s',
+            },
+            text: {
+                en: 'Three days of sevens on AthleticaOS.',
+                ms: 'Tiga hari ragbi tujuh sebelah di AthleticaOS.',
+            },
+        },
+        {
+            id: 'e-certificates',
+            date: 'Nov 2026',
+            setPiece: 'phase',
+            status: 'done',
+            title: {
+                en: 'E-certificates',
+                ms: 'E-sijil',
+            },
+            text: {
+                en: 'Digital certificates that anyone can check with a QR code.',
+                ms: 'Sijil digital yang boleh disemak oleh sesiapa sahaja dengan kod QR.',
+            },
+        },
+        {
+            id: 'fixtures-teams-and-history',
+            date: 'Dec 2026',
+            setPiece: 'phase',
             status: 'current',
             title: {
-                en: 'Johor Rugby League 2026',
-                ms: 'Johor Rugby League 2026',
+                en: 'Fixtures and player history',
+                ms: 'Jadual dan sejarah pemain',
             },
             text: {
-                en: 'The league season is under way on AthleticaOS.',
-                ms: 'Musim liga sedang berlangsung di AthleticaOS.',
+                en: "Team fixtures, matches by venue, national teams and each player's past matches.",
+                ms: 'Jadual pasukan, perlawanan mengikut venue, pasukan kebangsaan dan perlawanan lepas setiap pemain.',
             },
         },
         {
             id: 'privacy-notice-and-terms',
-            date: 'Oct 2026',
+            date: 'Early 2027',
             setPiece: 'lineout',
             status: 'next',
             title: {
@@ -387,34 +345,6 @@ export const JOURNEY_2: Journey = {
             text: {
                 en: 'Written in English and Bahasa Melayu, now in final review.',
                 ms: 'Ditulis dalam Bahasa Inggeris dan Bahasa Melayu, kini dalam semakan akhir.',
-            },
-        },
-        {
-            id: 'guided-tours-for-organisers',
-            date: 'Q1 2027',
-            setPiece: 'phase',
-            status: 'next',
-            title: {
-                en: 'Guided tours for organisers',
-                ms: 'Panduan langkah demi langkah untuk penganjur',
-            },
-            text: {
-                en: 'Step-by-step help for setting up and running a tournament.',
-                ms: 'Bantuan langkah demi langkah untuk menyediakan dan mengendalikan kejohanan.',
-            },
-        },
-        {
-            id: 'open-to-every-organiser',
-            date: 'Ongoing',
-            setPiece: 'lineout',
-            status: 'next',
-            title: {
-                en: 'Open to every organiser',
-                ms: 'Terbuka kepada setiap penganjur',
-            },
-            text: {
-                en: 'Organisations, associations, clubs and partners welcome to bring their competitions.',
-                ms: 'Organisasi, persatuan, kelab dan rakan kerjasama dialu-alukan membawa pertandingan mereka.',
             },
         },
         {
@@ -455,8 +385,8 @@ export const ROADMAP: Roadmap = {
         },
         {
             title: {
-                en: 'Guided tours for organisers',
-                ms: 'Panduan langkah demi langkah untuk penganjur',
+                en: 'More guided tours for organisers',
+                ms: 'Lebih banyak panduan langkah demi langkah untuk penganjur',
             },
         },
     ],
