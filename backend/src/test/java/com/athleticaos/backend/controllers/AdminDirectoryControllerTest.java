@@ -99,7 +99,7 @@ public class AdminDirectoryControllerTest {
                 .andExpect(jsonPath("$[0].firstName", is("John")));
 
         verify(playerService).getAllPlayers(null, null);
-        verify(playerService, never()).getPlayersPage(anyInt(), any(), any(), any(), any(), any(), any());
+        verify(playerService, never()).getPlayersPage(anyInt(), any(), any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -120,7 +120,7 @@ public class AdminDirectoryControllerTest {
                 false
         );
 
-        when(playerService.getPlayersPage(0, 24, "Jane", null, null, null, "recent"))
+        when(playerService.getPlayersPage(0, 24, "Jane", null, null, null, null, null, "recent"))
                 .thenReturn(pageResponse);
 
         mockMvc.perform(get("/api/v1/players")
@@ -137,7 +137,7 @@ public class AdminDirectoryControllerTest {
                 .andExpect(jsonPath("$.hasNext", is(false)))
                 .andExpect(jsonPath("$.items[0].firstName", is("Jane")));
 
-        verify(playerService).getPlayersPage(0, 24, "Jane", null, null, null, "recent");
+        verify(playerService).getPlayersPage(0, 24, "Jane", null, null, null, null, null, "recent");
         verify(playerService, never()).getAllPlayers(any(), any());
     }
 
@@ -146,14 +146,14 @@ public class AdminDirectoryControllerTest {
     @WithMockUser(roles = "SUPER_ADMIN")
     void testGetPlayerStatusCountsRoute() throws Exception {
         Map<String, Long> counts = Map.of("ACTIVE", 42L, "ALL", 42L);
-        when(playerService.getPlayerStatusCounts(null, null, null)).thenReturn(counts);
+        when(playerService.getPlayerStatusCounts(null, null, null, null, null)).thenReturn(counts);
 
         mockMvc.perform(get("/api/v1/players/status-counts"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ACTIVE", is(42)))
                 .andExpect(jsonPath("$.ALL", is(42)));
 
-        verify(playerService).getPlayerStatusCounts(null, null, null);
+        verify(playerService).getPlayerStatusCounts(null, null, null, null, null);
         verify(playerService, never()).getPlayerInScope(any());
     }
 

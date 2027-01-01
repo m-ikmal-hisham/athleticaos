@@ -251,7 +251,11 @@ public class PlayerServiceImpl implements PlayerService {
             String status,
             UUID organisationId,
             UUID teamId,
+            Integer birthYear,
+            String gender,
             String sort) {
+        Gender genderFilter = parseGenderFilter(gender);
+        Integer birthYearFilter = validateBirthYear(birthYear);
         PlayerScopeResolution scope = resolvePlayerScope(organisationId, teamId);
         int safeSize = clampPageSize(size);
         int safePage = Math.max(0, page);
@@ -269,7 +273,9 @@ public class PlayerServiceImpl implements PlayerService {
                 scope.targetOrgIds(),
                 scope.restrictToOrgIds(),
                 scope.isDisjoint(),
-                com.athleticaos.backend.repositories.spec.AdminDirectorySpecifications.PlayerSort.from(sort));
+                com.athleticaos.backend.repositories.spec.AdminDirectorySpecifications.PlayerSort.from(sort),
+                birthYearFilter,
+                genderFilter);
 
         org.springframework.data.domain.Page<Player> playerPage = playerRepository.findAll(spec, pageRequest);
         return com.athleticaos.backend.dtos.common.PageResponse.of(playerPage, this::mapPlayersForPage);
@@ -280,7 +286,11 @@ public class PlayerServiceImpl implements PlayerService {
     public Map<String, Long> getPlayerStatusCounts(
             String search,
             UUID organisationId,
-            UUID teamId) {
+            UUID teamId,
+            Integer birthYear,
+            String gender) {
+        Gender genderFilter = parseGenderFilter(gender);
+        Integer birthYearFilter = validateBirthYear(birthYear);
         PlayerScopeResolution scope = resolvePlayerScope(organisationId, teamId);
         Map<String, Long> counts = new java.util.LinkedHashMap<>();
         counts.put("ACTIVE", 0L);
@@ -302,7 +312,9 @@ public class PlayerServiceImpl implements PlayerService {
                 scope.targetOrgIds(),
                 scope.restrictToOrgIds(),
                 scope.isDisjoint(),
-                com.athleticaos.backend.repositories.spec.AdminDirectorySpecifications.PlayerSort.RECENT);
+                com.athleticaos.backend.repositories.spec.AdminDirectorySpecifications.PlayerSort.RECENT,
+                birthYearFilter,
+                genderFilter);
 
         jakarta.persistence.criteria.Predicate predicate = spec.toPredicate(root, cq, cb);
         jakarta.persistence.criteria.Expression<String> statusUpper = cb.upper(root.get("status"));
@@ -324,6 +336,131 @@ public class PlayerServiceImpl implements PlayerService {
         }
         counts.put("ALL", total);
         return counts;
+    }
+
+    /** Most rows a single player export may hold; callers narrow the filters beyond this. */
+    static final int MAX_EXPORT_ROWS = 20_000;
+    private static final int EXPORT_BATCH_SIZE = 500;
+    private static final String[] EXPORT_HEADER = {
+            "Registration No", "First Name", "Last Name", "Gender", "Date of Birth", "Birth Year",
+            "Nationality", "State", "Status", "Organisation", "Teams"
+    };
+
+    @Override
+    @Transactional(readOnly = true)
+    public com.athleticaos.backend.dtos.player.PlayerExportResult exportPlayersCsv(
+            String search,
+            String status,
+            UUID organisationId,
+            UUID teamId,
+            Integer birthYear,
+            String gender,
+            String sort) {
+        Gender genderFilter = parseGenderFilter(gender);
+        Integer birthYearFilter = validateBirthYear(birthYear);
+        PlayerScopeResolution scope = resolvePlayerScope(organisationId, teamId);
+
+        StringBuilder csv = new StringBuilder();
+        csv.append('\uFEFF'); // BOM so Excel opens UTF-8 names correctly
+        appendCsvRow(csv, EXPORT_HEADER);
+
+        if (scope.isDisjoint()) {
+            return new com.athleticaos.backend.dtos.player.PlayerExportResult(
+                    csv.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8), 0);
+        }
+
+        org.springframework.data.jpa.domain.Specification<Player> spec = com.athleticaos.backend.repositories.spec.AdminDirectorySpecifications.adminPlayers(
+                search,
+                status,
+                scope.teamId(),
+                scope.targetOrgIds(),
+                scope.restrictToOrgIds(),
+                scope.isDisjoint(),
+                com.athleticaos.backend.repositories.spec.AdminDirectorySpecifications.PlayerSort.from(sort),
+                birthYearFilter,
+                genderFilter);
+
+        long total = playerRepository.count(spec);
+        if (total > MAX_EXPORT_ROWS) {
+            throw new IllegalArgumentException(String.format(
+                    "Too many players to export (%d). Narrow the filters to %d players or fewer.",
+                    total, MAX_EXPORT_ROWS));
+        }
+
+        int rowCount = 0;
+        int pageIndex = 0;
+        org.springframework.data.domain.Page<Player> batch;
+        do {
+            batch = playerRepository.findAll(spec,
+                    org.springframework.data.domain.PageRequest.of(pageIndex++, EXPORT_BATCH_SIZE));
+            for (PlayerResponse p : mapPlayersForPage(batch.getContent())) {
+                appendCsvRow(csv, new String[] {
+                        p.registrationNo(),
+                        p.firstName(),
+                        p.lastName(),
+                        p.gender(),
+                        p.dob() != null ? p.dob().toString() : null,
+                        p.dob() != null ? String.valueOf(p.dob().getYear()) : null,
+                        p.nationality(),
+                        p.state(),
+                        p.status(),
+                        p.organisationName(),
+                        p.teamNames() != null ? String.join("; ", p.teamNames()) : null
+                });
+                rowCount++;
+            }
+        } while (batch.hasNext() && rowCount < MAX_EXPORT_ROWS);
+
+        return new com.athleticaos.backend.dtos.player.PlayerExportResult(
+                csv.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8), rowCount);
+    }
+
+    private static void appendCsvRow(StringBuilder csv, String[] cells) {
+        for (int i = 0; i < cells.length; i++) {
+            if (i > 0) {
+                csv.append(',');
+            }
+            csv.append(csvCell(cells[i]));
+        }
+        csv.append("\r\n");
+    }
+
+    /**
+     * Quotes a CSV cell and neutralises spreadsheet formulas (cells starting with =, +, -, @, tab or CR).
+     */
+    static String csvCell(String value) {
+        if (value == null || value.isEmpty()) {
+            return "";
+        }
+        String v = value;
+        char first = v.charAt(0);
+        if (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r') {
+            v = "'" + v;
+        }
+        boolean needsQuotes = v.indexOf(',') >= 0 || v.indexOf('"') >= 0
+                || v.indexOf('\n') >= 0 || v.indexOf('\r') >= 0 || v.startsWith("'");
+        if (needsQuotes) {
+            return "\"" + v.replace("\"", "\"\"") + "\"";
+        }
+        return v;
+    }
+
+    private static Gender parseGenderFilter(String gender) {
+        if (gender == null || gender.isBlank() || "ALL".equalsIgnoreCase(gender.trim())) {
+            return null;
+        }
+        return Gender.from(gender);
+    }
+
+    private static Integer validateBirthYear(Integer birthYear) {
+        if (birthYear == null) {
+            return null;
+        }
+        int maxYear = LocalDate.now().getYear();
+        if (birthYear < 1900 || birthYear > maxYear) {
+            throw new IllegalArgumentException("Birth year must be between 1900 and " + maxYear + ".");
+        }
+        return birthYear;
     }
 
     private record PlayerScopeResolution(

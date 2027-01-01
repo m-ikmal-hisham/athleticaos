@@ -46,16 +46,63 @@ public class PlayerController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) UUID organisationId,
             @RequestParam(required = false) UUID teamId,
+            @RequestParam(required = false) Integer birthYear,
+            @RequestParam(required = false) String gender,
             @RequestParam(required = false) String sort) {
-        return ResponseEntity.ok(playerService.getPlayersPage(page, size, search, status, organisationId, teamId, sort));
+        return ResponseEntity.ok(playerService.getPlayersPage(
+                page, size, search, status, organisationId, teamId, birthYear, gender, sort));
     }
 
     @GetMapping("/status-counts")
     public ResponseEntity<java.util.Map<String, Long>> getPlayerStatusCounts(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) UUID organisationId,
-            @RequestParam(required = false) UUID teamId) {
-        return ResponseEntity.ok(playerService.getPlayerStatusCounts(search, organisationId, teamId));
+            @RequestParam(required = false) UUID teamId,
+            @RequestParam(required = false) Integer birthYear,
+            @RequestParam(required = false) String gender) {
+        return ResponseEntity.ok(playerService.getPlayerStatusCounts(search, organisationId, teamId, birthYear, gender));
+    }
+
+    /**
+     * Downloads the filtered player list as CSV. Super admins only, and audit-logged. Contact details, addresses and medical notes are not included.
+     */
+    @GetMapping(value = "/export", produces = "text/csv; charset=UTF-8")
+    @PreAuthorize("hasAuthority('ROLE_SUPER_ADMIN')")
+    public ResponseEntity<byte[]> exportPlayers(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) UUID organisationId,
+            @RequestParam(required = false) UUID teamId,
+            @RequestParam(required = false) Integer birthYear,
+            @RequestParam(required = false) String gender,
+            @RequestParam(required = false) String sort,
+            HttpServletRequest httpRequest) {
+        com.athleticaos.backend.dtos.player.PlayerExportResult result = playerService.exportPlayersCsv(
+                search, status, organisationId, teamId, birthYear, gender, sort);
+
+        auditLogger.logBulkAction("PLAYER_EXPORT", "PLAYER",
+                String.format("Exported %d players (search=%s, status=%s, organisationId=%s, teamId=%s, birthYear=%s, gender=%s)",
+                        result.rowCount(), search != null && !search.isBlank() ? "yes" : "none",
+                        auditableStatus(status), organisationId, teamId, birthYear, gender),
+                httpRequest);
+
+        String filename = "players-" + java.time.LocalDate.now() + ".csv";
+        return ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + filename + "\"")
+                .contentType(new org.springframework.http.MediaType("text", "csv", java.nio.charset.StandardCharsets.UTF_8))
+                .body(result.csv());
+    }
+
+    private static final java.util.Set<String> KNOWN_STATUSES = java.util.Set.of("ACTIVE", "INACTIVE", "BANNED");
+
+    /** Keeps free text from the address out of the activity log, and the log entry within its column length. */
+    private static String auditableStatus(String status) {
+        if (status == null || status.isBlank()) {
+            return "none";
+        }
+        String value = status.trim().toUpperCase(java.util.Locale.ROOT);
+        return KNOWN_STATUSES.contains(value) ? value : "unrecognised";
     }
 
     @GetMapping("/me")

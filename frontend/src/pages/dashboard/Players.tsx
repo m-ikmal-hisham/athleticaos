@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
-import { MagnifyingGlass, PencilSimple, UserMinus, Plus, Trash, X } from "@phosphor-icons/react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { MagnifyingGlass, PencilSimple, UserMinus, Plus, Trash, X, DownloadSimple } from "@phosphor-icons/react";
 import { EmptyState } from "../../components/EmptyState";
 import { PageHeader } from "../../components/PageHeader";
 import { Button } from "../../components/Button";
@@ -13,7 +13,10 @@ import { Player } from "../../types";
 import { calculateAge } from "../../utils/date";
 import { SmartFilterPills, FilterOption } from "../../components/SmartFilterPills";
 import { getImageUrl } from "../../utils/image";
-import { deletePlayer, createBulkPlayers } from "../../api/players.api";
+import { readPlayerFilters } from "../../utils/playerFilters";
+import { deletePlayer, createBulkPlayers, downloadPlayersCsv } from "../../api/players.api";
+import { fetchTeamOptions } from "../../api/teams.api";
+import { Select } from "../../components/Select";
 import { BulkUploadModal } from "../../components/modals/BulkUploadModal";
 import toast from "react-hot-toast";
 import ConfirmDeleteModal from "../../components/modals/ConfirmDeleteModal";
@@ -27,6 +30,7 @@ export default function Players() {
 
     const urlSearch = searchParams.get('search') || '';
     const urlStatus = searchParams.get('status') || '';
+    const { teamId: urlTeamId, gender: urlGender, birthYear: urlBirthYear } = readPlayerFilters(searchParams);
 
     const [searchInput, setSearchInput] = useState(urlSearch);
 
@@ -62,10 +66,13 @@ export default function Players() {
         () => ({
             search: urlSearch.trim() || undefined,
             status: urlStatus && urlStatus !== 'ALL' ? urlStatus : undefined,
+            teamId: urlTeamId || undefined,
+            gender: urlGender || undefined,
+            birthYear: urlBirthYear,
             size: 24,
             sort: 'recent',
         }),
-        [urlSearch, urlStatus]
+        [urlSearch, urlStatus, urlTeamId, urlGender, urlBirthYear]
     );
 
     const {
@@ -81,7 +88,86 @@ export default function Players() {
 
     const { data: statusCounts } = useAdminPlayerStatusCounts({
         search: urlSearch.trim() || undefined,
+        teamId: urlTeamId || undefined,
+        gender: urlGender || undefined,
+        birthYear: urlBirthYear,
     });
+
+    const { data: teamOptionsData } = useQuery({
+        queryKey: ['admin', 'teams', 'options'],
+        queryFn: () => fetchTeamOptions(),
+        staleTime: 5 * 60 * 1000,
+    });
+
+    const teamOptions = useMemo(
+        () => [
+            { value: '', label: 'All teams' },
+            ...[...(teamOptionsData ?? [])]
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map((team) => ({ value: team.id, label: team.name })),
+        ],
+        [teamOptionsData]
+    );
+
+    const genderOptions = [
+        { value: '', label: 'All genders' },
+        { value: 'MALE', label: 'Male' },
+        { value: 'FEMALE', label: 'Female' },
+    ];
+
+    const birthYearOptions = useMemo(() => {
+        const current = new Date().getFullYear();
+        const years: { value: string; label: string }[] = [{ value: '', label: 'All birth years' }];
+        for (let y = current; y >= current - 60; y--) {
+            years.push({ value: String(y), label: String(y) });
+        }
+        return years;
+    }, []);
+
+    const setFilterParam = (key: 'teamId' | 'gender' | 'birthYear', value: string | number) => {
+        setSearchParams(
+            (prev) => {
+                const next = new URLSearchParams(prev);
+                const v = String(value ?? '').trim();
+                if (v) {
+                    next.set(key, v);
+                } else {
+                    next.delete(key);
+                }
+                return next;
+            },
+            { replace: true, preventScrollReset: true }
+        );
+    };
+
+    const [isExporting, setIsExporting] = useState(false);
+    const handleExport = async () => {
+        setIsExporting(true);
+        try {
+            await downloadPlayersCsv({
+                search: urlSearch.trim() || undefined,
+                status: urlStatus && urlStatus !== 'ALL' ? urlStatus : undefined,
+                teamId: urlTeamId || undefined,
+                gender: urlGender || undefined,
+                birthYear: urlBirthYear,
+                sort: 'name',
+            });
+        } catch (err: unknown) {
+            let message = "Couldn't download the player list.";
+            const data = (err as { response?: { data?: unknown } })?.response?.data;
+            if (data instanceof Blob) {
+                try {
+                    const parsed = JSON.parse(await data.text());
+                    if (parsed?.message) message = parsed.message;
+                } catch {
+                    // keep default message
+                }
+            }
+            toast.error(message);
+        } finally {
+            setIsExporting(false);
+        }
+    };
 
     const allPlayers = useMemo(() => {
         return data?.pages.flatMap((page) => page.items) ?? [];
@@ -205,12 +291,27 @@ export default function Players() {
                 description={`${totalPlayers.toLocaleString()} players`}
                 action={
                     isAdmin && (
-                        <div className="flex gap-2">
-                            <Button variant="outline" onClick={() => setUploadModalOpen(true)} className="gap-2">
+                        <div className="grid grid-cols-2 gap-2 sm:flex">
+                            {isSuperAdmin && (
+                                <Button
+                                    variant="outline"
+                                    onClick={handleExport}
+                                    disabled={isExporting || totalPlayers === 0}
+                                    className="gap-2 whitespace-nowrap"
+                                    title="Download the players matching the current filters as CSV"
+                                >
+                                    <DownloadSimple className="w-4 h-4" />
+                                    {isExporting ? 'Downloading…' : 'Download CSV'}
+                                </Button>
+                            )}
+                            <Button variant="outline" onClick={() => setUploadModalOpen(true)} className="gap-2 whitespace-nowrap">
                                 <Plus className="w-4 h-4" />
                                 Bulk Upload
                             </Button>
-                            <Button onClick={handleAdd} className="gap-2">
+                            <Button
+                                onClick={handleAdd}
+                                className={`gap-2 whitespace-nowrap ${isSuperAdmin ? 'col-span-2 sm:col-auto' : ''}`}
+                            >
                                 <Plus className="w-4 h-4" />
                                 Add Player
                             </Button>
@@ -255,6 +356,32 @@ export default function Players() {
                         </span>
                     )}
                 </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Select
+                    aria-label="Filter by team"
+                    placeholder="All teams"
+                    value={urlTeamId}
+                    onChange={(v) => setFilterParam('teamId', v)}
+                    options={teamOptions}
+                    searchable
+                />
+                <Select
+                    aria-label="Filter by gender"
+                    placeholder="All genders"
+                    value={urlGender}
+                    onChange={(v) => setFilterParam('gender', v)}
+                    options={genderOptions}
+                />
+                <Select
+                    aria-label="Filter by birth year"
+                    placeholder="All birth years"
+                    value={urlBirthYear !== undefined ? String(urlBirthYear) : ''}
+                    onChange={(v) => setFilterParam('birthYear', v)}
+                    options={birthYearOptions}
+                    searchable
+                />
             </div>
 
             {isLoading ? (
