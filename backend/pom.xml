@@ -14,7 +14,7 @@
 	<name>backend</name>
 	<description>AthleticaOS Rugby Backend</description>
 	<properties>
-		<java.version>21</java.version>
+		<java.version>25</java.version>
 		<org.mapstruct.version>1.6.3</org.mapstruct.version>
 		<lombok.version>1.18.48</lombok.version>
 		<excludedGroups>integration</excludedGroups>
@@ -222,8 +222,8 @@
 						<configuration>
 							<rules>
 								<requireJavaVersion>
-									<version>[21,22)</version>
-									<message>Java 21 is required for AthleticaOS backend. Please set JAVA_HOME to JDK 21.</message>
+									<version>[25,26)</version>
+									<message>Java 25 is required for AthleticaOS backend. Please set JAVA_HOME to JDK 25.</message>
 								</requireJavaVersion>
 							</rules>
 						</configuration>
