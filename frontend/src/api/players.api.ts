@@ -1,5 +1,6 @@
 import api from "./axios";
 import { PlayerCreateRequest, PlayerUpdateRequest } from "../types";
+import { buildPlayersCsvName } from "../utils/playerFilters";
 
 export const fetchPlayers = (params?: { teamId?: string; organisationId?: string }) =>
     api.get("/players", { params });
@@ -60,18 +61,18 @@ export type PlayerExportParams = Omit<GetAdminPlayersPageParams, 'page' | 'size'
 /**
  * Downloads the filtered player list as CSV (super admins only).
  */
-export async function downloadPlayersCsv(params: PlayerExportParams = {}): Promise<void> {
+export async function downloadPlayersCsv(params: PlayerExportParams = {}, filename?: string): Promise<void> {
     const response = await api.get<Blob>("/players/export", { params, responseType: 'blob' });
 
     const disposition = response.headers['content-disposition'] as string | undefined;
     const match = disposition?.match(/filename="?([^";]+)"?/i);
-    const filename = match?.[1] || `players-${new Date().toISOString().slice(0, 10)}.csv`;
+    const downloadName = filename || match?.[1] || buildPlayersCsvName();
 
     const blob = new Blob([response.data], { type: 'text/csv;charset=utf-8' });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = filename;
+    link.download = downloadName;
     document.body.appendChild(link);
     link.click();
     link.remove();
