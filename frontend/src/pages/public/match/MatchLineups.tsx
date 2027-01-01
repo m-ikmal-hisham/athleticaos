@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Users, Shield, TShirt, ArrowDown, ArrowUp } from '@phosphor-icons/react';
 import { useTranslation } from 'react-i18next';
 import { GlassCard } from '@/components/GlassCard';
 import { PublicMatchDetail, PublicMatchLineups, PublicLineupEntry, publicTournamentApi } from '../../../api/public.api';
 import { getPositionName, getPositionGroup, RugbyFormat } from '@/utils/rugbyPositions';
+import { getPlayerProfileHref, getTeamProfileHref } from '@/utils/matchLinks';
 
 interface MatchLineupsProps {
     match: PublicMatchDetail;
@@ -96,12 +98,14 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
     const renderPlayerRow = (player: PublicLineupEntry, index: number, isStarter: boolean, teamFormat: RugbyFormat) => {
         const positionName = isStarter ? getPositionName(player.orderIndex, teamFormat) : '';
         const hasJersey = player.jerseyNumber != null && player.jerseyNumber > 0;
+        const playerHref = getPlayerProfileHref(player);
 
         return (
             <div
                 key={`${player.orderIndex ?? index}-${index}`}
                 className={`
-                    flex items-center gap-3 px-4 py-3 rounded-xl transition-all
+                    relative min-h-[44px] flex items-center gap-3 px-4 py-3 rounded-xl transition-all
+                    ${playerHref ? 'group' : ''}
                     ${isStarter
                         ? 'bg-white/70 dark:bg-white/5 border border-slate-200/50 dark:border-white/10 hover:shadow-md hover:border-slate-300 dark:hover:border-white/20'
                         : 'bg-slate-50/50 dark:bg-white/[0.02] border border-slate-100/50 dark:border-white/5 hover:bg-slate-100/50 dark:hover:bg-white/5'}
@@ -120,9 +124,18 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                 {/* Player Info */}
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className={`font-semibold truncate ${isStarter ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
-                            {player.playerRemoved ? t('common:player.removed') : player.playerName}
-                        </span>
+                        {playerHref ? (
+                            <Link
+                                to={playerHref}
+                                className={`inline-flex min-h-0 min-w-0 max-w-full font-semibold rounded-sm group-hover:underline hover:underline focus-visible:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint focus-visible:ring-offset-1 after:content-[''] after:absolute after:inset-0 after:rounded-xl ${isStarter ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}
+                            >
+                                <span className="truncate">{player.playerName}</span>
+                            </Link>
+                        ) : (
+                            <span className={`font-semibold truncate ${isStarter ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                                {player.playerRemoved ? t('common:player.removed') : player.playerName}
+                            </span>
+                        )}
                         {player.captain && (
                             <span className="flex-shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-label border border-amber-200 dark:border-amber-800">
                                 <Shield className="w-3 h-3" weight="fill" />
@@ -271,6 +284,8 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
 
     const homeLineup = lineups.homeLineup || [];
     const awayLineup = lineups.awayLineup || [];
+    const homeTeamHref = getTeamProfileHref(match.homeTeamId);
+    const awayTeamHref = getTeamProfileHref(match.awayTeamId);
 
     return (
         <div className="space-y-6">
@@ -310,9 +325,18 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                 <div className={`${activeTeam !== 'home' ? 'hidden lg:block' : ''}`}>
                     <GlassCard className="p-5 md:p-6">
                         <div className="flex items-center gap-3 mb-5 pb-4 border-b border-line-subtle">
-                            <div>
+                            <div className={homeTeamHref ? 'relative min-h-[44px] flex flex-col justify-center' : undefined}>
                                 <h3 className="text-base font-bold text-content-primary">
-                                    {match.homeTeamName}
+                                    {homeTeamHref ? (
+                                        <Link
+                                            to={homeTeamHref}
+                                            className="rounded-sm hover:underline focus-visible:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint focus-visible:ring-offset-2 after:content-[''] after:absolute after:inset-0"
+                                        >
+                                            {match.homeTeamName}
+                                        </Link>
+                                    ) : (
+                                        match.homeTeamName
+                                    )}
                                 </h3>
                                 <span className="text-xs text-content-secondary font-medium uppercase tracking-wider">
                                     {t('match:lineup.home')}
@@ -331,9 +355,18 @@ export const MatchLineups = ({ match }: MatchLineupsProps) => {
                 <div className={`${activeTeam !== 'away' ? 'hidden lg:block' : ''}`}>
                     <GlassCard className="p-5 md:p-6">
                         <div className="flex items-center gap-3 mb-5 pb-4 border-b border-line-subtle">
-                            <div>
+                            <div className={awayTeamHref ? 'relative min-h-[44px] flex flex-col justify-center' : undefined}>
                                 <h3 className="text-base font-bold text-content-primary">
-                                    {match.awayTeamName}
+                                    {awayTeamHref ? (
+                                        <Link
+                                            to={awayTeamHref}
+                                            className="rounded-sm hover:underline focus-visible:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy dark:focus-visible:ring-navy-tint focus-visible:ring-offset-2 after:content-[''] after:absolute after:inset-0"
+                                        >
+                                            {match.awayTeamName}
+                                        </Link>
+                                    ) : (
+                                        match.awayTeamName
+                                    )}
                                 </h3>
                                 <span className="text-xs text-content-secondary font-medium uppercase tracking-wider">
                                     {t('match:lineup.away')}

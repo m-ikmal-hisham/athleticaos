@@ -185,6 +185,8 @@ public class MatchLineupServiceImpl implements MatchLineupService {
                                         var playerIdentity = com.athleticaos.backend.utils.PublicPlayerDisplay.from(
                                                         playersById.get(t.playerId()));
                                         return com.athleticaos.backend.dtos.public_api.PublicMatchLineupsResponse.PublicLineupEntry.builder()
+                                                        .playerId(playerIdentity.playerId())
+                                                        .playerSlug(playerIdentity.slug())
                                                         .playerName(playerIdentity.removed() ? null : t.playerName())
                                                         .playerRemoved(playerIdentity.removed())
                                                         .jerseyNumber(t.jerseyNumber())
