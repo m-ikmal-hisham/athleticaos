@@ -33,6 +33,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.test.context.TestPropertySource;
@@ -97,6 +98,8 @@ class JwtSessionHandlingWebMvcTest {
 
     @BeforeEach
     void setUp() {
+        // Another test class on the same thread may have left a signed-in user behind.
+        SecurityContextHolder.clearContext();
         when(tokenGenerationService.getCurrentGeneration()).thenReturn(1L);
         when(authService.isAccountEmailsEnabled()).thenReturn(false);
         user = buildUser(null);

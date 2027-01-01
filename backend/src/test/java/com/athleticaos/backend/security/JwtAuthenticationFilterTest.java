@@ -76,6 +76,7 @@ class JwtAuthenticationFilterTest {
 
     @AfterEach
     void tearDown() {
+        SecurityContextHolder.clearContext();
         filterLogger.detachAppender(logAppender);
     }
 
