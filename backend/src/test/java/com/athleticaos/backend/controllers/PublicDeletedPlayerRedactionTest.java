@@ -32,7 +32,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.web.servlet.MockMvc;
@@ -59,20 +59,20 @@ class PublicDeletedPlayerRedactionTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean private TournamentService tournamentService;
-    @MockBean private MatchService matchService;
-    @MockBean private StandingsService standingsService;
-    @MockBean private TournamentTeamRepository tournamentTeamRepository;
-    @MockBean private MatchEventRepository matchEventRepository;
-    @MockBean private MatchRepository matchRepository;
-    @MockBean private OrganisationRepository organisationRepository;
-    @MockBean private TournamentCategoryService categoryService;
-    @MockBean private StatisticsService statisticsService;
-    @MockBean private MatchOfficialRepository matchOfficialRepository;
-    @MockBean private TournamentStageRepository stageRepository;
-    @MockBean private MatchLineupService matchLineupService;
-    @MockBean private JwtAuthenticationFilter jwtAuthenticationFilter;
-    @MockBean private UserDetailsService userDetailsService;
+    @MockitoBean private TournamentService tournamentService;
+    @MockitoBean private MatchService matchService;
+    @MockitoBean private StandingsService standingsService;
+    @MockitoBean private TournamentTeamRepository tournamentTeamRepository;
+    @MockitoBean private MatchEventRepository matchEventRepository;
+    @MockitoBean private MatchRepository matchRepository;
+    @MockitoBean private OrganisationRepository organisationRepository;
+    @MockitoBean private TournamentCategoryService categoryService;
+    @MockitoBean private StatisticsService statisticsService;
+    @MockitoBean private MatchOfficialRepository matchOfficialRepository;
+    @MockitoBean private TournamentStageRepository stageRepository;
+    @MockitoBean private MatchLineupService matchLineupService;
+    @MockitoBean private JwtAuthenticationFilter jwtAuthenticationFilter;
+    @MockitoBean private UserDetailsService userDetailsService;
 
     private UUID matchId;
     private UUID tournamentId;

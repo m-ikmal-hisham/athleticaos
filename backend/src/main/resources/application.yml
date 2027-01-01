@@ -5,6 +5,9 @@ spring:
   profiles:
     active: dev
 
+  lifecycle:
+    timeout-per-shutdown-phase: 4s
+
   datasource:
     hikari:
       data-source-properties:

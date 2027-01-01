@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -73,10 +73,10 @@ class JwtSessionHandlingWebMvcTest {
     @Autowired private ObjectMapper objectMapper;
     @Autowired private JwtService jwtService;
 
-    @MockBean private AuthService authService;
-    @MockBean private UserService userService;
-    @MockBean private UserDetailsService userDetailsService;
-    @MockBean private TokenGenerationService tokenGenerationService;
+    @MockitoBean private AuthService authService;
+    @MockitoBean private UserService userService;
+    @MockitoBean private UserDetailsService userDetailsService;
+    @MockitoBean private TokenGenerationService tokenGenerationService;
 
     @Value("${application.security.jwt.secret-key}")
     private String secretKey;
