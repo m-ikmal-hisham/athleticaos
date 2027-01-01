@@ -13,7 +13,7 @@ import { Player } from "../../types";
 import { calculateAge } from "../../utils/date";
 import { SmartFilterPills, FilterOption } from "../../components/SmartFilterPills";
 import { getImageUrl } from "../../utils/image";
-import { readPlayerFilters } from "../../utils/playerFilters";
+import { buildPlayersCsvName, readPlayerFilters } from "../../utils/playerFilters";
 import { deletePlayer, createBulkPlayers, downloadPlayersCsv } from "../../api/players.api";
 import { fetchTeamOptions } from "../../api/teams.api";
 import { Select } from "../../components/Select";
@@ -144,14 +144,27 @@ export default function Players() {
     const handleExport = async () => {
         setIsExporting(true);
         try {
-            await downloadPlayersCsv({
-                search: urlSearch.trim() || undefined,
-                status: urlStatus && urlStatus !== 'ALL' ? urlStatus : undefined,
-                teamId: urlTeamId || undefined,
+            const selectedTeamName = urlTeamId
+                ? (teamOptionsData?.find((team) => team.id === urlTeamId)?.name || 'team')
+                : undefined;
+            const filename = buildPlayersCsvName({
+                teamName: selectedTeamName,
                 gender: urlGender || undefined,
                 birthYear: urlBirthYear,
-                sort: 'name',
+                status: urlStatus || undefined,
+                hasSearch: Boolean(urlSearch.trim()),
             });
+            await downloadPlayersCsv(
+                {
+                    search: urlSearch.trim() || undefined,
+                    status: urlStatus && urlStatus !== 'ALL' ? urlStatus : undefined,
+                    teamId: urlTeamId || undefined,
+                    gender: urlGender || undefined,
+                    birthYear: urlBirthYear,
+                    sort: 'name',
+                },
+                filename
+            );
         } catch (err: unknown) {
             let message = "Couldn't download the player list.";
             const data = (err as { response?: { data?: unknown } })?.response?.data;
