@@ -434,6 +434,8 @@ export interface PublicSubstitutionEntry {
 }
 
 export interface PublicLineupEntry {
+    playerId?: string | null;
+    playerSlug?: string | null;
     playerName?: string | null;
     playerRemoved?: boolean;
     jerseyNumber?: number;
