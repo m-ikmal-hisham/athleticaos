@@ -75,7 +75,7 @@ public class GlobalExceptionHandler {
             HandlerMethodValidationException ex,
             HttpServletRequest request) {
         List<String> errors = new ArrayList<>();
-        for (var result : ex.getAllValidationResults()) {
+        for (var result : ex.getParameterValidationResults()) {
             if (result instanceof ParameterErrors paramErrors) {
                 Integer index = paramErrors.getContainerIndex();
                 for (var error : paramErrors.getAllErrors()) {

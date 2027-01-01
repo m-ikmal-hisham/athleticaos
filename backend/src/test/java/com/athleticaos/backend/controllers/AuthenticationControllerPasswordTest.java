@@ -9,7 +9,7 @@ import com.athleticaos.backend.utils.CookieUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
@@ -40,19 +40,19 @@ class AuthenticationControllerPasswordTest {
     @Autowired
     private LoginAttemptService loginAttemptService;
 
-    @MockBean
+    @MockitoBean
     private AuthService authService;
 
-    @MockBean
+    @MockitoBean
     private UserService userService;
 
-    @MockBean
+    @MockitoBean
     private CookieUtils cookieUtils;
 
-    @MockBean
+    @MockitoBean
     private com.athleticaos.backend.security.JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @MockBean
+    @MockitoBean
     private UserDetailsService userDetailsService;
 
     @org.junit.jupiter.api.BeforeEach

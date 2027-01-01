@@ -21,7 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -54,27 +54,27 @@ public class PersonControllerSecurityTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
+    @MockitoBean
     private PersonService personService;
-    @MockBean
+    @MockitoBean
     private PersonRepository personRepository;
-    @MockBean
+    @MockitoBean
     private PlayerRepository playerRepository;
-    @MockBean
+    @MockitoBean
     private TeamStaffRepository teamStaffRepository;
-    @MockBean
+    @MockitoBean
     private OfficialRegistryRepository officialRegistryRepository;
-    @MockBean
+    @MockitoBean
     private OrganisationPersonRepository organisationPersonRepository;
-    @MockBean
+    @MockitoBean
     private AuditLogger auditLogger;
-    @MockBean
+    @MockitoBean
     private OrganisationRepository organisationRepository;
-    @MockBean
+    @MockitoBean
     private RecordVerificationService recordVerificationService;
-    @MockBean
+    @MockitoBean
     private JwtAuthenticationFilter jwtAuthenticationFilter;
-    @MockBean
+    @MockitoBean
     private UserDetailsService userDetailsService;
 
     private final UUID personId = UUID.randomUUID();

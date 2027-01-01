@@ -19,6 +19,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.List;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 import org.springframework.beans.factory.annotation.Value;
 
@@ -82,8 +83,8 @@ public class SecurityConfig {
                         .addHeaderWriter(new org.springframework.security.web.header.writers.DelegatingRequestMatcherHeaderWriter(
                                 new org.springframework.security.web.util.matcher.NegatedRequestMatcher(
                                         new org.springframework.security.web.util.matcher.OrRequestMatcher(
-                                                new org.springframework.security.web.util.matcher.AntPathRequestMatcher("/api/public/**", "GET"),
-                                                new org.springframework.security.web.util.matcher.AntPathRequestMatcher("/api/public/images/logos/**", "HEAD"))),
+                                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/public/**"),
+                                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.HEAD, "/api/public/images/logos/**"))),
                                 new org.springframework.security.web.header.writers.CacheControlHeadersWriter())))
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
@@ -93,8 +94,7 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(userDetailsService);
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder());
         return authProvider;
     }

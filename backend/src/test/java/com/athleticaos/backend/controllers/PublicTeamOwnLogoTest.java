@@ -23,7 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -50,49 +50,49 @@ class PublicTeamOwnLogoTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private TeamService teamService;
 
-    @MockBean
+    @MockitoBean
     private PlayerService playerService;
 
-    @MockBean
+    @MockitoBean
     private PlayerMatchesService playerMatchesService;
 
-    @MockBean
+    @MockitoBean
     private PlayerTeamRepository playerTeamRepository;
 
-    @MockBean
+    @MockitoBean
     private MatchLineupRepository matchLineupRepository;
 
-    @MockBean
+    @MockitoBean
     private StatisticsService statisticsService;
 
-    @MockBean
+    @MockitoBean
     private TournamentTeamRepository tournamentTeamRepository;
 
-    @MockBean
+    @MockitoBean
     private PlayerTeamService playerTeamService;
 
-    @MockBean
+    @MockitoBean
     private TournamentPlayerRepository tournamentPlayerRepository;
 
-    @MockBean
+    @MockitoBean
     private TeamRepository teamRepository;
 
-    @MockBean
+    @MockitoBean
     private PlayerRepository playerRepository;
 
-    @MockBean
+    @MockitoBean
     private OrganisationRepository organisationRepository;
 
-    @MockBean
+    @MockitoBean
     private AuditLogger auditLogger;
 
-    @MockBean
+    @MockitoBean
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @MockBean
+    @MockitoBean
     private UserDetailsService userDetailsService;
 
     @BeforeEach

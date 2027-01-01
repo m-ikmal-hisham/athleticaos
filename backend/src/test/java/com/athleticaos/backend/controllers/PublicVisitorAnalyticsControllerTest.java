@@ -21,7 +21,7 @@ import org.mockito.ArgumentCaptor;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -64,19 +64,19 @@ class PublicVisitorAnalyticsControllerTest {
     @Autowired
     private VisitorAnalyticsProperties properties;
 
-    @MockBean
+    @MockitoBean
     private VisitorAnalyticsRateLimiter rateLimiter;
 
-    @MockBean
+    @MockitoBean
     private VisitorKeyService visitorKeyService;
 
-    @MockBean
+    @MockitoBean
     private VisitorAnalyticsBuffer buffer;
 
-    @MockBean
+    @MockitoBean
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @MockBean
+    @MockitoBean
     private UserDetailsService userDetailsService;
 
     private Logger rootPackageLogger;

@@ -13,7 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -44,22 +44,22 @@ public class AuditControllerTest {
         @Autowired
         private MockMvc mockMvc;
 
-        @MockBean
+        @MockitoBean
         private AuditLogService auditLogService;
 
-        @MockBean
+        @MockitoBean
         private UserService userService;
 
-        @MockBean
+        @MockitoBean
         private AccessScopeService accessScopeService;
 
-        @MockBean
+        @MockitoBean
         private TeamRepository teamRepository;
 
-        @MockBean
+        @MockitoBean
         private com.athleticaos.backend.security.JwtAuthenticationFilter jwtAuthenticationFilter;
 
-        @MockBean
+        @MockitoBean
         private org.springframework.security.core.userdetails.UserDetailsService userDetailsService;
 
         @org.junit.jupiter.api.BeforeEach
