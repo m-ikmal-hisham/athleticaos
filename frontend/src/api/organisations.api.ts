@@ -1,6 +1,6 @@
 import api from "./axios";
 
-export type OrganisationLevel = 'WORLD' | 'CONTINENTAL' | 'REGIONAL' | 'COUNTRY' | 'STATE' | 'DIVISION' | 'DISTRICT' | 'CLUB' | 'SCHOOL';
+export type OrganisationLevel = 'WORLD' | 'CONTINENTAL' | 'REGIONAL' | 'COUNTRY' | 'STATE' | 'DIVISION' | 'DISTRICT' | 'CLUB' | 'SCHOOL' | 'IPT';
 
 export interface Organisation {
     id: string;

@@ -27,6 +27,7 @@ import { SquadsSegmentedSwitch } from "@/components/admin/SquadsSegmentedSwitch"
 const TEAM_TYPE_OPTIONS: TeamType[] = [
     TeamType.CLUB,
     TeamType.SCHOOL,
+    TeamType.IPT,
     TeamType.STATE,
     TeamType.NATIONAL,
     TeamType.INVITATIONAL,

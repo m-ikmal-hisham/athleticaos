@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.web.servlet.MockMvc;
@@ -30,25 +30,25 @@ public class PublicStatsControllerWebMvcTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private TournamentRepository tournamentRepository;
 
-    @MockBean
+    @MockitoBean
     private TeamRepository teamRepository;
 
-    @MockBean
+    @MockitoBean
     private PlayerRepository playerRepository;
 
-    @MockBean
+    @MockitoBean
     private MatchRepository matchRepository;
 
-    @MockBean
+    @MockitoBean
     private AuditLogger auditLogger;
 
-    @MockBean
+    @MockitoBean
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @MockBean
+    @MockitoBean
     private UserDetailsService userDetailsService;
 
     @org.junit.jupiter.api.BeforeEach

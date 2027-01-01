@@ -171,6 +171,7 @@ export const CreateOrganisation = () => {
                                     options={[
                                         { value: 'CLUB', label: 'Club' },
                                         { value: 'SCHOOL', label: 'School' },
+                                        { value: 'IPT', label: 'IPT (College / University)' },
                                         { value: 'UNION', label: 'Union' },
                                         { value: 'STATE_UNION', label: 'State Union' },
                                         { value: 'DIVISION', label: 'Division' },
@@ -193,7 +194,8 @@ export const CreateOrganisation = () => {
                                         { value: 'DIVISION', label: 'Division' },
                                         { value: 'DISTRICT', label: 'District' },
                                         { value: 'CLUB', label: 'Club' },
-                                        { value: 'SCHOOL', label: 'School' }
+                                        { value: 'SCHOOL', label: 'School' },
+                                        { value: 'IPT', label: 'IPT (College / University)' }
                                     ]}
                                     placeholder="Select level"
                                 />

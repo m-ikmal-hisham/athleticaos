@@ -29,6 +29,7 @@ import org.springframework.security.test.context.TestSecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -91,7 +92,7 @@ public class AccountEmailsIntegrationTest {
     @Autowired
     private com.athleticaos.backend.services.AccountTokenService tokenService;
 
-    @org.springframework.boot.test.mock.mockito.MockBean
+    @MockitoBean
     private org.springframework.mail.javamail.JavaMailSender mailSender;
 
     private Organisation testOrg;

@@ -17,8 +17,8 @@ export const authApi = {
         return response;
     },
 
-    getMe: async () => {
-        const response = await api.get('/auth/me');
+    getMe: async (params?: { signedInMinutes: number; sameTab: boolean }) => {
+        const response = await api.get('/auth/me', params ? { params } : undefined);
         return response;
     },
 

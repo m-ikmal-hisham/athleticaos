@@ -116,4 +116,24 @@ class JwtServiceTest {
         assertThatThrownBy(() -> jwtService.extractUsername(token))
                 .isInstanceOf(SignatureException.class);
     }
+
+    @Test
+    void isGenerationValidReturnsTrueForCurrentGenerationAndFalseForEarlierOrMissing() {
+        when(tokenGenerationService.getCurrentGeneration()).thenReturn(1L);
+        String token = jwtService.generateToken(user());
+
+        assertThat(jwtService.isGenerationValid(token)).isTrue();
+
+        when(tokenGenerationService.getCurrentGeneration()).thenReturn(2L);
+        assertThat(jwtService.isGenerationValid(token)).isFalse();
+
+        long now = System.currentTimeMillis();
+        String withoutGeneration = Jwts.builder()
+                .setSubject(EMAIL)
+                .setIssuedAt(new Date(now))
+                .setExpiration(new Date(now + 3_600_000L))
+                .signWith(signingKey, SignatureAlgorithm.HS256)
+                .compact();
+        assertThat(jwtService.isGenerationValid(withoutGeneration)).isFalse();
+    }
 }

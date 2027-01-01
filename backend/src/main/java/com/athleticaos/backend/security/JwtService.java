@@ -78,7 +78,7 @@ public class JwtService {
         return (username.equals(userDetails.getUsername())) && !isTokenExpired(token) && isGenerationValid(token);
     }
 
-    private boolean isGenerationValid(String token) {
+    public boolean isGenerationValid(String token) {
         try {
             Long tokenGeneration = extractClaim(token, claims -> claims.get("generation", Long.class));
             Long currentGeneration = tokenGenerationService.getCurrentGeneration();

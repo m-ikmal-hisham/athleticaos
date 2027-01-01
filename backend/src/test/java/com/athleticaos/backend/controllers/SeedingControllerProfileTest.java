@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -69,13 +69,13 @@ class SeedingControllerProfileTest {
         @Autowired
         private MockMvc mockMvc;
 
-        @MockBean
+        @MockitoBean
         private SeedingService seedingService;
 
-        @MockBean
+        @MockitoBean
         private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-        @MockBean
+        @MockitoBean
         private UserDetailsService userDetailsService;
 
         @BeforeEach

@@ -288,6 +288,74 @@ public class AdminDirectoryIntegrationTest {
     }
 
     @Test
+    @DisplayName("Player list filters by birth year and gender, with matching status counts")
+    @WithMockUser(username = "admin@athleticaos.com", roles = "SUPER_ADMIN")
+    void testPlayerBirthYearAndGenderFilters() throws Exception {
+        mockMvc.perform(get("/api/v1/players")
+                        .param("page", "0")
+                        .param("size", "24")
+                        .param("birthYear", "1996"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems", is(1)))
+                .andExpect(jsonPath("$.items[0].firstName", is("Abu")));
+
+        mockMvc.perform(get("/api/v1/players")
+                        .param("page", "0")
+                        .param("size", "24")
+                        .param("gender", "male"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems", is(3)));
+
+        mockMvc.perform(get("/api/v1/players")
+                        .param("page", "0")
+                        .param("size", "24")
+                        .param("gender", "FEMALE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems", is(0)));
+
+        mockMvc.perform(get("/api/v1/players/status-counts")
+                        .param("birthYear", "1998"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ALL", is(1)));
+
+        mockMvc.perform(get("/api/v1/players")
+                        .param("page", "0")
+                        .param("gender", "OTHER"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/v1/players")
+                        .param("page", "0")
+                        .param("birthYear", "1800"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Player export returns filtered CSV without contact details")
+    @WithMockUser(username = "admin@athleticaos.com", roles = "SUPER_ADMIN")
+    void testPlayerExportCsv() throws Exception {
+        String csv = mockMvc.perform(get("/api/v1/players/export")
+                        .param("birthYear", "1995"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Content-Disposition", startsWith("attachment; filename=\"players-")))
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+
+        org.junit.jupiter.api.Assertions.assertTrue(csv.contains("Registration No,First Name,Last Name,Gender,Date of Birth,Birth Year"));
+        org.junit.jupiter.api.Assertions.assertTrue(csv.contains("Ahmad"));
+        org.junit.jupiter.api.Assertions.assertTrue(csv.contains("1995-05-10"));
+        org.junit.jupiter.api.Assertions.assertFalse(csv.contains("Abu"));
+        org.junit.jupiter.api.Assertions.assertFalse(csv.contains("@")); // no email column
+    }
+
+    @Test
+    @DisplayName("Player export is refused for a club admin")
+    @WithMockUser(username = "orgadmin.a@athleticaos.test", roles = "CLUB_ADMIN")
+    void testPlayerExportRefusedForClubAdmin() throws Exception {
+        mockMvc.perform(get("/api/v1/players/export"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("Player search by name, first+last, and email")
     @WithMockUser(username = "admin@athleticaos.com", roles = "SUPER_ADMIN")
     void testPlayerSearch() throws Exception {

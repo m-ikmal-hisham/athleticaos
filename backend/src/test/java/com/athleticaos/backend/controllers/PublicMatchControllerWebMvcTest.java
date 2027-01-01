@@ -16,7 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -44,54 +44,54 @@ public class PublicMatchControllerWebMvcTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private MatchRepository matchRepository;
 
-    @MockBean
+    @MockitoBean
     private TournamentVenueRepository venueRepository;
 
-    @MockBean
+    @MockitoBean
     private Clock clock;
 
     // PublicTournamentController dependencies
-    @MockBean
+    @MockitoBean
     private TournamentService tournamentService;
 
-    @MockBean
+    @MockitoBean
     private MatchService matchService;
 
-    @MockBean
+    @MockitoBean
     private StandingsService standingsService;
 
-    @MockBean
+    @MockitoBean
     private TournamentTeamRepository tournamentTeamRepository;
 
-    @MockBean
+    @MockitoBean
     private MatchEventRepository matchEventRepository;
 
-    @MockBean
+    @MockitoBean
     private OrganisationRepository organisationRepository;
 
-    @MockBean
+    @MockitoBean
     private TournamentCategoryService categoryService;
 
-    @MockBean
+    @MockitoBean
     private StatisticsService statisticsService;
 
-    @MockBean
+    @MockitoBean
     private MatchOfficialRepository matchOfficialRepository;
 
-    @MockBean
+    @MockitoBean
     private TournamentStageRepository stageRepository;
 
-    @MockBean
+    @MockitoBean
     private MatchLineupService matchLineupService;
 
     // Security filter dependencies
-    @MockBean
+    @MockitoBean
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @MockBean
+    @MockitoBean
     private UserDetailsService userDetailsService;
 
     private static final ZoneId KL_ZONE = ZoneId.of("Asia/Kuala_Lumpur");

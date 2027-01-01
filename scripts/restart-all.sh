@@ -37,7 +37,7 @@ print_error() {
 }
 
 require_docker
-resolve_java21
+resolve_java25
 echo "Using Java: $(java -version 2>&1 | head -n 1)"
 ensure_log_dirs
 

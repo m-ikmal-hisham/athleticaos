@@ -19,7 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -44,31 +44,31 @@ public class AdminDirectoryControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private PlayerService playerService;
 
-    @MockBean
+    @MockitoBean
     private PlayerMatchesService playerMatchesService;
 
-    @MockBean
+    @MockitoBean
     private TeamService teamService;
 
-    @MockBean
+    @MockitoBean
     private TeamMatchesService teamMatchesService;
 
-    @MockBean
+    @MockitoBean
     private PlayerRepository playerRepository;
 
-    @MockBean
+    @MockitoBean
     private TeamRepository teamRepository;
 
-    @MockBean
+    @MockitoBean
     private AuditLogger auditLogger;
 
-    @MockBean
+    @MockitoBean
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @MockBean
+    @MockitoBean
     private UserDetailsService userDetailsService;
 
     @BeforeEach
@@ -99,7 +99,7 @@ public class AdminDirectoryControllerTest {
                 .andExpect(jsonPath("$[0].firstName", is("John")));
 
         verify(playerService).getAllPlayers(null, null);
-        verify(playerService, never()).getPlayersPage(anyInt(), any(), any(), any(), any(), any(), any());
+        verify(playerService, never()).getPlayersPage(anyInt(), any(), any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -120,7 +120,7 @@ public class AdminDirectoryControllerTest {
                 false
         );
 
-        when(playerService.getPlayersPage(0, 24, "Jane", null, null, null, "recent"))
+        when(playerService.getPlayersPage(0, 24, "Jane", null, null, null, null, null, "recent"))
                 .thenReturn(pageResponse);
 
         mockMvc.perform(get("/api/v1/players")
@@ -137,7 +137,7 @@ public class AdminDirectoryControllerTest {
                 .andExpect(jsonPath("$.hasNext", is(false)))
                 .andExpect(jsonPath("$.items[0].firstName", is("Jane")));
 
-        verify(playerService).getPlayersPage(0, 24, "Jane", null, null, null, "recent");
+        verify(playerService).getPlayersPage(0, 24, "Jane", null, null, null, null, null, "recent");
         verify(playerService, never()).getAllPlayers(any(), any());
     }
 
@@ -146,14 +146,14 @@ public class AdminDirectoryControllerTest {
     @WithMockUser(roles = "SUPER_ADMIN")
     void testGetPlayerStatusCountsRoute() throws Exception {
         Map<String, Long> counts = Map.of("ACTIVE", 42L, "ALL", 42L);
-        when(playerService.getPlayerStatusCounts(null, null, null)).thenReturn(counts);
+        when(playerService.getPlayerStatusCounts(null, null, null, null, null)).thenReturn(counts);
 
         mockMvc.perform(get("/api/v1/players/status-counts"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ACTIVE", is(42)))
                 .andExpect(jsonPath("$.ALL", is(42)));
 
-        verify(playerService).getPlayerStatusCounts(null, null, null);
+        verify(playerService).getPlayerStatusCounts(null, null, null, null, null);
         verify(playerService, never()).getPlayerInScope(any());
     }
 

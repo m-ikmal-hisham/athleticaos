@@ -1,9 +1,14 @@
 package com.athleticaos.backend.security;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.athleticaos.backend.entities.Role;
 import com.athleticaos.backend.entities.User;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,9 +18,11 @@ import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.security.SignatureException;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.LoggerFactory;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -44,6 +51,8 @@ class JwtAuthenticationFilterTest {
     @Mock private FilterChain filterChain;
 
     private JwtAuthenticationFilter filter;
+    private Logger filterLogger;
+    private ListAppender<ILoggingEvent> logAppender;
 
     private MockHttpServletRequest request;
     private MockHttpServletResponse response;
@@ -58,6 +67,17 @@ class JwtAuthenticationFilterTest {
         request = new MockHttpServletRequest();
         request.addHeader("Authorization", "Bearer " + TOKEN);
         response = new MockHttpServletResponse();
+
+        filterLogger = (Logger) LoggerFactory.getLogger(JwtAuthenticationFilter.class);
+        logAppender = new ListAppender<>();
+        logAppender.start();
+        filterLogger.addAppender(logAppender);
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
+        filterLogger.detachAppender(logAppender);
     }
 
     private AthleticaUserDetails activeUserDetails(boolean mustChangePassword, LocalDateTime passwordChangedAt) {
@@ -285,6 +305,171 @@ class JwtAuthenticationFilterTest {
 
         verify(jwtService, never()).extractUsername(org.mockito.ArgumentMatchers.anyString());
         assertThat(response.getHeader("Set-Cookie")).isNull();
+        assertThat(logAppender.list).isEmpty();
         verify(filterChain).doFilter(request, response);
+    }
+
+    // ==================== session-ended logging ====================
+
+    private void assertNoPersonalDetailsInLog(String message, UUID userId) {
+        assertThat(message)
+                .doesNotContain(EMAIL)
+                .doesNotContain(TOKEN)
+                .doesNotContain(CookieUtils.COOKIE_NAME)
+                .doesNotContain("127.0.0.1");
+        if (userId != null) {
+            assertThat(message).doesNotContain(userId.toString());
+        }
+    }
+
+    private void assertSingleInfoReason(String expectedReason, UUID userId) {
+        assertThat(logAppender.list).hasSize(1);
+        ILoggingEvent event = logAppender.list.get(0);
+        assertThat(event.getLevel()).isEqualTo(Level.INFO);
+        assertThat(event.getFormattedMessage()).isEqualTo("Session ended: reason=" + expectedReason);
+        assertNoPersonalDetailsInLog(event.getFormattedMessage(), userId);
+    }
+
+    @Test
+    void logsServerRestartWhenCookieGenerationIsOld() throws ServletException, IOException {
+        request = cookieRequest();
+        request.setRemoteAddr("10.0.0.55");
+        AthleticaUserDetails details = activeUserDetails(false, null);
+        when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
+        when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(details);
+        when(jwtService.isTokenValid(TOKEN, details)).thenReturn(false);
+        when(jwtService.isGenerationValid(TOKEN)).thenReturn(false);
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertCookieCleared();
+        assertSingleInfoReason("server-restart", null);
+        assertThat(logAppender.list.get(0).getFormattedMessage()).doesNotContain("10.0.0.55");
+    }
+
+    @Test
+    void logsPasswordChangedWhenCookieIssuedBeforePasswordChange() throws ServletException, IOException {
+        request = cookieRequest();
+        LocalDateTime changedAt = LocalDateTime.of(2026, 1, 15, 12, 0, 0);
+        AthleticaUserDetails details = activeUserDetails(false, changedAt);
+        when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
+        when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(details);
+        when(jwtService.isTokenValid(TOKEN, details)).thenReturn(true);
+        when(jwtService.extractIssuedAt(TOKEN)).thenReturn(
+                Date.from(changedAt.minusHours(1).atZone(java.time.ZoneId.systemDefault()).toInstant()));
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertCookieCleared();
+        assertSingleInfoReason("password-changed", null);
+    }
+
+    @Test
+    void logsAccountUnavailableForInactiveLockedAndMustChangePasswordAccounts() throws ServletException, IOException {
+        // Inactive
+        request = cookieRequest();
+        AthleticaUserDetails disabled = disabledUserDetails();
+        when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
+        when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(disabled);
+        when(jwtService.isTokenValid(TOKEN, disabled)).thenReturn(true);
+
+        filter.doFilterInternal(request, response, filterChain);
+        assertSingleInfoReason("account-unavailable", null);
+
+        // Must change password
+        logAppender.list.clear();
+        response = new MockHttpServletResponse();
+        request = cookieRequest();
+        AthleticaUserDetails mustChange = activeUserDetails(true, null);
+        when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(mustChange);
+        when(jwtService.isTokenValid(TOKEN, mustChange)).thenReturn(true);
+
+        filter.doFilterInternal(request, response, filterChain);
+        assertSingleInfoReason("account-unavailable", null);
+
+        // Locked account
+        logAppender.list.clear();
+        response = new MockHttpServletResponse();
+        request = cookieRequest();
+        UserDetails locked = org.springframework.security.core.userdetails.User
+                .withUsername(EMAIL)
+                .password("unused")
+                .authorities("ROLE_PLAYER")
+                .accountLocked(true)
+                .build();
+        when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(locked);
+        when(jwtService.isTokenValid(TOKEN, locked)).thenReturn(true);
+
+        filter.doFilterInternal(request, response, filterChain);
+        assertSingleInfoReason("account-unavailable", null);
+    }
+
+    @Test
+    void precedenceUsesAccountUnavailableBeforePasswordChangedAndServerRestart() throws ServletException, IOException {
+        request = cookieRequest();
+        LocalDateTime changedAt = LocalDateTime.of(2026, 1, 15, 12, 0, 0);
+        UUID userId = UUID.randomUUID();
+        Role role = Role.builder().id(1).name("ROLE_PLAYER").build();
+        User user = User.builder()
+                .id(userId)
+                .email(EMAIL)
+                .passwordHash("$2a$04$fakehashvalue")
+                .isActive(false)
+                .mustChangePassword(true)
+                .passwordChangedAt(changedAt)
+                .roles(new HashSet<>(Collections.singleton(role)))
+                .build();
+        AthleticaUserDetails details = new AthleticaUserDetails(user);
+        when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
+        when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(details);
+        when(jwtService.isTokenValid(TOKEN, details)).thenReturn(false);
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertCookieCleared();
+        assertSingleInfoReason("account-unavailable", userId);
+    }
+
+    @Test
+    void precedenceUsesPasswordChangedBeforeServerRestart() throws ServletException, IOException {
+        request = cookieRequest();
+        LocalDateTime changedAt = LocalDateTime.of(2026, 1, 15, 12, 0, 0);
+        AthleticaUserDetails details = activeUserDetails(false, changedAt);
+        when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
+        when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(details);
+        when(jwtService.isTokenValid(TOKEN, details)).thenReturn(false);
+        when(jwtService.extractIssuedAt(TOKEN)).thenReturn(
+                Date.from(changedAt.minusHours(1).atZone(java.time.ZoneId.systemDefault()).toInstant()));
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertCookieCleared();
+        assertSingleInfoReason("password-changed", null);
+    }
+
+    @Test
+    void parseFailureLogsSingleExistingWarnWithoutExtraInfoLine() throws ServletException, IOException {
+        request = cookieRequest();
+        when(jwtService.extractUsername(TOKEN)).thenThrow(new ExpiredJwtException(null, null, "expired"));
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertThat(logAppender.list).hasSize(1);
+        ILoggingEvent event = logAppender.list.get(0);
+        assertThat(event.getLevel()).isEqualTo(Level.WARN);
+        assertThat(event.getFormattedMessage()).isEqualTo("Ignoring invalid JWT from cookie: reason=expired");
+        assertNoPersonalDetailsInLog(event.getFormattedMessage(), null);
+    }
+
+    @Test
+    void refusedBearerTokenDoesNotLogSessionEnded() throws ServletException, IOException {
+        AthleticaUserDetails details = disabledUserDetails();
+        when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
+        when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(details);
+        when(jwtService.isTokenValid(TOKEN, details)).thenReturn(true);
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertThat(logAppender.list).isEmpty();
     }
 }

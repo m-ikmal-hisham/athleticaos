@@ -5,10 +5,12 @@ import com.athleticaos.backend.entities.Person;
 import com.athleticaos.backend.entities.Player;
 import com.athleticaos.backend.entities.PlayerTeam;
 import com.athleticaos.backend.entities.Team;
+import com.athleticaos.backend.enums.Gender;
 import com.athleticaos.backend.enums.TeamType;
 import jakarta.persistence.criteria.*;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -45,6 +47,26 @@ public final class AdminDirectorySpecifications {
             boolean restrictToOrgIds,
             boolean isDisjoint,
             PlayerSort sort) {
+        return adminPlayers(search, status, teamId, targetOrgIds, restrictToOrgIds, isDisjoint, sort, null, null);
+    }
+
+    /**
+     * Builds a specification for admin players list, status counts and export,
+     * with optional birth year and gender filters on the linked person.
+     *
+     * @param birthYear calendar year of the person's date of birth, or null for any
+     * @param gender    canonical gender (MALE or FEMALE), or null for any
+     */
+    public static Specification<Player> adminPlayers(
+            String search,
+            String status,
+            UUID teamId,
+            Collection<UUID> targetOrgIds,
+            boolean restrictToOrgIds,
+            boolean isDisjoint,
+            PlayerSort sort,
+            Integer birthYear,
+            Gender gender) {
         return (root, query, cb) -> {
             if (isDisjoint) {
                 return cb.disjunction();
@@ -100,6 +122,18 @@ public final class AdminDirectorySpecifications {
             String st = normalizeOption(status);
             if (st != null) {
                 predicates.add(cb.equal(cb.upper(root.get("status")), st.toUpperCase(Locale.ROOT)));
+            }
+
+            // Birth year filter: dob within the calendar year (inclusive)
+            if (birthYear != null) {
+                predicates.add(cb.between(person.<LocalDate>get("dob"),
+                        LocalDate.of(birthYear, 1, 1),
+                        LocalDate.of(birthYear, 12, 31)));
+            }
+
+            // Gender filter: equals canonical value, case-insensitive on stored value
+            if (gender != null) {
+                predicates.add(cb.equal(cb.upper(person.get("gender")), gender.name()));
             }
 
             if (canFetch && query != null) {
