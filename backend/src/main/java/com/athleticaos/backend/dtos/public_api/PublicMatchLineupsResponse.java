@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.UUID;
 
 @Data
 @Builder
@@ -22,6 +23,8 @@ public class PublicMatchLineupsResponse {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class PublicLineupEntry {
+        private UUID playerId;
+        private String playerSlug;
         private String playerName;
         private boolean playerRemoved;
         private Integer jerseyNumber;

@@ -25,6 +25,7 @@ import com.athleticaos.backend.repositories.TournamentFormatConfigRepository;
 import com.athleticaos.backend.repositories.TournamentPlayerRepository;
 import com.athleticaos.backend.repositories.TournamentRepository;
 import com.athleticaos.backend.services.AccessScopeService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -67,7 +68,7 @@ class PublicDeletedPlayerServiceTest {
 
     @Test
     @DisplayName("Public lineup redacts deleted player and deleted substitute while keeping shirt numbers; admin keeps real names")
-    void publicVsAdminLineupRedaction() {
+    void publicVsAdminLineupRedaction() throws Exception {
         MatchLineupServiceImpl service = new MatchLineupServiceImpl(
                 matchLineupRepository, matchRepository, teamRepository, playerRepository,
                 tournamentPlayerRepository, matchEventRepository, accessScopeService);
@@ -97,7 +98,9 @@ class PublicDeletedPlayerServiceTest {
         List<PublicMatchLineupsResponse.PublicLineupEntry> publicLineup = service.getPublicLineup(matchId, teamId);
         assertThat(publicLineup).hasSize(2);
 
-        // Deleted starter: redacted name, removed flag true, shirt number kept, active sub partner kept
+        // Deleted starter: redacted name, no id or slug, removed flag true, shirt number kept, active sub partner kept
+        assertThat(publicLineup.get(0).getPlayerId()).isNull();
+        assertThat(publicLineup.get(0).getPlayerSlug()).isNull();
         assertThat(publicLineup.get(0).getPlayerName()).isNull();
         assertThat(publicLineup.get(0).isPlayerRemoved()).isTrue();
         assertThat(publicLineup.get(0).getJerseyNumber()).isEqualTo(10);
@@ -105,13 +108,32 @@ class PublicDeletedPlayerServiceTest {
         assertThat(publicLineup.get(0).getSubstitutions().get(0).getOtherPlayerName()).isEqualTo("Faris LeftClub");
         assertThat(publicLineup.get(0).getSubstitutions().get(0).isOtherPlayerRemoved()).isFalse();
 
-        // Active bench player (e.g. left club, not deleted): real name kept, deleted sub partner redacted with jersey #10 kept
+        // Active bench player (e.g. left club, not deleted): id, slug and real name kept, deleted sub partner redacted with jersey #10 kept
+        assertThat(publicLineup.get(1).getPlayerId()).isEqualTo(activeBench.getId());
+        assertThat(publicLineup.get(1).getPlayerSlug()).isEqualTo("faris-leftclub");
         assertThat(publicLineup.get(1).getPlayerName()).isEqualTo("Faris LeftClub");
         assertThat(publicLineup.get(1).isPlayerRemoved()).isFalse();
         assertThat(publicLineup.get(1).getSubstitutions()).hasSize(1);
         assertThat(publicLineup.get(1).getSubstitutions().get(0).getOtherPlayerName()).isNull();
         assertThat(publicLineup.get(1).getSubstitutions().get(0).isOtherPlayerRemoved()).isTrue();
         assertThat(publicLineup.get(1).getSubstitutions().get(0).getOtherJerseyNumber()).isEqualTo(10);
+
+        // Serialised JSON must not contain the removed player's id, slug or name anywhere
+        PublicMatchLineupsResponse response = PublicMatchLineupsResponse.builder()
+                .homeTeamName("Tigers")
+                .awayTeamName("Lions")
+                .homeLineup(publicLineup)
+                .awayLineup(List.of())
+                .build();
+        String json = new ObjectMapper().writeValueAsString(response);
+        assertThat(json)
+                .contains(activeBench.getId().toString())
+                .contains("faris-leftclub")
+                .doesNotContain(deletedStarter.getId().toString())
+                .doesNotContain("ghost-removed")
+                .doesNotContain("Ghost")
+                .doesNotContain("Ghost Removed")
+                .doesNotContain("otherPlayerId");
 
         // Admin lineup still sees real names
         List<MatchLineupEntryDTO> adminLineup = service.getLineup(matchId, teamId);
