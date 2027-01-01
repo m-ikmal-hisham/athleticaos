@@ -2,7 +2,7 @@ import type { LegalDoc, LegalDocStatus, LegalDocumentModule } from './types';
 import { countPlaceholdersInDoc, isDocumentPublishable } from './types';
 
 export const version = '1.0';
-export const lastUpdated = '2026-10-22';
+export const lastUpdated = '2027-01-02';
 export const status: LegalDocStatus = 'draft';
 
 export const en: LegalDoc = {
@@ -190,6 +190,14 @@ export const en: LegalDoc = {
                         [
                             'Sign-in token and signed-in user (`athos_token`, `auth-storage`)',
                             'Keep organisers and administrators signed in to app.athleticaos.com',
+                        ],
+                        [
+                            'Sign-in time (`athos-session-started-at`)',
+                            'Remember when a session started, with no personal details, so we can tell you when a session ends',
+                        ],
+                        [
+                            'Current tab marker (`athos-session-tab`, cleared when you close the tab)',
+                            'Check whether a session ended in the same browser tab',
                         ],
                         [
                             'Display preferences (`athos-ui-storage`)',
@@ -429,6 +437,14 @@ export const ms: LegalDoc = {
                         [
                             'Token log masuk dan pengguna log masuk (`athos_token`, `auth-storage`)',
                             'Mengekalkan log masuk penganjur dan pentadbir di app.athleticaos.com',
+                        ],
+                        [
+                            'Masa log masuk (`athos-session-started-at`)',
+                            'Mengingati masa sesi bermula, tanpa butiran peribadi, supaya kami dapat memaklumkan anda apabila sesi tamat',
+                        ],
+                        [
+                            'Penanda tab semasa (`athos-session-tab`, dipadam apabila anda menutup tab)',
+                            'Menyemak sama ada sesi tamat dalam tab pelayar yang sama',
                         ],
                         [
                             'Pilihan paparan (`athos-ui-storage`)',

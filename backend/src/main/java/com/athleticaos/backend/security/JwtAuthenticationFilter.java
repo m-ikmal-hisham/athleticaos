@@ -75,7 +75,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 } else if (fromCookie) {
-                    log.debug("Refused session cookie token (invalid, unusable account or revoked); clearing cookie");
+                    log.info("Session ended: reason={}", refusalReason(jwt, userDetails));
                     clearAuthCookie(response);
                 }
             }
@@ -120,6 +120,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
         if (e instanceof UsernameNotFoundException) {
             return "unknown-user";
+        }
+        return "invalid";
+    }
+
+    private String refusalReason(String jwt, UserDetails userDetails) {
+        if (!isAccountUsable(userDetails)) {
+            return "account-unavailable";
+        }
+        if (issuedBeforePasswordChange(jwt, userDetails)) {
+            return "password-changed";
+        }
+        if (!jwtService.isGenerationValid(jwt)) {
+            return "server-restart";
         }
         return "invalid";
     }

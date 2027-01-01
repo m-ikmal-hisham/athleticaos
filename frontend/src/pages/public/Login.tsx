@@ -26,7 +26,7 @@ export const Login = () => {
     const { t } = useTranslation(['auth', 'common']);
     const navigate = useNavigate();
     const location = useLocation();
-    const { login } = useAuthStore();
+    const { login, sessionEnded } = useAuthStore();
     const isSignedOut = new URLSearchParams(location.search).get('signedOut') === '1';
     const [isLoading, setIsLoading] = useState(false);
     const [lockoutMessage, setLockoutMessage] = useState('');
@@ -60,12 +60,14 @@ export const Login = () => {
         const defaultRoute = useAuthStore.getState().getDefaultRoute();
 
         // Redirect to the page they tried to visit or role-based default
-        const state = location.state as { from?: { pathname: string } } | null;
+        const state = location.state as { from?: { pathname: string; search?: string; hash?: string } } | null;
         const requested = state?.from?.pathname;
         // Only same-site paths: "//host" or "/\host" would be read by the browser as another site
         // (React Router 6 open-redirect advisory, fixed upstream only in v7).
-        const isSafePath = typeof requested === 'string' && /^\/(?![/\\])/.test(requested);
-        const from = isSafePath ? requested : defaultRoute;
+        const isSafePath = typeof requested === 'string' && /^\/(?![/\\])/.test(requested) && requested !== '/login';
+        const from = isSafePath
+            ? `${requested}${state?.from?.search ?? ''}${state?.from?.hash ?? ''}`
+            : defaultRoute;
         navigate(from, { replace: true });
     };
 
@@ -146,10 +148,10 @@ export const Login = () => {
                         </div>
                     )}
 
-                    {isSignedOut && (
+                    {(isSignedOut || sessionEnded) && (
                         <div className="p-3 rounded-lg bg-black/4 dark:bg-white/6 border border-black/10 dark:border-white/12 flex items-center gap-2.5 text-sm text-black/72 dark:text-white/72">
                             <Info className="w-5 h-5 shrink-0" />
-                            <span>{t('login.signedOutNotice')}</span>
+                            <span>{isSignedOut ? t('login.signedOutNotice') : t('login.sessionEndedNotice')}</span>
                         </div>
                     )}
 

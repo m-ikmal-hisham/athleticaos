@@ -15,6 +15,7 @@ import com.athleticaos.backend.services.UserService;
 import com.athleticaos.backend.utils.ClientIpUtils;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,10 +28,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 public class AuthenticationController {
+
+    private static final int MAX_SIGNED_IN_MINUTES = 100_000;
 
     private final AuthService authService;
     private final UserService userService;
@@ -155,18 +159,55 @@ public class AuthenticationController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<com.athleticaos.backend.dtos.user.UserResponse> getCurrentUser() {
+    public ResponseEntity<com.athleticaos.backend.dtos.user.UserResponse> getCurrentUser(
+            @RequestParam(name = "signedInMinutes", required = false) String signedInMinutesParam,
+            @RequestParam(name = "sameTab", required = false) String sameTabParam,
+            jakarta.servlet.http.HttpServletRequest request) {
         org.springframework.security.core.Authentication authentication = org.springframework.security.core.context.SecurityContextHolder
                 .getContext().getAuthentication();
 
         if (authentication == null ||
                 !authentication.isAuthenticated() ||
                 authentication instanceof org.springframework.security.authentication.AnonymousAuthenticationToken) {
+            Integer signedInMinutes = parseSignedInMinutes(signedInMinutesParam);
+            if (signedInMinutes != null && !hasSessionCookie(request)) {
+                boolean sameTab = "true".equals(sameTabParam);
+                log.info("Session ended: reason=cookie-missing signedInMinutes={} sameTab={}",
+                        signedInMinutes, sameTab);
+            }
             return ResponseEntity.noContent().build();
         }
 
         com.athleticaos.backend.entities.User user = userService.getCurrentUser();
         return ResponseEntity.ok(userService.getUserById(user.getId()));
+    }
+
+    private static Integer parseSignedInMinutes(String raw) {
+        if (raw == null || raw.isEmpty() || raw.length() > 6) {
+            return null;
+        }
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if (c < '0' || c > '9') {
+                return null;
+            }
+        }
+        int value = Integer.parseInt(raw);
+        return value <= MAX_SIGNED_IN_MINUTES ? value : null;
+    }
+
+    private static boolean hasSessionCookie(jakarta.servlet.http.HttpServletRequest request) {
+        jakarta.servlet.http.Cookie[] cookies = request.getCookies();
+        if (cookies == null) {
+            return false;
+        }
+        for (jakarta.servlet.http.Cookie cookie : cookies) {
+            if (com.athleticaos.backend.utils.CookieUtils.COOKIE_NAME.equals(cookie.getName())
+                    && cookie.getValue() != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @GetMapping("/me/roles")
