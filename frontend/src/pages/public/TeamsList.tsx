@@ -22,6 +22,7 @@ import { useIsCompactViewport } from '@/hooks/useIsCompactViewport';
 const PUBLIC_TEAM_TYPE_FILTERS: TeamType[] = [
     TeamType.CLUB,
     TeamType.SCHOOL,
+    TeamType.IPT,
     TeamType.STATE,
     TeamType.NATIONAL,
     TeamType.INVITATIONAL,

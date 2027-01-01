@@ -129,6 +129,7 @@
   "teamType": {
     "CLUB": "Kelab",
     "SCHOOL": "Sekolah",
+    "IPT": "IPT (Kolej / Universiti)",
     "STATE": "Negeri",
     "NATIONAL": "Kebangsaan",
     "INVITATIONAL": "Jemputan"

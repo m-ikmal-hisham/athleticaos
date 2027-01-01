@@ -15,7 +15,8 @@
     "all": "All",
     "state": "State unions",
     "club": "Clubs",
-    "school": "Schools"
+    "school": "Schools",
+    "ipt": "IPT (College / University)"
   },
   "howOrganised": {
     "title": "How rugby is organised",
@@ -66,7 +67,8 @@
     "DIVISION": "Division",
     "DISTRICT": "District",
     "CLUB": "Club",
-    "SCHOOL": "School"
+    "SCHOOL": "School",
+    "IPT": "IPT (College / University)"
   },
   "pills": {
     "team": "TEAM"
