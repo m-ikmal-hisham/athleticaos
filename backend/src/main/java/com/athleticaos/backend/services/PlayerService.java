@@ -17,12 +17,29 @@ public interface PlayerService {
             String status,
             UUID organisationId,
             UUID teamId,
+            Integer birthYear,
+            String gender,
             String sort);
 
     java.util.Map<String, Long> getPlayerStatusCounts(
             String search,
             UUID organisationId,
-            UUID teamId);
+            UUID teamId,
+            Integer birthYear,
+            String gender);
+
+    /**
+     * Exports the players matching the admin directory filters, within the caller's scope, as CSV.
+     * Contact details, addresses and medical notes are never included.
+     */
+    com.athleticaos.backend.dtos.player.PlayerExportResult exportPlayersCsv(
+            String search,
+            String status,
+            UUID organisationId,
+            UUID teamId,
+            Integer birthYear,
+            String gender,
+            String sort);
 
     PlayerResponse getPlayerById(UUID id);
 

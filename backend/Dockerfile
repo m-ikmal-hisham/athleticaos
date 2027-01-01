@@ -1,7 +1,7 @@
 # ============================================
 # Stage 1: Build
 # ============================================
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM eclipse-temurin:25-jdk-alpine AS builder
 
 WORKDIR /build
 
@@ -15,12 +15,12 @@ COPY src src
 ARG GIT_SHA=unknown
 RUN ./mvnw package -DskipTests -B -Dgit.commit.id.full=${GIT_SHA} && \
     # Extract the layered jar for better Docker layer caching
-    java -Djarmode=layertools -jar target/*.jar extract --destination /extracted
+    java -Djarmode=tools -jar target/*.jar extract --layers --launcher --destination /extracted
 
 # ============================================
 # Stage 2: Runtime
 # ============================================
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 # Security: run as non-root user
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup

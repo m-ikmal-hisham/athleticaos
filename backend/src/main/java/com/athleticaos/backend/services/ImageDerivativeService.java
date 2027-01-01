@@ -50,7 +50,7 @@ import java.util.regex.Pattern;
 
 /**
  * Generates and disk-caches bounded PNG/JPEG derivatives for public logos using standard
- * Java 21 ImageIO/Graphics2D.
+ * Java ImageIO/Graphics2D.
  *
  * <p>Guarantees:
  * <ul>

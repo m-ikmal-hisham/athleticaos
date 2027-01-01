@@ -20,6 +20,7 @@ import { formatTeamType } from '@/utils/formatters';
 const TEAM_TYPE_VALUES: TeamType[] = [
     TeamType.CLUB,
     TeamType.SCHOOL,
+    TeamType.IPT,
     TeamType.STATE,
     TeamType.NATIONAL,
     TeamType.INVITATIONAL,

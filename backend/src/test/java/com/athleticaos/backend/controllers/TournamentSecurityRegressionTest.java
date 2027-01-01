@@ -21,7 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -60,67 +60,67 @@ public class TournamentSecurityRegressionTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
+    @MockitoBean
     private TournamentService tournamentService;
 
-    @MockBean
+    @MockitoBean
     private MatchService matchService;
 
-    @MockBean
+    @MockitoBean
     private MatchEventService matchEventService;
 
-    @MockBean
+    @MockitoBean
     private TournamentRosterService rosterService;
 
-    @MockBean
+    @MockitoBean
     private MatchLineupService matchLineupService;
 
-    @MockBean
+    @MockitoBean
     private AccessScopeService accessScopeService;
 
-    @MockBean
+    @MockitoBean
     private ProgressionService progressionService;
 
-    @MockBean
+    @MockitoBean
     private BracketService bracketService;
 
-    @MockBean
+    @MockitoBean
     private StandingsService standingsService;
 
-    @MockBean
+    @MockitoBean
     private TournamentCategoryService categoryService;
 
-    @MockBean
+    @MockitoBean
     private TournamentVenueService venueService;
 
-    @MockBean
+    @MockitoBean
     private TournamentReadinessService readinessService;
 
-    @MockBean
+    @MockitoBean
     private StatisticsService statisticsService;
 
-    @MockBean
+    @MockitoBean
     private TournamentTeamRepository tournamentTeamRepository;
 
-    @MockBean
+    @MockitoBean
     private MatchEventRepository matchEventRepository;
 
-    @MockBean
+    @MockitoBean
     private MatchRepository matchRepository;
 
-    @MockBean
+    @MockitoBean
     private OrganisationRepository organisationRepository;
 
-    @MockBean
+    @MockitoBean
     private MatchOfficialRepository matchOfficialRepository;
 
-    @MockBean
+    @MockitoBean
     private TournamentStageRepository stageRepository;
 
-    @MockBean
+    @MockitoBean
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @MockBean
+    @MockitoBean
     private UserDetailsService userDetailsService;
 
     private UUID tournamentId;

@@ -503,12 +503,12 @@ public class OrganisationServiceImpl implements OrganisationService {
                     throw new IllegalArgumentException("DIVISION must have a STATE as parent.");
                 }
             }
-            // For DISTRICT, CLUB, SCHOOL -> We RELAX the rules to allow skipping levels.
+            // For DISTRICT, CLUB, SCHOOL, IPT -> We RELAX the rules to allow skipping levels.
             // e.g. Club -> State, or Club -> Division, or Club -> District.
             case DISTRICT -> {
                 // No strict validation on parent level
             }
-            case CLUB, SCHOOL -> {
+            case CLUB, SCHOOL, IPT -> {
                 // No strict validation on parent level
             }
         }

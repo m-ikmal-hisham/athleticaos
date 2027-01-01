@@ -10,6 +10,7 @@ import { Toaster } from 'react-hot-toast';
 import { IconContext } from '@phosphor-icons/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { SessionEndedDialog } from '@/components/auth/SessionEndedDialog';
 import { initI18n } from '@/i18n';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -44,6 +45,7 @@ export const Root = () => {
                 <HelmetProvider>
                     <IconContext.Provider value={{ weight: "duotone" }}>
                         <RouterProvider router={router} />
+                        <SessionEndedDialog />
                         <Toaster
                             position="top-right"
                             toastOptions={{

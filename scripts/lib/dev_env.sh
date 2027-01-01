@@ -8,44 +8,44 @@ if [ -z "$PROJECT_ROOT" ]; then
   PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 fi
 
-_is_java21_candidate() {
+_is_java25_candidate() {
   local candidate="$1"
   if [ -n "$candidate" ] && [ -x "$candidate/bin/java" ]; then
-    if "$candidate/bin/java" -version 2>&1 | grep -q 'version "21'; then
+    if "$candidate/bin/java" -version 2>&1 | grep -q 'version "25'; then
       return 0
     fi
   fi
   return 1
 }
 
-resolve_java21() {
+resolve_java25() {
   local candidate=""
 
   # 1) $ATHLETICAOS_JAVA_HOME (optional override)
-  if [ -n "$ATHLETICAOS_JAVA_HOME" ] && _is_java21_candidate "$ATHLETICAOS_JAVA_HOME"; then
+  if [ -n "$ATHLETICAOS_JAVA_HOME" ] && _is_java25_candidate "$ATHLETICAOS_JAVA_HOME"; then
     candidate="$ATHLETICAOS_JAVA_HOME"
   fi
 
-  # 2) $(brew --prefix openjdk@21 2>/dev/null)/libexec/openjdk.jdk/Contents/Home
+  # 2) $(brew --prefix openjdk@25 2>/dev/null)/libexec/openjdk.jdk/Contents/Home
   if [ -z "$candidate" ]; then
     local brew_pfx
-    brew_pfx="$(brew --prefix openjdk@21 2>/dev/null || true)"
-    if [ -n "$brew_pfx" ] && _is_java21_candidate "$brew_pfx/libexec/openjdk.jdk/Contents/Home"; then
+    brew_pfx="$(brew --prefix openjdk@25 2>/dev/null || true)"
+    if [ -n "$brew_pfx" ] && _is_java25_candidate "$brew_pfx/libexec/openjdk.jdk/Contents/Home"; then
       candidate="$brew_pfx/libexec/openjdk.jdk/Contents/Home"
     fi
   fi
 
-  # 3) /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
-  if [ -z "$candidate" ] && _is_java21_candidate "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"; then
-    candidate="/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
+  # 3) /opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home
+  if [ -z "$candidate" ] && _is_java25_candidate "/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home"; then
+    candidate="/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home"
   fi
 
-  # 4) each JDK home listed by /usr/libexec/java_home -V whose version starts with 21
+  # 4) each JDK home listed by /usr/libexec/java_home -V whose version starts with 25
   if [ -z "$candidate" ] && [ -x /usr/libexec/java_home ]; then
     local jhomes
-    jhomes="$(/usr/libexec/java_home -V 2>&1 | awk '/^[[:space:]]*21/ {print $NF}')"
+    jhomes="$(/usr/libexec/java_home -V 2>&1 | awk '/^[[:space:]]*25/ {print $NF}')"
     for jh in $jhomes; do
-      if _is_java21_candidate "$jh"; then
+      if _is_java25_candidate "$jh"; then
         candidate="$jh"
         break
       fi
@@ -58,7 +58,7 @@ resolve_java21() {
     return 0
   fi
 
-  echo "JDK 21 not found. Install it with: brew install openjdk@21"
+  echo "JDK 25 not found. Install it with: brew install openjdk@25"
   exit 1
 }
 

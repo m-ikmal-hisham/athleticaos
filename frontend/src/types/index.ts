@@ -80,6 +80,7 @@ export enum OrgType {
     UNION = 'UNION',
     CLUB = 'CLUB',
     SCHOOL = 'SCHOOL',
+    IPT = 'IPT',
     DISTRICT = 'DISTRICT',
 }
 
@@ -142,6 +143,7 @@ export enum AgeGroup {
 export enum TeamType {
     CLUB = 'CLUB',
     SCHOOL = 'SCHOOL',
+    IPT = 'IPT',
     STATE = 'STATE',
     NATIONAL = 'NATIONAL',
     INVITATIONAL = 'INVITATIONAL',

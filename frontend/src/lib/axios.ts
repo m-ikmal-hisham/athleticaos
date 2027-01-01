@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { isSessionCheckUrl, notifyForbiddenResponse } from '@/utils/sessionLifecycle';
 
 const API_BASE_URL = `${import.meta.env.VITE_API_URL || ''}/api/v1`;
 
@@ -28,10 +29,14 @@ axiosInstance.interceptors.response.use(
     },
     async (error) => {
         const originalRequest = error.config;
+        const status = error.response?.status;
+        const url = originalRequest?.url;
 
         // Handle 401 Unauthorized
-        if (error.response?.status === 401 && !originalRequest._retry) {
-            originalRequest._retry = true;
+        if (status === 401 && !isSessionCheckUrl(url) && !originalRequest?._retry) {
+            if (originalRequest) {
+                originalRequest._retry = true;
+            }
 
             // Clear auth data and redirect to login
             localStorage.removeItem('athos_token');
@@ -39,6 +44,10 @@ axiosInstance.interceptors.response.use(
             window.location.href = '/login';
 
             return Promise.reject(error);
+        }
+
+        if (status === 403 && !isSessionCheckUrl(url)) {
+            notifyForbiddenResponse(originalRequest?.method);
         }
 
         // Handle other errors
