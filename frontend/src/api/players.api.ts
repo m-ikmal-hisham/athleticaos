@@ -42,6 +42,8 @@ export interface GetAdminPlayersPageParams {
     status?: string;
     organisationId?: string;
     teamId?: string;
+    birthYear?: number;
+    gender?: 'MALE' | 'FEMALE' | string;
     sort?: 'recent' | 'name' | string;
 }
 
@@ -49,6 +51,31 @@ export interface PlayerStatusCountsParams {
     search?: string;
     organisationId?: string;
     teamId?: string;
+    birthYear?: number;
+    gender?: 'MALE' | 'FEMALE' | string;
+}
+
+export type PlayerExportParams = Omit<GetAdminPlayersPageParams, 'page' | 'size'>;
+
+/**
+ * Downloads the filtered player list as CSV (super admins only).
+ */
+export async function downloadPlayersCsv(params: PlayerExportParams = {}): Promise<void> {
+    const response = await api.get<Blob>("/players/export", { params, responseType: 'blob' });
+
+    const disposition = response.headers['content-disposition'] as string | undefined;
+    const match = disposition?.match(/filename="?([^";]+)"?/i);
+    const filename = match?.[1] || `players-${new Date().toISOString().slice(0, 10)}.csv`;
+
+    const blob = new Blob([response.data], { type: 'text/csv;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
 }
 
 export const fetchPlayersPage = (params: GetAdminPlayersPageParams = {}): Promise<import("../types").PageResponse<import("../types").Player>> =>
