@@ -35,7 +35,7 @@ interface OrgHierarchyNode {
     depth: number;
 }
 
-type LevelFilterOption = 'ALL' | 'STATE' | 'CLUB' | 'SCHOOL';
+type LevelFilterOption = 'ALL' | 'STATE' | 'CLUB' | 'SCHOOL' | 'IPT';
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
     if (!query.trim()) return <>{text}</>;
@@ -215,7 +215,8 @@ export function Organisations() {
                 levelFilter === 'ALL' ||
                 (levelFilter === 'STATE' && node.org.level === 'STATE') ||
                 (levelFilter === 'CLUB' && node.org.level === 'CLUB') ||
-                (levelFilter === 'SCHOOL' && node.org.level === 'SCHOOL');
+                (levelFilter === 'SCHOOL' && node.org.level === 'SCHOOL') ||
+                (levelFilter === 'IPT' && node.org.level === 'IPT');
 
             // Filter teams
             const matchingTeams = node.teams.filter((t) => {
@@ -405,6 +406,7 @@ export function Organisations() {
         const isOpen = effectiveOpenKeys.has(node.key);
         const hasChildren = node.children.length > 0 || node.teams.length > 0;
         const org = node.org;
+        const levelLabel = t(`organisations:levels.${org.level}`, org.level);
 
         // Meta string: parent (or state) · counts; the level shows as the pill beside the name
         const parentName = org.parentId ? orgNameById.get(org.parentId) : undefined;
@@ -508,7 +510,7 @@ export function Organisations() {
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex flex-wrap md:flex-nowrap items-center gap-x-2 min-w-0">
                             <Link
                                 to={`/organisations/${org.slug || org.id}`}
                                 className="min-w-0 text-h4 text-content-primary hover:text-navy dark:hover:text-navy-tint hover:underline transition-colors line-clamp-2 md:truncate"
@@ -519,7 +521,9 @@ export function Organisations() {
 
                             {/* Level Pill */}
                             <span className="shrink-0 px-2 py-0.5 rounded-full text-label bg-surface-sunken text-content-secondary border border-line-subtle">
-                                {t(`organisations:levels.${org.level}`, org.level)}
+                                {/* Phones drop the explanation in brackets, so a long label stays inside the card */}
+                                <span className="md:hidden">{levelLabel.replace(/\s*\(.*\)$/, '')}</span>
+                                <span className="hidden md:inline">{levelLabel}</span>
                             </span>
                         </div>
 
@@ -661,7 +665,7 @@ export function Organisations() {
                                     {t('organisations:levelFilter.label')}
                                 </label>
                                 <div className="grid grid-cols-2 gap-2">
-                                    {(['ALL', 'STATE', 'CLUB', 'SCHOOL'] as const).map((lvl) => {
+                                    {(['ALL', 'STATE', 'CLUB', 'SCHOOL', 'IPT'] as const).map((lvl) => {
                                         const active = draftLevelFilter === lvl;
                                         return (
                                             <button
@@ -687,7 +691,7 @@ export function Organisations() {
 
                 {/* Level Filter Chips (>= md) */}
                 <div className="hidden md:flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-                    {(['ALL', 'STATE', 'CLUB', 'SCHOOL'] as const).map((lvl) => {
+                    {(['ALL', 'STATE', 'CLUB', 'SCHOOL', 'IPT'] as const).map((lvl) => {
                         const active = levelFilter === lvl;
                         return (
                             <button

@@ -9,5 +9,6 @@ public enum OrganisationLevel {
     DIVISION,
     DISTRICT,
     CLUB,
-    SCHOOL
+    SCHOOL,
+    IPT // Institusi Pengajian Tinggi: colleges and universities
 }

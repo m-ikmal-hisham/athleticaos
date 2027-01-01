@@ -15,7 +15,8 @@
     "all": "Semua",
     "state": "Kesatuan negeri",
     "club": "Kelab",
-    "school": "Sekolah"
+    "school": "Sekolah",
+    "ipt": "IPT (Kolej / Universiti)"
   },
   "howOrganised": {
     "title": "Struktur organisasi ragbi",
@@ -66,7 +67,8 @@
     "DIVISION": "Bahagian",
     "DISTRICT": "Daerah",
     "CLUB": "Kelab",
-    "SCHOOL": "Sekolah"
+    "SCHOOL": "Sekolah",
+    "IPT": "IPT (Kolej / Universiti)"
   },
   "pills": {
     "team": "PASUKAN"

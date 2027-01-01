@@ -129,6 +129,7 @@
   "teamType": {
     "CLUB": "Club",
     "SCHOOL": "School",
+    "IPT": "IPT (College / University)",
     "STATE": "State",
     "NATIONAL": "National",
     "INVITATIONAL": "Invitational"
