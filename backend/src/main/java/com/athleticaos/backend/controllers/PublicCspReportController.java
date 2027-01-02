@@ -2,9 +2,9 @@ package com.athleticaos.backend.controllers;
 
 import com.athleticaos.backend.services.CspReportRateLimiter;
 import com.athleticaos.backend.utils.ClientIpUtils;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -20,6 +20,7 @@ import java.io.InputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -71,7 +72,7 @@ public class PublicCspReportController {
         JsonNode root;
         try {
             root = objectMapper.readTree(body);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return ResponseEntity.noContent().build();
         }
 
@@ -271,7 +272,7 @@ public class PublicCspReportController {
         if (value == null || value.isNull() || !value.isValueNode()) {
             return null;
         }
-        return value.asText();
+        return value.asString();
     }
 
     private static String numberText(JsonNode node, String field) {
@@ -280,10 +281,11 @@ public class PublicCspReportController {
             return null;
         }
         if (value.isNumber()) {
-            return String.valueOf(value.asLong());
+            OptionalLong number = value.asLongOpt();
+            return number.isPresent() ? String.valueOf(number.getAsLong()) : null;
         }
-        if (value.isTextual()) {
-            return value.asText();
+        if (value.isString()) {
+            return value.asString();
         }
         return null;
     }

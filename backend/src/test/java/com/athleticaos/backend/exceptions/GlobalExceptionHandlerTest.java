@@ -1,15 +1,15 @@
 package com.athleticaos.backend.exceptions;
 
 import com.athleticaos.backend.dtos.person.PossibleDuplicateMatch;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -378,7 +378,7 @@ public class GlobalExceptionHandlerTest {
 
         @GetMapping("/resource-not-found")
         public String testResourceNotFound() throws Exception {
-            throw new NoResourceFoundException(HttpMethod.GET, "sensitive-resource");
+            throw new NoResourceFoundException(HttpMethod.GET, "/test-errors/sensitive-resource", "sensitive-resource");
         }
 
         @GetMapping("/handler-not-found")
