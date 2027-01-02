@@ -227,8 +227,8 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException ex,
             HttpServletRequest request) {
         String field = null;
-        if (ex.getCause() instanceof com.fasterxml.jackson.databind.JsonMappingException jme && !jme.getPath().isEmpty()) {
-            field = jme.getPath().get(jme.getPath().size() - 1).getFieldName();
+        if (ex.getCause() instanceof tools.jackson.databind.DatabindException dbe && !dbe.getPath().isEmpty()) {
+            field = dbe.getPath().get(dbe.getPath().size() - 1).getPropertyName();
         }
         String message;
         if ("dob".equals(field)) {
