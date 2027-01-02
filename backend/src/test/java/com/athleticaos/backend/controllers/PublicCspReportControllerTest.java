@@ -8,7 +8,7 @@ import com.athleticaos.backend.exceptions.GlobalExceptionHandler;
 import com.athleticaos.backend.security.JwtAuthenticationFilter;
 import com.athleticaos.backend.security.SecurityConfig;
 import com.athleticaos.backend.services.CspReportRateLimiter;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,7 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
@@ -238,6 +238,80 @@ class PublicCspReportControllerTest {
                 .andExpect(status().isNoContent());
 
         assertThat(appender.list).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Missing, null, and object field values return 204 and log placeholders instead of 500")
+    void missingNullAndObjectFields_return204WithoutError() throws Exception {
+        String missingFields = "{\"csp-report\":{}}";
+        String nullFields = """
+                {
+                  "csp-report": {
+                    "effective-directive": null,
+                    "blocked-uri": null,
+                    "document-uri": null,
+                    "source-file": null,
+                    "line-number": null,
+                    "disposition": null
+                  }
+                }
+                """;
+        String objectFields = """
+                {
+                  "csp-report": {
+                    "effective-directive": {"nested": "value"},
+                    "blocked-uri": {"nested": "value"},
+                    "document-uri": {"nested": "value"},
+                    "source-file": {"nested": "value"},
+                    "line-number": {"nested": 1},
+                    "disposition": {"nested": "report"}
+                  }
+                }
+                """;
+
+        for (String payload : new String[]{missingFields, nullFields, objectFields}) {
+            mockMvc.perform(post("/api/public/csp-report")
+                            .contentType("application/csp-report")
+                            .content(payload))
+                    .andExpect(status().isNoContent());
+        }
+
+        assertThat(appender.list).hasSize(3);
+        for (ILoggingEvent event : appender.list) {
+            assertThat(event.getFormattedMessage())
+                    .isEqualTo("CSP report: directive=- blocked=- document=- source=- line=- disposition=-");
+        }
+    }
+
+    @Test
+    @DisplayName("Out-of-range line-number values return 204 and log line=- while valid integers and decimals keep their integer value")
+    void lineNumberBounds_outOfRangeLogsDashAndValidNumbersLogValue() throws Exception {
+        String[] outOfRange = {"9223372036854775808", "99999999999999999999", "1e40", "-1e400"};
+        for (String rawNumber : outOfRange) {
+            String payload = "{\"csp-report\":{\"effective-directive\":\"script-src\",\"line-number\":" + rawNumber + "}}";
+            mockMvc.perform(post("/api/public/csp-report")
+                            .contentType("application/csp-report")
+                            .content(payload))
+                    .andExpect(status().isNoContent());
+        }
+
+        mockMvc.perform(post("/api/public/csp-report")
+                        .contentType("application/csp-report")
+                        .content("{\"csp-report\":{\"effective-directive\":\"script-src\",\"line-number\":12}}"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(post("/api/public/csp-report")
+                        .contentType("application/csp-report")
+                        .content("{\"csp-report\":{\"effective-directive\":\"script-src\",\"line-number\":1.7}}"))
+                .andExpect(status().isNoContent());
+
+        assertThat(appender.list).hasSize(6);
+        assertThat(appender.list.get(0).getFormattedMessage()).contains("line=- ");
+        assertThat(appender.list.get(1).getFormattedMessage()).contains("line=- ");
+        assertThat(appender.list.get(2).getFormattedMessage()).contains("line=- ");
+        assertThat(appender.list.get(3).getFormattedMessage()).contains("line=- ");
+        assertThat(appender.list.get(4).getFormattedMessage()).contains("line=12 ");
+        assertThat(appender.list.get(5).getFormattedMessage()).contains("line=1 ");
     }
 
     @Test
