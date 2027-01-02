@@ -7,9 +7,9 @@ import com.athleticaos.backend.services.analytics.VisitorBotFilter;
 import com.athleticaos.backend.services.analytics.VisitorKeyService;
 import com.athleticaos.backend.services.analytics.VisitorPageViewEvent;
 import com.athleticaos.backend.utils.ClientIpUtils;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -166,7 +166,7 @@ public class PublicVisitorAnalyticsController {
         JsonNode root;
         try {
             root = objectMapper.readTree(body);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return ResponseEntity.noContent().build();
         }
 
@@ -266,10 +266,10 @@ public class PublicVisitorAnalyticsController {
         if (value == null || value.isNull()) {
             return null;
         }
-        if (!value.isTextual()) {
+        if (!value.isString()) {
             return "";
         }
-        String trimmed = value.asText().trim();
+        String trimmed = value.asString().trim();
         return trimmed.isEmpty() ? null : trimmed;
     }
 

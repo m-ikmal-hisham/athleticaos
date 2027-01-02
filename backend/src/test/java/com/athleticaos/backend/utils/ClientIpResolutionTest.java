@@ -3,20 +3,39 @@ package com.athleticaos.backend.utils;
 import com.athleticaos.backend.audit.AuditLogger;
 import com.athleticaos.backend.entities.Certificate;
 import com.athleticaos.backend.services.AuditLogService;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.catalina.Valve;
 import org.apache.catalina.connector.Connector;
 import org.apache.catalina.connector.Request;
 import org.apache.catalina.connector.Response;
 import org.apache.catalina.valves.RemoteIpValve;
 import org.apache.catalina.valves.ValveBase;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.web.ServerProperties;
-import org.springframework.boot.autoconfigure.web.embedded.TomcatWebServerFactoryCustomizer;
-import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
-import org.springframework.mock.env.MockEnvironment;
+import org.springframework.boot.autoconfigure.web.WebProperties;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.env.YamlPropertySourceLoader;
+import org.springframework.boot.tomcat.TomcatWebServer;
+import org.springframework.boot.tomcat.autoconfigure.TomcatServerProperties;
+import org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer;
+import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
+import org.springframework.boot.web.server.autoconfigure.ServerProperties;
+import org.springframework.boot.web.server.autoconfigure.servlet.ServletWebServerFactoryCustomizer;
+import org.springframework.core.env.PropertySource;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mock.web.MockHttpServletRequest;
 
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -28,38 +47,72 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Client IP resolution with server.forward-headers-strategy=native: Spring Boot installs Tomcat's
- * RemoteIpValve with default internal proxies, and ClientIpUtils reads the address it resolved.
+ * Client IP resolution with server.request.header.forwarded.strategy=web-server loaded from
+ * application.yml: Spring Boot installs Tomcat's RemoteIpValve with default internal proxies when
+ * building the embedded server, and ClientIpUtils reads the address it resolved.
  */
 class ClientIpResolutionTest {
 
-    private RemoteIpValve valve;
+    private static TomcatWebServer webServer;
+    private static RemoteIpValve valve;
+    private static StandardEnvironment environment;
 
-    @BeforeEach
-    void setUp() {
-        // Same customisation Spring Boot applies at startup for forward-headers-strategy: native
-        ServerProperties serverProperties = new ServerProperties();
-        serverProperties.setForwardHeadersStrategy(ServerProperties.ForwardHeadersStrategy.NATIVE);
+    @BeforeAll
+    static void setUpServer() throws Exception {
+        environment = new StandardEnvironment();
+        List<PropertySource<?>> sources = new YamlPropertySourceLoader()
+                .load("application", new ClassPathResource("application.yml"));
+        for (PropertySource<?> source : sources) {
+            environment.getPropertySources().addLast(source);
+        }
+
+        Binder binder = Binder.get(environment);
+        ServerProperties serverProperties = binder.bindOrCreate("server", ServerProperties.class);
+        TomcatServerProperties tomcatProperties = binder.bindOrCreate("server.tomcat", TomcatServerProperties.class);
+        WebProperties webProperties = binder.bindOrCreate("spring.web", WebProperties.class);
+
         TomcatServletWebServerFactory factory = new TomcatServletWebServerFactory();
-        new TomcatWebServerFactoryCustomizer(new MockEnvironment(), serverProperties).customize(factory);
+        new ServletWebServerFactoryCustomizer(environment, serverProperties, List.of(), List.of(), null)
+                .customize(factory);
+        new TomcatWebServerFactoryCustomizer(environment, serverProperties, tomcatProperties, webProperties)
+                .customize(factory);
+        factory.setPort(0);
 
-        valve = factory.getEngineValves().stream()
+        webServer = (TomcatWebServer) factory.getWebServer(servletContext -> {
+            var reg = servletContext.addServlet("ipEcho", new HttpServlet() {
+                @Override
+                protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+                    resp.setContentType("text/plain");
+                    resp.getWriter().write(String.valueOf(ClientIpUtils.getClientIp(req)));
+                }
+            });
+            reg.addMapping("/client-ip");
+        });
+        webServer.start();
+
+        valve = Arrays.stream(webServer.getTomcat().getEngine().getPipeline().getValves())
                 .filter(RemoteIpValve.class::isInstance)
                 .map(RemoteIpValve.class::cast)
                 .findFirst()
-                .orElseThrow(() -> new AssertionError("native strategy must install RemoteIpValve"));
+                .orElseThrow(() -> new AssertionError("web-server strategy from application.yml must install RemoteIpValve"));
     }
 
-    private String resolve(String peer, String xForwardedFor) throws Exception {
-        Request request = new Request(new Connector());
-        request.setCoyoteRequest(new org.apache.coyote.Request());
+    @AfterAll
+    static void tearDownServer() {
+        if (webServer != null) {
+            webServer.stop();
+            webServer.destroy();
+        }
+    }
+
+    private String resolveViaValve(String peer, String xForwardedFor) throws Exception {
+        Request request = new Request(new Connector(), new org.apache.coyote.Request());
         request.setRemoteAddr(peer);
         request.setRemoteHost(peer);
         if (xForwardedFor != null) {
             request.getCoyoteRequest().getMimeHeaders().addValue("X-Forwarded-For").setString(xForwardedFor);
         }
-        Response response = new Response();
-        response.setCoyoteResponse(new org.apache.coyote.Response());
+        Response response = new Response(new org.apache.coyote.Response());
         response.setRequest(request);
 
         AtomicReference<String> seen = new AtomicReference<>();
@@ -69,30 +122,56 @@ class ClientIpResolutionTest {
                 seen.set(ClientIpUtils.getClientIp(req));
             }
         };
-        valve.setNext(capture);
-        valve.invoke(request, response);
+        Valve originalNext = valve.getNext();
+        try {
+            valve.setNext(capture);
+            valve.invoke(request, response);
+        } finally {
+            valve.setNext(originalNext);
+        }
         return seen.get();
+    }
+
+    private String requestLoopback(String xForwardedFor) throws Exception {
+        HttpClient client = HttpClient.newHttpClient();
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
+                .uri(URI.create("http://127.0.0.1:" + webServer.getPort() + "/client-ip"))
+                .GET();
+        if (xForwardedFor != null) {
+            builder.header("X-Forwarded-For", xForwardedFor);
+        }
+        HttpResponse<String> response = client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(200);
+        return response.body();
+    }
+
+    @Test
+    void applicationYmlUsesNewForwardedStrategyAndDropsDeprecatedProperty() {
+        assertThat(environment.containsProperty("server.forward-headers-strategy")).isFalse();
+        assertThat(environment.getProperty("server.request.header.forwarded.strategy")).isEqualTo("web-server");
     }
 
     @Test
     void forwardedForFromLoopbackProxyIsTrusted() throws Exception {
-        assertThat(resolve("127.0.0.1", "1.2.3.4")).isEqualTo("1.2.3.4");
+        assertThat(requestLoopback("1.2.3.4")).isEqualTo("1.2.3.4");
+        assertThat(resolveViaValve("127.0.0.1", "1.2.3.4")).isEqualTo("1.2.3.4");
     }
 
     @Test
     void forwardedForFromDockerBridgeProxyIsTrusted() throws Exception {
-        assertThat(resolve("172.17.0.1", "1.2.3.4")).isEqualTo("1.2.3.4");
+        assertThat(resolveViaValve("172.17.0.1", "1.2.3.4")).isEqualTo("1.2.3.4");
     }
 
     @Test
     void forwardedForFromPublicPeerIsIgnored() throws Exception {
-        assertThat(resolve("203.0.113.9", "1.2.3.4")).isEqualTo("203.0.113.9");
+        assertThat(resolveViaValve("203.0.113.9", "1.2.3.4")).isEqualTo("203.0.113.9");
     }
 
     @Test
     void noForwardedForResolvesToRemoteAddr() throws Exception {
-        assertThat(resolve("203.0.113.9", null)).isEqualTo("203.0.113.9");
-        assertThat(resolve("127.0.0.1", null)).isEqualTo("127.0.0.1");
+        assertThat(resolveViaValve("203.0.113.9", null)).isEqualTo("203.0.113.9");
+        assertThat(resolveViaValve("127.0.0.1", null)).isEqualTo("127.0.0.1");
+        assertThat(requestLoopback(null)).isEqualTo("127.0.0.1");
     }
 
     @Test

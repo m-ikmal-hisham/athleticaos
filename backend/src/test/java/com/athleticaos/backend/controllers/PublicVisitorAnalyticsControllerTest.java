@@ -12,7 +12,7 @@ import com.athleticaos.backend.services.analytics.VisitorAnalyticsRateLimiter;
 import com.athleticaos.backend.services.analytics.VisitorBotFilter;
 import com.athleticaos.backend.services.analytics.VisitorKeyService;
 import com.athleticaos.backend.services.analytics.VisitorPageViewEvent;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
@@ -268,7 +268,10 @@ class PublicVisitorAnalyticsControllerTest {
                 "{\"pageType\":\"home\",\"routeTemplate\":\"/tournaments?tab=live\",\"lang\":\"en\",\"device\":\"desktop\"}",
                 "{\"pageType\":\"home\",\"routeTemplate\":\"/\",\"lang\":\"fr\",\"device\":\"desktop\"}",
                 "{\"pageType\":\"home\",\"routeTemplate\":\"/\",\"lang\":\"en\",\"device\":\"tv\"}",
-                "{\"pageType\":\"home\",\"routeTemplate\":\"/\",\"lang\":\"en\",\"device\":\"desktop\",\"referrerHost\":\"https://google.com/search?q=rugby\"}"
+                "{\"pageType\":\"home\",\"routeTemplate\":\"/\",\"lang\":\"en\",\"device\":\"desktop\",\"referrerHost\":\"https://google.com/search?q=rugby\"}",
+                "{}",
+                "{\"pageType\":null,\"routeTemplate\":null,\"lang\":null,\"device\":null,\"referrerHost\":null}",
+                "{\"pageType\":{\"nested\":1},\"routeTemplate\":{\"nested\":1},\"lang\":{\"nested\":1},\"device\":{\"nested\":1},\"referrerHost\":{\"nested\":1}}"
         };
 
         for (String payload : invalidPayloads) {
